@@ -2901,9 +2901,10 @@ function validateEMakingUpdate_After() {
                                                             <ItemStyle HorizontalAlign="Center" Wrap="False" />
                                                         </asp:BoundField>
 
-                                                        <asp:TemplateField HeaderText="IMAGE">
+                                                        <asp:TemplateField HeaderText="EVIDENCE / FILE">
                                                             <ItemTemplate>
-                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" CommandArgument='<%# Eval("BMEvidence_ImgFile") %>' ImageUrl='<%# Eval("BMEvidence_ImgFile") %>' />
+                                                                <asp:ImageButton ID="Image1" runat="server" Visible='<%# Not IsTEAttachment(Eval("BMEvidence_ImgFile")) %>' CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" CommandArgument='<%# Eval("BMEvidence_ImgFile") %>' ImageUrl='<%# Eval("BMEvidence_ImgFile") %>' />
+                                                                <asp:LinkButton ID="lnkDownloadTEAttachment" runat="server" Visible='<%# IsTEAttachment(Eval("BMEvidence_ImgFile")) %>' CommandName="DownloadAttachment" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False">Download file</asp:LinkButton>
 
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
@@ -3002,17 +3003,18 @@ function validateEMakingUpdate_After() {
                                                         <option value="External Power Supply / Current Setting Value"></option>
                                                         <option value="Golden Sample Used by TE Member"></option>
                                                         <option value="Other Evidence"></option>
+                                                        <option value="Uploading of Files"></option>
                                                     </datalist>
                                                 <small>Choose a suggested item or enter a custom item (50 characters max). Keep the existing Category for reporting. Items applicable only after repair are listed in the AFTER tab.</small>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td>Images: </td>
+                                            <td>Image / File: </td>
                                             <td>
                                                 <table>
                                                     <tr>
                                                         <td>
-                                                            <asp:FileUpload ID="oFile" runat="server" /></td>
+                                                            <asp:FileUpload ID="oFile" runat="server" /><br /><small>For PDF, Excel, Word, TXT or CSV (max 10 MB), select OTHER EVIDENCE.</small></td>
                                                         <td>
                                                             <asp:CheckBox ID="chbE_NA" runat="server" Text="N/A" onchange="changebtnText()" /></td>
                                                     </tr>
@@ -5543,9 +5545,10 @@ function validateEMakingUpdate_After() {
                                                             <ItemStyle HorizontalAlign="Center" Wrap="False" />
                                                         </asp:BoundField>
 
-                                                        <asp:TemplateField HeaderText="IMAGE">
+                                                        <asp:TemplateField HeaderText="EVIDENCE / FILE">
                                                             <ItemTemplate>
-                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" CommandArgument='<%# Eval("BMEvidence_ImgFile") %>' ImageUrl='<%# Eval("BMEvidence_ImgFile") %>' />
+                                                                <asp:ImageButton ID="Image1" runat="server" Visible='<%# Not IsTEAttachment(Eval("BMEvidence_ImgFile")) %>' CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" CommandArgument='<%# Eval("BMEvidence_ImgFile") %>' ImageUrl='<%# Eval("BMEvidence_ImgFile") %>' />
+                                                                <asp:LinkButton ID="lnkDownloadTEAttachment" runat="server" Visible='<%# IsTEAttachment(Eval("BMEvidence_ImgFile")) %>' CommandName="DownloadAttachment" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False">Download file</asp:LinkButton>
 
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
@@ -5657,17 +5660,18 @@ function validateEMakingUpdate_After() {
                                                         <option value="Tester Board History (if changed)"></option>
                                                         <option value="Manual TELEKO Check"></option>
                                                         <option value="Other Evidence"></option>
+                                                        <option value="Uploading of Files"></option>
                                                     </datalist>
                                                 <small>Choose a suggested item or enter a custom item (50 characters max). Keep the existing Category for reporting. Danger Tag is N/A for AFTER.</small>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td>Images: </td>
+                                            <td>Image / File: </td>
                                             <td>
                                                 <table>
                                                     <tr>
                                                         <td>
-                                                            <asp:FileUpload ID="oFile_After" runat="server" /></td>
+                                                            <asp:FileUpload ID="oFile_After" runat="server" /><br /><small>For PDF, Excel, Word, TXT or CSV (max 10 MB), select OTHER EVIDENCE.</small></td>
                                                         <td>
                                                             <asp:CheckBox ID="chbE_NA_After" runat="server" Text="N/A" onchange="changebtnText_After()" /></td>
                                                     </tr>
