@@ -24,12 +24,12 @@ This document consolidates the earlier concerns review, application-source datab
 
 ## Source documents
 
-| File in Documentation/ (see [index](README.md)) | Evidence |
+| File in Documentation/ | Evidence |
 | --- | --- |
-| [Concerns/EDS E-Maintenance concern.xlsx](Concerns/EDS%20E-Maintenance%20concern.xlsx) | EDS concern material, including embedded image evidence. |
-| [Concerns/EMAINTENANCE EDS CONCERN (1).xlsx](Concerns/EMAINTENANCE%20EDS%20CONCERN%20(1).xlsx) | Reported bugs; earlier review identified 19 supporting images. |
-| [Improvements/TE  E-MAINTENANCE for Quotation (1).pptx](Improvements/TE%20%20E-MAINTENANCE%20for%20Quotation%20(1).pptx) | May 2024 improvement requests; 21 slides. |
-| [Database/eMaintenanceSystemDB.sql](Database/eMaintenanceSystemDB.sql) | Uploaded SQL Server snapshot, UTF-16 LE; source of database inventory below. |
+| EDS E-Maintenance concern.xlsx | EDS concern material, including embedded image evidence. |
+| EMAINTENANCE EDS CONCERN (1).xlsx | Reported bugs; earlier review identified 19 supporting images. |
+| TE  E-MAINTENANCE for Quotation (1).pptx | May 2024 improvement requests; 21 slides. |
+| eMaintenanceSystemDB.sql | Uploaded SQL Server snapshot, UTF-16 LE; source of database inventory below. |
 
 The earlier presentation review recorded 18 improvement request groups in total: 10 marked DONE and 8 without a completion mark; slide 6–7 content was grouped and slide 20 was blank. These are document annotations, not verified implementation statuses. Recover each request and its supporting evidence from the original slides during backlog triage; do not infer current completion.
 
@@ -86,7 +86,7 @@ The full slide-by-slide improvement checklist and each historical DONE label sti
 
 ### IMP-02 — Both LSI and EDS TE Dashboard BEFORE and AFTER Evidence Format
 
-Source: `Documentation/Improvements/TE  E-MAINTENANCE for Quotation (1).pptx`, slides 15–18 and 21. The original slide XML was extracted and inspected on 2026-12-12. Slide 15 requests replacement of the old format, addition/deletion of specific items with new cells inserted downward, and file upload/retrieval. Slide 16 requests required fields. Slide 17 requests picture enlargement. Slide 18 supplies the BEFORE/AFTER checklist below; slide 21 has a different ordering and repeats Last Test Number Check, so slide 18 is the baseline for Phase 1.
+Source: `Documentation/TE  E-MAINTENANCE for Quotation (1).pptx`, slides 15–18 and 21. The original slide XML was extracted and inspected on 2026-12-12. Slide 15 requests replacement of the old format, addition/deletion of specific items with new cells inserted downward, and file upload/retrieval. Slide 16 requests required fields. Slide 17 requests picture enlargement. Slide 18 supplies the BEFORE/AFTER checklist below; slide 21 has a different ordering and repeats Last Test Number Check, so slide 18 is the baseline for Phase 1.
 
 | # | Specific item (slide 18) | BEFORE | AFTER |
 | --- | --- | --- | --- |
@@ -257,34 +257,3 @@ ORDER BY ReferencingSchema, ReferencingObject;
 - The SQL scan is not a full SQL parser; compare definition counts with catalog results. Do not delete apparently unused objects without a dependency and deployment review.
 - Historical concern and improvement statuses require individual reproduction; retain evidence in the original documents and official chat.
 - The complete inventory of views and procedures remains in the SQL snapshot; this file lists the complete physical table inventory and selected TE-relevant SQL objects.
-
-## Folder restructuring — Phase 1 (2026-12-12)
-
-- Baseline: `86abd525732549822fc8ffae0ccc47ee0c356bc4`. Archive 92 historical backup files, three extra root-level TE source files, and one redundant nested solution outside the Web Forms project under `Backups/`. Preserve all 96 original blobs byte-for-byte.
-- No historical backup paths or extra root TE entries in the explicit active project items. Targeted reference scan of all ten process request code-behinds, both report code-behinds, TE dashboard, Default_TE and Site.Master found no matching backup path literals. Code search found no exact TemplateBackup/07242023 matches; dynamic references and deployment-side dependencies are not ruled out.
-- Root solution, active source, live template paths, upload paths, SQL schema, application configuration and existing dashboard fixes remain unchanged. Generated folders and NuGet package directories are already ignored. External DLL references and local package layout are deferred to Phase 3.
-- Build, publish and runtime verification are pending on Windows. Publish only the active project; do not publish the repository root. Check external/deployment references before rollout. See `Backups/README.md` for the archive map and rollback guidance.
-
-## Folder restructuring — Phase 2 (2026-12-12)
-
-- Baseline: `a7ae2af5e1e0dfaf0e70aa8b6e048465f8e6e51e` (merged Phase 1). Reorganize the four original reference documents into `Documentation/Concerns/`, `Documentation/Improvements/` and `Documentation/Database/`, preserving each original filename, blob and file mode.
-- Add a documentation index; update the schema path in AGENTS.md and source links in this file. Preserve historical findings, concern identifiers and verification statuses. No document content was reinterpreted or changed.
-- No application source, project configuration, database operations, deployment settings or runtime paths are changed. Phase 1 Windows runtime verification has not been reported in the official chat. Phase 2 is documentation-only; verify external scripts or bookmarks that may use the old schema/document paths.
-
-## Folder restructuring — Phase 3 (2026-12-12)
-
-- Baseline: `3390cfef7a14cdd18c367cbcd8a5029e72152e27` (Phase 2 merged). All NuGet HintPaths already refer to root packages/; 33 packages declared, no generated package files tracked. Add root NuGet.Config specifying repositoryPath only; existing configured feeds, package versions and target metadata retained.
-- Three non-NuGet assembly references: eMaintenanceViewer and MySql.Data point outside repository; GemBox.Pdf has no HintPath. Source search confirms Viewer usages in multiple active process modules. Do not remove these references. Add optional ignored root Dependencies/ DLL location with old fallback behavior preserved. DLLs not available in repository; actual identities, transitive requirements and restore/build are not verified.
-- Correct the Facebook assembly Include (previously duplicated Cookies despite pointing to Facebook DLL) and project item filename casing for images/wafermap.jpg. No application source or Web.config, SQL, package version, UI or workflow changes.
-- Windows restore/build/publish/runtime pending; Phase 1 verification not reported. See [Windows build setup](Deployment/BuildSetup.md). No claim of a self-contained build until actual approved DLLs and build results are verified.
-
-### Phase 3 reconciliation
-
-- Main commit `439c44f22f9c30f4b3b72ec9e00767270389fe68` moved AGENTS.md and FINDINGS.md into Documentation/. Preserve that layout, correct relative Markdown links and keep only a short root AGENTS.md entry point for coding agents. The authoritative rules and findings are in Documentation/.
-- Phase 3 changes are retained; no additional application changes are introduced by reconciliation.
-
-## Folder restructuring — Phase 4 (2026-12-12)
-
-- Baseline: `b0fd281684cddcca11a7526d394b91be3300f24a` (Phase 3 merged). Move 61 frontend asset files without content changes: group Select2 JS/i18n and CSS, Modernizr and shared site styles. Update explicit vbproj items, ten active process request pages' Select2 paths and the two existing bundle definitions; preserve virtual bundle URLs and load order.
-- All active markup pages and relevant bundle/config entries scanned for asset references. Preserve ASP.NET named jQuery/Bootstrap references, existing WebForms/MSAjax paths and Bootstrap font paths. Retain inline module scripts and styles; extraction is deferred to targeted work because of server-generated values and postbacks. No framework/library updates or UI/business logic changes.
-- Windows Debug/Release build, browser, publish and runtime checks remain pending; Phase 1/3 runtime verification has not been reported in official chat. See [frontend asset guide](Deployment/FrontendAssets.md).

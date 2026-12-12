@@ -52,21 +52,15 @@
     </Reference>
     <Reference Include="eMaintenanceViewer, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <!-- Prefer approved local dependencies; keep the legacy workstation path as fallback. -->
-      <HintPath Condition="Exists('..\Dependencies\eMaintenanceViewer.dll')">..\Dependencies\eMaintenanceViewer.dll</HintPath>
-      <HintPath Condition="!Exists('..\Dependencies\eMaintenanceViewer.dll')">..\..\..\..\eMaintenanceViewer\eMaintenanceViewer\bin\Debug\eMaintenanceViewer.dll</HintPath>
+      <HintPath>..\..\..\..\eMaintenanceViewer\eMaintenanceViewer\bin\Debug\eMaintenanceViewer.dll</HintPath>
     </Reference>
-    <Reference Include="GemBox.Pdf, Version=13.0.35.1067, Culture=neutral, PublicKeyToken=b1b72c69714d4847, processorArchitecture=MSIL">
-      <HintPath Condition="Exists('..\Dependencies\GemBox.Pdf.dll')">..\Dependencies\GemBox.Pdf.dll</HintPath>
-    </Reference>
+    <Reference Include="GemBox.Pdf, Version=13.0.35.1067, Culture=neutral, PublicKeyToken=b1b72c69714d4847, processorArchitecture=MSIL" />
     <Reference Include="GemBox.Spreadsheet, Version=43.0.35.1095, Culture=neutral, PublicKeyToken=b1b72c69714d4847, processorArchitecture=MSIL">
       <HintPath>..\packages\GemBox.Spreadsheet.43.0.0.1095\lib\net35\GemBox.Spreadsheet.dll</HintPath>
     </Reference>
     <Reference Include="MySql.Data, Version=6.3.9.0, Culture=neutral, PublicKeyToken=c5687fc88969c44d, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <!-- Prefer approved local dependencies; keep the legacy workstation path as fallback. -->
-      <HintPath Condition="Exists('..\Dependencies\MySql.Data.dll')">..\Dependencies\MySql.Data.dll</HintPath>
-      <HintPath Condition="!Exists('..\Dependencies\MySql.Data.dll')">..\..\..\..\eMaintenanceViewer\eMaintenanceViewer\bin\Debug\MySql.Data.dll</HintPath>
+      <HintPath>..\..\..\..\eMaintenanceViewer\eMaintenanceViewer\bin\Debug\MySql.Data.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />
@@ -151,7 +145,7 @@
     <Reference Include="Microsoft.Owin.Security">
       <HintPath>..\packages\Microsoft.Owin.Security.4.0.0\lib\net451\Microsoft.Owin.Security.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Owin.Security.Facebook">
+    <Reference Include="Microsoft.Owin.Security.Cookies">
       <HintPath>..\packages\Microsoft.Owin.Security.Facebook.4.0.0\lib\net451\Microsoft.Owin.Security.Facebook.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Owin.Security.Cookies">
@@ -222,16 +216,16 @@
     <Content Include="Content\bootstrap-theme.min.css" />
     <Content Include="Content\bootstrap.css" />
     <Content Include="Content\bootstrap.min.css" />
-    <Content Include="Content\vendor\select2\select2.css" />
-    <Content Include="Content\vendor\select2\select2.min.css" />
-    <Content Include="Content\common\Site.css" />
+    <Content Include="Content\css\select2.css" />
+    <Content Include="Content\css\select2.min.css" />
+    <Content Include="Content\Site.css" />
     <Content Include="images\PM.png" />
     <Content Include="images\TE.png" />
-    <Content Include="images\wafermap.jpg" />
+    <Content Include="images\wafermap.JPG" />
     <Content Include="Process\TE_Report\rptGenReports_TE.aspx" />
     <Content Include="DashBoard.aspx" />
     <Content Include="Default.aspx" />
-    <Content Include="Content\common\EMSStyle.css" />
+    <Content Include="EMSStyle.css" />
     <Content Include="favicon.ico" />
     <Content Include="fonts\glyphicons-halflings-regular.svg" />
     <Content Include="Global.asax" />
@@ -297,68 +291,68 @@
     <Content Include="sample.aspx" />
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
-    <Content Include="Scripts\vendor\select2\i18n\af.js" />
-    <Content Include="Scripts\vendor\select2\i18n\ar.js" />
-    <Content Include="Scripts\vendor\select2\i18n\az.js" />
-    <Content Include="Scripts\vendor\select2\i18n\bg.js" />
-    <Content Include="Scripts\vendor\select2\i18n\bs.js" />
-    <Content Include="Scripts\vendor\select2\i18n\ca.js" />
-    <Content Include="Scripts\vendor\select2\i18n\cs.js" />
-    <Content Include="Scripts\vendor\select2\i18n\da.js" />
-    <Content Include="Scripts\vendor\select2\i18n\de.js" />
-    <Content Include="Scripts\vendor\select2\i18n\dsb.js" />
-    <Content Include="Scripts\vendor\select2\i18n\el.js" />
-    <Content Include="Scripts\vendor\select2\i18n\en.js" />
-    <Content Include="Scripts\vendor\select2\i18n\es.js" />
-    <Content Include="Scripts\vendor\select2\i18n\et.js" />
-    <Content Include="Scripts\vendor\select2\i18n\eu.js" />
-    <Content Include="Scripts\vendor\select2\i18n\fa.js" />
-    <Content Include="Scripts\vendor\select2\i18n\fi.js" />
-    <Content Include="Scripts\vendor\select2\i18n\fr.js" />
-    <Content Include="Scripts\vendor\select2\i18n\gl.js" />
-    <Content Include="Scripts\vendor\select2\i18n\he.js" />
-    <Content Include="Scripts\vendor\select2\i18n\hi.js" />
-    <Content Include="Scripts\vendor\select2\i18n\hr.js" />
-    <Content Include="Scripts\vendor\select2\i18n\hsb.js" />
-    <Content Include="Scripts\vendor\select2\i18n\hu.js" />
-    <Content Include="Scripts\vendor\select2\i18n\hy.js" />
-    <Content Include="Scripts\vendor\select2\i18n\id.js" />
-    <Content Include="Scripts\vendor\select2\i18n\is.js" />
-    <Content Include="Scripts\vendor\select2\i18n\it.js" />
-    <Content Include="Scripts\vendor\select2\i18n\ja.js" />
-    <Content Include="Scripts\vendor\select2\i18n\km.js" />
-    <Content Include="Scripts\vendor\select2\i18n\ko.js" />
-    <Content Include="Scripts\vendor\select2\i18n\lt.js" />
-    <Content Include="Scripts\vendor\select2\i18n\lv.js" />
-    <Content Include="Scripts\vendor\select2\i18n\mk.js" />
-    <Content Include="Scripts\vendor\select2\i18n\ms.js" />
-    <Content Include="Scripts\vendor\select2\i18n\nb.js" />
-    <Content Include="Scripts\vendor\select2\i18n\nl.js" />
-    <Content Include="Scripts\vendor\select2\i18n\pl.js" />
-    <Content Include="Scripts\vendor\select2\i18n\ps.js" />
-    <Content Include="Scripts\vendor\select2\i18n\pt-BR.js" />
-    <Content Include="Scripts\vendor\select2\i18n\pt.js" />
-    <Content Include="Scripts\vendor\select2\i18n\ro.js" />
-    <Content Include="Scripts\vendor\select2\i18n\ru.js" />
-    <Content Include="Scripts\vendor\select2\i18n\sk.js" />
-    <Content Include="Scripts\vendor\select2\i18n\sl.js" />
-    <Content Include="Scripts\vendor\select2\i18n\sr-Cyrl.js" />
-    <Content Include="Scripts\vendor\select2\i18n\sr.js" />
-    <Content Include="Scripts\vendor\select2\i18n\sv.js" />
-    <Content Include="Scripts\vendor\select2\i18n\th.js" />
-    <Content Include="Scripts\vendor\select2\i18n\tr.js" />
-    <Content Include="Scripts\vendor\select2\i18n\uk.js" />
-    <Content Include="Scripts\vendor\select2\i18n\vi.js" />
-    <Content Include="Scripts\vendor\select2\i18n\zh-CN.js" />
-    <Content Include="Scripts\vendor\select2\i18n\zh-TW.js" />
+    <Content Include="Scripts\i18n\af.js" />
+    <Content Include="Scripts\i18n\ar.js" />
+    <Content Include="Scripts\i18n\az.js" />
+    <Content Include="Scripts\i18n\bg.js" />
+    <Content Include="Scripts\i18n\bs.js" />
+    <Content Include="Scripts\i18n\ca.js" />
+    <Content Include="Scripts\i18n\cs.js" />
+    <Content Include="Scripts\i18n\da.js" />
+    <Content Include="Scripts\i18n\de.js" />
+    <Content Include="Scripts\i18n\dsb.js" />
+    <Content Include="Scripts\i18n\el.js" />
+    <Content Include="Scripts\i18n\en.js" />
+    <Content Include="Scripts\i18n\es.js" />
+    <Content Include="Scripts\i18n\et.js" />
+    <Content Include="Scripts\i18n\eu.js" />
+    <Content Include="Scripts\i18n\fa.js" />
+    <Content Include="Scripts\i18n\fi.js" />
+    <Content Include="Scripts\i18n\fr.js" />
+    <Content Include="Scripts\i18n\gl.js" />
+    <Content Include="Scripts\i18n\he.js" />
+    <Content Include="Scripts\i18n\hi.js" />
+    <Content Include="Scripts\i18n\hr.js" />
+    <Content Include="Scripts\i18n\hsb.js" />
+    <Content Include="Scripts\i18n\hu.js" />
+    <Content Include="Scripts\i18n\hy.js" />
+    <Content Include="Scripts\i18n\id.js" />
+    <Content Include="Scripts\i18n\is.js" />
+    <Content Include="Scripts\i18n\it.js" />
+    <Content Include="Scripts\i18n\ja.js" />
+    <Content Include="Scripts\i18n\km.js" />
+    <Content Include="Scripts\i18n\ko.js" />
+    <Content Include="Scripts\i18n\lt.js" />
+    <Content Include="Scripts\i18n\lv.js" />
+    <Content Include="Scripts\i18n\mk.js" />
+    <Content Include="Scripts\i18n\ms.js" />
+    <Content Include="Scripts\i18n\nb.js" />
+    <Content Include="Scripts\i18n\nl.js" />
+    <Content Include="Scripts\i18n\pl.js" />
+    <Content Include="Scripts\i18n\ps.js" />
+    <Content Include="Scripts\i18n\pt-BR.js" />
+    <Content Include="Scripts\i18n\pt.js" />
+    <Content Include="Scripts\i18n\ro.js" />
+    <Content Include="Scripts\i18n\ru.js" />
+    <Content Include="Scripts\i18n\sk.js" />
+    <Content Include="Scripts\i18n\sl.js" />
+    <Content Include="Scripts\i18n\sr-Cyrl.js" />
+    <Content Include="Scripts\i18n\sr.js" />
+    <Content Include="Scripts\i18n\sv.js" />
+    <Content Include="Scripts\i18n\th.js" />
+    <Content Include="Scripts\i18n\tr.js" />
+    <Content Include="Scripts\i18n\uk.js" />
+    <Content Include="Scripts\i18n\vi.js" />
+    <Content Include="Scripts\i18n\zh-CN.js" />
+    <Content Include="Scripts\i18n\zh-TW.js" />
     <Content Include="Scripts\jquery-3.3.1.js" />
     <Content Include="Scripts\jquery-3.3.1.min.js" />
     <Content Include="Scripts\jquery-3.3.1.slim.js" />
     <Content Include="Scripts\jquery-3.3.1.slim.min.js" />
     <Content Include="Scripts\jquery.min.js" />
-    <Content Include="Scripts\vendor\modernizr\modernizr-2.8.3.js" />
-    <Content Include="Scripts\vendor\select2\select2.js" />
-    <Content Include="Scripts\vendor\select2\select2.min.js" />
+    <Content Include="Scripts\modernizr-2.8.3.js" />
+    <Content Include="Scripts\select2.js" />
+    <Content Include="Scripts\select2.min.js" />
     <Content Include="Scripts\WebForms\DetailsView.js" />
     <Content Include="Scripts\WebForms\Focus.js" />
     <Content Include="Scripts\WebForms\GridView.js" />
