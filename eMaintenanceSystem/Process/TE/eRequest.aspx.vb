@@ -59,9 +59,11 @@ Public Class eRequest_TE
 
         End If
 
+        If Me.inRole = "DEV" AndAlso (Not Global_asax.DevInspectionAllowed() OrElse Request.HttpMethod = "POST") Then Throw New HttpException(403, "DEV inspection is read-only.")
+
         Me.initButtons()
 
-        If userData_Position.Text = "EE" Or userData_Position.Text = "PE" Or userData_Position.Text = "PM" Or userData_Position.Text = "TEI" Or userData_Position.Text = "PEI" Or userData_Position.Text = "CC" Or userData_Position.Text = "VIS" Or userData_Position.Text = "TE" Or userData_Position.Text = "GL" Or userData_Position.Text = "TES" Or userData_Position.Text = "TED" Then
+        If userData_Position.Text = "DEV" Or userData_Position.Text = "EE" Or userData_Position.Text = "PE" Or userData_Position.Text = "PM" Or userData_Position.Text = "TEI" Or userData_Position.Text = "PEI" Or userData_Position.Text = "CC" Or userData_Position.Text = "VIS" Or userData_Position.Text = "TE" Or userData_Position.Text = "GL" Or userData_Position.Text = "TES" Or userData_Position.Text = "TED" Then
             Me.getMcList(Me.inProc, Me.inLoc, True)
         Else
             Me.getMcList(Me.inProc, Me.inLoc, False)
@@ -77,7 +79,7 @@ Public Class eRequest_TE
             Dim MachineType As String = ""
             If Me._recID > 0 Then
                 MachineType = Me.getMacType(Me._recID)
-                If Me.inRole = "PE" Or Me.inRole = "CC" Or Me.inRole = "VIS" Then
+                If Me.inRole = "DEV" Or Me.inRole = "PE" Or Me.inRole = "CC" Or Me.inRole = "VIS" Then
                     setBMRecProcLoc(Me._recID.ToString)
                 End If
             End If
@@ -138,6 +140,21 @@ Public Class eRequest_TE
         'ADD additional method for the EDS/CSP Form Setup 11/03/2021
         EDSnCSP_FrmAdjustment()
         disableComboBox()
+        If Me.inRole = "DEV" Then ShowDevInspectionTabs()
+    End Sub
+
+    Private Sub ShowDevInspectionTabs()
+        ' Inspect every TE tab without changing assignment, status or evidence data.
+        VisibleSystemTab(True, True, True, True, True, True, True, True, True, True, True, True)
+        tpEvidenceMakingAfter.Visible = True
+        tbPMCheckSheet.Visible = True
+        TabContainer1.ActiveTabIndex = 0
+        For Each tab As AjaxControlToolkit.TabPanel In TabContainer1.Tabs
+            tab.Enabled = True
+        Next
+        EnabledSystemTabPanel(False, False, False, False, False, False, False, False, False, False, False, False)
+        pnlEvidenceMaking_After.Enabled = False
+        pnlMMHistory.Enabled = False
     End Sub
 
 
