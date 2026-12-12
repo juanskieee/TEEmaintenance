@@ -1756,6 +1756,12 @@ function validateGLQuality(valNo) {
 
 
         function validateEMaking() {
+    var item = document.getElementById('<%=tbxBMEvidence_Title.ClientID%>');
+    var category = document.getElementById('<%=tbxBMEvidence_Category.ClientID%>');
+    if (category && category.value !== "0" && category.value !== "TELEKO EVIDENCE" && category.value !== "REQUEST CONTENT" && (!item || !item.value.trim())) {
+        alert("Enter the specific evidence item.");
+        return false;
+    }
             if (document.getElementById('<%=tbxBMEvidence_Desc.ClientID%>').value == "" && document.getElementById('<%=tbxBMEvidence_Category.ClientID%>').value != "TELEKO EVIDENCE") {
                 alert("Evidence Remarks field is empty, please try again.");
                 return false;
@@ -1773,6 +1779,12 @@ function validateGLQuality(valNo) {
 }
 
 function validateEMaking_After() {
+    var item = document.getElementById('<%=tbxBMEvidence_Title_After.ClientID%>');
+    var category = document.getElementById('<%=tbxBMEvidence_Category_After.ClientID%>');
+    if (category && category.value !== "0" && category.value !== "TELEKO EVIDENCE" && category.value !== "REQUEST CONTENT" && (!item || !item.value.trim())) {
+        alert("Enter the specific evidence item.");
+        return false;
+    }
     if (document.getElementById('<%=tbxBMEvidence_Desc_After.ClientID%>').value == "" && document.getElementById('<%=tbxBMEvidence_Category_After.ClientID%>').value != "TELEKO EVIDENCE") {
                   alert("Evidence Remarks field is empty, please try again.");
                   return false;
@@ -1798,20 +1810,26 @@ function changebtnText_After() {
     console.log(chbval);
 }
 
-function validateEMakingUpdate() {
-    if(document.getElementById('<%=tbxBMEvidence_Title.ClientID%>').value == "") {
-        alert("Evidence Title field is empty, please try again.");
+function validateEvidenceUpdate(categoryId, remarksId) {
+    var category = document.getElementById(categoryId);
+    var remarks = document.getElementById(remarksId);
+    if (!category || category.selectedIndex === 0) {
+        alert("No selected category, please try again.");
         return false;
-    } else if (document.getElementById('<%=tbxBMEvidence_Desc.ClientID%>').value == "") {
+    }
+    if (category.value !== "TELEKO EVIDENCE" && remarks && !remarks.disabled && !remarks.value.trim()) {
         alert("Evidence Remarks field is empty, please try again.");
         return false;
-    } else if (document.getElementById('<%=tbxBMEvidence_Category.ClientID%>').selectedIndex  == 0) {
-                alert("No selected category, please try again.");
-                return false;            
-            } else {
-                return askConfirm('You are about to Update Evidence for this BM Request, do you want to continue?');
-            }
     }
+    // Older evidence may have no specific item; allow editing without inventing a title.
+    return askConfirm('You are about to Update Evidence for this BM Request, do you want to continue?');
+}
+function validateEMakingUpdate() {
+    return validateEvidenceUpdate('<%=tbxBMEvidence_Category.ClientID%>', '<%=tbxBMEvidence_Desc.ClientID%>');
+}
+function validateEMakingUpdate_After() {
+    return validateEvidenceUpdate('<%=tbxBMEvidence_Category_After.ClientID%>', '<%=tbxBMEvidence_Desc_After.ClientID%>');
+}
 
     function cSetup() {
         if (document.getElementById('<%=ddlSetup.ClientID%>').selectedIndex == 4) {
@@ -2894,7 +2912,28 @@ function validateEMakingUpdate() {
                                             <td runat="server">Remarks: </td>
                                             <td runat="server">
                                                 <asp:TextBox ID="tbxBMEvidence_Desc" runat="server" CssClass="css-input90" />
-                                                <asp:TextBox ID="tbxBMEvidence_Title" runat="server" Visible="False" Width="5px"></asp:TextBox>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Specific item:</td>
+                                            <td>
+                                                <asp:TextBox ID="tbxBMEvidence_Title" runat="server" CssClass="css-input90" MaxLength="50" list="teEvidenceItemsBEFORE" />
+                                                    <datalist id="teEvidenceItemsBEFORE">
+                                                        <option value="Problem Points / NG / Quality Condition"></option>
+                                                        <option value="Danger Tag Evidence"></option>
+                                                        <option value="FT Machine Counter / EDS Wafer Map"></option>
+                                                        <option value="Program Loaded (Tester Version Serial)"></option>
+                                                        <option value="Testbox/Testboard Name and Number"></option>
+                                                        <option value="FT FTOIS / EDS E-lot Slip"></option>
+                                                        <option value="FT Lot Slip / EDS E-lot Slip"></option>
+                                                        <option value="Testbox/Testboard CN / Bridge Cable Color Coding"></option>
+                                                        <option value="Tester Cable Color Coding / Label Matching"></option>
+                                                        <option value="Tester Board Color Coding / Label Matching"></option>
+                                                        <option value="External Power Supply / Current Setting Value"></option>
+                                                        <option value="Golden Sample Used by TE Member"></option>
+                                                        <option value="Other Evidence"></option>
+                                                    </datalist>
+                                                <small>Choose a suggested item or enter a custom item (50 characters max). Keep the existing Category for reporting. Items applicable only after repair are listed in the AFTER tab.</small>
                                             </td>
                                         </tr>
                                         <tr>
@@ -3155,7 +3194,7 @@ function validateEMakingUpdate() {
                                                                 <asp:LinkButton ID="LinkButton1" runat="server" CommandName="Delete" DataTextField="BMEvidenceID" CommandArgument='<%# Eval("BMEvidenceID") %>' OnClientClick="return confirm('Are you sure you want to Delete this entry?');">DELETE </asp:LinkButton>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
-                                                        <asp:BoundField DataField="BMEvidence_Title" HeaderText="TITLE" Visible="False">
+                                                        <asp:BoundField DataField="BMEvidence_Title" HeaderText="SPECIFIC ITEM">
                                                             <HeaderStyle Wrap="True" />
                                                             <ItemStyle Wrap="True" />
                                                         </asp:BoundField>
@@ -5525,7 +5564,32 @@ function validateEMakingUpdate() {
                                             <td runat="server">Remarks: </td>
                                             <td runat="server">
                                                 <asp:TextBox ID="tbxBMEvidence_Desc_After" runat="server" CssClass="css-input90" />
-                                                <asp:TextBox ID="tbxBMEvidence_Title_After" runat="server" Visible="False" Width="5px"></asp:TextBox>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Specific item:</td>
+                                            <td>
+                                                <asp:TextBox ID="tbxBMEvidence_Title_After" runat="server" CssClass="css-input90" MaxLength="50" list="teEvidenceItemsAFTER" />
+                                                    <datalist id="teEvidenceItemsAFTER">
+                                                        <option value="Problem Points / NG / Quality Condition"></option>
+                                                        <option value="FT Machine Counter / EDS Wafer Map"></option>
+                                                        <option value="Program Loaded (Tester Version Serial)"></option>
+                                                        <option value="Testbox/Testboard Name and Number"></option>
+                                                        <option value="FT FTOIS / EDS E-lot Slip"></option>
+                                                        <option value="FT Lot Slip / EDS E-lot Slip"></option>
+                                                        <option value="Testbox/Testboard CN / Bridge Cable Color Coding"></option>
+                                                        <option value="Tester Cable Color Coding / Label Matching"></option>
+                                                        <option value="Tester Board Color Coding / Label Matching"></option>
+                                                        <option value="External Power Supply / Current Setting Value"></option>
+                                                        <option value="Golden Sample Used by TE Member"></option>
+                                                        <option value="TE Visual Bin with Chigiri (FL, FT, MEMS)"></option>
+                                                        <option value="Last Test Number Check Evidence"></option>
+                                                        <option value="No IC Check Evidence"></option>
+                                                        <option value="Tester Board History (if changed)"></option>
+                                                        <option value="Manual TELEKO Check"></option>
+                                                        <option value="Other Evidence"></option>
+                                                    </datalist>
+                                                <small>Choose a suggested item or enter a custom item (50 characters max). Keep the existing Category for reporting. Danger Tag is N/A for AFTER.</small>
                                             </td>
                                         </tr>
                                         <tr>
@@ -5580,7 +5644,7 @@ function validateEMakingUpdate() {
                                                                 <asp:LinkButton ID="LinkButton1" runat="server" CommandName="Delete" DataTextField="BMEvidenceID" CommandArgument='<%# Eval("BMEvidenceID") %>' OnClientClick="return confirm('Are you sure you want to Delete this entry?');">DELETE </asp:LinkButton>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
-                                                        <asp:BoundField DataField="BMEvidence_Title" HeaderText="TITLE" Visible="False">
+                                                        <asp:BoundField DataField="BMEvidence_Title" HeaderText="SPECIFIC ITEM">
                                                             <HeaderStyle Wrap="True" />
                                                             <ItemStyle Wrap="True" />
                                                         </asp:BoundField>
