@@ -7318,9 +7318,9 @@ skip:
                 oCmd.Parameters.AddWithValue("BMEvidence_Category", tbxBMEvidence_Category_After.SelectedValue)
                 oCmd.Parameters.AddWithValue("BMEvidence_DateTime", DateTime.Now)
                 oCmd.Parameters.AddWithValue("CN", ddlCN_after.SelectedValue())
-                oCmd.Parameters.AddWithValue("Condition", ddlECondition_After.SelectedValue())
+                oCmd.Parameters.AddWithValue("Condition", "AFTER")
 
-                If oFile.HasFile = True Then
+                If oFile_After.HasFile = True Then
                     oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", "~" + strFilePath)
                     oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", Me.inAccountNo)
                 Else
@@ -7579,12 +7579,9 @@ skip:
 
         If tbxBMEvidence_Category_After.SelectedValue = "TELEKO EVIDENCE" Then
 
-            Dim TeleCon As String = ddlECondition_After.SelectedValue
+            Dim TeleCon As String = "AFTER"
 
             'for simulation Before and After Data additional for Teleko Evidence rev 10/22/2020
-            If ddlECondition_After.SelectedValue = "0" Then
-                TeleCon = "BEFORE"
-            End If
             'If Not CheckBeforeEvidence() Then
             '    If ddlECondition.SelectedValue = "0" Then
             '        TeleCon = "BEFORE"
@@ -7611,7 +7608,7 @@ skip:
                     oConn.Close()
                 End Using
             Else
-                Dim eCon As String = ddlECondition_After.SelectedValue
+                Dim eCon As String = "AFTER"
                 Dim eCN As String = ddlCN_after.SelectedValue
 
                 If tbxBMEvidence_Category_After.SelectedValue = "TEST BOARD" Then
@@ -7620,9 +7617,6 @@ skip:
                     End If
                 End If
 
-                If ddlECondition_After.SelectedValue = "0" Then
-                    eCon = "BEFORE"
-                End If
 
                 Using oConn As New SqlConnection(Me.connStr)
                     Using oCmd As New SqlCommand("spTESaveEvidence", oConn)
