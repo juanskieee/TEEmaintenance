@@ -7074,7 +7074,7 @@ skip:
         Dim oBCmd4 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TEST BOARD' AND Condition = 'BEFORE'", oConn)
         Dim oBCmd5 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TEST CABLE' AND Condition = 'BEFORE'", oConn)
         Dim oBCmd6 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TELEKO EVIDENCE' AND Condition = 'BEFORE'", oConn)
-        Dim oBCmd7 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'OTHER EVIDENCE' AND Condition = 'BEFORE'", oConn)
+        Dim oBCmd7 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'OTHER EVIDENCE' AND Condition = 'BEFORE' AND (BMEvidence_ImgFile IS NULL OR BMEvidence_ImgFile NOT LIKE '~/App_Data/TEEvidenceAttachments/%')", oConn)
 
 
         oConn.Open()
@@ -7104,7 +7104,7 @@ skip:
         Dim _oACmd4 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TEST BOARD' AND Condition = 'AFTER'", oConn)
         Dim _oACmd5 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TEST CABLE' AND Condition = 'AFTER'", oConn)
         Dim _oACmd6 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TELEKO EVIDENCE' AND Condition = 'AFTER'", oConn)
-        Dim _oACmd7 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'OTHER EVIDENCE' AND Condition = 'AFTER'", oConn)
+        Dim _oACmd7 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'OTHER EVIDENCE' AND Condition = 'AFTER' AND (BMEvidence_ImgFile IS NULL OR BMEvidence_ImgFile NOT LIKE '~/App_Data/TEEvidenceAttachments/%')", oConn)
         oConn.Open()
 
 
@@ -7173,6 +7173,181 @@ skip:
         oConn.Close()
         Return Result
     End Function
+    ' Documents use the existing path field; their bytes are stored in private App_Data.
+    Private Const TEAttachmentPrefix As String = "~/App_Data/TEEvidenceAttachments/"
+    Private Const TEAttachmentFolder As String = "//172.26.220.161/TEeMaintenanceSystem/App_Data/TEEvidenceAttachments/"
+    Private Const TEImageFolder As String = "//172.26.220.161/TEeMaintenanceSystem"
+
+    Private Function IsDocumentExtension(extension As String) As Boolean
+        Select Case extension
+            Case ".pdf", ".xlsx", ".xls", ".docx", ".doc", ".txt", ".csv"
+                Return True
+        End Select
+        Return False
+    End Function
+
+    Protected Function IsTEAttachment(value As Object) As Boolean
+        Dim storedPath As String = Convert.ToString(value)
+        If Not storedPath.StartsWith(TEAttachmentPrefix, StringComparison.Ordinal) Then Return False
+        Dim fileName As String = storedPath.Substring(TEAttachmentPrefix.Length)
+        Return System.Text.RegularExpressions.Regex.IsMatch(fileName, "\A[0-9a-f]{32}\.(pdf|xlsx|xls|docx|doc|txt|csv)\z")
+    End Function
+
+    Private Function AttachmentHeaderMatches(upload As FileUpload, extension As String) As Boolean
+        Dim fileStream As Stream = upload.PostedFile.InputStream
+        If Not fileStream.CanSeek Then Return False
+        Dim start As Long = fileStream.Position
+        Dim header(7) As Byte
+        Dim count As Integer = 0
+        Try
+            While count < header.Length
+                Dim bytesRead As Integer = fileStream.Read(header, count, header.Length - count)
+                If bytesRead = 0 Then Exit While
+                count += bytesRead
+            End While
+        Finally
+            fileStream.Position = start
+        End Try
+        Select Case extension
+            Case ".pdf"
+                Return count >= 5 AndAlso System.Text.Encoding.ASCII.GetString(header, 0, 5) = "%PDF-"
+            Case ".xlsx", ".docx"
+                Return count >= 4 AndAlso header(0) = &H50 AndAlso header(1) = &H4B AndAlso header(2) = &H3 AndAlso header(3) = &H4
+            Case ".xls", ".doc"
+                Return count = 8 AndAlso BitConverter.ToString(header) = "D0-CF-11-E0-A1-B1-1A-E1"
+            Case ".txt", ".csv"
+                ' Plain text is downloaded, never rendered inline.
+                Return count > 0
+        End Select
+        Return False
+    End Function
+
+    Private Function IsCurrentEvidenceRecord() As Boolean
+        Dim currentBM As Integer
+        Return User.Identity.IsAuthenticated AndAlso _recID > 0 AndAlso
+            Integer.TryParse(lblbmID.Text, currentBM) AndAlso currentBM = _recID
+    End Function
+
+    Private Function TrySaveTEEvidenceFile(upload As FileUpload, category As String, canAttach As Boolean,
+                                          ByRef storedPath As String, ByRef message As String) As Boolean
+        Try
+            Dim extension As String = Path.GetExtension(upload.FileName).ToLowerInvariant()
+            Dim isDocument As Boolean = IsDocumentExtension(extension)
+            If isDocument Then
+                If Not canAttach OrElse Not IsCurrentEvidenceRecord() OrElse category <> "OTHER EVIDENCE" Then
+                    message = "Document attachments require an editable OTHER EVIDENCE item."
+                    Return False
+                End If
+                If upload.PostedFile.ContentLength > 10 * 1024 * 1024 Then
+                    message = "Document attachments must not exceed 10 MB."
+                    Return False
+                End If
+                If Not AttachmentHeaderMatches(upload, extension) Then
+                    message = "The file does not match the selected document type."
+                    Return False
+                End If
+            Else
+                Select Case extension
+                    Case ".jpg", ".jpeg", ".png", ".bmp", ".gif", ".tif", ".tiff"
+                    Case Else
+                        message = "Unsupported file type. Select an image, PDF, Excel, Word or text file."
+                        Return False
+                End Select
+            End If
+
+            If isDocument Then
+                Directory.CreateDirectory(TEAttachmentFolder)
+                Dim fileToken As String = Guid.NewGuid().ToString("N")
+                ' The stored extension describes the download; the actual file is a private .bin.
+                storedPath = TEAttachmentPrefix & fileToken & extension
+                upload.PostedFile.SaveAs(TEAttachmentFolder & fileToken & ".bin")
+            Else
+                ' Preserve the legacy image path and naming convention.
+                storedPath = "~/Upload/Evidence/TE/" & Guid.NewGuid().ToString() & ".jpg"
+                upload.PostedFile.SaveAs(TEImageFolder & storedPath.Substring(1))
+            End If
+            message = "Evidence file has been successfully uploaded."
+            Return True
+        Catch ex As IOException
+            message = "Unable to save evidence to the file server."
+        Catch ex As UnauthorizedAccessException
+            message = "Unable to access evidence storage."
+        Catch ex As System.Web.HttpException
+            message = "Unable to save the uploaded evidence."
+        Catch ex As ArgumentException
+            message = "Invalid evidence file name."
+        End Try
+        Return False
+    End Function
+
+    Private Function GetCurrentEvidencePath(evidenceID As Integer, condition As String) As String
+        Using conn As New SqlConnection(connStr)
+            Using cmd As New SqlCommand("SELECT BMEvidence_ImgFile FROM TEBMEvidenceMaking WHERE BMEvidenceID=@id AND bmID=@bmID AND Condition=@condition", conn)
+                cmd.Parameters.Add("@id", SqlDbType.Int).Value = evidenceID
+                cmd.Parameters.Add("@bmID", SqlDbType.Int).Value = _recID
+                cmd.Parameters.Add("@condition", SqlDbType.VarChar, 10).Value = condition
+                conn.Open()
+                Dim result As Object = cmd.ExecuteScalar()
+                If result Is Nothing Then Return Nothing
+                Return Convert.ToString(result)
+            End Using
+        End Using
+    End Function
+
+    Private Sub DownloadTEAttachment(grid As GridView, condition As String, commandArgument As Object)
+        Dim evidenceID As Integer
+        If Not IsCurrentEvidenceRecord() OrElse Not grid.Visible OrElse Not grid.Enabled OrElse
+            Not Integer.TryParse(Convert.ToString(commandArgument), evidenceID) Then Return
+
+        ' Restrict retrieval to rows on the currently displayed BM and its own condition.
+        Dim found As Boolean = False
+        For Each key As DataKey In grid.DataKeys
+            If Convert.ToInt32(key.Value) = evidenceID Then
+                found = True
+                Exit For
+            End If
+        Next
+        If Not found Then Return
+        Dim storedPath As String = GetCurrentEvidencePath(evidenceID, condition)
+        If Not IsTEAttachment(storedPath) Then Return
+        Dim fileName As String = storedPath.Substring(TEAttachmentPrefix.Length)
+        Dim physicalPath As String = TEAttachmentFolder & Path.GetFileNameWithoutExtension(fileName) & ".bin"
+        Dim bytes As Byte()
+        Try
+            Dim info As New FileInfo(physicalPath)
+            If Not info.Exists OrElse info.Length > 10 * 1024 * 1024 Then Throw New IOException()
+            bytes = File.ReadAllBytes(physicalPath)
+        Catch ex As IOException
+            If condition = "BEFORE" Then
+                lblUploadResult.Text = "Attachment is unavailable on the file server."
+                frmConfirmation.Visible = True
+            Else
+                lblUploadResult_After.Text = "Attachment is unavailable on the file server."
+                frmConfirmation_After.Visible = True
+            End If
+            Return
+        Catch ex As UnauthorizedAccessException
+            If condition = "BEFORE" Then
+                lblUploadResult.Text = "Unable to access attachment storage."
+                frmConfirmation.Visible = True
+            Else
+                lblUploadResult_After.Text = "Unable to access attachment storage."
+                frmConfirmation_After.Visible = True
+            End If
+            Return
+        End Try
+
+        Response.Clear()
+        Response.Buffer = True
+        Response.ContentType = "application/octet-stream"
+        Response.AddHeader("X-Content-Type-Options", "nosniff")
+        Response.Cache.SetCacheability(System.Web.HttpCacheability.NoCache)
+        Response.Cache.SetNoStore()
+        Response.AddHeader("Content-Disposition", "attachment; filename=TE-evidence-" & evidenceID.ToString() & Path.GetExtension(fileName))
+        Response.BinaryWrite(bytes)
+        Response.End()
+    End Sub
+
     Protected Sub btnUpdateEMaking_Click(sender As Object, e As EventArgs) Handles btnUpdateEMaking.Click
         ' Historical evidence may have a blank title; never truncate or overwrite it silently.
         If tbxBMEvidence_Title.Text.Length > 50 Then
@@ -7180,56 +7355,24 @@ skip:
             frmConfirmation.Visible = True
             Exit Sub
         End If
-        Dim strFileName As String
-        Dim strFilePath As String = ""
-        Dim strFolder As String
-        Dim strFileServer As String ' for migration of path folder 02232021
-
-        strFileServer = "//172.26.220.161/TEeMaintenanceSystem" ' for migration of path folder 02232021
-
-        strFolder = "/Upload/Evidence/TE/"
-
-        'Get the name of the file that is posted.
-        strFileName = oFile.PostedFile.FileName
-        strFileName = Guid.NewGuid().ToString()  'Path.GetFileName(strFileName)
-
-        'Create the directory if it does not exist.
-        If (Not Directory.Exists(strFolder)) Then
-            'Directory.CreateDirectory(strFolder)
-        End If
-
-        '===== REMOTE SERVER VERSION rev 03/23/2022=====================================================================
-        If oFile.HasFile = True Then
-            'Save the uploaded file to the server.
-            strFilePath = strFolder & strFileName & ".jpg"
-
-            If File.Exists(strFileServer & strFilePath) Then
-                lblUploadResult.Text = strFileName & " already exists on the server!"
-            Else
-                oFile.PostedFile.SaveAs(strFileServer & strFilePath)
-                lblUploadResult.Text = strFileName & " has been successfully uploaded."
-            End If
-        End If
-        '==============================================================================================================
-
-
-        '===== LOCAL VERSION rev 03/23/2022=====================================================================
-        'If oFile.HasFile = True Then
-        '    'Save the uploaded file to the server.
-        '    strFilePath = strFolder & strFileName & ".jpg"
-
-        '    If File.Exists(Server.MapPath(strFilePath)) Then
-        '        lblUploadResult.Text = strFileName & " already exists on the server!"
-        '    Else
-        '        oFile.PostedFile.SaveAs(Server.MapPath(strFilePath))
-        '        lblUploadResult.Text = strFileName & " has been successfully uploaded."
-        '    End If
-        'End If
-        '======================================================================================================
-
-        'Display the result of the upload.
+        Dim evidenceID As Integer
+        If Not IsCurrentEvidenceRecord() OrElse Not Integer.TryParse(hfBMEvidenceID.Value, evidenceID) Then Exit Sub
+        Dim existingPath As String = GetCurrentEvidencePath(evidenceID, "BEFORE")
+        If existingPath Is Nothing Then Exit Sub
+        Dim strFilePath As String = existingPath
+        Dim uploadMessage As String = ""
         frmConfirmation.Visible = True
-
+        If IsTEAttachment(existingPath) AndAlso (Not pnlEvidenceMaking.Enabled OrElse Not btnUpdateEMaking.Enabled OrElse tbxBMEvidence_Category.SelectedValue <> "OTHER EVIDENCE") Then
+            lblUploadResult.Text = "Document attachments must remain in an editable OTHER EVIDENCE item."
+            Exit Sub
+        End If
+        If oFile.HasFile Then
+            If Not TrySaveTEEvidenceFile(oFile, tbxBMEvidence_Category.SelectedValue, pnlEvidenceMaking.Enabled AndAlso pnlEvidenceMaking.Visible AndAlso btnUpdateEMaking.Enabled AndAlso oFile.Enabled, strFilePath, uploadMessage) Then
+                lblUploadResult.Text = uploadMessage
+                Exit Sub
+            End If
+            lblUploadResult.Text = uploadMessage
+        End If
 
         Using oConn As New SqlConnection(Me.connStr)
             Using oCmd As New SqlCommand("spTEUpdateEvidence_Ver2", oConn)
@@ -7246,10 +7389,10 @@ skip:
                 oCmd.Parameters.AddWithValue("Condition", If(ddlECondition.SelectedValue = "0", "BEFORE", ddlECondition.SelectedValue))
                 oCmd.Parameters.AddWithValue("QualityDefect", ddlQualityDefect.SelectedValue())
                 If oFile.HasFile = True Then
-                    oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", "~" + strFilePath)
+                    oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", strFilePath)
                     oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", Me.inAccountNo)
                 Else
-                    oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", hfBMEvidence_ImgFile.Value)
+                    oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", existingPath)
                     oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", hfBMEvidence_UploadedBy.Value)
                 End If
 
@@ -7290,39 +7433,24 @@ skip:
             frmConfirmation_After.Visible = True
             Exit Sub
         End If
-        Dim strFileName As String
-        Dim strFilePath As String = ""
-        Dim strFolder As String
-        Dim strFileServer As String ' for migration of path folder 02232021
-
-        strFileServer = "//172.26.220.161/TEeMaintenanceSystem" ' for migration of path folder 02232021
-
-        strFolder = "/Upload/Evidence/TE/"
-
-        'Get the name of the file that is posted.
-        strFileName = oFile_After.PostedFile.FileName
-        strFileName = Guid.NewGuid().ToString()  'Path.GetFileName(strFileName)
-
-        'Create the directory if it does not exist.
-        If (Not Directory.Exists(strFolder)) Then
-            'Directory.CreateDirectory(strFolder)
-        End If
-
-
-        If oFile_After.HasFile = True Then
-            'Save the uploaded file to the server.
-            strFilePath = strFolder & strFileName & ".jpg"
-
-            If File.Exists(strFileServer & strFilePath) Then
-                lblUploadResult_After.Text = strFileName & " already exists on the server!"
-            Else
-                oFile_After.PostedFile.SaveAs(strFileServer & strFilePath)
-                lblUploadResult_After.Text = strFileName & " has been successfully uploaded."
-            End If
-        End If
-
+        Dim evidenceID As Integer
+        If Not IsCurrentEvidenceRecord() OrElse Not Integer.TryParse(hfBMEvidenceID_After.Value, evidenceID) Then Exit Sub
+        Dim existingPath As String = GetCurrentEvidencePath(evidenceID, "AFTER")
+        If existingPath Is Nothing Then Exit Sub
+        Dim strFilePath As String = existingPath
+        Dim uploadMessage As String = ""
         frmConfirmation_After.Visible = True
-
+        If IsTEAttachment(existingPath) AndAlso (Not pnlEvidenceMaking_After.Enabled OrElse Not btnUpdateEMaking_After.Enabled OrElse tbxBMEvidence_Category_After.SelectedValue <> "OTHER EVIDENCE") Then
+            lblUploadResult_After.Text = "Document attachments must remain in an editable OTHER EVIDENCE item."
+            Exit Sub
+        End If
+        If oFile_After.HasFile Then
+            If Not TrySaveTEEvidenceFile(oFile_After, tbxBMEvidence_Category_After.SelectedValue, pnlEvidenceMaking_After.Enabled AndAlso pnlEvidenceMaking_After.Visible AndAlso btnUpdateEMaking_After.Enabled AndAlso oFile_After.Enabled, strFilePath, uploadMessage) Then
+                lblUploadResult_After.Text = uploadMessage
+                Exit Sub
+            End If
+            lblUploadResult_After.Text = uploadMessage
+        End If
 
         Using oConn As New SqlConnection(Me.connStr)
             Using oCmd As New SqlCommand("spTEUpdateEvidence", oConn)
@@ -7338,11 +7466,11 @@ skip:
                 oCmd.Parameters.AddWithValue("CN", ddlCN_after.SelectedValue())
                 oCmd.Parameters.AddWithValue("Condition", If(ddlECondition_After.SelectedValue = "0", "AFTER", ddlECondition_After.SelectedValue))
 
-                If oFile.HasFile = True Then
-                    oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", "~" + strFilePath)
+                If oFile_After.HasFile = True Then
+                    oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", strFilePath)
                     oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", Me.inAccountNo)
                 Else
-                    oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", hfBMEvidence_ImgFile_After.Value)
+                    oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", existingPath)
                     oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", hfBMEvidence_UploadedBy_After.Value)
                 End If
 
@@ -7386,65 +7514,18 @@ skip:
                 Exit Sub
             End If
         End If
-        Dim strFileName As String
-        Dim strFilePath As String
-        Dim strFolder As String
-        Dim strFileServer As String ' for migration of path folder 02232021
-
-        strFileServer = "//172.26.220.161/TEeMaintenanceSystem" ' for migration of path folder 02232021
-
-        'Upload button in Evidence Making rev 10/21/2020
-
-        strFolder = "/Upload/Evidence/TE/"
-
-        'Get the name of the file that is posted.
-        strFileName = oFile.PostedFile.FileName
-        strFileName = Guid.NewGuid().ToString()  'Path.GetFileName(strFileName)
-
-        'Create the directory if it does not exist.
-        If (Not Directory.Exists(strFolder)) Then
-            'Directory.CreateDirectory(strFolder)
-        End If
-
+        ' Keep the existing N/A record convention; no file is written for N/A.
+        Dim strFilePath As String = "~/Upload/Evidence/TE/" & Guid.NewGuid().ToString() & ".jpg"
+        Dim uploadMessage As String = ""
+        frmConfirmation.Visible = True
         If Not chbE_NA.Checked Then
-            If oFile.HasFile = False Then
+            If Not oFile.HasFile Then Exit Sub
+            If Not TrySaveTEEvidenceFile(oFile, tbxBMEvidence_Category.SelectedValue, pnlEvidenceMaking.Enabled AndAlso pnlEvidenceMaking.Visible AndAlso btnUpload.Enabled AndAlso oFile.Enabled, strFilePath, uploadMessage) Then
+                lblUploadResult.Text = uploadMessage
                 Exit Sub
             End If
+            lblUploadResult.Text = uploadMessage
         End If
-
-        '===== REMOTE SERVER VERSION rev 03/23/2022=====================================================================
-        '=Save the uploaded file to the server=.
-        strFilePath = strFolder & strFileName & ".jpg"
-
-        'If File.Exists(Server.MapPath(strFilePath)) Then ' for migration of path folder 02232021
-        If File.Exists(strFileServer & strFilePath) Then
-            lblUploadResult.Text = strFileName & " already exists on the server!"
-        Else
-            If Not chbE_NA.Checked Then
-                'oFile.PostedFile.SaveAs(Server.MapPath(strFilePath)) ' for migration of path folder 02232021
-                oFile.PostedFile.SaveAs(strFileServer & strFilePath)
-                lblUploadResult.Text = strFileName & " has been successfully uploaded."
-            End If
-        End If
-        '==============================================================================================================
-
-        '===== LOCAL VERSION rev 03/23/2022=====================================================================       
-        '=Save the uploaded file to the server=.
-        'strFilePath = strFolder & strFileName & ".jpg"
-
-        'If File.Exists(Server.MapPath(strFilePath)) Then
-        '    lblUploadResult.Text = strFileName & " already exists on the server!"
-        'Else
-        '    If Not chbE_NA.Checked Then
-        '        oFile.PostedFile.SaveAs(Server.MapPath(strFilePath))
-        '        lblUploadResult.Text = strFileName & " has been successfully uploaded."
-        '    End If
-        'End If
-        '=======================================================================================================
-
-
-        'Display the result of the upload.
-        frmConfirmation.Visible = True
 
         If tbxBMEvidence_Category.SelectedValue = "TELEKO EVIDENCE" Then
 
@@ -7461,7 +7542,7 @@ skip:
             'End If
             Using oConn As New SqlConnection(connStr)
                 oConn.Open()
-                Using oCmd As New SqlCommand("Insert into TEBMEvidenceMaking (bmID, TelekoEvidence, BMEvidence_Category, Condition, BMEvidence_ImgFile) values ('" + lblbmID.Text + "', '" + "~" + strFilePath + "', 'TELEKO EVIDENCE', '" + TeleCon + "', '" + "~" + strFilePath + "' )", oConn)
+                Using oCmd As New SqlCommand("Insert into TEBMEvidenceMaking (bmID, TelekoEvidence, BMEvidence_Category, Condition, BMEvidence_ImgFile) values ('" + lblbmID.Text + "', '" + strFilePath + "', 'TELEKO EVIDENCE', '" + TeleCon + "', '" + strFilePath + "' )", oConn)
 
                     oCmd.ExecuteNonQuery()
 
@@ -7472,7 +7553,7 @@ skip:
             If tbxBMEvidence_Category.SelectedValue = "REQUEST CONTENT" Then
                 Using oConn As New SqlConnection(connStr)
                     oConn.Open()
-                    Using oCmd As New SqlCommand("Update TEBMEvidenceMaking set RequestContent = '" + "~" + strFilePath + "' where bmID = '" + lblbmID.Text + "'", oConn)
+                    Using oCmd As New SqlCommand("Update TEBMEvidenceMaking set RequestContent = '" + strFilePath + "' where bmID = '" + lblbmID.Text + "'", oConn)
 
                         oCmd.ExecuteNonQuery()
 
@@ -7515,7 +7596,7 @@ skip:
                         oCmd.Parameters.AddWithValue("BMEvidence_Title", tbxBMEvidence_Title.Text)
                         oCmd.Parameters.AddWithValue("BMEvidence_Desc", tbxBMEvidence_Desc.Text)
                         oCmd.Parameters.AddWithValue("BMEvidence_Category", tbxBMEvidence_Category.SelectedValue)
-                        oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", "~" + strFilePath)
+                        oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", strFilePath)
                         oCmd.Parameters.AddWithValue("BMEvidence_DateTime", DateTime.Now)
                         oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", Me.inAccountNo)
                         oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm1", "")
@@ -7568,48 +7649,18 @@ skip:
                 Exit Sub
             End If
         End If
-        Dim strFileName As String
-        Dim strFilePath As String
-        Dim strFolder As String
-        Dim strFileServer As String ' for migration of path folder 02232021
-
-        strFileServer = "//172.26.220.161/TEeMaintenanceSystem" ' for migration of path folder 02232021
-
-        'Upload button in Evidence Making rev 10/21/2020
-
-        strFolder = "/Upload/Evidence/TE/"
-
-        'Get the name of the file that is posted.
-        strFileName = oFile_After.PostedFile.FileName
-        strFileName = Guid.NewGuid().ToString()  'Path.GetFileName(strFileName)
-
-        'Create the directory if it does not exist.
-        If (Not Directory.Exists(strFolder)) Then
-            'Directory.CreateDirectory(strFolder)
-        End If
-
+        ' Keep the existing N/A record convention; no file is written for N/A.
+        Dim strFilePath As String = "~/Upload/Evidence/TE/" & Guid.NewGuid().ToString() & ".jpg"
+        Dim uploadMessage As String = ""
+        frmConfirmation_After.Visible = True
         If Not chbE_NA_After.Checked Then
-            If oFile_After.HasFile = False Then
+            If Not oFile_After.HasFile Then Exit Sub
+            If Not TrySaveTEEvidenceFile(oFile_After, tbxBMEvidence_Category_After.SelectedValue, pnlEvidenceMaking_After.Enabled AndAlso pnlEvidenceMaking_After.Visible AndAlso btnUpload_After.Enabled AndAlso oFile_After.Enabled, strFilePath, uploadMessage) Then
+                lblUploadResult_After.Text = uploadMessage
                 Exit Sub
             End If
+            lblUploadResult_After.Text = uploadMessage
         End If
-
-        '===== REMOTE SERVER VERSION rev 03/23/2022=====================================================================
-        '=Save the uploaded file to the server=.
-        strFilePath = strFolder & strFileName & ".jpg"
-
-        'If File.Exists(Server.MapPath(strFilePath)) Then ' for migration of path folder 02232021
-        If File.Exists(strFileServer & strFilePath) Then
-            lblUploadResult_After.Text = strFileName & " already exists on the server!"
-        Else
-            If Not chbE_NA_After.Checked Then
-                'oFile.PostedFile.SaveAs(Server.MapPath(strFilePath)) ' for migration of path folder 02232021
-                oFile_After.PostedFile.SaveAs(strFileServer & strFilePath)
-                lblUploadResult_After.Text = strFileName & " has been successfully uploaded."
-            End If
-        End If
-
-        frmConfirmation_After.Visible = True
 
         If tbxBMEvidence_Category_After.SelectedValue = "TELEKO EVIDENCE" Then
 
@@ -7626,7 +7677,7 @@ skip:
             'End If
             Using oConn As New SqlConnection(connStr)
                 oConn.Open()
-                Using oCmd As New SqlCommand("Insert into TEBMEvidenceMaking (bmID, TelekoEvidence, BMEvidence_Category, Condition, BMEvidence_ImgFile) values ('" + lblbmID.Text + "', '" + "~" + strFilePath + "', 'TELEKO EVIDENCE', '" + TeleCon + "', '" + "~" + strFilePath + "' )", oConn)
+                Using oCmd As New SqlCommand("Insert into TEBMEvidenceMaking (bmID, TelekoEvidence, BMEvidence_Category, Condition, BMEvidence_ImgFile) values ('" + lblbmID.Text + "', '" + strFilePath + "', 'TELEKO EVIDENCE', '" + TeleCon + "', '" + strFilePath + "' )", oConn)
 
                     oCmd.ExecuteNonQuery()
 
@@ -7637,7 +7688,7 @@ skip:
             If tbxBMEvidence_Category_After.SelectedValue = "REQUEST CONTENT" Then
                 Using oConn As New SqlConnection(connStr)
                     oConn.Open()
-                    Using oCmd As New SqlCommand("Update TEBMEvidenceMaking set RequestContent = '" + "~" + strFilePath + "' where bmID = '" + lblbmID.Text + "'", oConn)
+                    Using oCmd As New SqlCommand("Update TEBMEvidenceMaking set RequestContent = '" + strFilePath + "' where bmID = '" + lblbmID.Text + "'", oConn)
 
                         oCmd.ExecuteNonQuery()
 
@@ -7667,7 +7718,7 @@ skip:
                         oCmd.Parameters.AddWithValue("BMEvidence_Title", tbxBMEvidence_Title_After.Text)
                         oCmd.Parameters.AddWithValue("BMEvidence_Desc", tbxBMEvidence_Desc_After.Text)
                         oCmd.Parameters.AddWithValue("BMEvidence_Category", tbxBMEvidence_Category_After.SelectedValue)
-                        oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", "~" + strFilePath)
+                        oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", strFilePath)
                         oCmd.Parameters.AddWithValue("BMEvidence_DateTime", DateTime.Now)
                         oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", Me.inAccountNo)
                         oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm1", "")
@@ -11836,6 +11887,11 @@ skip:
 
     Protected Sub GridView2_RowCommand(sender As Object, e As GridViewCommandEventArgs) Handles GridView2.RowCommand
 
+        If e.CommandName = "DownloadAttachment" Then
+            DownloadTEAttachment(GridView2, "BEFORE", e.CommandArgument)
+            Return
+        End If
+
         If (e.CommandName = "ZoomImage") Then
             mdlImageEM.ImageUrl = e.CommandArgument.ToString()
             ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "ShowFull();", True)
@@ -11880,6 +11936,11 @@ skip:
     End Sub
 
     Protected Sub GridView6_RowCommand(sender As Object, e As GridViewCommandEventArgs) Handles GridView6.RowCommand
+
+        If e.CommandName = "DownloadAttachment" Then
+            DownloadTEAttachment(GridView6, "AFTER", e.CommandArgument)
+            Return
+        End If
 
         If (e.CommandName = "ZoomImage") Then
             mdlImageEM.ImageUrl = e.CommandArgument.ToString()
@@ -12150,14 +12211,14 @@ skip:
         Dim mSQLStr3_A As String = "Select TOP 6 * From TEBMEvidenceMaking Where BMEvidence_Category = 'PROGRAM LOADED' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
         Dim mSQLStr4_A As String = "Select TOP 20 * From TEBMEvidenceMaking Where BMEvidence_Category = 'TEST BOARD' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
         Dim mSQLStr5_A As String = "Select TOP 6 * From TEBMEvidenceMaking Where BMEvidence_Category = 'TEST CABLE' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
-        Dim mSQLStr6_A As String = "Select TOP 6 * From TEBMEvidenceMaking Where BMEvidence_Category = 'OTHER EVIDENCE' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
+        Dim mSQLStr6_A As String = "Select TOP 6 * From TEBMEvidenceMaking Where BMEvidence_Category = 'OTHER EVIDENCE' and bmID=" & bmID & " AND (BMEvidence_ImgFile IS NULL OR BMEvidence_ImgFile NOT LIKE '~/App_Data/TEEvidenceAttachments/%')  ORDER BY BMEvidenceID "
         Dim mSQLStr7_A As String = "SELECT TOP 4 * FROM TEBMEvidenceMaking where bmID = " & bmID & " and BMEvidence_Category='TELEKO EVIDENCE' and TelekoEvidence <> '' AND TelekoEvidence is not null"
         Dim mSQLStr8_A As String = "Select TOP 1 * From TEBMEvidenceMaking Where BMEvidence_Category = 'BEFORE QUALITY CONDITION' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
         Dim mSQLStr9_A As String = "Select TOP 1 * From TEBMEvidenceMaking Where BMEvidence_Category = 'AFTER QUALITY CONDITION' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
         Dim mSQLStr10_A As String = "Select TOP 1 * From TEBMEvidenceMaking Where BMEvidence_Category = 'IDEAL QUALITY CONDITION' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
 
         Dim mSQLStr_Data As String = "Select Distinct TelekoCheckingData, TelekoEvidence, Ideas, Remarks, WaferNo,QualityDefect From TEBMEvidenceMaking Where bmID=" & bmID & "  GROUP BY TelekoCheckingData, TelekoEvidence, Ideas, Remarks, WaferNo,QualityDefect"
-        Dim mSQLStr_Cat_Remarks As String = "select Distinct BMEvidence_Category, Condition, BMEvidence_Desc from TEBMEvidenceMaking where bmID = " & bmID & "  and BMEvidence_Category <> 'TELEKO EVIDENCE' AND BMEvidence_Desc <> ''"
+        Dim mSQLStr_Cat_Remarks As String = "select Distinct BMEvidence_Category, Condition, BMEvidence_Desc from TEBMEvidenceMaking where bmID = " & bmID & "  and BMEvidence_Category <> 'TELEKO EVIDENCE' AND BMEvidence_Desc <> '' AND (BMEvidence_ImgFile IS NULL OR BMEvidence_ImgFile NOT LIKE '~/App_Data/TEEvidenceAttachments/%')"
         Dim emCatR As New SqlCommand(mSQLStr_Cat_Remarks, oConn)
         Dim emDRCat As SqlDataReader = (emCatR.ExecuteReader)
 
