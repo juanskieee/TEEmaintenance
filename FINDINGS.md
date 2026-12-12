@@ -257,3 +257,10 @@ ORDER BY ReferencingSchema, ReferencingObject;
 - The SQL scan is not a full SQL parser; compare definition counts with catalog results. Do not delete apparently unused objects without a dependency and deployment review.
 - Historical concern and improvement statuses require individual reproduction; retain evidence in the original documents and official chat.
 - The complete inventory of views and procedures remains in the SQL snapshot; this file lists the complete physical table inventory and selected TE-relevant SQL objects.
+
+## Folder restructuring — Phase 1 (2026-12-12)
+
+- Baseline: `86abd525732549822fc8ffae0ccc47ee0c356bc4`. Archive 92 historical backup files, three extra root-level TE source files, and one redundant nested solution outside the Web Forms project under `Backups/`. Preserve all 96 original blobs byte-for-byte.
+- No historical backup paths or extra root TE entries in the explicit active project items. Targeted reference scan of all ten process request code-behinds, both report code-behinds, TE dashboard, Default_TE and Site.Master found no matching backup path literals. Code search found no exact TemplateBackup/07242023 matches; dynamic references and deployment-side dependencies are not ruled out.
+- Root solution, active source, live template paths, upload paths, SQL schema, application configuration and existing dashboard fixes remain unchanged. Generated folders and NuGet package directories are already ignored. External DLL references and local package layout are deferred to Phase 3.
+- Build, publish and runtime verification are pending on Windows. Publish only the active project; do not publish the repository root. Check external/deployment references before rollout. See `Backups/README.md` for the archive map and rollback guidance.
