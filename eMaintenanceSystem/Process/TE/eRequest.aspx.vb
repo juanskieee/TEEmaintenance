@@ -7294,6 +7294,28 @@ skip:
         End Using
     End Function
 
+    ' Document edits stay within their BM and BEFORE/AFTER row.
+    ' Do not use the legacy update procedures for documents: the snapshot has @Condtion varchar(5).
+    Private Function UpdateTEAttachment(evidenceID As Integer, condition As String, title As String,
+                                        remarks As String, storedPath As String, replaceFile As Boolean) As Boolean
+        If title.Length > 50 OrElse remarks.Length > 100 Then Return False
+        Using conn As New SqlConnection(connStr)
+            Using cmd As New SqlCommand("UPDATE TEBMEvidenceMaking SET BMEvidence_Title=@title, BMEvidence_Desc=@remarks, BMEvidence_Category='OTHER EVIDENCE', BMEvidence_ImgFile=@path, BMEvidence_DateTime=@date, BMEvidence_UploadedBy=CASE WHEN @replace=1 THEN @account ELSE BMEvidence_UploadedBy END WHERE BMEvidenceID=@id AND bmID=@bmID AND Condition=@condition", conn)
+                cmd.Parameters.Add("@title", SqlDbType.VarChar, 50).Value = title
+                cmd.Parameters.Add("@remarks", SqlDbType.VarChar, 100).Value = remarks
+                cmd.Parameters.Add("@path", SqlDbType.VarChar, 100).Value = storedPath
+                cmd.Parameters.Add("@date", SqlDbType.DateTime).Value = DateTime.Now
+                cmd.Parameters.Add("@replace", SqlDbType.Bit).Value = replaceFile
+                cmd.Parameters.Add("@account", SqlDbType.VarChar, 20).Value = inAccountNo
+                cmd.Parameters.Add("@id", SqlDbType.Int).Value = evidenceID
+                cmd.Parameters.Add("@bmID", SqlDbType.Int).Value = _recID
+                cmd.Parameters.Add("@condition", SqlDbType.VarChar, 10).Value = condition
+                conn.Open()
+                Return cmd.ExecuteNonQuery() > 0
+            End Using
+        End Using
+    End Function
+
     Private Sub DownloadTEAttachment(grid As GridView, condition As String, commandArgument As Object)
         Dim evidenceID As Integer
         If Not IsCurrentEvidenceRecord() OrElse Not grid.Visible OrElse Not grid.Enabled OrElse
@@ -7362,7 +7384,7 @@ skip:
         Dim strFilePath As String = existingPath
         Dim uploadMessage As String = ""
         frmConfirmation.Visible = True
-        If IsTEAttachment(existingPath) AndAlso (Not pnlEvidenceMaking.Enabled OrElse Not btnUpdateEMaking.Enabled OrElse tbxBMEvidence_Category.SelectedValue <> "OTHER EVIDENCE") Then
+        If IsTEAttachment(existingPath) AndAlso (Not pnlEvidenceMaking.Enabled OrElse Not pnlEvidenceMaking.Visible OrElse Not btnUpdateEMaking.Enabled OrElse tbxBMEvidence_Category.SelectedValue <> "OTHER EVIDENCE") Then
             lblUploadResult.Text = "Document attachments must remain in an editable OTHER EVIDENCE item."
             Exit Sub
         End If
@@ -7374,41 +7396,49 @@ skip:
             lblUploadResult.Text = uploadMessage
         End If
 
-        Using oConn As New SqlConnection(Me.connStr)
-            Using oCmd As New SqlCommand("spTEUpdateEvidence_Ver2", oConn)
+        If IsTEAttachment(existingPath) OrElse IsTEAttachment(strFilePath) Then
+            If Not UpdateTEAttachment(evidenceID, "BEFORE", tbxBMEvidence_Title.Text, tbxBMEvidence_Desc.Text, strFilePath, oFile.HasFile) Then
+                lblUploadResult.Text = "Unable to update evidence. Check the item and remarks length."
+                Exit Sub
+            End If
+            lblUploadResult.Text = "Evidence item updated."
+        Else
+            Using oConn As New SqlConnection(Me.connStr)
+                Using oCmd As New SqlCommand("spTEUpdateEvidence_Ver2", oConn)
 
-                oCmd.CommandType = CommandType.StoredProcedure
+                    oCmd.CommandType = CommandType.StoredProcedure
 
-                oCmd.Parameters.AddWithValue("bmID", Me.lblbmID.Text)
-                oCmd.Parameters.AddWithValue("BMEvidenceID", Me.hfBMEvidenceID.Value)
-                oCmd.Parameters.AddWithValue("BMEvidence_Title", tbxBMEvidence_Title.Text)
-                oCmd.Parameters.AddWithValue("BMEvidence_Desc", tbxBMEvidence_Desc.Text)
-                oCmd.Parameters.AddWithValue("BMEvidence_Category", tbxBMEvidence_Category.SelectedValue)
-                oCmd.Parameters.AddWithValue("BMEvidence_DateTime", DateTime.Now)
-                oCmd.Parameters.AddWithValue("CN", ddlCN.SelectedValue())
-                oCmd.Parameters.AddWithValue("Condition", If(ddlECondition.SelectedValue = "0", "BEFORE", ddlECondition.SelectedValue))
-                oCmd.Parameters.AddWithValue("QualityDefect", ddlQualityDefect.SelectedValue())
-                If oFile.HasFile = True Then
-                    oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", strFilePath)
-                    oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", Me.inAccountNo)
-                Else
-                    oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", existingPath)
-                    oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", hfBMEvidence_UploadedBy.Value)
-                End If
+                    oCmd.Parameters.AddWithValue("bmID", Me.lblbmID.Text)
+                    oCmd.Parameters.AddWithValue("BMEvidenceID", Me.hfBMEvidenceID.Value)
+                    oCmd.Parameters.AddWithValue("BMEvidence_Title", tbxBMEvidence_Title.Text)
+                    oCmd.Parameters.AddWithValue("BMEvidence_Desc", tbxBMEvidence_Desc.Text)
+                    oCmd.Parameters.AddWithValue("BMEvidence_Category", tbxBMEvidence_Category.SelectedValue)
+                    oCmd.Parameters.AddWithValue("BMEvidence_DateTime", DateTime.Now)
+                    oCmd.Parameters.AddWithValue("CN", ddlCN.SelectedValue())
+                    oCmd.Parameters.AddWithValue("Condition", If(ddlECondition.SelectedValue = "0", "BEFORE", ddlECondition.SelectedValue))
+                    oCmd.Parameters.AddWithValue("QualityDefect", ddlQualityDefect.SelectedValue())
+                    If oFile.HasFile = True Then
+                        oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", strFilePath)
+                        oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", Me.inAccountNo)
+                    Else
+                        oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", existingPath)
+                        oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", hfBMEvidence_UploadedBy.Value)
+                    End If
 
-                'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm1", rblBMEvidence_TCConfirm1.SelectedValue)
-                'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm2", rblBMEvidence_TCConfirm2.SelectedValue)
-                'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm3", rblBMEvidence_TCConfirm3.SelectedValue)
+                    'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm1", rblBMEvidence_TCConfirm1.SelectedValue)
+                    'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm2", rblBMEvidence_TCConfirm2.SelectedValue)
+                    'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm3", rblBMEvidence_TCConfirm3.SelectedValue)
 
-                oCmd.Parameters.AddWithValue("Process", inProc)
-                oConn.Open()
+                    oCmd.Parameters.AddWithValue("Process", inProc)
+                    oConn.Open()
 
-                oCmd.ExecuteNonQuery()
+                    oCmd.ExecuteNonQuery()
 
-                oConn.Close()
+                    oConn.Close()
 
+                End Using
             End Using
-        End Using
+        End If
 
         tbxBMEvidence_Title.Text = ""
         tbxBMEvidence_Desc.Text = ""
@@ -7440,7 +7470,7 @@ skip:
         Dim strFilePath As String = existingPath
         Dim uploadMessage As String = ""
         frmConfirmation_After.Visible = True
-        If IsTEAttachment(existingPath) AndAlso (Not pnlEvidenceMaking_After.Enabled OrElse Not btnUpdateEMaking_After.Enabled OrElse tbxBMEvidence_Category_After.SelectedValue <> "OTHER EVIDENCE") Then
+        If IsTEAttachment(existingPath) AndAlso (Not pnlEvidenceMaking_After.Enabled OrElse Not pnlEvidenceMaking_After.Visible OrElse Not btnUpdateEMaking_After.Enabled OrElse tbxBMEvidence_Category_After.SelectedValue <> "OTHER EVIDENCE") Then
             lblUploadResult_After.Text = "Document attachments must remain in an editable OTHER EVIDENCE item."
             Exit Sub
         End If
@@ -7452,41 +7482,49 @@ skip:
             lblUploadResult_After.Text = uploadMessage
         End If
 
-        Using oConn As New SqlConnection(Me.connStr)
-            Using oCmd As New SqlCommand("spTEUpdateEvidence", oConn)
+        If IsTEAttachment(existingPath) OrElse IsTEAttachment(strFilePath) Then
+            If Not UpdateTEAttachment(evidenceID, "AFTER", tbxBMEvidence_Title_After.Text, tbxBMEvidence_Desc_After.Text, strFilePath, oFile_After.HasFile) Then
+                lblUploadResult_After.Text = "Unable to update evidence. Check the item and remarks length."
+                Exit Sub
+            End If
+            lblUploadResult_After.Text = "Evidence item updated."
+        Else
+            Using oConn As New SqlConnection(Me.connStr)
+                Using oCmd As New SqlCommand("spTEUpdateEvidence", oConn)
 
-                oCmd.CommandType = CommandType.StoredProcedure
+                    oCmd.CommandType = CommandType.StoredProcedure
 
-                oCmd.Parameters.AddWithValue("bmID", Me.lblbmID.Text)
-                oCmd.Parameters.AddWithValue("BMEvidenceID", Me.hfBMEvidenceID_After.Value)
-                oCmd.Parameters.AddWithValue("BMEvidence_Title", tbxBMEvidence_Title_After.Text)
-                oCmd.Parameters.AddWithValue("BMEvidence_Desc", tbxBMEvidence_Desc_After.Text)
-                oCmd.Parameters.AddWithValue("BMEvidence_Category", tbxBMEvidence_Category_After.SelectedValue)
-                oCmd.Parameters.AddWithValue("BMEvidence_DateTime", DateTime.Now)
-                oCmd.Parameters.AddWithValue("CN", ddlCN_after.SelectedValue())
-                oCmd.Parameters.AddWithValue("Condition", If(ddlECondition_After.SelectedValue = "0", "AFTER", ddlECondition_After.SelectedValue))
+                    oCmd.Parameters.AddWithValue("bmID", Me.lblbmID.Text)
+                    oCmd.Parameters.AddWithValue("BMEvidenceID", Me.hfBMEvidenceID_After.Value)
+                    oCmd.Parameters.AddWithValue("BMEvidence_Title", tbxBMEvidence_Title_After.Text)
+                    oCmd.Parameters.AddWithValue("BMEvidence_Desc", tbxBMEvidence_Desc_After.Text)
+                    oCmd.Parameters.AddWithValue("BMEvidence_Category", tbxBMEvidence_Category_After.SelectedValue)
+                    oCmd.Parameters.AddWithValue("BMEvidence_DateTime", DateTime.Now)
+                    oCmd.Parameters.AddWithValue("CN", ddlCN_after.SelectedValue())
+                    oCmd.Parameters.AddWithValue("Condition", If(ddlECondition_After.SelectedValue = "0", "AFTER", ddlECondition_After.SelectedValue))
 
-                If oFile_After.HasFile = True Then
-                    oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", strFilePath)
-                    oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", Me.inAccountNo)
-                Else
-                    oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", existingPath)
-                    oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", hfBMEvidence_UploadedBy_After.Value)
-                End If
+                    If oFile_After.HasFile = True Then
+                        oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", strFilePath)
+                        oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", Me.inAccountNo)
+                    Else
+                        oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", existingPath)
+                        oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", hfBMEvidence_UploadedBy_After.Value)
+                    End If
 
-                'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm1", rblBMEvidence_TCConfirm1.SelectedValue)
-                'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm2", rblBMEvidence_TCConfirm2.SelectedValue)
-                'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm3", rblBMEvidence_TCConfirm3.SelectedValue)
+                    'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm1", rblBMEvidence_TCConfirm1.SelectedValue)
+                    'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm2", rblBMEvidence_TCConfirm2.SelectedValue)
+                    'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm3", rblBMEvidence_TCConfirm3.SelectedValue)
 
-                oCmd.Parameters.AddWithValue("Process", inProc)
-                oConn.Open()
+                    oCmd.Parameters.AddWithValue("Process", inProc)
+                    oConn.Open()
 
-                oCmd.ExecuteNonQuery()
+                    oCmd.ExecuteNonQuery()
 
-                oConn.Close()
+                    oConn.Close()
 
+                End Using
             End Using
-        End Using
+        End If
 
         tbxBMEvidence_Title_After.Text = ""
         tbxBMEvidence_Desc_After.Text = ""
