@@ -12,6 +12,7 @@ Use this index with [AGENTS.md](AGENTS.md), [FINDINGS.md](FINDINGS.md) and [offi
 ## Development setup
 
 - [Windows build and dependency setup](Deployment/BuildSetup.md)
+- [Frontend asset organization](Deployment/FrontendAssets.md)
 
 ## Organization rules
 

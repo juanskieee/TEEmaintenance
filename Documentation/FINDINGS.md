@@ -282,3 +282,9 @@ ORDER BY ReferencingSchema, ReferencingObject;
 
 - Main commit `439c44f22f9c30f4b3b72ec9e00767270389fe68` moved AGENTS.md and FINDINGS.md into Documentation/. Preserve that layout, correct relative Markdown links and keep only a short root AGENTS.md entry point for coding agents. The authoritative rules and findings are in Documentation/.
 - Phase 3 changes are retained; no additional application changes are introduced by reconciliation.
+
+## Folder restructuring — Phase 4 (2026-12-12)
+
+- Baseline: `b0fd281684cddcca11a7526d394b91be3300f24a` (Phase 3 merged). Move 61 frontend asset files without content changes: group Select2 JS/i18n and CSS, Modernizr and shared site styles. Update explicit vbproj items, ten active process request pages' Select2 paths and the two existing bundle definitions; preserve virtual bundle URLs and load order.
+- All active markup pages and relevant bundle/config entries scanned for asset references. Preserve ASP.NET named jQuery/Bootstrap references, existing WebForms/MSAjax paths and Bootstrap font paths. Retain inline module scripts and styles; extraction is deferred to targeted work because of server-generated values and postbacks. No framework/library updates or UI/business logic changes.
+- Windows Debug/Release build, browser, publish and runtime checks remain pending; Phase 1/3 runtime verification has not been reported in official chat. See [frontend asset guide](Deployment/FrontendAssets.md).
