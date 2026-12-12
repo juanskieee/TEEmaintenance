@@ -1,6 +1,6 @@
 # TE Maintenance — investigation findings
 
-Last reviewed: 2026-12-12. Baseline: main at `785344340eb7bca69460fb37839b38ddb58ab1a1` before this documentation change.
+Last reviewed: 2026-12-12. Supplemented with recovered historical EDS, improvement and schema-reconciliation details; original binary document contents and live database were not re-read for this supplement. Baseline: main at `785344340eb7bca69460fb37839b38ddb58ab1a1` before this documentation change.
 
 ## Purpose and evidence status
 
@@ -29,7 +29,7 @@ This document consolidates the earlier concerns review, application-source datab
 | TE  E-MAINTENANCE for Quotation (1).pptx | May 2024 improvement requests; 21 slides. |
 | eMaintenanceSystemDB.sql | Uploaded SQL Server snapshot, UTF-16 LE; source of database inventory below. |
 
-The earlier presentation review recorded 18 improvement items/groups marked DONE and 10 without a completion mark; slide 6–7 content was grouped and slide 20 was blank. These are document annotations, not verified implementation statuses. Recover each request and its supporting evidence from the original slides during backlog triage; do not infer current completion.
+The earlier presentation review recorded 18 improvement request groups in total: 10 marked DONE and 8 without a completion mark; slide 6–7 content was grouped and slide 20 was blank. These are document annotations, not verified implementation statuses. Recover each request and its supporting evidence from the original slides during backlog triage; do not infer current completion.
 
 ## Historical bug register
 
@@ -49,12 +49,35 @@ All entries below are **reported / current reproduction pending**. The identifie
 | 43 | Remarks issue. | Trace entry, save, readback and display; recover exact original reproduction steps. |
 | 44 | TE Received issue. | Trace receive action, role, timestamp and downstream display; recover exact original reproduction steps. |
 
+## EDS / After-BM concern register
+
+These are historical reported concerns recovered from the earlier document review. Current implementation and exact reproduction are unverified.
+
+| ID | Concern | Verification |
+| --- | --- | --- |
+| EDS-01 | ANDON to PD GL: retrieval of affected lots. | Verify that affected lots are correctly retrieved and associated with the BM and visible at the intended workflow stage. |
+| EDS-02 | Lot Judgement: PD/TE signatures and N/A handling. | Check role-based signatures, applicable and non-applicable cases, persistence, and output. |
+| EDS-03 | Quality Check: confirmation of proper treatment of affected lots. | Verify the checklist and evidence for affected-lot treatment and completion. |
+
 ## Improvement themes from prior document review
 
 - Evidence-management redesign: audit capture, editing, review, association with BM records, and report output before changing storage or UI.
 - BM classifications and tester-specific reference data: validate type, case, content, unit, point, work content, cause, preventive measures and tester-dependent options.
 - Role-specific comments and workflow behavior: map who may enter, view, return, or approve comments and records.
 - Tester references and related lookups: confirm request values, selections, saved values, and report values remain consistent.
+
+### Specific requests recovered from the May 2024 review
+
+All rows are historical requests, not verified missing functionality. Individual original DONE annotations have not yet been matched to these entries.
+
+| ID | Request | Suggested acceptance check |
+| --- | --- | --- |
+| IMP-01 | Six BM classifications: Periodic Inspection, FYI Investigation, Offline Support, OS Improvement, New Device, TE Improvement. Four statuses: Waiting, Ongoing, On-hold, Done BM (24 combinations). | Test supported combinations and confirm expected transitions, filtering, and reporting with stakeholders. |
+| IMP-02 | Redesign evidence handling. | Compare current evidence entry, review, editing, and output with original slide requirements before implementation. |
+| IMP-03 | Role-colored comments: Accreditor red, Section In-charge blue, Department Manager violet. | Verify role-based color and readability without changing permissions accidentally. |
+| IMP-04 | Section In-charge and Department Manager can comment after BM closure. | Verify both authorized roles on closed records, persistence and audit trail; ensure unauthorized roles cannot edit. |
+| IMP-05 | Tester-specific reference images for ICT1800, ICT8000, ICT2000 and RSX5000. | Verify correct image selection and fallback for each tester. |
+| IMP-06 | Checklist verification. | Reconcile checklist requirements with the source material and test completed, incomplete and applicable N/A cases. |
 
 The full slide-by-slide improvement checklist and each historical DONE label still need reconciliation against active source and role-based testing. These themes are not substitutes for the original requirements.
 
@@ -76,7 +99,7 @@ The SQL snapshot was decoded as UTF-16 LE and scanned for bracketed CREATE TABLE
 | Stored procedures | 548 |
 | Functions | 5 |
 
-One textual FOREIGN KEY occurrence was found; this is not proof of the number of enforced relationships in a deployed database. Counts are script-definition counts, not a live catalog query, and do not establish whether objects are called or obsolete. All table names below were found under dbo in the snapshot.
+Earlier snapshot review reported 90 tables with primary keys and 13 without; verify these counts against deployed catalog metadata. One textual FOREIGN KEY occurrence was found; this is not proof of the number of enforced relationships in a deployed database. Counts are script-definition counts, not a live catalog query, and do not establish whether objects are called or obsolete. All table names below were found under dbo in the snapshot.
 
 ### All 103 physical table definitions
 
@@ -102,7 +125,15 @@ The earlier active-code review identified `TEBMMaintenance` as the primary TE tr
 
 The earlier source review also identified ten process tables used by the application: TE, EDS, DB, DC, FL, FT, MP, PL, TP and WB BM maintenance tables. The snapshot includes additional process tables; existence does not prove active use by this application.
 
-A prior source reference to `BMFTEvidenceMaking` was not matched by the snapshot table inventory; check the actual query, synonym or external dependency rather than creating a replacement table.
+### Additional schema reconciliation concerns
+
+- DB-01: The earlier source-to-snapshot comparison reported ten unmatched object names: `BMFTEvidenceMaking`, `viewReportsFLMTTR`, `viewReportsFLWT`, `viewReportsFLLBM`, `viewReportsFLRBM`, `viewReportsFLQBM`, `viewReportsWWFLMTTRPP`, `viewReportsDailyFLMTTRPP`, `viewReportsWWFLRBM`, and `viewReportsDailyRBM`. Recheck the actual call sites, deployed catalog, synonyms and external dependencies rather than creating replacement objects. FL reporting dependencies are shared-system findings, not necessarily TE defects.
+- DB-02: Earlier review identified logical relationships centered on `TEBMMaintenance.bmID`, involving evidence, VR numbers, probe and stop-time records. Verify actual join columns and cardinality; do not infer declared foreign keys from names.
+- DB-03: Review primary-key coverage, referential integrity and cross-database dependencies with the system owner. Do not add constraints until existing data and dependent applications have been checked.
+- DB-04: Review account credential storage and authentication practices privately with authorized maintainers; no credential values or production records belong in this register.
+- DB-05: Review legacy/test/versioned objects and shared-database dependencies before any cleanup or optimization. No deletion is authorized by this finding.
+
+All five are investigation items from earlier source/snapshot review, not verified live defects.
 
 ### Key TE views (snapshot confirmed)
 
