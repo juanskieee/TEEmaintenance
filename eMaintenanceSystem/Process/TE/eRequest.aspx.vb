@@ -6971,6 +6971,12 @@ skip:
         End If
     End Sub
 
+    Protected Sub EvidenceItemPreRender(sender As Object, e As EventArgs) Handles Me.PreRender
+        ' The new field follows the existing evidence remarks/editability rules.
+        tbxBMEvidence_Title.ReadOnly = Not tbxBMEvidence_Desc.Enabled OrElse (Not btnUpload.Enabled AndAlso Not btnUpdateEMaking.Enabled)
+        tbxBMEvidence_Title_After.ReadOnly = Not tbxBMEvidence_Desc_After.Enabled OrElse (Not btnUpload_After.Enabled AndAlso Not btnUpdateEMaking_After.Enabled)
+    End Sub
+
     Private Sub LoadEvidenceMaking(bmID As String)
 
         '===== ONLINE SERVER rev 03/23/2022 ===================================================================================
@@ -7168,6 +7174,12 @@ skip:
         Return Result
     End Function
     Protected Sub btnUpdateEMaking_Click(sender As Object, e As EventArgs) Handles btnUpdateEMaking.Click
+        ' Historical evidence may have a blank title; never truncate or overwrite it silently.
+        If tbxBMEvidence_Title.Text.Length > 50 Then
+            lblUploadResult.Text = "Specific evidence item cannot exceed 50 characters."
+            frmConfirmation.Visible = True
+            Exit Sub
+        End If
         Dim strFileName As String
         Dim strFilePath As String = ""
         Dim strFolder As String
@@ -7231,7 +7243,7 @@ skip:
                 oCmd.Parameters.AddWithValue("BMEvidence_Category", tbxBMEvidence_Category.SelectedValue)
                 oCmd.Parameters.AddWithValue("BMEvidence_DateTime", DateTime.Now)
                 oCmd.Parameters.AddWithValue("CN", ddlCN.SelectedValue())
-                oCmd.Parameters.AddWithValue("Condition", ddlECondition.SelectedValue())
+                oCmd.Parameters.AddWithValue("Condition", If(ddlECondition.SelectedValue = "0", "BEFORE", ddlECondition.SelectedValue))
                 oCmd.Parameters.AddWithValue("QualityDefect", ddlQualityDefect.SelectedValue())
                 If oFile.HasFile = True Then
                     oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", "~" + strFilePath)
@@ -7272,6 +7284,12 @@ skip:
         Me.LoadEvidenceData(Me.lblbmID.Text)
     End Sub
     Protected Sub btnUpdateEMaking_After_Click(sender As Object, e As EventArgs) Handles btnUpdateEMaking_After.Click
+        ' Historical evidence may have a blank title; never truncate or overwrite it silently.
+        If tbxBMEvidence_Title_After.Text.Length > 50 Then
+            lblUploadResult_After.Text = "Specific evidence item cannot exceed 50 characters."
+            frmConfirmation_After.Visible = True
+            Exit Sub
+        End If
         Dim strFileName As String
         Dim strFilePath As String = ""
         Dim strFolder As String
@@ -7318,7 +7336,7 @@ skip:
                 oCmd.Parameters.AddWithValue("BMEvidence_Category", tbxBMEvidence_Category_After.SelectedValue)
                 oCmd.Parameters.AddWithValue("BMEvidence_DateTime", DateTime.Now)
                 oCmd.Parameters.AddWithValue("CN", ddlCN_after.SelectedValue())
-                oCmd.Parameters.AddWithValue("Condition", ddlECondition_After.SelectedValue())
+                oCmd.Parameters.AddWithValue("Condition", If(ddlECondition_After.SelectedValue = "0", "AFTER", ddlECondition_After.SelectedValue))
 
                 If oFile.HasFile = True Then
                     oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", "~" + strFilePath)
@@ -7360,6 +7378,14 @@ skip:
     End Sub
 
     Protected Sub btnUpload_Click(sender As Object, e As EventArgs) Handles btnUpload.Click
+        ' Store a specific item in the existing varchar(50) title; legacy special evidence has its own workflow.
+        If tbxBMEvidence_Category.SelectedValue <> "TELEKO EVIDENCE" AndAlso tbxBMEvidence_Category.SelectedValue <> "REQUEST CONTENT" Then
+            If String.IsNullOrWhiteSpace(tbxBMEvidence_Title.Text) OrElse tbxBMEvidence_Title.Text.Length > 50 Then
+                lblUploadResult.Text = "Enter a specific evidence item (1 to 50 characters)."
+                frmConfirmation.Visible = True
+                Exit Sub
+            End If
+        End If
         Dim strFileName As String
         Dim strFilePath As String
         Dim strFolder As String
@@ -7534,6 +7560,14 @@ skip:
 
     End Sub
     Protected Sub btnUpload_After_Click(sender As Object, e As EventArgs) Handles btnUpload_After.Click
+        ' Store a specific item in the existing varchar(50) title; legacy special evidence has its own workflow.
+        If tbxBMEvidence_Category_After.SelectedValue <> "TELEKO EVIDENCE" AndAlso tbxBMEvidence_Category_After.SelectedValue <> "REQUEST CONTENT" Then
+            If String.IsNullOrWhiteSpace(tbxBMEvidence_Title_After.Text) OrElse tbxBMEvidence_Title_After.Text.Length > 50 Then
+                lblUploadResult_After.Text = "Enter a specific evidence item (1 to 50 characters)."
+                frmConfirmation_After.Visible = True
+                Exit Sub
+            End If
+        End If
         Dim strFileName As String
         Dim strFilePath As String
         Dim strFolder As String
@@ -7583,7 +7617,7 @@ skip:
 
             'for simulation Before and After Data additional for Teleko Evidence rev 10/22/2020
             If ddlECondition_After.SelectedValue = "0" Then
-                TeleCon = "BEFORE"
+                TeleCon = "AFTER"
             End If
             'If Not CheckBeforeEvidence() Then
             '    If ddlECondition.SelectedValue = "0" Then
@@ -7621,7 +7655,7 @@ skip:
                 End If
 
                 If ddlECondition_After.SelectedValue = "0" Then
-                    eCon = "BEFORE"
+                    eCon = "AFTER"
                 End If
 
                 Using oConn As New SqlConnection(Me.connStr)

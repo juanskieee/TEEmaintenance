@@ -81,6 +81,37 @@ All rows are historical requests, not verified missing functionality. Individual
 
 The full slide-by-slide improvement checklist and each historical DONE label still need reconciliation against active source and role-based testing. These themes are not substitutes for the original requirements.
 
+
+### IMP-02 — Both LSI and EDS TE Dashboard BEFORE and AFTER Evidence Format
+
+Source: `Documentation/TE  E-MAINTENANCE for Quotation (1).pptx`, slides 15–18 and 21. The original slide XML was extracted and inspected on 2026-12-12. Slide 15 requests replacement of the old format, addition/deletion of specific items with new cells inserted downward, and file upload/retrieval. Slide 16 requests required fields. Slide 17 requests picture enlargement. Slide 18 supplies the BEFORE/AFTER checklist below; slide 21 has a different ordering and repeats Last Test Number Check, so slide 18 is the baseline for Phase 1.
+
+| # | Specific item (slide 18) | BEFORE | AFTER |
+| --- | --- | --- | --- |
+| 1 | Problem Points / NG Condition / Quality Condition | Yes | Yes |
+| 2 | Danger Tag Evidence | Yes | N/A |
+| 3 | (FT) Machine Counter / (EDS) Wafer Map | Yes | Yes |
+| 4 | Program Loaded (Include Tester Version Serial) | Yes | Yes |
+| 5 | Testbox/Testboard Name and number | Yes | Yes |
+| 6 | (FT) FTOIS / (EDS) Base on E-lot slip | Yes | Yes |
+| 7 | (FT) Lot Slip / (EDS) Base on E-lot slip | Yes | Yes |
+| 8 | Color Coding Matching and Label Matching Testbox/Testboard CN/Bridge Cable color coding | Yes | Yes |
+| 9 | Color Coding Matching and Label Matching Tester Cable color coding | Yes | Yes |
+| 10 | Color Coding Matching and Label Matching Tester Boards (ICT2000, ICT8000, ICT90XX Pinele) | Yes | Yes |
+| 11 | External Power Supply and Current setting Value | Yes | Yes |
+| 12 | When TE Member Use Golden Sample | Yes | Yes |
+| 13 | TE Visual Bin with chigiri (For FL, FT, Mems) | — | Yes |
+| 14 | Last Test Number Check Evidence | — | Yes |
+| 15 | No IC Check Evidence | — | Yes |
+| 16 | Tester Boards History (If tester board was changed) | — | Yes |
+| 17 | Manual TELEKO Check | — | Yes |
+| 18 | Other Evidence | Yes | Yes |
+| 19 | Uploading of Files (Excel, PDF, text, Word, etc.) | Yes | Yes |
+
+**Phase 1 implementation (review/runtime verification pending):** both LSI and EDS TE dashboard routes use `Process/TE/eRequest.aspx`. Expose the existing `BMEvidence_Title` field as Specific item in BEFORE and AFTER forms and grids, with editable suggestions shortened to the existing varchar(50) limit. Keep legacy Category values and existing record IDs, image workflow, deletion and role controls. Require a specific item for new ordinary evidence; existing blank titles remain editable; TELEKO and REQUEST CONTENT retain their special paths. Correct missing AFTER update client validation and the incorrect BEFORE default for AFTER upload/update. No schema or procedure modifications. The SQL snapshot confirms title support in the existing table, view, save/update procedures; deployed definitions remain unverified. Existing upload creates image paths ending in .jpg, so non-image attachments are explicitly deferred. This is not a full replacement of the original form or export layout.
+
+**Remaining work:** compare the exact visual slide and attachment/template references, implement the new row-based BEFORE/AFTER entry layout with add/delete and the requested downward-only insertion behavior, determine file attachment storage and safe retrieval, reconcile any missing required fields and per-item applicability without breaking existing workflow gates, review CWC.xlsx and update export bindings, test role-based upload/edit/delete/zoom and export on LSI and EDS. No completion mark until runtime acceptance.
+
 ## Previously addressed console issue
 
 - [PR #2](https://github.com/juanskieee/TEEmaintenance/pull/2) and [PR #3](https://github.com/juanskieee/TEEmaintenance/pull/3): repeated Blink JavaScript errors when the targeted element was null.
