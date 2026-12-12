@@ -257,3 +257,9 @@ ORDER BY ReferencingSchema, ReferencingObject;
 - The SQL scan is not a full SQL parser; compare definition counts with catalog results. Do not delete apparently unused objects without a dependency and deployment review.
 - Historical concern and improvement statuses require individual reproduction; retain evidence in the original documents and official chat.
 - The complete inventory of views and procedures remains in the SQL snapshot; this file lists the complete physical table inventory and selected TE-relevant SQL objects.
+
+## AFTER evidence display — targeted fix (2026-12-12)
+
+- Baseline: `87bacd44549da16a9837ff326b0c836b44a0f264`. AFTER upload handlers previously defaulted unselected condition to BEFORE for both ordinary and TELEKO records, while the grid filters AFTER. Persist AFTER explicitly for new AFTER uploads and updates. Correct AFTER update to use oFile_After when persisting the replacement image and uploader. Existing remarks-only updates retain the old image path.
+- Restore missing validateEMakingUpdate_After() using the existing category/remarks and confirmation pattern; no hidden title or new file required for updates. No layout changes, stored procedure replacements, database migration, upload directory changes, or historical record repair. N/A placeholder paths, existing procedure signature differences and IIS/share mapping remain separate unverified issues.
+- Verify on development BM records: new AFTER ordinary/TELEKO upload with condition left at SELECT, correct tab and thumbnail/zoom, replacement image, remarks-only update, validation and cancellation, BEFORE regression. Windows compilation, live procedure definitions and actual image retrieval not verified. See official chat #2.
