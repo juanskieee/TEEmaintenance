@@ -24,12 +24,12 @@ This document consolidates the earlier concerns review, application-source datab
 
 ## Source documents
 
-| File in Documentation/ | Evidence |
+| File in Documentation/ (see [index](Documentation/README.md)) | Evidence |
 | --- | --- |
-| EDS E-Maintenance concern.xlsx | EDS concern material, including embedded image evidence. |
-| EMAINTENANCE EDS CONCERN (1).xlsx | Reported bugs; earlier review identified 19 supporting images. |
-| TE  E-MAINTENANCE for Quotation (1).pptx | May 2024 improvement requests; 21 slides. |
-| eMaintenanceSystemDB.sql | Uploaded SQL Server snapshot, UTF-16 LE; source of database inventory below. |
+| [Concerns/EDS E-Maintenance concern.xlsx](Documentation/Concerns/EDS%20E-Maintenance%20concern.xlsx) | EDS concern material, including embedded image evidence. |
+| [Concerns/EMAINTENANCE EDS CONCERN (1).xlsx](Documentation/Concerns/EMAINTENANCE%20EDS%20CONCERN%20(1).xlsx) | Reported bugs; earlier review identified 19 supporting images. |
+| [Improvements/TE  E-MAINTENANCE for Quotation (1).pptx](Documentation/Improvements/TE%20%20E-MAINTENANCE%20for%20Quotation%20(1).pptx) | May 2024 improvement requests; 21 slides. |
+| [Database/eMaintenanceSystemDB.sql](Documentation/Database/eMaintenanceSystemDB.sql) | Uploaded SQL Server snapshot, UTF-16 LE; source of database inventory below. |
 
 The earlier presentation review recorded 18 improvement request groups in total: 10 marked DONE and 8 without a completion mark; slide 6–7 content was grouped and slide 20 was blank. These are document annotations, not verified implementation statuses. Recover each request and its supporting evidence from the original slides during backlog triage; do not infer current completion.
 
@@ -86,7 +86,7 @@ The full slide-by-slide improvement checklist and each historical DONE label sti
 
 ### IMP-02 — Both LSI and EDS TE Dashboard BEFORE and AFTER Evidence Format
 
-Source: `Documentation/TE  E-MAINTENANCE for Quotation (1).pptx`, slides 15–18 and 21. The original slide XML was extracted and inspected on 2026-12-12. Slide 15 requests replacement of the old format, addition/deletion of specific items with new cells inserted downward, and file upload/retrieval. Slide 16 requests required fields. Slide 17 requests picture enlargement. Slide 18 supplies the BEFORE/AFTER checklist below; slide 21 has a different ordering and repeats Last Test Number Check, so slide 18 is the baseline for Phase 1.
+Source: `Documentation/Improvements/TE  E-MAINTENANCE for Quotation (1).pptx`, slides 15–18 and 21. The original slide XML was extracted and inspected on 2026-12-12. Slide 15 requests replacement of the old format, addition/deletion of specific items with new cells inserted downward, and file upload/retrieval. Slide 16 requests required fields. Slide 17 requests picture enlargement. Slide 18 supplies the BEFORE/AFTER checklist below; slide 21 has a different ordering and repeats Last Test Number Check, so slide 18 is the baseline for Phase 1.
 
 | # | Specific item (slide 18) | BEFORE | AFTER |
 | --- | --- | --- | --- |
@@ -264,3 +264,9 @@ ORDER BY ReferencingSchema, ReferencingObject;
 - No historical backup paths or extra root TE entries in the explicit active project items. Targeted reference scan of all ten process request code-behinds, both report code-behinds, TE dashboard, Default_TE and Site.Master found no matching backup path literals. Code search found no exact TemplateBackup/07242023 matches; dynamic references and deployment-side dependencies are not ruled out.
 - Root solution, active source, live template paths, upload paths, SQL schema, application configuration and existing dashboard fixes remain unchanged. Generated folders and NuGet package directories are already ignored. External DLL references and local package layout are deferred to Phase 3.
 - Build, publish and runtime verification are pending on Windows. Publish only the active project; do not publish the repository root. Check external/deployment references before rollout. See `Backups/README.md` for the archive map and rollback guidance.
+
+## Folder restructuring — Phase 2 (2026-12-12)
+
+- Baseline: `a7ae2af5e1e0dfaf0e70aa8b6e048465f8e6e51e` (merged Phase 1). Reorganize the four original reference documents into `Documentation/Concerns/`, `Documentation/Improvements/` and `Documentation/Database/`, preserving each original filename, blob and file mode.
+- Add a documentation index; update the schema path in AGENTS.md and source links in this file. Preserve historical findings, concern identifiers and verification statuses. No document content was reinterpreted or changed.
+- No application source, project configuration, database operations, deployment settings or runtime paths are changed. Phase 1 Windows runtime verification has not been reported in the official chat. Phase 2 is documentation-only; verify external scripts or bookmarks that may use the old schema/document paths.
