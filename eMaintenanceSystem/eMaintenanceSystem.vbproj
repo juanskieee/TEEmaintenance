@@ -627,6 +627,27 @@
       <DependentUpon>eRequest.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="Process\TE\eRequest.Access.vb">
+      <DependentUpon>eRequest.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Process\TE\eRequest.Lookups.vb">
+      <DependentUpon>eRequest.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Process\TE\eRequest.FormData.vb">
+      <DependentUpon>eRequest.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Process\TE\eRequest.SaveData.vb">
+      <DependentUpon>eRequest.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Process\TE\eRequest.Evidence.vb">
+      <DependentUpon>eRequest.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Process\TE\eRequest.BMPrinting.vb">
+      <DependentUpon>eRequest.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Process\TE\eRequest.EvidencePrinting.vb">
+      <DependentUpon>eRequest.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Process\TP\eRequest.aspx.designer.vb">
       <DependentUpon>eRequest.aspx</DependentUpon>
     </Compile>
