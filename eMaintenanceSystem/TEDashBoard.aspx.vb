@@ -112,10 +112,10 @@ Public Class TEDashBoard
                 Me.tbxDateFrom.Text = year.ToShortDateString
 
                 Me.tbxDateTo.Text = DateTime.Now.ToShortDateString
-                ddlProcID.SelectedValue = Me.inProc
+                ddlProcID.SelectedValue = If(Me.inRole = "DEV", "0", Me.inProc)
 
 
-                If Me.inRole = "TEI" Or Me.inRole = "TES" Or Me.inRole = "TED" Then
+                If Me.inRole = "DEV" Or Me.inRole = "TEI" Or Me.inRole = "TES" Or Me.inRole = "TED" Then
                     ddlLocID.SelectedValue = 0
                 Else
                     ddlLocID.SelectedValue = Me.inLoc
@@ -123,7 +123,9 @@ Public Class TEDashBoard
 
                 Dim uProc As String = ""
 
-                If Me.inRole = "OP" Then
+                If Me.inRole = "DEV" Then
+                    Me.ddlStatus.SelectedValue = "0"
+                ElseIf Me.inRole = "OP" Then
                     Me.ddlStatus.SelectedValue = 1 '1 GL APPROVAL
                     sqlWhereLoc = " AND Location='" & inLoc & "' "
                     sqlWhereProc = " AND Process='" & inProc & "' "
@@ -1552,7 +1554,13 @@ here:
 
             Dim uProc As String = ""
 
-            If Me.inRole = "OP" Then
+            If Me.inRole = "DEV" Then
+                Me.ddlStatus.SelectedValue = "0"
+                Me.hfSearchCrit.Value = ""
+                initSqlSearchCrit.Value = "0"
+                Me.LoadBMList("")
+                Return
+            ElseIf Me.inRole = "OP" Then
                 Me.ddlStatus.SelectedValue = 1 '1 GL APPROVAL
                 uProc = "'1'"
             ElseIf Me.inRole = "TE" Then
@@ -1739,6 +1747,7 @@ here:
     End Sub
 
     Private Sub SavePriority()
+        If Me.inRole = "DEV" Then Throw New HttpException(403, "DEV inspection is read-only.")
         Using oConn As New SqlConnection(Me.connStr)
             oConn.Open()
             Using oCmd As New SqlCommand("Update TEBMMaintenance set Priority = '" & ddlPriority.SelectedValue & "' where bmID = '" & lblID.Text & "'", oConn)
@@ -1764,6 +1773,7 @@ here:
     End Sub
 
     Private Sub SaveBMProblem()
+        If Me.inRole = "DEV" Then Throw New HttpException(403, "DEV inspection is read-only.")
         Using oConn As New SqlConnection(Me.connStr)
             oConn.Open()
             Using oCmd As New SqlCommand("Update TEBMMaintenance set BMProblem = '" & ddlBMProblem.SelectedValue & "' where bmID = '" & lblID.Text & "'", oConn)

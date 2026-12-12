@@ -263,3 +263,10 @@ ORDER BY ReferencingSchema, ReferencingObject;
 - Baseline: `87bacd44549da16a9837ff326b0c836b44a0f264`. AFTER upload handlers previously defaulted unselected condition to BEFORE for both ordinary and TELEKO records, while the grid filters AFTER. Persist AFTER explicitly for new AFTER uploads and updates. Correct AFTER update to use oFile_After when persisting the replacement image and uploader. Existing remarks-only updates retain the old image path.
 - Restore missing validateEMakingUpdate_After() using the existing category/remarks and confirmation pattern; no hidden title or new file required for updates. No layout changes, stored procedure replacements, database migration, upload directory changes, or historical record repair. N/A placeholder paths, existing procedure signature differences and IIS/share mapping remain separate unverified issues.
 - Verify on development BM records: new AFTER ordinary/TELEKO upload with condition left at SELECT, correct tab and thumbnail/zoom, replacement image, remarks-only update, validation and cancellation, BEFORE regression. Windows compilation, live procedure definitions and actual image retrieval not verified. See official chat #2.
+
+
+## DEV local TE inspection role (proposed)
+
+- DEV is a distinct authenticated position for local, opt-in TE inspection. Disabled by default unless `EnableDevInspection` is explicitly true. Use only an isolated development database and a SQL principal with read-only application access; never enable in production.
+- Dashboard defaults to all locations, processes and statuses. All 14 TE request tabs are made visible, including AFTER Evidence Making and PM check sheet. Ordinary role/status/assignment gates are unchanged. Request postbacks and dashboard priority/problem writes are blocked. This is visual inspection, not workflow impersonation or full-system administration.
+- Provision a dedicated test account using verified development account provisioning. No schema or data changes included. Windows compilation and runtime testing pending.

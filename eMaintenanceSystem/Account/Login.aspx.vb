@@ -72,6 +72,10 @@ Partial Public Class Login
                     LoginUser.FailureText = "Username or Password is Incorrect."
                     Exit Select
                 Case Else
+                    If String.Equals(Pos, "DEV", StringComparison.OrdinalIgnoreCase) AndAlso Not Global_asax.DevInspectionAllowed() Then
+                        LoginUser.FailureText = "DEV inspection is disabled on this instance."
+                        Return
+                    End If
                     Dim ticket As New FormsAuthenticationTicket(1, LoginUser.UserName, DateTime.Now, DateTime.Now.AddMinutes(2880), LoginUser.DisplayRememberMe, userData,
                                                                 FormsAuthentication.FormsCookiePath)
                     Dim hash As String = FormsAuthentication.Encrypt(ticket)
