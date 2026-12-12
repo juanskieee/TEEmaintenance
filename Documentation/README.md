@@ -1,6 +1,6 @@
 # TE Maintenance documentation
 
-Use this index with the root [AGENTS.md](../AGENTS.md), [FINDINGS.md](../FINDINGS.md) and [official chat #1](https://github.com/juanskieee/TEEmaintenance/issues/1). These source documents are historical references, not a statement of current implementation status.
+Use this index with [AGENTS.md](AGENTS.md), [FINDINGS.md](FINDINGS.md) and [official chat #1](https://github.com/juanskieee/TEEmaintenance/issues/1). These source documents are historical references, not a statement of current implementation status.
 
 | Folder | Reference | Purpose |
 | --- | --- | --- |
@@ -8,6 +8,10 @@ Use this index with the root [AGENTS.md](../AGENTS.md), [FINDINGS.md](../FINDING
 | Concerns | [EMAINTENANCE EDS CONCERN (1).xlsx](Concerns/EMAINTENANCE%20EDS%20CONCERN%20(1).xlsx) | Original EDS concerns and reported issues. |
 | Improvements | [TE  E-MAINTENANCE for Quotation (1).pptx](Improvements/TE%20%20E-MAINTENANCE%20for%20Quotation%20(1).pptx) | Original May 2024 improvement requests. |
 | Database | [eMaintenanceSystemDB.sql](Database/eMaintenanceSystemDB.sql) | SQL Server schema snapshot; verify against the actual development database before proposing changes. |
+
+## Development setup
+
+- [Windows build and dependency setup](Deployment/BuildSetup.md)
 
 ## Organization rules
 

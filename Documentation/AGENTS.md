@@ -19,7 +19,7 @@
 
 ## TE Maintenance workflow
 
-- Read the latest relevant comments in [OFFICIAL CHAT (#1)](https://github.com/juanskieee/TEEmaintenance/issues/1) and consult [FINDINGS.md](FINDINGS.md) before changing the system. Use the [documentation index](Documentation/README.md) to locate original concerns, improvement requests and schema references.
+- Read the latest relevant comments in [OFFICIAL CHAT (#1)](https://github.com/juanskieee/TEEmaintenance/issues/1) and consult [FINDINGS.md](FINDINGS.md) before changing the system. Use the [documentation index](README.md) to locate original concerns, improvement requests and schema references.
 - Keep lengthy SQL, diagnostic scripts, and testing instructions in the official chat as commented, copyable code; explain where to run them, expected results and any risks. Post PR links and meaningful testing results there.
 - Keep ASP.NET Web Forms and .NET Framework 4.8 compatibility. Respect page, master-page, code-behind, designer, server control IDs, postback, and role-specific behavior. Check active files, not historical backup copies.
 - Preserve existing BM request, receive, repair, monitoring, return, approval, evidence and reporting logic. Verify role access, status transitions, timestamps, and PDFs when relevant; do not silently change business rules.
@@ -31,4 +31,4 @@
 - Begin database investigations with read-only, narrowly scoped queries. Do not change production data, stored procedures, tables, views, indexes, or connection settings without explicit approval; isolate proposed changes, include a rollback and verification script, and prefer development testing first.
 - Use parameterized SQL, preserve data types, null semantics, status IDs and existing historical records. Never include credentials, personal data, or production row dumps in comments, PRs, or new documentation.
 - Build the active solution where possible and test the actual affected pages and roles. Report what was inspected, what was tested, what remains unverified, and whether a rebuild or database change is required.
-- Update FINDINGS.md when an investigation establishes new facts or a reported concern is verified or resolved. Do not mark a documented request complete merely because it appears in a presentation or a similarly named code object.
+- Update Documentation/FINDINGS.md when an investigation establishes new facts or a reported concern is verified or resolved. Do not mark a documented request complete merely because it appears in a presentation or a similarly named code object.
