@@ -1,5 +1,7 @@
 # TE Maintenance — investigation findings
 
+> **Rollback status (2026-12-12):** The rollback PR restores the application to commit `88d7d5e100593cfb90126a249205a57fa18c7eba`, retaining the dashboard blinking fixes (PRs #2–3) and reverting IMP-02 Phases 1–3 (PRs #6–8). IMP-02 implementation/merged-status notes below are retained as historical investigation records, not active features; treat these phases as pending fresh review. All original documents and the uploaded schema snapshot are retained. No database changes are included.
+
 Last reviewed: 2026-12-12. Supplemented with recovered historical EDS, improvement and schema-reconciliation details; original binary document contents and live database were not re-read for this supplement. Baseline: main at `785344340eb7bca69460fb37839b38ddb58ab1a1` before this documentation change.
 
 ## Purpose and evidence status
