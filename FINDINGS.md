@@ -1,0 +1,191 @@
+# TE Maintenance — investigation findings
+
+Last reviewed: 2026-12-12. Baseline: main at `785344340eb7bca69460fb37839b38ddb58ab1a1` before this documentation change.
+
+## Purpose and evidence status
+
+This document consolidates the earlier concerns review, application-source database mapping and the uploaded database snapshot. It is a working reference, not an approved redesign or a claim that historical issues still reproduce.
+
+- **Snapshot confirmed:** object definitions found in the checked-in SQL script.
+- **Source referenced:** object usage identified in the earlier active-code review; individual call sites should be rechecked before changes.
+- **Reported:** concern/request in historical documentation, not a current reproduction.
+- **Merged:** GitHub confirms a fix is merged; runtime verification is tracked separately.
+
+## System and workflow
+
+- Repository: [juanskieee/TEEmaintenance](https://github.com/juanskieee/TEEmaintenance); shared branch: main.
+- [Official chat #1](https://github.com/juanskieee/TEEmaintenance/issues/1).
+- VB.NET, ASP.NET Web Forms, .NET Framework 4.8, SQL Server; root solution `eMaintenanceSystem.sln`, active application under `eMaintenanceSystem/`.
+- The earlier source review identified the active `connStr_Default` connection in `eMaintenanceSystem/Web.config` as targeting `eMaintenanceSystemDB`; LSIDB and ASP.NET identity declarations were commented out. Do not copy connection values into documentation.
+- The database is shared across TE and other maintenance processes. Do not treat all objects as TE-exclusive or all definitions as active code dependencies.
+- Historical backup directories are not the active application.
+
+## Source documents
+
+| File in Documentation/ | Evidence |
+| --- | --- |
+| EDS E-Maintenance concern.xlsx | EDS concern material, including embedded image evidence. |
+| EMAINTENANCE EDS CONCERN (1).xlsx | Reported bugs; earlier review identified 19 supporting images. |
+| TE  E-MAINTENANCE for Quotation (1).pptx | May 2024 improvement requests; 21 slides. |
+| eMaintenanceSystemDB.sql | Uploaded SQL Server snapshot, UTF-16 LE; source of database inventory below. |
+
+The earlier presentation review recorded 18 improvement items/groups marked DONE and 10 without a completion mark; slide 6–7 content was grouped and slide 20 was blank. These are document annotations, not verified implementation statuses. Recover each request and its supporting evidence from the original slides during backlog triage; do not infer current completion.
+
+## Historical bug register
+
+All entries below are **reported / current reproduction pending**. The identifiers are original document IDs, not GitHub issue numbers.
+
+| ID | Concern | Suggested first verification |
+| --- | --- | --- |
+| 26 | Repair, waiting and monitoring times do not tally. | Compare recorded transitions, stop-time logs, display totals and raw calculations for the same BM. |
+| 29 | E-Maintenance delayed by more than one hour. | Reproduce with timestamps, identify page/query or workflow delay before optimizing. |
+| 30 | Printed test number comes from ironplate rather than maintenance request. | Compare original request, saved record and printed output. |
+| 37 | Excessive monitoring time; raw repair time differs from PDF. | Compare raw data, calculated durations and PDF for identical records. |
+| 38 | Device-name mismatch between lot slip and OIS. | Trace the source and mapping of the device name; do not assume which value is authoritative. |
+| 39 | Testboard/testbox change issue. | Reproduce selection, save and reload; inspect references and persistence. |
+| 40 | ICT20HV displays ICT1800 BM options. | Check tester/type-to-BM option filtering. |
+| 41 | TE Finished absent from downloaded PDF. | Verify saved finish timestamp and report field binding. |
+| 42 | ANDON cannot be changed after BM is returned by accreditor. | Verify return status, role permissions and editability. |
+| 43 | Remarks issue. | Trace entry, save, readback and display; recover exact original reproduction steps. |
+| 44 | TE Received issue. | Trace receive action, role, timestamp and downstream display; recover exact original reproduction steps. |
+
+## Improvement themes from prior document review
+
+- Evidence-management redesign: audit capture, editing, review, association with BM records, and report output before changing storage or UI.
+- BM classifications and tester-specific reference data: validate type, case, content, unit, point, work content, cause, preventive measures and tester-dependent options.
+- Role-specific comments and workflow behavior: map who may enter, view, return, or approve comments and records.
+- Tester references and related lookups: confirm request values, selections, saved values, and report values remain consistent.
+
+The full slide-by-slide improvement checklist and each historical DONE label still need reconciliation against active source and role-based testing. These themes are not substitutes for the original requirements.
+
+## Previously addressed console issue
+
+- [PR #2](https://github.com/juanskieee/TEEmaintenance/pull/2) and [PR #3](https://github.com/juanskieee/TEEmaintenance/pull/3): repeated Blink JavaScript errors when the targeted element was null.
+- The follow-up addressed four active pages: `Default.aspx`, `DashBoard.aspx`, `Default_TE.aspx`, and `TEHome/Default_TE.aspx` under the application. The official chat records four changed files, +12/-8, without database or code-behind changes. Historical backups were untouched.
+- PR #3 is merged. The user reported the issue fixed in the earlier chat; a fresh systematic runtime regression across all four pages is not independently recorded here.
+- Regression procedure: synchronize local main, stop IIS Express/debugging, rebuild and restart, hard refresh, clear console, and test home and dashboard routes with relevant roles.
+
+## Database snapshot inventory
+
+The SQL snapshot was decoded as UTF-16 LE and scanned for bracketed CREATE TABLE, VIEW, PROCEDURE and FUNCTION statements. The scan returned:
+
+| Object | Definitions |
+| --- | ---: |
+| Tables | 103 |
+| Views | 270 |
+| Stored procedures | 548 |
+| Functions | 5 |
+
+One textual FOREIGN KEY occurrence was found; this is not proof of the number of enforced relationships in a deployed database. Counts are script-definition counts, not a live catalog query, and do not establish whether objects are called or obsolete. All table names below were found under dbo in the snapshot.
+
+### All 103 physical table definitions
+
+Grouping is by name/domain for navigation; it does not assert foreign-key relationships.
+
+**Process maintenance (15):** ATCBMMaintenance, DBBMMaintenance, DCBMMaintenance, EDSBMMaintenance, EEEBMMaintenance, FLBMMaintenance, FTBMMaintenance, MEMSBMMaintenance, MPBMMaintenance, PLBMMaintenance, SINGBMMaintenance, TEBMMaintenance, TPBMMaintenance, WBBMMaintenance, WBBMMaintenance_TEST.
+
+**TE reference data (12):** BMTEUnit, TECase, TEContent, TECause, TEPoint, TEPREVMeasure, TEStatus, TESTERList, TesterType, TEType, TEWhy, TEWorkContent.
+
+**BM classification and common references (23):** BMCase, BMCaseDefectMode, BMCaseOld, BMCaseWhyChain, BMCause, BMCauseSpecific, BMContent, BMMCUnit, BMMCUnitSpecific, BMPoint, BMSpecialDevice, BMStatus, BMWhy, BMWhy1, BMWhy2, BMWhy3, BMWorkContent, I4M, Location, LookupSettings, PMCategory, PREVMeasure, Process.
+
+**Machine, process and product references (15):** DeviceName, FYMonths, LocationReference, MachineNameCompare_OEE, MachineNameCompare_RAIS, MCList, MCList_TEST, MCType, PackageFamily, PackagePriority, PackagesName, Probe, ProcessReference, RunningMachine, SubProcess.
+
+**Evidence, workflow and related operational data (19):** BMEvidenceMaking, BMEvidenceMakingEEE, BMMaintenanceHistory, BMMaintenanceVoid, BMOCAP, BMPesTurnover, BMQualityConfirmation, BMQualityCustomItems, BMStopTimeLogs, BMTPEvidenceMaking, BMTsc, BMViewerData, BMViewerPriority, KanagataEvidenceMaking, OnHoldTimeLogs, TEBMEvidenceMaking, VRNumber, BMSkillMap, BMSkillType.
+
+**Machine Karte (11):** MachineKarte_ActionCard, MachineKarte_ActionCard_CC, MachineKarte_ActionCard_EEE, MachineKarte_ActionCard_History, MachineKarte_ActionCard_TE, MachineKarte_ActionCard_VIS, MachineKarte_MCD, MachineKarte_PCStatus, MachineKarte_ReBM, MachineKarte_ReBM_History, MachineKarte_Version.
+
+**PM, accounts, contacts and test (8):** acnt_info_tbl, PMContacts, pm_EquipInsData, pm_MaintenanceType, pm_MasterCalendar, pm_WorkCalendar, tbl_SMSContacts, Test_Table.
+
+### TE application dependency map
+
+The earlier active-code review identified `TEBMMaintenance` as the primary TE transaction table. Related source references include `TEType`, `TESTERList`, `TEStatus`, `TECase`, `TEContent`, `BMTEUnit`, `TEPoint`, `TEWorkContent`, `TECause`, `TEPREVMeasure`, `TEBMEvidenceMaking`, shared `BMEvidenceMaking`, `BMStopTimeLogs` and `VRNumber`. These names are also present in the snapshot. `TesterType` and `TEWhy` exist in the snapshot, but their active call paths still require verification.
+
+The earlier source review also identified ten process tables used by the application: TE, EDS, DB, DC, FL, FT, MP, PL, TP and WB BM maintenance tables. The snapshot includes additional process tables; existence does not prove active use by this application.
+
+A prior source reference to `BMFTEvidenceMaking` was not matched by the snapshot table inventory; check the actual query, synonym or external dependency rather than creating a replacement table.
+
+### Key TE views (snapshot confirmed)
+
+| Area | Object names |
+| --- | --- |
+| TE records | ViewTEData, ViewTEData_Test, ViewTEData_Ver2, ViewTEData_1, ViewTEData_Test_old, ViewTEData_Test_Test, ViewTEData_1_06152023, gridTEData, gridTEData_1 |
+| History and reporting | gridTEMachineHistory, gridTEMachineHistory_ver2, TEFinalRawData, TEFinalRawData_1, TEFinalRawData_2, TEFinalRawData_Test, TEFinalRawData_Ver2 |
+| Evidence | gridTEBMEvidenceMaking, viewTEEMaking |
+| Metrics and approvals | viewTEBMPerMachine, viewTEBMPerMachineWW, viewTEWaitingForApproval, viewTESkillMap |
+| Related | viewEDSTEPendingBM, viewMachineKarte_ActionCard_TE |
+
+### Key TE stored procedure families (snapshot confirmed)
+
+- Requests: spTEPMRequest, spTEPMRequest_1, spTEPMRequest_Test.
+- Save BM data: spTEPMSaveBMData, spTEPMSaveBMData_1, spTEPMSaveBMData_New, spTEPMSaveBMData_Test, spTEPMSaveBMData_Test2, spTEPMSaveBMData_Ver2 through spTEPMSaveBMData_Ver8.
+- Workflow: spTEGLConfirmOPReq, spTEGLConfirmPMRepairDone, spTEGLPMSaveBMData, spTEGLPMSaveBMData_1, spTEGLResolvedOPReq, spTEPMConfirmGLOPReq, spTEPMEndBMRepair, spTEAccreditorConfirmFinalBMRepair, spTEAccreditorReturntoPM, spTEPMReturntoAccreditor, spTEPMReturntoAccreditor_ver2, spTEPEConfirmPMTurnoverReq, spTEPETurnovertoPESCelcon, spTEtoGLReturn, spTEUpdateBMStatus, spTESocketPDBMStatus.
+- Evidence and comments: spTESaveEvidence, spTESaveEvidence_Ver1, spTEUpdateEvidence, spTEUpdateEvidence_Ver1, spTEUpdateEvidence_Ver2, spTESaveComment.
+- Metrics: sp_GetTEStats, spGetActiveBM_TE, spGetBMCountPerMonth_TE, spGetBMCountPerYear_TE.
+
+Multiple versions of similarly named views and procedures exist. Confirm exact page/code-behind calls, parameters, dependent objects and behavior before selecting a version for a fix. Never assume a _Test name means unused.
+
+## Read-only database verification
+
+Run only against the intended authorized database. These queries report metadata, not maintenance records.
+
+```sql
+-- Confirm the selected database before inspecting its catalog.
+SELECT DB_NAME() AS DatabaseName;
+
+-- Count deployed user objects by type; compare with the script inventory.
+SELECT type_desc, COUNT(*) AS ObjectCount
+FROM sys.objects
+WHERE is_ms_shipped = 0
+  AND type IN ('U', 'V', 'P', 'FN', 'IF', 'TF')
+GROUP BY type_desc
+ORDER BY type_desc;
+
+-- Inspect TE table columns, types and nullability before proposing changes.
+SELECT s.name AS SchemaName, t.name AS TableName, c.column_id,
+       c.name AS ColumnName, ty.name AS DataType, c.max_length,
+       c.precision, c.scale, c.is_nullable
+FROM sys.tables AS t
+JOIN sys.schemas AS s ON s.schema_id = t.schema_id
+JOIN sys.columns AS c ON c.object_id = t.object_id
+JOIN sys.types AS ty ON ty.user_type_id = c.user_type_id
+WHERE t.name IN ('TEBMMaintenance', 'TEBMEvidenceMaking',
+                 'TESTERList', 'TEStatus', 'BMStopTimeLogs')
+ORDER BY t.name, c.column_id;
+
+-- List declared foreign-key column relationships (not inferred joins).
+SELECT fk.name AS ForeignKeyName,
+       OBJECT_SCHEMA_NAME(fkc.parent_object_id) AS ParentSchema,
+       OBJECT_NAME(fkc.parent_object_id) AS ParentTable,
+       COL_NAME(fkc.parent_object_id, fkc.parent_column_id) AS ParentColumn,
+       OBJECT_SCHEMA_NAME(fkc.referenced_object_id) AS ReferencedSchema,
+       OBJECT_NAME(fkc.referenced_object_id) AS ReferencedTable,
+       COL_NAME(fkc.referenced_object_id, fkc.referenced_column_id) AS ReferencedColumn
+FROM sys.foreign_keys AS fk
+JOIN sys.foreign_key_columns AS fkc ON fkc.constraint_object_id = fk.object_id
+ORDER BY fk.name, fkc.constraint_column_id;
+
+-- Identify recorded dependencies on the primary TE transaction table.
+-- Dynamic SQL and unresolved cross-database references can be missed.
+SELECT OBJECT_SCHEMA_NAME(referencing_id) AS ReferencingSchema,
+       OBJECT_NAME(referencing_id) AS ReferencingObject,
+       referenced_schema_name, referenced_entity_name
+FROM sys.sql_expression_dependencies
+WHERE referenced_entity_name = 'TEBMMaintenance'
+ORDER BY ReferencingSchema, ReferencingObject;
+```
+
+## Recommended implementation order (proposal, not authorization)
+
+1. Validate the snapshot against the development catalog and map active TE pages, code-behind, SQL calls, role actions, and report bindings. Record keys, statuses and exact procedure versions.
+2. Reproduce historical bugs with non-production test records; prioritize incorrect repair/wait/monitoring totals, timestamp consistency and PDF/report discrepancies. Establish a baseline before changing calculations.
+3. Verify classification and tester lookup/filter issues, then role-specific receive/return/ANDON/remarks behavior.
+4. Reconcile the full improvement presentation and each DONE label with current code and test evidence; agree on acceptance criteria before implementing evidence redesign.
+5. Measure actual slow paths, apply only targeted fixes, and compare before/after with the same workload.
+
+## Open items and limits
+
+- Live database was not queried in this documentation task. No production data, credentials, database objects or application code were changed.
+- Table groupings and functional object labels are navigational; column-level relationships, keys, indexes, cross-database dependencies, exact role permissions, and all active usages need further verification.
+- The SQL scan is not a full SQL parser; compare definition counts with catalog results. Do not delete apparently unused objects without a dependency and deployment review.
+- Historical concern and improvement statuses require individual reproduction; retain evidence in the original documents and official chat.
+- The complete inventory of views and procedures remains in the SQL snapshot; this file lists the complete physical table inventory and selected TE-relevant SQL objects.
