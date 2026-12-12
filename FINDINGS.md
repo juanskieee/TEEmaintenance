@@ -270,3 +270,10 @@ ORDER BY ReferencingSchema, ReferencingObject;
 - Baseline: `a7ae2af5e1e0dfaf0e70aa8b6e048465f8e6e51e` (merged Phase 1). Reorganize the four original reference documents into `Documentation/Concerns/`, `Documentation/Improvements/` and `Documentation/Database/`, preserving each original filename, blob and file mode.
 - Add a documentation index; update the schema path in AGENTS.md and source links in this file. Preserve historical findings, concern identifiers and verification statuses. No document content was reinterpreted or changed.
 - No application source, project configuration, database operations, deployment settings or runtime paths are changed. Phase 1 Windows runtime verification has not been reported in the official chat. Phase 2 is documentation-only; verify external scripts or bookmarks that may use the old schema/document paths.
+
+## Folder restructuring — Phase 3 (2026-12-12)
+
+- Baseline: `3390cfef7a14cdd18c367cbcd8a5029e72152e27` (Phase 2 merged). All NuGet HintPaths already refer to root packages/; 33 packages declared, no generated package files tracked. Add root NuGet.Config specifying repositoryPath only; existing configured feeds, package versions and target metadata retained.
+- Three non-NuGet assembly references: eMaintenanceViewer and MySql.Data point outside repository; GemBox.Pdf has no HintPath. Source search confirms Viewer usages in multiple active process modules. Do not remove these references. Add optional ignored root Dependencies/ DLL location with old fallback behavior preserved. DLLs not available in repository; actual identities, transitive requirements and restore/build are not verified.
+- Correct the Facebook assembly Include (previously duplicated Cookies despite pointing to Facebook DLL) and project item filename casing for images/wafermap.jpg. No application source or Web.config, SQL, package version, UI or workflow changes.
+- Windows restore/build/publish/runtime pending; Phase 1 verification not reported. See [Windows build setup](Documentation/Deployment/BuildSetup.md). No claim of a self-contained build until actual approved DLLs and build results are verified.

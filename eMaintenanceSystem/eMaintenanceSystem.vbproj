@@ -52,15 +52,21 @@
     </Reference>
     <Reference Include="eMaintenanceViewer, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\..\..\..\eMaintenanceViewer\eMaintenanceViewer\bin\Debug\eMaintenanceViewer.dll</HintPath>
+      <!-- Prefer approved local dependencies; keep the legacy workstation path as fallback. -->
+      <HintPath Condition="Exists('..\Dependencies\eMaintenanceViewer.dll')">..\Dependencies\eMaintenanceViewer.dll</HintPath>
+      <HintPath Condition="!Exists('..\Dependencies\eMaintenanceViewer.dll')">..\..\..\..\eMaintenanceViewer\eMaintenanceViewer\bin\Debug\eMaintenanceViewer.dll</HintPath>
     </Reference>
-    <Reference Include="GemBox.Pdf, Version=13.0.35.1067, Culture=neutral, PublicKeyToken=b1b72c69714d4847, processorArchitecture=MSIL" />
+    <Reference Include="GemBox.Pdf, Version=13.0.35.1067, Culture=neutral, PublicKeyToken=b1b72c69714d4847, processorArchitecture=MSIL">
+      <HintPath Condition="Exists('..\Dependencies\GemBox.Pdf.dll')">..\Dependencies\GemBox.Pdf.dll</HintPath>
+    </Reference>
     <Reference Include="GemBox.Spreadsheet, Version=43.0.35.1095, Culture=neutral, PublicKeyToken=b1b72c69714d4847, processorArchitecture=MSIL">
       <HintPath>..\packages\GemBox.Spreadsheet.43.0.0.1095\lib\net35\GemBox.Spreadsheet.dll</HintPath>
     </Reference>
     <Reference Include="MySql.Data, Version=6.3.9.0, Culture=neutral, PublicKeyToken=c5687fc88969c44d, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\..\..\..\eMaintenanceViewer\eMaintenanceViewer\bin\Debug\MySql.Data.dll</HintPath>
+      <!-- Prefer approved local dependencies; keep the legacy workstation path as fallback. -->
+      <HintPath Condition="Exists('..\Dependencies\MySql.Data.dll')">..\Dependencies\MySql.Data.dll</HintPath>
+      <HintPath Condition="!Exists('..\Dependencies\MySql.Data.dll')">..\..\..\..\eMaintenanceViewer\eMaintenanceViewer\bin\Debug\MySql.Data.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />
@@ -145,7 +151,7 @@
     <Reference Include="Microsoft.Owin.Security">
       <HintPath>..\packages\Microsoft.Owin.Security.4.0.0\lib\net451\Microsoft.Owin.Security.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Owin.Security.Cookies">
+    <Reference Include="Microsoft.Owin.Security.Facebook">
       <HintPath>..\packages\Microsoft.Owin.Security.Facebook.4.0.0\lib\net451\Microsoft.Owin.Security.Facebook.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Owin.Security.Cookies">
@@ -221,7 +227,7 @@
     <Content Include="Content\Site.css" />
     <Content Include="images\PM.png" />
     <Content Include="images\TE.png" />
-    <Content Include="images\wafermap.JPG" />
+    <Content Include="images\wafermap.jpg" />
     <Content Include="Process\TE_Report\rptGenReports_TE.aspx" />
     <Content Include="DashBoard.aspx" />
     <Content Include="Default.aspx" />

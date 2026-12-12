@@ -5,3 +5,7 @@ packages/
 *.suo
 *.user
 *.cache
+
+# Approved workstation-only external assemblies
+/Dependencies/*
+!/Dependencies/README.md

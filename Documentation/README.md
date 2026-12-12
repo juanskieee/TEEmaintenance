@@ -9,6 +9,10 @@ Use this index with the root [AGENTS.md](../AGENTS.md), [FINDINGS.md](../FINDING
 | Improvements | [TE  E-MAINTENANCE for Quotation (1).pptx](Improvements/TE%20%20E-MAINTENANCE%20for%20Quotation%20(1).pptx) | Original May 2024 improvement requests. |
 | Database | [eMaintenanceSystemDB.sql](Database/eMaintenanceSystemDB.sql) | SQL Server schema snapshot; verify against the actual development database before proposing changes. |
 
+## Development setup
+
+- [Windows build and dependency setup](Deployment/BuildSetup.md)
+
 ## Organization rules
 
 - Keep original source documents unchanged. Record investigations and status in FINDINGS.md; do not infer that historical DONE annotations establish current completion.
