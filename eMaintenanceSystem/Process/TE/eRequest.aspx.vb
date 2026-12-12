@@ -59,11 +59,9 @@ Public Class eRequest_TE
 
         End If
 
-        If Me.inRole = "DEV" AndAlso (Not Global_asax.DevInspectionAllowed() OrElse Request.HttpMethod = "POST") Then Throw New HttpException(403, "DEV inspection is read-only.")
-
         Me.initButtons()
 
-        If userData_Position.Text = "DEV" Or userData_Position.Text = "EE" Or userData_Position.Text = "PE" Or userData_Position.Text = "PM" Or userData_Position.Text = "TEI" Or userData_Position.Text = "PEI" Or userData_Position.Text = "CC" Or userData_Position.Text = "VIS" Or userData_Position.Text = "TE" Or userData_Position.Text = "GL" Or userData_Position.Text = "TES" Or userData_Position.Text = "TED" Then
+        If userData_Position.Text = "EE" Or userData_Position.Text = "PE" Or userData_Position.Text = "PM" Or userData_Position.Text = "TEI" Or userData_Position.Text = "PEI" Or userData_Position.Text = "CC" Or userData_Position.Text = "VIS" Or userData_Position.Text = "TE" Or userData_Position.Text = "GL" Or userData_Position.Text = "TES" Or userData_Position.Text = "TED" Then
             Me.getMcList(Me.inProc, Me.inLoc, True)
         Else
             Me.getMcList(Me.inProc, Me.inLoc, False)
@@ -79,7 +77,7 @@ Public Class eRequest_TE
             Dim MachineType As String = ""
             If Me._recID > 0 Then
                 MachineType = Me.getMacType(Me._recID)
-                If Me.inRole = "DEV" Or Me.inRole = "PE" Or Me.inRole = "CC" Or Me.inRole = "VIS" Then
+                If Me.inRole = "PE" Or Me.inRole = "CC" Or Me.inRole = "VIS" Then
                     setBMRecProcLoc(Me._recID.ToString)
                 End If
             End If
@@ -140,21 +138,6 @@ Public Class eRequest_TE
         'ADD additional method for the EDS/CSP Form Setup 11/03/2021
         EDSnCSP_FrmAdjustment()
         disableComboBox()
-        If Me.inRole = "DEV" Then ShowDevInspectionTabs()
-    End Sub
-
-    Private Sub ShowDevInspectionTabs()
-        ' Inspect every TE tab without changing assignment, status or evidence data.
-        VisibleSystemTab(True, True, True, True, True, True, True, True, True, True, True, True)
-        tpEvidenceMakingAfter.Visible = True
-        tbPMCheckSheet.Visible = True
-        TabContainer1.ActiveTabIndex = 0
-        For Each tab As AjaxControlToolkit.TabPanel In TabContainer1.Tabs
-            tab.Enabled = True
-        Next
-        EnabledSystemTabPanel(False, False, False, False, False, False, False, False, False, False, False, False)
-        pnlEvidenceMaking_After.Enabled = False
-        pnlMMHistory.Enabled = False
     End Sub
 
 
@@ -7335,9 +7318,9 @@ skip:
                 oCmd.Parameters.AddWithValue("BMEvidence_Category", tbxBMEvidence_Category_After.SelectedValue)
                 oCmd.Parameters.AddWithValue("BMEvidence_DateTime", DateTime.Now)
                 oCmd.Parameters.AddWithValue("CN", ddlCN_after.SelectedValue())
-                oCmd.Parameters.AddWithValue("Condition", "AFTER")
+                oCmd.Parameters.AddWithValue("Condition", ddlECondition_After.SelectedValue())
 
-                If oFile_After.HasFile = True Then
+                If oFile.HasFile = True Then
                     oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", "~" + strFilePath)
                     oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", Me.inAccountNo)
                 Else
@@ -7596,9 +7579,12 @@ skip:
 
         If tbxBMEvidence_Category_After.SelectedValue = "TELEKO EVIDENCE" Then
 
-            Dim TeleCon As String = "AFTER"
+            Dim TeleCon As String = ddlECondition_After.SelectedValue
 
             'for simulation Before and After Data additional for Teleko Evidence rev 10/22/2020
+            If ddlECondition_After.SelectedValue = "0" Then
+                TeleCon = "BEFORE"
+            End If
             'If Not CheckBeforeEvidence() Then
             '    If ddlECondition.SelectedValue = "0" Then
             '        TeleCon = "BEFORE"
@@ -7625,7 +7611,7 @@ skip:
                     oConn.Close()
                 End Using
             Else
-                Dim eCon As String = "AFTER"
+                Dim eCon As String = ddlECondition_After.SelectedValue
                 Dim eCN As String = ddlCN_after.SelectedValue
 
                 If tbxBMEvidence_Category_After.SelectedValue = "TEST BOARD" Then
@@ -7634,6 +7620,9 @@ skip:
                     End If
                 End If
 
+                If ddlECondition_After.SelectedValue = "0" Then
+                    eCon = "BEFORE"
+                End If
 
                 Using oConn As New SqlConnection(Me.connStr)
                     Using oCmd As New SqlCommand("spTESaveEvidence", oConn)
