@@ -1,5 +1,7 @@
 # TE Maintenance — investigation findings
 
+> **Rollback status (2026-12-12):** All application changes after initial commit `54fe8a5cee13675273d0c70fddf8aa60ecb5baa4` (including dashboard blinking fixes and IMP-02 Phases 1–3) are reverted by the rollback PR. The implementation/merged-status notes below are retained as historical investigation records, not as features present in the restored source. Treat the reverted fixes and improvements as pending fresh review. The original documents and uploaded schema snapshot are retained; no database changes are included in this rollback.
+
 Last reviewed: 2026-12-12. Supplemented with recovered historical EDS, improvement and schema-reconciliation details; original binary document contents and live database were not re-read for this supplement. Baseline: main at `785344340eb7bca69460fb37839b38ddb58ab1a1` before this documentation change.
 
 ## Purpose and evidence status

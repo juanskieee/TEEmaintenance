@@ -290,11 +290,10 @@
     </style>
 
         <script>
-                CallBlink('<%= lblGLTotal.ClientID %>');
+                CallBlink("lblGLTotal")
                 function Blink(controlId) {
                         var control = document.getElementById(controlId);
-                        if (!control) return;
-                        control.style.backgroundColor = control.style.backgroundColor === 'red' ? 'blue' : 'red';
+                        control.style.backgroundColor = control.style.backgroundColor == 'red' ? 'blue' : 'red';
                 }
  
                 function CallBlink(controlId) {
