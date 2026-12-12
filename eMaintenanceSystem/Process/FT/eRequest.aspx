@@ -392,9 +392,9 @@
 		}
         
     </style>
-    <script src="../../Scripts/vendor/select2/select2.min.js"></script>
+    <script src="../../Scripts/select2.min.js"></script>
 
-    <link href="../../Content/vendor/select2/select2.min.css" rel="stylesheet" />
+    <link href="../../Content/css/select2.min.css" rel="stylesheet" />
 
     <script type="text/javascript">
 
