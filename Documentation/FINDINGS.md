@@ -24,12 +24,12 @@ This document consolidates the earlier concerns review, application-source datab
 
 ## Source documents
 
-| File in Documentation/ (see [index](Documentation/README.md)) | Evidence |
+| File in Documentation/ (see [index](README.md)) | Evidence |
 | --- | --- |
-| [Concerns/EDS E-Maintenance concern.xlsx](Documentation/Concerns/EDS%20E-Maintenance%20concern.xlsx) | EDS concern material, including embedded image evidence. |
-| [Concerns/EMAINTENANCE EDS CONCERN (1).xlsx](Documentation/Concerns/EMAINTENANCE%20EDS%20CONCERN%20(1).xlsx) | Reported bugs; earlier review identified 19 supporting images. |
-| [Improvements/TE  E-MAINTENANCE for Quotation (1).pptx](Documentation/Improvements/TE%20%20E-MAINTENANCE%20for%20Quotation%20(1).pptx) | May 2024 improvement requests; 21 slides. |
-| [Database/eMaintenanceSystemDB.sql](Documentation/Database/eMaintenanceSystemDB.sql) | Uploaded SQL Server snapshot, UTF-16 LE; source of database inventory below. |
+| [Concerns/EDS E-Maintenance concern.xlsx](Concerns/EDS%20E-Maintenance%20concern.xlsx) | EDS concern material, including embedded image evidence. |
+| [Concerns/EMAINTENANCE EDS CONCERN (1).xlsx](Concerns/EMAINTENANCE%20EDS%20CONCERN%20(1).xlsx) | Reported bugs; earlier review identified 19 supporting images. |
+| [Improvements/TE  E-MAINTENANCE for Quotation (1).pptx](Improvements/TE%20%20E-MAINTENANCE%20for%20Quotation%20(1).pptx) | May 2024 improvement requests; 21 slides. |
+| [Database/eMaintenanceSystemDB.sql](Database/eMaintenanceSystemDB.sql) | Uploaded SQL Server snapshot, UTF-16 LE; source of database inventory below. |
 
 The earlier presentation review recorded 18 improvement request groups in total: 10 marked DONE and 8 without a completion mark; slide 6–7 content was grouped and slide 20 was blank. These are document annotations, not verified implementation statuses. Recover each request and its supporting evidence from the original slides during backlog triage; do not infer current completion.
 
@@ -276,4 +276,9 @@ ORDER BY ReferencingSchema, ReferencingObject;
 - Baseline: `3390cfef7a14cdd18c367cbcd8a5029e72152e27` (Phase 2 merged). All NuGet HintPaths already refer to root packages/; 33 packages declared, no generated package files tracked. Add root NuGet.Config specifying repositoryPath only; existing configured feeds, package versions and target metadata retained.
 - Three non-NuGet assembly references: eMaintenanceViewer and MySql.Data point outside repository; GemBox.Pdf has no HintPath. Source search confirms Viewer usages in multiple active process modules. Do not remove these references. Add optional ignored root Dependencies/ DLL location with old fallback behavior preserved. DLLs not available in repository; actual identities, transitive requirements and restore/build are not verified.
 - Correct the Facebook assembly Include (previously duplicated Cookies despite pointing to Facebook DLL) and project item filename casing for images/wafermap.jpg. No application source or Web.config, SQL, package version, UI or workflow changes.
-- Windows restore/build/publish/runtime pending; Phase 1 verification not reported. See [Windows build setup](Documentation/Deployment/BuildSetup.md). No claim of a self-contained build until actual approved DLLs and build results are verified.
+- Windows restore/build/publish/runtime pending; Phase 1 verification not reported. See [Windows build setup](Deployment/BuildSetup.md). No claim of a self-contained build until actual approved DLLs and build results are verified.
+
+### Phase 3 reconciliation
+
+- Main commit `439c44f22f9c30f4b3b72ec9e00767270389fe68` moved AGENTS.md and FINDINGS.md into Documentation/. Preserve that layout, correct relative Markdown links and keep only a short root AGENTS.md entry point for coding agents. The authoritative rules and findings are in Documentation/.
+- Phase 3 changes are retained; no additional application changes are introduced by reconciliation.

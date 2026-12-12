@@ -1,6 +1,6 @@
 # TE Maintenance documentation
 
-Use this index with the root [AGENTS.md](../AGENTS.md), [FINDINGS.md](../FINDINGS.md) and [official chat #1](https://github.com/juanskieee/TEEmaintenance/issues/1). These source documents are historical references, not a statement of current implementation status.
+Use this index with [AGENTS.md](AGENTS.md), [FINDINGS.md](FINDINGS.md) and [official chat #1](https://github.com/juanskieee/TEEmaintenance/issues/1). These source documents are historical references, not a statement of current implementation status.
 
 | Folder | Reference | Purpose |
 | --- | --- | --- |
