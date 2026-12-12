@@ -1798,21 +1798,7 @@ function changebtnText_After() {
     console.log(chbval);
 }
 
-function validateEMakingUpdate_After() {
-            var category = document.getElementById('<%=tbxBMEvidence_Category_After.ClientID%>');
-            var remarks = document.getElementById('<%=tbxBMEvidence_Desc_After.ClientID%>');
-            if (!category || category.value == "0") {
-                alert("No selected category, please try again.");
-                return false;
-            }
-            if (category.value != "TELEKO EVIDENCE" && (!remarks || remarks.value == "")) {
-                alert("Evidence Remarks field is empty, please try again.");
-                return false;
-            }
-            return askConfirm('You are about to Update Evidence for this BM Request, do you want to continue?');
-        }
-
-        function validateEMakingUpdate() {
+function validateEMakingUpdate() {
     if(document.getElementById('<%=tbxBMEvidence_Title.ClientID%>').value == "") {
         alert("Evidence Title field is empty, please try again.");
         return false;
