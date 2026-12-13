@@ -240,38 +240,54 @@ Public Class TEDashBoard
     End Sub
 
     Private Sub displayStatistics()
-        'If Not IsPostBack Then
-        '    If inRole = "PE" Or inRole = "EE" Or inRole = "CC" Or inRole = "VIS" Or inRole = "TE" Or inRole = "TEI" Then
-        '        Me.getGLPMEEStats(inLoc)
-        '        If ddlProcID.SelectedValue = "0" Or ddlLocID.SelectedValue = "0" Then
-        '            Me.getOverAllEEStats()
-        '        End If
+        'Preserve the original operational scope: first four counts follow process/location;
+        'the last two follow the signed-in account across the supported TE processes.
+        Dim useAccountScope As Boolean = inRole = "GL" OrElse inRole = "OP"
+        Dim selectedProcess As String = If(useAccountScope, inProc, ddlProcID.SelectedValue)
+        Dim selectedLocation As String = If(useAccountScope, inLoc, ddlLocID.SelectedValue)
+        Dim scope As String = "((@AllProcesses = 1 AND Process IN ('FL','FT','TP','EDS','MEMS')) OR (@AllProcesses = 0 AND Process = @Process)) AND " &
+                              "((@AllLocations = 1 AND Location LIKE '%%') OR (@AllLocations = 0 AND Location = @Location))"
 
-        '    Else
-        '        Me.getGLPMEEStats(inLoc)
+        Dim query As String = "SELECT " &
+            "COUNT(CASE WHEN BMStatusID = 1 AND TEtoGLReturnBy IS NULL AND TEtoGLReturnDate IS NULL AND " & scope & " THEN 1 END), " &
+            "COUNT(CASE WHEN BMStatusID = 1 AND TEtoGLReturnBy IS NOT NULL AND TEtoGLReturnDate IS NOT NULL AND " & scope & " THEN 1 END), " &
+            "COUNT(CASE WHEN BMStatusID IN (2,3,21,22) AND " & scope & " THEN 1 END), " &
+            "COUNT(CASE WHEN BMStatusID = 4 AND " & scope & " THEN 1 END), " &
+            "COUNT(CASE WHEN BMStatusID = 12 AND CurrentTE = @AccountNo AND Process IN ('FL','FT','TP','EDS','MEMS') THEN 1 END), " &
+            "COUNT(CASE WHEN BMStatusID = 13 AND AccreditorReturnToPMBy = @AccountNo AND Process IN ('FL','FT','TP','EDS','MEMS') THEN 1 END) " &
+            "FROM dbo.TEBMMaintenance WHERE BMStatusID IN (1,2,3,4,12,13,21,22)"
 
-        '    End If
-
-        'Else
-        '    If inRole = "PE" Or inRole = "EE" Or inRole = "CC" Or inRole = "VIS" Then
-        '        Me.getGLPMEEStats(inLoc)
-        '        Me.getOverAllEEStats()
-        '        If ddlProcID.SelectedValue = "0" Or ddlLocID.SelectedValue = "0" Then
-        '            Me.getOverAllEEStats()
-        '        End If
-        '    Else
-        '        Me.getGLPMEEStats(ddlLocID.SelectedValue.ToString())
-        '    End If
-        '    'Me.getOverAllEEStats()
-        'End If
-
-
-        'If inRole = "EE" Or inRole = "PE" Or inRole = "CC" Or inRole = "VIS" Then
-        '    If ddlLocID.SelectedValue = 0 Then
-        '        lblGLTotal.Text = "0"
-        '        lblPMTotal.Text = "0"
-        '    End If
-        'End If
+        Try
+            Using conn As New SqlConnection(connStr)
+                Using cmd As New SqlCommand(query, conn)
+                    cmd.Parameters.AddWithValue("@Process", selectedProcess)
+                    cmd.Parameters.AddWithValue("@Location", selectedLocation)
+                    cmd.Parameters.Add("@AllProcesses", SqlDbType.Bit).Value = Not useAccountScope AndAlso selectedProcess = "0"
+                    cmd.Parameters.Add("@AllLocations", SqlDbType.Bit).Value = Not useAccountScope AndAlso selectedLocation = "0"
+                    cmd.Parameters.AddWithValue("@AccountNo", inAccountNo)
+                    conn.Open()
+                    Using reader As SqlDataReader = cmd.ExecuteReader()
+                        If reader.Read() Then
+                            lblGLTotal.Text = reader.GetInt32(0).ToString()
+                            lblTEretGL.Text = reader.GetInt32(1).ToString()
+                            lblPMTotal.Text = reader.GetInt32(2).ToString()
+                            lblPMPETotal.Text = reader.GetInt32(3).ToString()
+                            lblRettoTETotal.Text = reader.GetInt32(4).ToString()
+                            lblRettoAccTotal.Text = reader.GetInt32(5).ToString()
+                        End If
+                    End Using
+                End Using
+            End Using
+        Catch ex As SqlException
+            'A failed count must not be displayed as a genuine zero.
+            System.Diagnostics.Trace.TraceError("TE dashboard indicator query failed (SQL error {0}).", ex.Number)
+            lblGLTotal.Text = "N/A"
+            lblTEretGL.Text = "N/A"
+            lblPMTotal.Text = "N/A"
+            lblPMPETotal.Text = "N/A"
+            lblRettoTETotal.Text = "N/A"
+            lblRettoAccTotal.Text = "N/A"
+        End Try
     End Sub
 
     Private Sub LoadBMList(searchCriteria As String)
@@ -853,161 +869,6 @@ Public Class TEDashBoard
     '        Me.LoadBMList(_searchCriteria)
     '    End If
     'End Sub
-
-    Private Sub getGLPMEEStats(gLocation As String)
-        Dim fLoc As String = " AND [Location]='" & gLocation & "'"
-        Dim fProc As String = " AND Process = '" & inProc & "'"
-
-        If ddlLocID.SelectedIndex = 0 Then
-            fLoc = " AND Location IN ('LSI1','LSI2-1F','LSI2-2F','LSI3')"
-        Else
-            fLoc = " AND Location = '" + ddlLocID.SelectedValue + "'"
-        End If
-
-        If ddlProcID.SelectedIndex = 0 Then
-            fProc = " AND Process IN ('FL','FT','TP','EDS','MEMS')"
-        Else
-            fProc = " AND Process = '" + ddlProcID.SelectedValue + "'"
-        End If
-
-        Dim oConn As New SqlConnection
-
-        oConn = New SqlConnection(Me.connStr)
-        oConn.Open()
-        Dim Sql As String = "SELECT * FROM viewTEWaitingForApproval Where Location <> '0'"
-        If inRole = "TE" Or inRole = "TEI" Then
-
-            Sql = "SELECT * FROM viewTEWaitingForApproval Where Location <> ''" & fLoc & fProc
-        Else
-            Sql = "SELECT * FROM viewTEWaitingForApproval Where Location='" & gLocation & "' AND Process = '" & inProc & "'"
-
-        End If
-
-
-        Dim DC As New SqlCommand(Sql, oConn)
-        Dim DR = (DC.ExecuteReader)
-
-        Dim val1 As Integer = 0
-        Dim val2 As Integer = 0
-        Dim val3 As Integer = 0
-        Dim val4 As Integer = 0
-
-        Dim queryALL As String
-
-        'Temporary remove the += due to it doubles the value count of the reading and put IfElse to the
-        'method the correct value in the dash board 11-16-2020
-
-        'Do While DR.Read
-
-        '    If val1 = 0 Then
-        '        val1 = CInt(DR("WaitingForGLApprovalTotal").ToString)
-        '    Else
-        '    End If
-
-        '    If val2 = 0 Then
-        '        val2 = CInt(DR("WaitingForPMApprovalTotal").ToString)
-        '    Else
-        '    End If
-
-        '    If val3 = 0 Then
-        '        val3 = CInt(DR("PMRepairDoneTotal")) + CInt(DR("PERepairDoneTotal"))
-        '    Else
-        '    End If
-
-        '    'Requested to monitor Accreditor Returned request 6/09/2021
-        '    If val4 = 0 Then
-        '        val4 = CInt(DR("AccReturnedtoPM").ToString)
-        '    Else
-        '    End If
-
-
-        '    'Requested to be remove "GL returned request to TE" by Sir Jayson V - 6/09/2021 
-        '    'If val4 = 0 Then
-        '    '    val4 = CInt(DR("GLReturnedToPMTotal").ToString)
-        '    'Else
-        '    'End If
-        'Loop
-
-        oConn.Close()
-
-
-        If inRole = "GL" Or inRole = "OP" Then
-
-            'Additional criteria for the Request TE returned to GL monitoring 6/10/2021 
-            lblTEretGL.Text = PMRecCount("SELECT COUNT(BMStatusID) AS RecordCount FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] WHERE BMStatusID='1' AND Process ='" & Me.inProc & "' AND Location ='" & Me.inLoc & "' AND TEtoGLReturnBy IS NOT NULL AND TEtoGLReturnDate IS NOT NULL")
-
-            'Additional criteria for the monitoring the first level request but returned by the TE to GL 6/15/2021
-            lblGLTotal.Text = PMRecCount("SELECT COUNT(BMStatusID) AS RecordCount FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] WHERE BMStatusID='1' AND Process ='" & Me.inProc & "' AND Location ='" & Me.inLoc & "' AND TEtoGLReturnBy IS NULL AND TEtoGLReturnDate IS NULL")
-
-            'Additional criteria for the Request TE BM Remain monitoring 6/10/2021 
-            lblPMTotal.Text = PMRecCount("SELECT COUNT(BMStatusID) AS PMTotal FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] AS c WHERE (BMStatusID IN (2, 3, 21, 22)) AND Process ='" & Me.inProc & "' AND Location ='" & Me.inLoc & "'") 'temporary remove "val2" 6/11/2021
-
-            lblPMPETotal.Text = PMRecCount("SELECT COUNT(BMStatusID) AS PERepairDoneTotal FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] WHERE BMStatusID = '4' AND Process ='" & Me.inProc & "' AND Location ='" & Me.inLoc & "'")
-        Else
-
-            If ddlProcID.SelectedIndex = "0" Then
-                queryALL = " AND Process IN ('FL','FT','TP','EDS','MEMS')"
-            Else
-                queryALL = " AND Process = '" & ddlProcID.SelectedValue & "'"
-            End If
-
-            If ddlLocID.SelectedValue = "0" Then
-                queryALL += " AND Location LIKE '%%'"
-            Else
-                queryALL += " AND Location = '" & ddlLocID.SelectedValue & "'"
-            End If
-
-            'Additional criteria for the Request TE returned to GL monitoring 6/10/2021 
-            lblTEretGL.Text = PMRecCount("SELECT COUNT(BMStatusID) AS RecordCount FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] WHERE BMStatusID='1'" & queryALL & " AND TEtoGLReturnBy IS NOT NULL AND TEtoGLReturnDate IS NOT NULL")
-
-            'Additional criteria for the monitoring the first level requested 6/15/2021
-            lblGLTotal.Text = PMRecCount("SELECT COUNT(BMStatusID) AS RecordCount FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] WHERE BMStatusID='1'" & queryALL & " AND TEtoGLReturnBy IS NULL AND TEtoGLReturnDate IS NULL")
-
-            'Additional criteria for the Request TE BM Remain monitoring 6/10/2021 
-            lblPMTotal.Text = PMRecCount("SELECT COUNT(BMStatusID) AS PMTotal FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] AS c WHERE (BMStatusID IN (2, 3, 21, 22))" + queryALL) 'temporary remove "val2" 6/11/2021
-
-            lblPMPETotal.Text = PMRecCount("SELECT COUNT(BMStatusID) AS PERepairDoneTotal FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] WHERE BMStatusID = '4'" + queryALL)
-        End If
-
-        'Additional criteria for the Request Accreditor returned to TE monitoring 6/10/2021 (Must be constant since it has additional query criteria for account name)
-        lblRettoTETotal.Text = PMRecCount("Select COUNT(BMStatusID) As RecordCount FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] WHERE BMStatusID='12' AND CurrentTE='" + inAccountNo + "'  AND Process IN ('FL','FT','TP','EDS','MEMS')") ' temporary remove "val4" 6/11/2021
-
-        'Additional criteria for the Request Accreditor returned to TE monitoring 11/19/2021 (Must be constant since it has additional query criteria for account name)
-        lblRettoAccTotal.Text = PMRecCount("Select COUNT(BMStatusID) As RecordCount FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] WHERE BMStatusID='13' AND AccreditorReturnToPMBy='" + inAccountNo + "'  AND Process IN ('FL','FT','TP','EDS','MEMS')")
-
-    End Sub
-
-    Private Function PMRecCount(CMDQuery As String) As String
-
-        'Additional criteria for the Request returned Accreditor to TE monitoring 6/10/2021 
-        Dim connString As String = connStr
-        Dim query As String = CMDQuery
-        Dim recCount As String
-
-        Using conn As New SqlConnection(connString)
-            Using cmd As New SqlCommand()
-                With cmd
-                    .Connection = conn
-                    .CommandText = query
-                    .CommandType = CommandType.Text
-                End With
-
-                Try
-                    conn.Open()
-                    Dim count As Int32 = Convert.ToInt32(cmd.ExecuteScalar())
-                    recCount = count
-                Catch
-                    recCount = "0"
-                End Try
-
-            End Using
-        End Using
-
-        Return recCount
-
-    End Function
-
-
 
     Private Sub getOverAllEEStats()
         Dim oConn As New SqlConnection
@@ -1682,7 +1543,7 @@ here:
 
     Protected Sub lblPMPETotal_Click(sender As Object, e As EventArgs)
         Me.ddlStatus.SelectedValue = 4 '1 GL APPROVAL
-        Dim _searchCriteria As String = " AND (BMStatusID=4 OR BMStatusID=8) "
+        Dim _searchCriteria As String = " AND BMStatusID=4 "
 
         'sqlWhereLoc = " AND Location='" & inLoc & "' "
         'sqlWhereProc = " AND Process='" & inProc & "' "
@@ -1702,7 +1563,7 @@ here:
 
     Protected Sub lblRettoAccTotal_Click(sender As Object, e As EventArgs) Handles lblRettoAccTotal.Click
         'Had to change it's monitoring target from ReturnedGLtoTE it's ReturnedACCtoTE 6/10/2021
-        Me.ddlStatus.SelectedValue = 12 '1 GL APPROVAL
+        Me.ddlStatus.SelectedValue = If(ddlStatus.Items.FindByValue("13") IsNot Nothing, "13", "0")
         Me.ddlLocID.SelectedValue = Me.inLoc
         Dim _searchCriteria As String = " AND BMStatusID='13' AND AccreditorReturnToPMBy='" + inAccountNo + "'  AND Process IN ('FL','FT','TP','EDS','MEMS')"
 
