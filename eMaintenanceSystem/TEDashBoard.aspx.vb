@@ -291,6 +291,11 @@ Public Class TEDashBoard
     End Sub
 
     Private Sub LoadBMList(searchCriteria As String)
+        Dim compositeCriteria As String = BuildCompositeCriteria()
+        If compositeCriteria IsNot Nothing Then
+            searchCriteria = compositeCriteria
+            hfSearchCrit.Value = compositeCriteria
+        End If
         If Me.inProc = "TE" Or Me.inProc = "TEI" Then
             Me.lblPMAndonCount.Text = getPMAndonCount(Me.inProc, Me.inLoc)
         End If
@@ -439,7 +444,9 @@ Public Class TEDashBoard
                             'Download the CSV file.
                             Response.Clear()
                             Response.Buffer = True
-                            Response.AddHeader("content-disposition", "attachment;filename=TE_RawDataDownload.csv")
+                            Dim categoryId As Integer, stageIndex As Integer
+                            Dim fileName As String = If(TryCompositeStatus(categoryId, stageIndex), BuildRawDataFileName(), "TE_RawDataDownload.csv")
+                            Response.AddHeader("content-disposition", "attachment;filename=" & fileName)
                             Response.Charset = ""
                             Response.ContentType = "application/text"
                             Response.Output.Write(csv)
@@ -563,6 +570,129 @@ Public Class TEDashBoard
         End If
     End Sub
 
+    ' These are dashboard filter keys only, never persisted workflow status IDs.
+    Private Shared ReadOnly CompositeCategories As String() = {
+        "PERIODIC INSPECTION", "FYI INVESTIGATION", "OFFLINE SUPPORT INVESTIGATION",
+        "OS IMPROVEMENT INVESTIGATION", "NEW DEVICE INVESTIGATION", "TE IMPROVEMENT INVESTIGATION"}
+    Private Shared ReadOnly CompositeStages As String() = {"WAITING", "ONGOING", "ON-HOLD", "DONE BM"}
+    Private Shared ReadOnly CompositeStatusIds As String() = {"2", "3", "21,22", "4,11,12,13,14"}
+
+    Private Function CompositeKey(categoryId As Integer, stageIndex As Integer) As String
+        Return "BM_" & categoryId.ToString(System.Globalization.CultureInfo.InvariantCulture) & "_" &
+            stageIndex.ToString(System.Globalization.CultureInfo.InvariantCulture)
+    End Function
+
+    Private Function TryCompositeStatus(ByRef categoryId As Integer, ByRef stageIndex As Integer) As Boolean
+        For stage As Integer = 0 To CompositeStages.Length - 1
+            For category As Integer = 0 To CompositeCategories.Length - 1
+                If ddlStatus.SelectedValue = CompositeKey(category + 7, stage) Then
+                    categoryId = category + 7
+                    stageIndex = stage
+                    Return True
+                End If
+            Next
+        Next
+        Return False
+    End Function
+
+    Private Function BuildCompositeCriteria(Optional includeGridSearch As Boolean = True) As String
+        Dim categoryId As Integer, stageIndex As Integer
+        If Not TryCompositeStatus(categoryId, stageIndex) Then Return Nothing
+
+        Dim criteria As String = " AND PMCategoryID = " &
+            categoryId.ToString(System.Globalization.CultureInfo.InvariantCulture) &
+            " AND BMStatusID IN (" & CompositeStatusIds(stageIndex) & ") "
+
+        If ddlProcID.SelectedValue <> "0" Then
+            criteria &= " AND Process = '" & ddlProcID.SelectedValue.Replace("'", "''") & "' "
+        End If
+        If ddlLocID.SelectedValue <> "0" Then
+            criteria &= " AND Location = '" & ddlLocID.SelectedValue.Replace("'", "''") & "' "
+        End If
+        If cbQuality.Checked Then
+            criteria &= " AND Priority = 'QUALITY BM' "
+        End If
+        ' The raw-data view does not expose bmID, RequestItem or TestNoNG.
+        ' Preserve the separate category-download scope; grid search applies to the grid CSV.
+        If includeGridSearch Then
+            criteria &= BuildCompositeSearchCriteria()
+        End If
+        Return criteria
+    End Function
+
+    Private Function BuildCompositeSearchCriteria() As String
+        Dim criteria As String = ""
+        If tbxSearch.Text <> "" Then
+            Dim term As String = tbxSearch.Text.Replace("'", "''")
+            Dim bmId As Integer
+            Dim bmIdCriteria As String = ""
+            If Integer.TryParse(tbxSearch.Text.Trim(), bmId) AndAlso bmId > 0 Then
+                bmIdCriteria = "bmID = " & bmId.ToString(System.Globalization.CultureInfo.InvariantCulture) & " OR "
+            End If
+            criteria &= " AND (" & bmIdCriteria & "mcNo LIKE '%" & term &
+                "%' OR DeviceName LIKE '%" & term & "%' OR LOTNo LIKE '%" & term &
+                "%' OR PkgName LIKE '%" & term & "%' OR TesterNo LIKE '%" & term &
+                "%' OR RepairedByEnd LIKE '%" & term & "%' OR TestNoNG LIKE '%" & term & "%') "
+        End If
+        If ddlFilter.SelectedValue <> "0" AndAlso ddlFilter.SelectedItem IsNot Nothing Then
+            criteria &= " AND RequestItem = '" & ddlFilter.SelectedItem.Text.Replace("'", "''") & "' "
+        End If
+        Return criteria
+    End Function
+
+    Private Function ReloadComposite() As Boolean
+        Dim criteria As String = BuildCompositeCriteria()
+        If criteria Is Nothing Then Return False
+        GridView1.PageIndex = 0
+        initSqlSearchCrit.Value = "0"
+        LoadBMList(criteria)
+        Return True
+    End Function
+
+    ' A composite status owns its classification. Lock the redundant selectors
+    ' while it is active, and restore the independent selections on exit.
+    Private Sub SyncCompositeSelectors()
+        Dim categoryId As Integer, stageIndex As Integer
+        If TryCompositeStatus(categoryId, stageIndex) Then
+            If ViewState("PreviousCompositeClass") Is Nothing Then
+                ViewState("PreviousCompositeClass") = ddlBmClass.SelectedValue
+                ViewState("PreviousCompositeRaw") = ddlRawData.SelectedValue
+            End If
+            Dim categoryValue As String = categoryId.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            If ddlBmClass.Items.FindByValue(categoryValue) IsNot Nothing Then
+                ddlBmClass.SelectedValue = categoryValue
+            End If
+            ddlBmClass.Enabled = False
+            ddlBmClass.ToolTip = "Classification is included in the selected BM STATUS."
+            Dim rawItem As ListItem = ddlRawData.Items.FindByValue("COMPOSITE")
+            If rawItem Is Nothing Then
+                rawItem = New ListItem("", "COMPOSITE")
+                ddlRawData.Items.Add(rawItem)
+            End If
+            rawItem.Text = ddlStatus.SelectedItem.Text
+            ddlRawData.SelectedValue = "COMPOSITE"
+            ddlRawData.Enabled = False
+            ddlRawData.ToolTip = "Raw data follows the selected BM STATUS and date, process, location and quality filters."
+        ElseIf ViewState("PreviousCompositeClass") IsNot Nothing Then
+            Dim oldClass As String = CStr(ViewState("PreviousCompositeClass"))
+            Dim oldRaw As String = CStr(ViewState("PreviousCompositeRaw"))
+            If ddlBmClass.Items.FindByValue(oldClass) IsNot Nothing Then ddlBmClass.SelectedValue = oldClass
+            Dim rawItem As ListItem = ddlRawData.Items.FindByValue("COMPOSITE")
+            If rawItem IsNot Nothing Then ddlRawData.Items.Remove(rawItem)
+            If ddlRawData.Items.FindByValue(oldRaw) IsNot Nothing Then ddlRawData.SelectedValue = oldRaw
+            ddlBmClass.Enabled = True
+            ddlRawData.Enabled = True
+            ddlBmClass.ToolTip = ""
+            ddlRawData.ToolTip = ""
+            ViewState.Remove("PreviousCompositeClass")
+            ViewState.Remove("PreviousCompositeRaw")
+        End If
+    End Sub
+
+    Protected Sub SyncCompositeSelectors_PreRender(sender As Object, e As EventArgs) Handles Me.PreRender
+        SyncCompositeSelectors()
+    End Sub
+
     Private Sub getBMStatus()
         If Not Me.IsPostBack Then
             Using oConn As New SqlConnection(connStr)
@@ -585,10 +715,18 @@ Public Class TEDashBoard
             'Add Item for status cancelled query  rev 11/06/2020
             ddlStatus.Items.Insert(ddlStatus.Items.Count, New ListItem("CANCELLED REQUEST", "30"))
 
+            For stage As Integer = 0 To CompositeStages.Length - 1
+                For category As Integer = 0 To CompositeCategories.Length - 1
+                    ddlStatus.Items.Add(New ListItem(CompositeCategories(category) & " " & CompositeStages(stage), CompositeKey(category + 7, stage)))
+                Next
+            Next
+
         End If
     End Sub
 
     Protected Sub ddlStatus_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlStatus.SelectedIndexChanged, ddlBmClass.SelectedIndexChanged
+        SyncCompositeSelectors()
+        If ReloadComposite() Then Return
         If Me.IsPostBack() Then
             Dim _searchCriteria As String = String.Empty
             If ddlStatus.SelectedValue = "(2, 3, 21, 22)" Then
@@ -659,6 +797,16 @@ Public Class TEDashBoard
     End Sub
 
     Protected Sub btnExportMHExcel_Click(sender As Object, e As EventArgs) Handles btnExportMHExcel.Click
+        Dim compositeCriteria As String = BuildCompositeCriteria(False)
+        If compositeCriteria IsNot Nothing Then
+            If cbIsSpecialDev.Checked Then
+                LoadBMList(BuildCompositeCriteria())
+                exportToCSV()
+            Else
+                ExportFLRawData(compositeCriteria)
+            End If
+            Return
+        End If
         'If GridView1.Rows.Count > 0 Then
         '    'Try
         '    '    GridView1.Columns(0).Visible = False
@@ -764,6 +912,7 @@ Public Class TEDashBoard
     End Sub
 
     Protected Sub tbxDateFrom_TextChanged(sender As Object, e As EventArgs) Handles tbxDateFrom.TextChanged
+        If ReloadComposite() Then Return
         If Me.IsPostBack() Then
 
             Dim _searchCriteria As String = String.Empty
@@ -812,6 +961,7 @@ Public Class TEDashBoard
     End Sub
 
     Protected Sub tbxDateTo_TextChanged(sender As Object, e As EventArgs) Handles tbxDateTo.TextChanged
+        If ReloadComposite() Then Return
         If Me.IsPostBack() Then
             Dim _searchCriteria As String
 
@@ -920,7 +1070,9 @@ Public Class TEDashBoard
     'End Sub
 
     Private Function BuildRawDataFileName() As String
+        Dim categoryId As Integer, stageIndex As Integer
         Dim category As String = If(ddlRawData.SelectedItem IsNot Nothing, ddlRawData.SelectedItem.Text, "DONE BM")
+        If TryCompositeStatus(categoryId, stageIndex) Then category = ddlStatus.SelectedItem.Text
         Dim process As String = If(ddlProcID.SelectedValue = "0", "ALL", ddlProcID.SelectedValue)
         Dim location As String = If(ddlLocID.SelectedValue = "0", "ALL", ddlLocID.SelectedValue)
 
@@ -1249,6 +1401,11 @@ here:
     End Sub
 
     Private Sub ExportDataFromGrid(ByVal d_from As String, ByVal d_to As String)
+        Dim compositeCriteria As String = BuildCompositeCriteria(False)
+        If compositeCriteria IsNot Nothing Then
+            ExportFLRawData(compositeCriteria)
+            Return
+        End If
         Dim dateRangeforBMClosed As String = " Convert(Date, OccurrenceDate) BETWEEN '" & d_from & "' AND '" & d_to & "' "
         Dim whereBMStat As String
         If ddlStatus.SelectedIndex = 0 Then
@@ -1373,6 +1530,7 @@ here:
     End Sub
 
     Private Sub doRefreshDetails()
+        If ReloadComposite() Then Return
         If Me.IsPostBack() Then
             'Dim _searchCriteria As String = " And BMStatusID=" & ddlProcessList.SelectedValue & " "
             'If ddlProcID.SelectedValue <> "0" Then _searchCriteria += " And Process='" & ddlProcID.SelectedItem.Text & "' "
@@ -1428,6 +1586,7 @@ here:
     End Sub
 
     Protected Sub btnFind_Click(sender As Object, e As EventArgs) Handles btnFind.Click
+        If ReloadComposite() Then Return
         Dim _searchCriteria As String = ""
         If Me.tbxSearch.Text <> "" Then
             'additional criteria on searching in the table "TesterNo" and "TestNoNG" and "Device Name" and "Machine No" and "Test No" rev 6/2/2021
@@ -1477,6 +1636,8 @@ here:
     End Sub
 
     Protected Sub lblPMAndonCount_Click(sender As Object, e As EventArgs) Handles lblPMAndonCount.Click
+        Dim categoryId As Integer, stageIndex As Integer
+        If TryCompositeStatus(categoryId, stageIndex) Then ddlStatus.SelectedValue = "0"
         Me.LoadBMList(" AND GLAndon='YES' ")
     End Sub
 
@@ -1575,6 +1736,7 @@ here:
 
     Protected Sub btnSave_Click(sender As Object, e As EventArgs) Handles btnSave.Click
         SavePriority()
+        If ReloadComposite() Then Return
         'Dim _searchCriteria As String = " AND (BMStatusID='" & ddlStatus.SelectedValue & "') " 'Debug error on query - Migs 9/13/2021
         Dim _searchCriteria As String = " AND (BMStatusID IN (" & ddlStatus.SelectedValue.Replace("(", "").Replace(")", "") & ")) "
         LoadBMList(_searchCriteria)
@@ -1600,6 +1762,7 @@ here:
 
     Protected Sub btnSaveBMProblem_Click(sender As Object, e As EventArgs) Handles btnSaveBMProblem.Click
         SaveBMProblem()
+        If ReloadComposite() Then Return
         'Dim _searchCriteria As String = " AND (BMStatusID='" & ddlStatus.SelectedValue & "') " 'Debug error on query - Migs 9/13/2021
         Dim _searchCriteria As String = " AND (BMStatusID IN (" & ddlStatus.SelectedValue.Replace("(", "").Replace(")", "") & ")) "
         LoadBMList(_searchCriteria)
@@ -1633,6 +1796,7 @@ here:
     End Sub
 
     Protected Sub cbQuality_CheckedChanged(sender As Object, e As EventArgs) Handles cbQuality.CheckedChanged
+        If ReloadComposite() Then Return
 
 
         Dim uProc As String = ""
