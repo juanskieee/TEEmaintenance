@@ -6755,15 +6755,6 @@ Partial Public Class eRequest_TE
     Protected WithEvents ddlQJudgement1 As Global.System.Web.UI.WebControls.DropDownList
 
     '''<summary>
-    '''RequiredFieldValidator238 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents RequiredFieldValidator238 As Global.System.Web.UI.WebControls.RequiredFieldValidator
-
-    '''<summary>
     '''tbxLotSlipvsOIS control.
     '''</summary>
     '''<remarks>
@@ -6798,15 +6789,6 @@ Partial Public Class eRequest_TE
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents ddlQJudgement2 As Global.System.Web.UI.WebControls.DropDownList
-
-    '''<summary>
-    '''RequiredFieldValidator239 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents RequiredFieldValidator239 As Global.System.Web.UI.WebControls.RequiredFieldValidator
 
     '''<summary>
     '''tbxLoadOIS control.
@@ -6863,15 +6845,6 @@ Partial Public Class eRequest_TE
     Protected WithEvents lblFTADisk As Global.System.Web.UI.WebControls.Label
 
     '''<summary>
-    '''RequiredFieldValidator241 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents RequiredFieldValidator241 As Global.System.Web.UI.WebControls.RequiredFieldValidator
-
-    '''<summary>
     '''tbxFTADisk control.
     '''</summary>
     '''<remarks>
@@ -6924,15 +6897,6 @@ Partial Public Class eRequest_TE
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents tbxTestSN As Global.System.Web.UI.WebControls.TextBox
-
-    '''<summary>
-    '''RequiredFieldValidator15 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents RequiredFieldValidator15 As Global.System.Web.UI.WebControls.RequiredFieldValidator
 
     '''<summary>
     '''Label5 control.
@@ -7032,15 +6996,6 @@ Partial Public Class eRequest_TE
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents ddlQJudgement14 As Global.System.Web.UI.WebControls.DropDownList
-
-    '''<summary>
-    '''RequiredFieldValidator242 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents RequiredFieldValidator242 As Global.System.Web.UI.WebControls.RequiredFieldValidator
 
     '''<summary>
     '''tbxExternalAccessories control.
@@ -7329,15 +7284,6 @@ Partial Public Class eRequest_TE
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents tbxLastTestNoCheck As Global.System.Web.UI.WebControls.TextBox
-
-    '''<summary>
-    '''RequiredFieldValidator243 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents RequiredFieldValidator243 As Global.System.Web.UI.WebControls.RequiredFieldValidator
 
     '''<summary>
     '''RequiredFieldValidator261 control.
@@ -7691,15 +7637,6 @@ Partial Public Class eRequest_TE
     Protected WithEvents tbxBoxChangedfrom As Global.System.Web.UI.WebControls.TextBox
 
     '''<summary>
-    '''RequiredFieldValidator427 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents RequiredFieldValidator427 As Global.System.Web.UI.WebControls.RequiredFieldValidator
-
-    '''<summary>
     '''tbxBoxChangedTo control.
     '''</summary>
     '''<remarks>
@@ -7707,15 +7644,6 @@ Partial Public Class eRequest_TE
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents tbxBoxChangedTo As Global.System.Web.UI.WebControls.TextBox
-
-    '''<summary>
-    '''RequiredFieldValidator457 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents RequiredFieldValidator457 As Global.System.Web.UI.WebControls.RequiredFieldValidator
 
     '''<summary>
     '''txtQ13 control.
@@ -7745,15 +7673,6 @@ Partial Public Class eRequest_TE
     Protected WithEvents tbxTesterChangeFrom As Global.System.Web.UI.WebControls.TextBox
 
     '''<summary>
-    '''RequiredFieldValidator463 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents RequiredFieldValidator463 As Global.System.Web.UI.WebControls.RequiredFieldValidator
-
-    '''<summary>
     '''tbxTesterChangeTo control.
     '''</summary>
     '''<remarks>
@@ -7761,15 +7680,6 @@ Partial Public Class eRequest_TE
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents tbxTesterChangeTo As Global.System.Web.UI.WebControls.TextBox
-
-    '''<summary>
-    '''RequiredFieldValidator465 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents RequiredFieldValidator465 As Global.System.Web.UI.WebControls.RequiredFieldValidator
 
     '''<summary>
     '''txtQ14 control.
@@ -7842,15 +7752,6 @@ Partial Public Class eRequest_TE
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents ddlQItemsNoIC As Global.System.Web.UI.WebControls.TextBox
-
-    '''<summary>
-    '''RequiredFieldValidator250 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents RequiredFieldValidator250 As Global.System.Web.UI.WebControls.RequiredFieldValidator
 
     '''<summary>
     '''ddlQItemsYN4 control.
