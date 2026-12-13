@@ -19,6 +19,82 @@
     }
     </script>
     <style type="text/css">
+        .te-raw-download {
+            position: relative;
+            display: inline-block;
+            text-align: left;
+        }
+
+        .te-raw-download summary {
+            cursor: pointer;
+            padding: 3px 8px;
+            border: 1px solid #aaa;
+            border-radius: 3px;
+            background: #f5f5f5;
+            white-space: nowrap;
+        }
+
+        .te-raw-download-panel {
+            position: absolute;
+            z-index: 1000;
+            top: calc(100% + 4px);
+            right: 0;
+            min-width: 275px;
+            padding: 10px;
+            background: #fff;
+            border: 1px solid #ccc;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, .15);
+        }
+
+        .te-raw-download-panel select {
+            display: block;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        .te-filter-row {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            min-width: 100%;
+            width: max-content;
+            margin-bottom: 1px;
+            font-size: 12px;
+        }
+
+        .te-filter-group {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .te-filter-group label {
+            margin: 0;
+        }
+
+        .te-filter-group select {
+            width: auto;
+            max-width: 145px;
+        }
+
+        .te-filter-date input[type="text"] {
+            width: 90px;
+        }
+
+        .te-filter-status select,
+        .te-filter-class select {
+            width: 145px;
+        }
+
+        .te-filter-quality input {
+            margin: 0 3px 0 0;
+            vertical-align: middle;
+        }
+
         .modalBackground {
             height: 100%;
             background-color: #EBEBEB;
@@ -208,15 +284,15 @@
 
 
 
-                    <asp:DropDownList ID="ddlRawData" runat="server" CssClass="css-combobox10" AutoPostBack="True">
-                    </asp:DropDownList>
-
-
-
-
-                    <asp:Button ID="btnExportMHExcel" runat="server" Text="Download Raw Data" CssClass="auto-style7" />
-
-
+                    <details class="te-raw-download">
+                        <summary>Download Raw Data</summary>
+                        <div class="te-raw-download-panel">
+                            <label for="<%= ddlRawData.ClientID %>">Raw data category</label>
+                            <asp:DropDownList ID="ddlRawData" runat="server" AutoPostBack="False">
+                            </asp:DropDownList>
+                            <asp:Button ID="btnExportMHExcel" runat="server" Text="Download" CssClass="auto-style7" />
+                        </div>
+                    </details>
 
                 </td>
 
@@ -537,22 +613,23 @@
         <div style="height: 10px">
         </div>
     </div>
-    <div style="text-align: right; margin-bottom: 1px" class="nav-justified">
+    <div class="te-filter-row">
         <asp:Button ID="HiddenButton" Style="display: none;" OnClientClick="return false;" runat="server" Text="Button"></asp:Button>
-        <%--  <%if userData_Position.Text = "TE" Then %>--%>
-        <b>PROCESS:</b>
-        <asp:DropDownList ID="ddlProcID" runat="server" Visible="True" AutoPostBack="True">
+        <asp:Button ID="Button2" Style="display: none;" OnClientClick="return false;" runat="server" Text="Button"></asp:Button>
+        <div class="te-filter-group">
+            <label for="<%= ddlProcID.ClientID %>">PROCESS:</label>
+            <asp:DropDownList ID="ddlProcID" runat="server" Visible="True" AutoPostBack="True">
             <asp:ListItem Value="0">ALL</asp:ListItem>
             <asp:ListItem Value="FL">FL</asp:ListItem>
             <asp:ListItem Value="FT">FT</asp:ListItem>
             <asp:ListItem Value="TP">TP</asp:ListItem>
             <asp:ListItem Value="MEMS">MEMS</asp:ListItem>
             <asp:ListItem Value="EDS">EDS</asp:ListItem>
-        </asp:DropDownList>&nbsp;
-           <%-- <%End If %>
-            <%if userData_Position.Text = "TE" Then %>          --%>
-        <b>LOCATION: </b>
-        <asp:DropDownList ID="ddlLocID" runat="server" Visible="True" AutoPostBack="True">
+        </asp:DropDownList>
+        </div>
+        <div class="te-filter-group">
+            <label for="<%= ddlLocID.ClientID %>">LOCATION:</label>
+            <asp:DropDownList ID="ddlLocID" runat="server" Visible="True" AutoPostBack="True">
             <asp:ListItem Value="0">All Location</asp:ListItem>
             <asp:ListItem Value="LSI1-2F">LSI1</asp:ListItem>
             <asp:ListItem Value="LSI2-1F">LSI2-1F</asp:ListItem>
@@ -561,30 +638,30 @@
             <asp:ListItem Value="LSI3-2F">LSI3-2F</asp:ListItem>
             <asp:ListItem Value="LSI3-4F">LSI3-4F</asp:ListItem>
         </asp:DropDownList>
-  <%--      <%End If %>--%>
-        <b>DATE FROM: </b>
-        <asp:TextBox runat="server" ID="tbxDateFrom" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateFrom_TextChanged"></asp:TextBox>
-        <ajaxToolkit:CalendarExtender ID="CalendarExtender2" runat="server" TargetControlID="tbxDateFrom" />
-        <b>TO</b>
-        <asp:TextBox ID="tbxDateTo" runat="server" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateTo_TextChanged"></asp:TextBox>
-        <ajaxToolkit:CalendarExtender ID="CalendarExtender1" runat="server" TargetControlID="tbxDateTo" />
-
-        <b>BM STATUS:</b>
-        <asp:DropDownList ID="ddlStatus" runat="server" CssClass="css-combobox10" AutoPostBack="True">
+        </div>
+        <div class="te-filter-group te-filter-date">
+            <label for="<%= tbxDateFrom.ClientID %>">DATE FROM:</label>
+            <asp:TextBox runat="server" ID="tbxDateFrom" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateFrom_TextChanged"></asp:TextBox>
+            <ajaxToolkit:CalendarExtender ID="CalendarExtender2" runat="server" TargetControlID="tbxDateFrom" />
+        </div>
+        <div class="te-filter-group te-filter-date">
+            <label for="<%= tbxDateTo.ClientID %>">TO:</label>
+            <asp:TextBox ID="tbxDateTo" runat="server" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateTo_TextChanged"></asp:TextBox>
+            <ajaxToolkit:CalendarExtender ID="CalendarExtender1" runat="server" TargetControlID="tbxDateTo" />
+        </div>
+        <div class="te-filter-group te-filter-status">
+            <label for="<%= ddlStatus.ClientID %>">BM STATUS:</label>
+            <asp:DropDownList ID="ddlStatus" runat="server" CssClass="css-combobox10" AutoPostBack="True">
         </asp:DropDownList>
-        &nbsp;
-            
-    </div>
-    <div style="text-align: right; margin-bottom: 1px" class="nav-justified">
-        <asp:Button ID="Button2" Style="display: none;" OnClientClick="return false;" runat="server" Text="Button"></asp:Button>
-        <%--additional column for thee requested MC Status--%><b>
+        </div>
+        <div class="te-filter-group te-filter-quality">
             <asp:CheckBox ID="cbQuality" runat="server" Text=" QUALITY" Font-Bold="false" AutoPostBack="true" />
-
-            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; BM Classification:</b>
-        <asp:DropDownList ID="ddlBmClass" runat="server" CssClass="css-combobox10" AutoPostBack="True">
+        </div>
+        <div class="te-filter-group te-filter-class">
+            <label for="<%= ddlBmClass.ClientID %>">BM CLASSIFICATION:</label>
+            <asp:DropDownList ID="ddlBmClass" runat="server" CssClass="css-combobox10" AutoPostBack="True">
         </asp:DropDownList>
-        &nbsp;
-            
+        </div>
     </div>
 
     <div style="height: 10px">
