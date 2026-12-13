@@ -189,6 +189,7 @@
     <div class="clearfix">
         <p class="pull-left form-control-static"><strong>TE ANDON:</strong> <asp:LinkButton runat="server" ID="lblPMAndonCount" Text="0" OnClick="lblPMAndonCount_Click" ForeColor="Red" Font-Bold="true"></asp:LinkButton></p>
         <div class="dropdown pull-right">
+            <strong class="text-nowrap">RAW DATA:</strong>
             <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 Download Raw Data <span class="caret"></span>
             </button>
@@ -196,10 +197,10 @@
                 <li class="panel-body" onclick="event.stopPropagation();">
                     <div class="form-group">
                         <label for="<%= ddlRawData.ClientID %>">Raw data category</label>
-                        <asp:DropDownList ID="ddlRawData" runat="server" AutoPostBack="False" CssClass="form-control input-sm" onkeydown="if (event.keyCode !== 27) event.stopPropagation();">
+                        <asp:DropDownList ID="ddlRawData" runat="server" ForeColor="#222222" BorderColor="#767676" AutoPostBack="False" CssClass="form-control input-sm" onkeydown="if (event.keyCode !== 27) event.stopPropagation();">
                     </asp:DropDownList>
                     </div>
-                    <asp:Button ID="btnExportMHExcel" runat="server" Text="Download" CssClass="btn btn-default btn-sm btn-block" />
+                    <asp:Button ID="btnExportMHExcel" runat="server" ForeColor="#222222" BorderColor="#767676" Text="Download" CssClass="btn btn-default btn-sm btn-block" />
                 </li>
             </ul>
         </div>
@@ -523,20 +524,20 @@
     <table class="table table-condensed auto-style7">
         <thead>
             <tr>
-                <th class="text-nowrap small"><label for="<%= ddlProcID.ClientID %>">PROCESS</label></th>
-                <th class="text-nowrap small"><label for="<%= ddlLocID.ClientID %>">LOCATION</label></th>
-                <th class="text-nowrap small"><label for="<%= tbxDateFrom.ClientID %>">DATE FROM</label></th>
-                <th class="text-nowrap small"><label for="<%= tbxDateTo.ClientID %>">TO</label></th>
-                <th class="text-nowrap small"><label for="<%= ddlStatus.ClientID %>">BM STATUS</label></th>
-                <th class="text-nowrap small"><label for="<%= ddlBmClass.ClientID %>">BM CLASSIFICATION</label></th>
-                <th class="text-nowrap small text-center"><label for="<%= cbQuality.ClientID %>">QUALITY</label></th>
-                <th class="text-nowrap small"><label for="<%= tbxSearch.ClientID %>">SEARCH</label></th>
+                <th class="text-nowrap"><label for="<%= ddlProcID.ClientID %>">PROCESS</label></th>
+                <th class="text-nowrap"><label for="<%= ddlLocID.ClientID %>">LOCATION</label></th>
+                <th class="text-nowrap"><label for="<%= tbxDateFrom.ClientID %>">DATE FROM</label></th>
+                <th class="text-nowrap"><label for="<%= tbxDateTo.ClientID %>">TO</label></th>
+                <th class="text-nowrap"><label for="<%= ddlStatus.ClientID %>">BM STATUS</label></th>
+                <th class="text-nowrap"><label for="<%= ddlBmClass.ClientID %>">BM CLASSIFICATION</label></th>
+                <th class="text-nowrap text-center"><label for="<%= cbQuality.ClientID %>">QUALITY</label></th>
+                <th class="text-nowrap"><label for="<%= tbxSearch.ClientID %>">SEARCH</label></th>
             </tr>
         </thead>
         <tbody>
             <tr>
                 <td class="text-nowrap">
-                    <asp:DropDownList ID="ddlProcID" runat="server" CssClass="form-control input-sm" Visible="True" AutoPostBack="True">
+                    <asp:DropDownList ID="ddlProcID" runat="server" ForeColor="#222222" BorderColor="#767676" CssClass="form-control input-sm" Visible="True" AutoPostBack="True">
                         <asp:ListItem Value="0">ALL</asp:ListItem>
                         <asp:ListItem Value="FL">FL</asp:ListItem>
                         <asp:ListItem Value="FT">FT</asp:ListItem>
@@ -546,7 +547,7 @@
                     </asp:DropDownList>
                 </td>
                 <td class="text-nowrap">
-                    <asp:DropDownList ID="ddlLocID" runat="server" CssClass="form-control input-sm" Visible="True" AutoPostBack="True">
+                    <asp:DropDownList ID="ddlLocID" runat="server" ForeColor="#222222" BorderColor="#767676" CssClass="form-control input-sm" Visible="True" AutoPostBack="True">
                         <asp:ListItem Value="0">All Location</asp:ListItem>
                         <asp:ListItem Value="LSI1-2F">LSI1</asp:ListItem>
                         <asp:ListItem Value="LSI2-1F">LSI2-1F</asp:ListItem>
@@ -557,19 +558,19 @@
                     </asp:DropDownList>
                 </td>
                 <td class="text-nowrap">
-                    <asp:TextBox runat="server" CssClass="form-control input-sm" Columns="10" ID="tbxDateFrom" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateFrom_TextChanged"></asp:TextBox>
+                    <asp:TextBox runat="server" ForeColor="#222222" BorderColor="#767676" CssClass="form-control input-sm" Columns="10" ID="tbxDateFrom" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateFrom_TextChanged"></asp:TextBox>
                     <ajaxToolkit:CalendarExtender ID="CalendarExtender2" runat="server" TargetControlID="tbxDateFrom" />
                 </td>
                 <td class="text-nowrap">
-                    <asp:TextBox ID="tbxDateTo" runat="server" CssClass="form-control input-sm" Columns="10" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateTo_TextChanged"></asp:TextBox>
+                    <asp:TextBox ID="tbxDateTo" runat="server" ForeColor="#222222" BorderColor="#767676" CssClass="form-control input-sm" Columns="10" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateTo_TextChanged"></asp:TextBox>
                     <ajaxToolkit:CalendarExtender ID="CalendarExtender1" runat="server" TargetControlID="tbxDateTo" />
                 </td>
                 <td class="text-nowrap">
-                    <asp:DropDownList ID="ddlStatus" runat="server" CssClass="form-control input-sm" AutoPostBack="True">
+                    <asp:DropDownList ID="ddlStatus" runat="server" ForeColor="#222222" BorderColor="#767676" CssClass="form-control input-sm" AutoPostBack="True">
                     </asp:DropDownList>
                 </td>
                 <td class="text-nowrap">
-                    <asp:DropDownList ID="ddlBmClass" runat="server" CssClass="form-control input-sm" AutoPostBack="True">
+                    <asp:DropDownList ID="ddlBmClass" runat="server" ForeColor="#222222" BorderColor="#767676" CssClass="form-control input-sm" AutoPostBack="True">
                     </asp:DropDownList>
                 </td>
                 <td class="text-nowrap text-center">
@@ -577,9 +578,9 @@
                 </td>
                 <td class="text-nowrap">
                     <div class="input-group input-group-sm">
-                        <asp:TextBox runat="server" ID="tbxSearch" CssClass="form-control" Columns="15" placeholder="BM ID or other search terms" ToolTip="Search by BM ID, machine, device, lot, package, tester, repaired by or test number NG." />
+                        <asp:TextBox runat="server" ForeColor="#222222" BorderColor="#767676" ID="tbxSearch" CssClass="form-control" Columns="15" placeholder="BM ID or other search terms" ToolTip="Search by BM ID, machine, device, lot, package, tester, repaired by or test number NG." />
                         <span class="input-group-btn">
-                            <asp:Button runat="server" ID="btnFind" Text="FIND BM" CssClass="btn btn-default" OnClick="btnFind_Click" />
+                            <asp:Button runat="server" ForeColor="#222222" BorderColor="#767676" ID="btnFind" Text="FIND BM" CssClass="btn btn-default" OnClick="btnFind_Click" />
                         </span>
                     </div>
                 </td>
