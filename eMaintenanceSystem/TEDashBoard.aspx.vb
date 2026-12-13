@@ -649,9 +649,42 @@ Public Class TEDashBoard
         Return True
     End Function
 
+    Private Const DoneBMStatusValue As String = "(4, 11, 12, 13, 14)"
+
+    ' All BM Classification retains the original TE Maintenance scope.
+    Private Function DoneBMRawCategory() As String
+        Dim categoryId As Integer
+        If Integer.TryParse(ddlBmClass.SelectedValue, categoryId) AndAlso
+            categoryId >= 7 AndAlso categoryId <= 12 Then
+            Return categoryId.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        End If
+        Return "0"
+    End Function
+
+    Private Function EffectiveRawCategory() As String
+        If ddlStatus.SelectedValue = DoneBMStatusValue Then Return DoneBMRawCategory()
+        Return ddlRawData.SelectedValue
+    End Function
+
+    Private Function FYIDatabaseLabel() As String
+        Dim item As ListItem = ddlBmClass.Items.FindByValue("8")
+        If item Is Nothing Then Return "PMCategoryID 8 not found in PMCategory; verify mapping before deployment."
+        Return "PMCategoryID 8 database label: " & item.Text & ". Legacy raw-data label: YIELD GROUP. Verify FYI/FQI mapping."
+    End Function
+
     ' A composite status owns its classification. Lock the redundant selectors
     ' while it is active, and restore the independent selections on exit.
     Private Sub SyncCompositeSelectors()
+        Dim ordinaryDone As Boolean = ddlStatus.SelectedValue = DoneBMStatusValue
+        ' Restore the independent raw-data selection before entering another mode.
+        If Not ordinaryDone AndAlso ViewState("PreviousDoneRaw") IsNot Nothing Then
+            Dim previousRaw As String = CStr(ViewState("PreviousDoneRaw"))
+            If ddlRawData.Items.FindByValue(previousRaw) IsNot Nothing Then ddlRawData.SelectedValue = previousRaw
+            ddlRawData.Enabled = True
+            ddlRawData.ToolTip = ""
+            ViewState.Remove("PreviousDoneRaw")
+        End If
+
         Dim categoryId As Integer, stageIndex As Integer
         If TryCompositeStatus(categoryId, stageIndex) Then
             If ViewState("PreviousCompositeClass") Is Nothing Then
@@ -673,6 +706,7 @@ Public Class TEDashBoard
             ddlRawData.SelectedValue = "COMPOSITE"
             ddlRawData.Enabled = False
             ddlRawData.ToolTip = "Raw data follows the selected BM STATUS and date, process, location and quality filters."
+            If categoryId = 8 Then ddlRawData.ToolTip &= " " & FYIDatabaseLabel()
         ElseIf ViewState("PreviousCompositeClass") IsNot Nothing Then
             Dim oldClass As String = CStr(ViewState("PreviousCompositeClass"))
             Dim oldRaw As String = CStr(ViewState("PreviousCompositeRaw"))
@@ -686,6 +720,15 @@ Public Class TEDashBoard
             ddlRawData.ToolTip = ""
             ViewState.Remove("PreviousCompositeClass")
             ViewState.Remove("PreviousCompositeRaw")
+        End If
+
+        If ordinaryDone Then
+            If ViewState("PreviousDoneRaw") Is Nothing Then ViewState("PreviousDoneRaw") = ddlRawData.SelectedValue
+            Dim rawCategory As String = DoneBMRawCategory()
+            If ddlRawData.Items.FindByValue(rawCategory) IsNot Nothing Then ddlRawData.SelectedValue = rawCategory
+            ddlRawData.Enabled = False
+            ddlRawData.ToolTip = "For Done BM, raw data follows BM Classification. All BM Classification exports TE Maintenance only."
+            If rawCategory = "8" Then ddlRawData.ToolTip &= " " & FYIDatabaseLabel()
         End If
     End Sub
 
@@ -847,10 +890,11 @@ Public Class TEDashBoard
             _searchStat = " AND BMStatusID= " & ddlStatus.SelectedValue & " "
         End If
 
-        If ddlRawData.SelectedIndex = 0 Then
+        Dim rawCategory As String = EffectiveRawCategory()
+        If rawCategory = "0" Then
             _searchStat += " And PMCategoryID Not In ('7','8','9','10','11','12')  "
         Else
-            _searchStat += " AND PMCategoryID=" & ddlRawData.SelectedValue & " "
+            _searchStat += " AND PMCategoryID=" & rawCategory & " "
         End If
 
         'If ddlBmClass.SelectedValue = 7 Then
@@ -1072,7 +1116,12 @@ Public Class TEDashBoard
     Private Function BuildRawDataFileName() As String
         Dim categoryId As Integer, stageIndex As Integer
         Dim category As String = If(ddlRawData.SelectedItem IsNot Nothing, ddlRawData.SelectedItem.Text, "DONE BM")
-        If TryCompositeStatus(categoryId, stageIndex) Then category = ddlStatus.SelectedItem.Text
+        If TryCompositeStatus(categoryId, stageIndex) Then
+            category = ddlStatus.SelectedItem.Text
+        ElseIf ddlStatus.SelectedValue = DoneBMStatusValue Then
+            Dim rawItem As ListItem = ddlRawData.Items.FindByValue(DoneBMRawCategory())
+            If rawItem IsNot Nothing Then category = rawItem.Text
+        End If
         Dim process As String = If(ddlProcID.SelectedValue = "0", "ALL", ddlProcID.SelectedValue)
         Dim location As String = If(ddlLocID.SelectedValue = "0", "ALL", ddlLocID.SelectedValue)
 
@@ -1827,7 +1876,9 @@ here:
         If Not Me.IsPostBack Then
             ddlRawData.Items.Insert(0, New ListItem("DONE BM", "0"))
             ddlRawData.Items.Insert(1, New ListItem("PERIODIC INSPECTION DONE BM", "7"))
-            ddlRawData.Items.Insert(2, New ListItem("YIELD GROUP DONE BM", "8"))
+            ' Retain legacy category 8; FYI/FQI business mapping requires database verification.
+            ddlRawData.Items.Insert(2, New ListItem("FYI INVESTIGATION DONE BM", "8"))
+            ddlRawData.Items(2).Attributes("title") = FYIDatabaseLabel()
             ddlRawData.Items.Insert(3, New ListItem("OFFLINE SUPPORT DONE BM", "9"))
             ddlRawData.Items.Insert(4, New ListItem("OS IMPROVEMENT DONE BM", "10"))
             ddlRawData.Items.Insert(5, New ListItem("NEW DEVICE DONE BM", "11"))
