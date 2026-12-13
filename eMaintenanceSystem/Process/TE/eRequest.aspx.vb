@@ -7279,7 +7279,7 @@ skip:
         Dim oBCmd4 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TEST BOARD' AND Condition = 'BEFORE'", oConn)
         Dim oBCmd5 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TEST CABLE' AND Condition = 'BEFORE'", oConn)
         Dim oBCmd6 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TELEKO EVIDENCE' AND Condition = 'BEFORE'", oConn)
-        Dim oBCmd7 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'OTHER EVIDENCE' AND Condition = 'BEFORE'", oConn)
+        Dim oBCmd7 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'OTHER EVIDENCE' AND Condition = 'BEFORE' AND (BMEvidence_Title IS NULL OR UPPER(LTRIM(BMEvidence_Title)) NOT LIKE 'QC:%')", oConn)
 
 
         oConn.Open()
@@ -7309,7 +7309,7 @@ skip:
         Dim _oACmd4 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TEST BOARD' AND Condition = 'AFTER'", oConn)
         Dim _oACmd5 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TEST CABLE' AND Condition = 'AFTER'", oConn)
         Dim _oACmd6 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TELEKO EVIDENCE' AND Condition = 'AFTER'", oConn)
-        Dim _oACmd7 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'OTHER EVIDENCE' AND Condition = 'AFTER'", oConn)
+        Dim _oACmd7 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'OTHER EVIDENCE' AND Condition = 'AFTER' AND (BMEvidence_Title IS NULL OR UPPER(LTRIM(BMEvidence_Title)) NOT LIKE 'QC:%')", oConn)
         oConn.Open()
 
 
