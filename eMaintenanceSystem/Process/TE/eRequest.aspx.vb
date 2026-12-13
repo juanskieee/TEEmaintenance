@@ -6332,7 +6332,218 @@ p:
         'Response.Redirect("~/TEDashBoard.aspx")
     End Sub
 
+    ' QC items use the existing evidence title and file storage.
+    Private Function IsQcEvidenceTitle(title As String) As Boolean
+        Return title.StartsWith("QC:", StringComparison.OrdinalIgnoreCase)
+    End Function
+
+    Private Sub ShowQcEvidenceMessage(message As String)
+        ScriptManager.RegisterStartupScript(Me, Me.GetType(), "QcEvidenceMessage", "alert(" & System.Web.HttpUtility.JavaScriptStringEncode(message, True) & ");", True)
+    End Sub
+
+    Private Function QcPictureExists(relativePath As String) As Boolean
+        ' N/A uploads in the legacy system have generated paths but no file.
+        Const prefix As String = "~/Upload/Evidence/TE/"
+        If Not relativePath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) Then Return False
+        Dim fileName As String = relativePath.Substring(prefix.Length)
+        Dim pictureID As Guid
+        If Not String.Equals(Path.GetExtension(fileName), ".jpg", StringComparison.OrdinalIgnoreCase) OrElse
+            Not Guid.TryParse(Path.GetFileNameWithoutExtension(fileName), pictureID) OrElse
+            Not String.Equals(fileName, Path.GetFileName(fileName), StringComparison.Ordinal) Then Return False
+        Return File.Exists("//172.26.220.161/TEeMaintenanceSystem/Upload/Evidence/TE/" & fileName)
+    End Function
+
+    Private Function ValidateQcEvidenceUpload(title As String, category As String, condition As String, upload As System.Web.UI.WebControls.FileUpload, notApplicable As Boolean, remarks As String, existingPicture As String) As Boolean
+        If title.Length > 50 Then
+            ShowQcEvidenceMessage("Specific item must be 50 characters or fewer.")
+            Return False
+        End If
+        If Not IsQcEvidenceTitle(title) Then Return True
+        Dim panel As System.Web.UI.WebControls.Panel = If(condition = "BEFORE", pnlEvidenceMaking, pnlEvidenceMaking_After)
+        If lblBMStatusID.Text <> "3" OrElse Not panel.Enabled OrElse Not panel.Visible OrElse category <> "OTHER EVIDENCE" OrElse String.IsNullOrWhiteSpace(remarks) Then
+            ShowQcEvidenceMessage("QC evidence requires an editable active repair, OTHER EVIDENCE and remarks.")
+            Return False
+        End If
+
+        Dim allowed As String() = If(condition = "BEFORE",
+            New String() {"QC: BOX change", "QC: TESTER change", "QC: Overdrive"},
+            New String() {"QC: Device name", "QC: Program and test flow", "QC: A-Disk and system version", "QC: CPU change or repair or virus scan", "QC: External equipment settings", "QC: Last test number", "QC: Tester board history", "QC: No IC test number", "QC: BOX change", "QC: BOX change N/A", "QC: TESTER change", "QC: TESTER change N/A", "QC: Overdrive"})
+        Dim validTitle As Boolean = False
+        For Each item As String In allowed
+            If String.Equals(item, title, StringComparison.OrdinalIgnoreCase) Then validTitle = True
+        Next
+        If Not validTitle OrElse (String.Equals(title, "QC: Overdrive", StringComparison.OrdinalIgnoreCase) AndAlso txtReqProc.Text <> "EDS") Then
+            ShowQcEvidenceMessage("Select a checklist item applicable to this condition and process.")
+            Return False
+        End If
+
+        If title.EndsWith(" N/A", StringComparison.OrdinalIgnoreCase) Then
+            If notApplicable AndAlso Not upload.HasFile Then Return True
+            ShowQcEvidenceMessage("For BOX or TESTER not changed, tick N/A and enter remarks without a picture.")
+            Return False
+        End If
+        If notApplicable Then
+            ShowQcEvidenceMessage("This checklist item requires a picture, not N/A.")
+            Return False
+        End If
+        If Not upload.HasFile Then
+            If QcPictureExists(existingPicture) Then Return True
+            ShowQcEvidenceMessage("Attach a JPEG or PNG picture for this checklist item.")
+            Return False
+        End If
+        Dim stream As Stream = upload.PostedFile.InputStream
+        Try
+            If Not stream.CanSeek Then Throw New InvalidDataException()
+            Using picture As System.Drawing.Image = System.Drawing.Image.FromStream(stream, False, True)
+                If picture.RawFormat.Guid <> System.Drawing.Imaging.ImageFormat.Jpeg.Guid AndAlso picture.RawFormat.Guid <> System.Drawing.Imaging.ImageFormat.Png.Guid Then
+                    Throw New InvalidDataException()
+                End If
+            End Using
+        Catch ex As Exception
+            ShowQcEvidenceMessage("Invalid picture. Please attach a valid JPEG or PNG.")
+            Return False
+        Finally
+            If stream.CanSeek Then stream.Position = 0
+        End Try
+        Return True
+    End Function
+
+    Private Function UpdateQcEvidence(title As String, category As String, condition As String, upload As System.Web.UI.WebControls.FileUpload, notApplicable As Boolean, remarks As String, rowID As String) As Boolean
+        Dim bmID As Integer
+        Dim evidenceID As Integer
+        If lblBMStatusID.Text <> "3" OrElse Not Integer.TryParse(lblbmID.Text, bmID) OrElse Not Integer.TryParse(rowID, evidenceID) Then
+            ShowQcEvidenceMessage("Select an evidence row belonging to the current active BM.")
+            Return False
+        End If
+        Try
+            Using connection As New SqlConnection(connStr)
+                connection.Open()
+                Dim existingPath As String
+                Using lookup As New SqlCommand("SELECT BMEvidence_ImgFile FROM TEBMEvidenceMaking WHERE bmID = @bmID AND BMEvidenceID = @id AND Condition = @condition AND BMEvidence_Category = 'OTHER EVIDENCE'", connection)
+                    lookup.Parameters.Add("@bmID", SqlDbType.Int).Value = bmID
+                    lookup.Parameters.Add("@id", SqlDbType.Int).Value = evidenceID
+                    lookup.Parameters.Add("@condition", SqlDbType.VarChar, 6).Value = condition
+                    Dim result As Object = lookup.ExecuteScalar()
+                    If result Is Nothing Then
+                        ShowQcEvidenceMessage("The selected OTHER EVIDENCE row was not found for this BM and condition.")
+                        Return False
+                    End If
+                    existingPath = result.ToString()
+                End Using
+                If Not ValidateQcEvidenceUpload(title, category, condition, upload, notApplicable, remarks, existingPath) Then Return False
+
+                Dim picturePath As String = existingPath
+                If upload.HasFile OrElse notApplicable Then
+                    Dim name As String = Guid.NewGuid().ToString() & ".jpg"
+                    picturePath = "~/Upload/Evidence/TE/" & name
+                    If upload.HasFile Then upload.PostedFile.SaveAs("//172.26.220.161/TEeMaintenanceSystem/Upload/Evidence/TE/" & name)
+                End If
+
+                ' Scope QC updates to this BM and condition; preserve other evidence metadata.
+                Using command As New SqlCommand("UPDATE TEBMEvidenceMaking SET BMEvidence_Title = @title, BMEvidence_Desc = @remarks, BMEvidence_ImgFile = @picture, BMEvidence_DateTime = @updated, BMEvidence_UploadedBy = CASE WHEN @newPicture = 1 THEN @uploader ELSE BMEvidence_UploadedBy END WHERE bmID = @bmID AND BMEvidenceID = @id AND Condition = @condition AND BMEvidence_Category = 'OTHER EVIDENCE'", connection)
+                    command.Parameters.Add("@title", SqlDbType.VarChar, 50).Value = title
+                    command.Parameters.AddWithValue("@remarks", remarks)
+                    command.Parameters.Add("@picture", SqlDbType.VarChar, 100).Value = picturePath
+                    command.Parameters.AddWithValue("@updated", DateTime.Now)
+                    command.Parameters.Add("@newPicture", SqlDbType.Bit).Value = upload.HasFile OrElse notApplicable
+                    command.Parameters.AddWithValue("@uploader", inAccountNo)
+                    command.Parameters.Add("@bmID", SqlDbType.Int).Value = bmID
+                    command.Parameters.Add("@id", SqlDbType.Int).Value = evidenceID
+                    command.Parameters.Add("@condition", SqlDbType.VarChar, 6).Value = condition
+                    If command.ExecuteNonQuery() <> 1 Then
+                        ShowQcEvidenceMessage("The selected evidence row changed. Reload and try again.")
+                        Return False
+                    End If
+                End Using
+            End Using
+        Catch ex As Exception
+            ShowQcEvidenceMessage("Unable to update checklist evidence. Please retry or contact support.")
+            Return False
+        End Try
+        Return True
+    End Function
+
+    Private Function QcJudgmentRequiresPicture(value As String) As Boolean
+        Return value <> "0" AndAlso value <> "" AndAlso value <> "N/A" AndAlso value <> "No"
+    End Function
+
+    Private Sub AddQcMissing(missing As System.Collections.Generic.List(Of String), pictures As System.Collections.Generic.HashSet(Of String), title As String, condition As String)
+        If Not pictures.Contains(condition & "|" & title) Then missing.Add(title.Substring(4) & " (" & condition & ")")
+    End Sub
+
+    Private Sub AddQcChangeMissing(missing As System.Collections.Generic.List(Of String), pictures As System.Collections.Generic.HashSet(Of String), notApplicable As System.Collections.Generic.HashSet(Of String), title As String)
+        Dim hasBefore As Boolean = pictures.Contains("BEFORE|" & title)
+        Dim hasAfter As Boolean = pictures.Contains("AFTER|" & title)
+        Dim hasNA As Boolean = notApplicable.Contains(title & " N/A")
+        If Not hasBefore AndAlso Not hasAfter AndAlso hasNA Then Return
+        If hasBefore AndAlso hasAfter AndAlso Not hasNA Then Return
+        missing.Add(title.Substring(4) & " (BEFORE and AFTER pictures, or explicit N/A if not changed; not both)")
+    End Sub
+
+    Private Function ValidateQualityPictures() As Boolean
+        If lblBMStatusID.Text <> "3" Then Return True
+        Dim pictures As New System.Collections.Generic.HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+        Dim notApplicable As New System.Collections.Generic.HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+        Dim hasTeleko As Boolean = False
+        Dim bmID As Integer
+        If Not Integer.TryParse(lblbmID.Text, bmID) Then
+            ShowQcEvidenceMessage("Cannot verify evidence for this BM.")
+            Return False
+        End If
+
+        Try
+            Using connection As New SqlConnection(connStr)
+                Using command As New SqlCommand("SELECT BMEvidence_Title, BMEvidence_Category, Condition, BMEvidence_ImgFile, BMEvidence_Desc FROM TEBMEvidenceMaking WHERE bmID = @bmID AND Condition IN ('BEFORE','AFTER')", connection)
+                    command.Parameters.Add("@bmID", SqlDbType.Int).Value = bmID
+                    connection.Open()
+                    Using reader As SqlDataReader = command.ExecuteReader()
+                        While reader.Read()
+                            Dim title As String = reader("BMEvidence_Title").ToString().Trim()
+                            Dim condition As String = reader("Condition").ToString().Trim()
+                            Dim category As String = reader("BMEvidence_Category").ToString()
+                            Dim relativePath As String = reader("BMEvidence_ImgFile").ToString()
+                            If category = "TELEKO EVIDENCE" AndAlso QcPictureExists(relativePath) Then
+                                hasTeleko = True
+                            ElseIf category = "OTHER EVIDENCE" AndAlso IsQcEvidenceTitle(title) Then
+                                If condition = "AFTER" AndAlso (String.Equals(title, "QC: BOX change N/A", StringComparison.OrdinalIgnoreCase) OrElse String.Equals(title, "QC: TESTER change N/A", StringComparison.OrdinalIgnoreCase)) AndAlso Not String.IsNullOrWhiteSpace(reader("BMEvidence_Desc").ToString()) AndAlso Not QcPictureExists(relativePath) Then
+                                    notApplicable.Add(title)
+                                ElseIf QcPictureExists(relativePath) Then
+                                    pictures.Add(condition & "|" & title)
+                                End If
+                            End If
+                        End While
+                    End Using
+                End Using
+            End Using
+        Catch ex As Exception
+            ShowQcEvidenceMessage("Unable to verify saved checklist evidence. Please retry or contact support.")
+            Return False
+        End Try
+
+        Dim missing As New System.Collections.Generic.List(Of String)
+        If QcJudgmentRequiresPicture(ddlQJudgement2.SelectedValue) Then AddQcMissing(missing, pictures, "QC: Device name", "AFTER")
+        If QcJudgmentRequiresPicture(ddlQJudgement3.SelectedValue) Then AddQcMissing(missing, pictures, "QC: Program and test flow", "AFTER")
+        If QcJudgmentRequiresPicture(ddlQJudgement4.SelectedValue) Then AddQcMissing(missing, pictures, "QC: A-Disk and system version", "AFTER")
+        If ddlCPUtest.SelectedValue = "Yes" Then AddQcMissing(missing, pictures, "QC: CPU change or repair or virus scan", "AFTER")
+        If QcJudgmentRequiresPicture(ddlQJudgement6.SelectedValue) Then AddQcMissing(missing, pictures, "QC: External equipment settings", "AFTER")
+        If QcJudgmentRequiresPicture(ddlQJudgement7.SelectedValue) Then AddQcMissing(missing, pictures, "QC: Last test number", "AFTER")
+        If QcJudgmentRequiresPicture(ddlQJudgement8.SelectedValue) AndAlso Not hasTeleko Then missing.Add("TELEKO picture (BEFORE or AFTER)")
+        If ddlQJudgement9.SelectedValue = "Yes" Then AddQcMissing(missing, pictures, "QC: Tester board history", "AFTER")
+        If ddlQItemsYN4.SelectedValue = "Yes" Then AddQcMissing(missing, pictures, "QC: No IC test number", "AFTER")
+        AddQcChangeMissing(missing, pictures, notApplicable, "QC: BOX change")
+        AddQcChangeMissing(missing, pictures, notApplicable, "QC: TESTER change")
+        If txtReqProc.Text = "EDS" AndAlso QcJudgmentRequiresPicture(tbxEDSCSP1quality.SelectedValue) Then
+            AddQcMissing(missing, pictures, "QC: Overdrive", "BEFORE")
+            AddQcMissing(missing, pictures, "QC: Overdrive", "AFTER")
+        End If
+
+        If missing.Count = 0 Then Return True
+        ShowQcEvidenceMessage("Complete checklist evidence before END REPAIR:" & vbCrLf & String.Join(vbCrLf, missing))
+        Return False
+    End Function
+
     Protected Sub btnPMEndRepair_Click(sender As Object, e As EventArgs) Handles btnPMEndRepair.Click
+        If Not ValidateQualityPictures() Then Exit Sub
 
         'Add error trapping so that it could save if ever encountered Error 1/28/2021
         Try
@@ -7168,6 +7379,28 @@ skip:
         Return Result
     End Function
     Protected Sub btnUpdateEMaking_Click(sender As Object, e As EventArgs) Handles btnUpdateEMaking.Click
+        tbxBMEvidence_Title.Text = tbxBMEvidence_Title.Text.Trim()
+        If IsQcEvidenceTitle(tbxBMEvidence_Title.Text) Then
+            If UpdateQcEvidence(tbxBMEvidence_Title.Text, tbxBMEvidence_Category.SelectedValue, "BEFORE", oFile, chbE_NA.Checked, tbxBMEvidence_Desc.Text, hfBMEvidenceID.Value) Then
+                tbxBMEvidence_Title.Text = ""
+                tbxBMEvidence_Desc.Text = ""
+                tbxBMEvidence_Category.SelectedIndex = 0
+                chbE_NA.Checked = False
+                hfBMEvidenceID.Value = ""
+                hfBMEvidence_ImgFile.Value = ""
+                hfBMEvidence_UploadedBy.Value = ""
+                btnUpdateEMaking.Enabled = False
+                btnUpload.Enabled = True
+                LoadEvidenceMaking(lblbmID.Text)
+                LoadEvidenceMaking_After(lblbmID.Text)
+                ShowQcEvidenceMessage("Checklist evidence updated.")
+            End If
+            Exit Sub
+        End If
+        If tbxBMEvidence_Title.Text.Length > 50 Then
+            ShowQcEvidenceMessage("Specific item must be 50 characters or fewer.")
+            Exit Sub
+        End If
         Dim strFileName As String
         Dim strFilePath As String = ""
         Dim strFolder As String
@@ -7272,6 +7505,28 @@ skip:
         Me.LoadEvidenceData(Me.lblbmID.Text)
     End Sub
     Protected Sub btnUpdateEMaking_After_Click(sender As Object, e As EventArgs) Handles btnUpdateEMaking_After.Click
+        tbxBMEvidence_Title_After.Text = tbxBMEvidence_Title_After.Text.Trim()
+        If IsQcEvidenceTitle(tbxBMEvidence_Title_After.Text) Then
+            If UpdateQcEvidence(tbxBMEvidence_Title_After.Text, tbxBMEvidence_Category_After.SelectedValue, "AFTER", oFile_After, chbE_NA_After.Checked, tbxBMEvidence_Desc_After.Text, hfBMEvidenceID_After.Value) Then
+                tbxBMEvidence_Title_After.Text = ""
+                tbxBMEvidence_Desc_After.Text = ""
+                tbxBMEvidence_Category_After.SelectedIndex = 0
+                chbE_NA_After.Checked = False
+                hfBMEvidenceID_After.Value = ""
+                hfBMEvidence_ImgFile_After.Value = ""
+                hfBMEvidence_UploadedBy_After.Value = ""
+                btnUpdateEMaking_After.Enabled = False
+                btnUpload_After.Enabled = True
+                LoadEvidenceMaking(lblbmID.Text)
+                LoadEvidenceMaking_After(lblbmID.Text)
+                ShowQcEvidenceMessage("Checklist evidence updated.")
+            End If
+            Exit Sub
+        End If
+        If tbxBMEvidence_Title_After.Text.Length > 50 Then
+            ShowQcEvidenceMessage("Specific item must be 50 characters or fewer.")
+            Exit Sub
+        End If
         Dim strFileName As String
         Dim strFilePath As String = ""
         Dim strFolder As String
@@ -7320,7 +7575,7 @@ skip:
                 oCmd.Parameters.AddWithValue("CN", ddlCN_after.SelectedValue())
                 oCmd.Parameters.AddWithValue("Condition", ddlECondition_After.SelectedValue())
 
-                If oFile.HasFile = True Then
+                If oFile_After.HasFile = True Then
                     oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", "~" + strFilePath)
                     oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", Me.inAccountNo)
                 Else
@@ -7360,6 +7615,8 @@ skip:
     End Sub
 
     Protected Sub btnUpload_Click(sender As Object, e As EventArgs) Handles btnUpload.Click
+        tbxBMEvidence_Title.Text = tbxBMEvidence_Title.Text.Trim()
+        If Not ValidateQcEvidenceUpload(tbxBMEvidence_Title.Text, tbxBMEvidence_Category.SelectedValue, "BEFORE", oFile, chbE_NA.Checked, tbxBMEvidence_Desc.Text, "") Then Exit Sub
         Dim strFileName As String
         Dim strFilePath As String
         Dim strFolder As String
@@ -7455,6 +7712,7 @@ skip:
                 End Using
             Else
                 Dim eCon As String = ddlECondition.SelectedValue
+                If IsQcEvidenceTitle(tbxBMEvidence_Title.Text) Then eCon = "BEFORE"
                 Dim eCN As String = ddlCN.SelectedValue
 
                 If tbxBMEvidence_Category.SelectedValue = "TEST BOARD" Then
@@ -7534,6 +7792,8 @@ skip:
 
     End Sub
     Protected Sub btnUpload_After_Click(sender As Object, e As EventArgs) Handles btnUpload_After.Click
+        tbxBMEvidence_Title_After.Text = tbxBMEvidence_Title_After.Text.Trim()
+        If Not ValidateQcEvidenceUpload(tbxBMEvidence_Title_After.Text, tbxBMEvidence_Category_After.SelectedValue, "AFTER", oFile_After, chbE_NA_After.Checked, tbxBMEvidence_Desc_After.Text, "") Then Exit Sub
         Dim strFileName As String
         Dim strFilePath As String
         Dim strFolder As String
@@ -7583,7 +7843,7 @@ skip:
 
             'for simulation Before and After Data additional for Teleko Evidence rev 10/22/2020
             If ddlECondition_After.SelectedValue = "0" Then
-                TeleCon = "BEFORE"
+                TeleCon = "AFTER"
             End If
             'If Not CheckBeforeEvidence() Then
             '    If ddlECondition.SelectedValue = "0" Then
@@ -7612,6 +7872,7 @@ skip:
                 End Using
             Else
                 Dim eCon As String = ddlECondition_After.SelectedValue
+                If IsQcEvidenceTitle(tbxBMEvidence_Title_After.Text) Then eCon = "AFTER"
                 Dim eCN As String = ddlCN_after.SelectedValue
 
                 If tbxBMEvidence_Category_After.SelectedValue = "TEST BOARD" Then
@@ -7621,7 +7882,7 @@ skip:
                 End If
 
                 If ddlECondition_After.SelectedValue = "0" Then
-                    eCon = "BEFORE"
+                    eCon = "AFTER"
                 End If
 
                 Using oConn As New SqlConnection(Me.connStr)
@@ -11821,6 +12082,7 @@ skip:
             For Each drv As DataRowView In dv
                 'DETAILS OF REQUEST
                 tbxBMEvidence_Title.Text = drv("BMEvidence_Title").ToString
+                chbE_NA.Checked = IsQcEvidenceTitle(tbxBMEvidence_Title.Text) AndAlso tbxBMEvidence_Title.Text.EndsWith(" N/A", StringComparison.OrdinalIgnoreCase)
                 tbxBMEvidence_Desc.Text = drv("BMEvidence_Desc").ToString
                 tbxBMEvidence_Category.SelectedValue = drv("BMEvidence_Category").ToString
                 hfBMEvidence_ImgFile.Value = drv("BMEvidence_ImgFile").ToString
@@ -11866,6 +12128,7 @@ skip:
             For Each drv As DataRowView In dv
                 'DETAILS OF REQUEST
                 tbxBMEvidence_Title_After.Text = drv("BMEvidence_Title").ToString
+                chbE_NA_After.Checked = IsQcEvidenceTitle(tbxBMEvidence_Title_After.Text) AndAlso tbxBMEvidence_Title_After.Text.EndsWith(" N/A", StringComparison.OrdinalIgnoreCase)
                 tbxBMEvidence_Desc_After.Text = drv("BMEvidence_Desc").ToString
                 tbxBMEvidence_Category_After.SelectedValue = drv("BMEvidence_Category").ToString
                 hfBMEvidence_ImgFile_After.Value = drv("BMEvidence_ImgFile").ToString

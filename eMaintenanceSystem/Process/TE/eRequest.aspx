@@ -1764,19 +1764,24 @@ function changebtnText_After() {
     console.log(chbval);
 }
 
-function validateEMakingUpdate() {
-    if(document.getElementById('<%=tbxBMEvidence_Title.ClientID%>').value == "") {
-        alert("Evidence Title field is empty, please try again.");
-        return false;
-    } else if (document.getElementById('<%=tbxBMEvidence_Desc.ClientID%>').value == "") {
-        alert("Evidence Remarks field is empty, please try again.");
-        return false;
-    } else if (document.getElementById('<%=tbxBMEvidence_Category.ClientID%>').selectedIndex  == 0) {
-                alert("No selected category, please try again.");
-                return false;            
-            } else {
-                return askConfirm('You are about to Update Evidence for this BM Request, do you want to continue?');
-            }
+function validateEvidenceUpdate(categoryId, remarksId) {
+        var category = document.getElementById(categoryId);
+        var remarks = document.getElementById(remarksId);
+        if (!category || category.value == "0") {
+            alert("No selected category, please try again.");
+            return false;
+        }
+        if (category.value != "TELEKO EVIDENCE" && (!remarks || !remarks.value.trim())) {
+            alert("Evidence Remarks field is empty, please try again.");
+            return false;
+        }
+        return askConfirm('You are about to Update Evidence for this BM Request, do you want to continue?');
+    }
+    function validateEMakingUpdate() {
+        return validateEvidenceUpdate('<%=tbxBMEvidence_Category.ClientID%>', '<%=tbxBMEvidence_Desc.ClientID%>');
+    }
+    function validateEMakingUpdate_After() {
+        return validateEvidenceUpdate('<%=tbxBMEvidence_Category_After.ClientID%>', '<%=tbxBMEvidence_Desc_After.ClientID%>');
     }
 
     function cSetup() {
@@ -2860,7 +2865,15 @@ function validateEMakingUpdate() {
                                             <td runat="server">Remarks: </td>
                                             <td runat="server">
                                                 <asp:TextBox ID="tbxBMEvidence_Desc" runat="server" CssClass="css-input90" />
-                                                <asp:TextBox ID="tbxBMEvidence_Title" runat="server" Visible="False" Width="5px"></asp:TextBox>
+                                                <br />
+                                                 <label for="<%=tbxBMEvidence_Title.ClientID%>">Specific checklist item (optional):</label><br />
+                                                 <asp:TextBox ID="tbxBMEvidence_Title" runat="server" CssClass="css-input90" MaxLength="50" list="qcEvidenceItemsBefore"></asp:TextBox>
+                                                 <datalist id="qcEvidenceItemsBefore">
+                                                     <option value="QC: BOX change"></option>
+                                                     <option value="QC: TESTER change"></option>
+                                                     <option value="QC: Overdrive"></option>
+                                                 </datalist>
+                                                 <div>For QC items select OTHER EVIDENCE and a picture. Use the matching BEFORE item for BOX, TESTER or EDS Overdrive.</div>
                                             </td>
                                         </tr>
                                         <tr>
@@ -3121,7 +3134,7 @@ function validateEMakingUpdate() {
                                                                 <asp:LinkButton ID="LinkButton1" runat="server" CommandName="Delete" DataTextField="BMEvidenceID" CommandArgument='<%# Eval("BMEvidenceID") %>' OnClientClick="return confirm('Are you sure you want to Delete this entry?');">DELETE </asp:LinkButton>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
-                                                        <asp:BoundField DataField="BMEvidence_Title" HeaderText="TITLE" Visible="False">
+                                                        <asp:BoundField DataField="BMEvidence_Title" HeaderText="SPECIFIC ITEM">
                                                             <HeaderStyle Wrap="True" />
                                                             <ItemStyle Wrap="True" />
                                                         </asp:BoundField>
@@ -5461,7 +5474,25 @@ function validateEMakingUpdate() {
                                             <td runat="server">Remarks: </td>
                                             <td runat="server">
                                                 <asp:TextBox ID="tbxBMEvidence_Desc_After" runat="server" CssClass="css-input90" />
-                                                <asp:TextBox ID="tbxBMEvidence_Title_After" runat="server" Visible="False" Width="5px"></asp:TextBox>
+                                                <br />
+                                                 <label for="<%=tbxBMEvidence_Title_After.ClientID%>">Specific checklist item (optional):</label><br />
+                                                 <asp:TextBox ID="tbxBMEvidence_Title_After" runat="server" CssClass="css-input90" MaxLength="50" list="qcEvidenceItemsAfter"></asp:TextBox>
+                                                 <datalist id="qcEvidenceItemsAfter">
+                                                     <option value="QC: Device name"></option>
+                                                     <option value="QC: Program and test flow"></option>
+                                                     <option value="QC: A-Disk and system version"></option>
+                                                     <option value="QC: CPU change or repair or virus scan"></option>
+                                                     <option value="QC: External equipment settings"></option>
+                                                     <option value="QC: Last test number"></option>
+                                                     <option value="QC: Tester board history"></option>
+                                                     <option value="QC: No IC test number"></option>
+                                                     <option value="QC: BOX change"></option>
+                                                     <option value="QC: BOX change N/A"></option>
+                                                     <option value="QC: TESTER change"></option>
+                                                     <option value="QC: TESTER change N/A"></option>
+                                                     <option value="QC: Overdrive"></option>
+                                                 </datalist>
+                                                 <div>For QC items select OTHER EVIDENCE and a picture. For BOX or TESTER not changed, choose its N/A item, tick N/A and explain in remarks.</div>
                                             </td>
                                         </tr>
                                         <tr>
@@ -5516,7 +5547,7 @@ function validateEMakingUpdate() {
                                                                 <asp:LinkButton ID="LinkButton1" runat="server" CommandName="Delete" DataTextField="BMEvidenceID" CommandArgument='<%# Eval("BMEvidenceID") %>' OnClientClick="return confirm('Are you sure you want to Delete this entry?');">DELETE </asp:LinkButton>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
-                                                        <asp:BoundField DataField="BMEvidence_Title" HeaderText="TITLE" Visible="False">
+                                                        <asp:BoundField DataField="BMEvidence_Title" HeaderText="SPECIFIC ITEM">
                                                             <HeaderStyle Wrap="True" />
                                                             <ItemStyle Wrap="True" />
                                                         </asp:BoundField>
