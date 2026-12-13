@@ -242,27 +242,6 @@
 
 
     <style type="text/css">
-        @keyframes blinking {
-            0% {
-                color: #ff3d50;
-            }
-            /* YOU CAN ADD MORE COLORS IN THE KEYFRAMES IF YOU WANT
-            50%{
-              color: #55d66b;
-            }
-            */
-            100% {
-                color: #222291;
-            }
-        }
-
-        #lblEETotal {
-            font-size: 1.3em;
-            font-weight: bold;
-            /* NAME | TIME | ITERATION */
-            animation: blinking 1s infinite;
-        }
-
         input[type=”text”] {
             max-width: 1000px;
         }
@@ -502,19 +481,6 @@
         }
     </style>
 
-    <script>
-                CallBlink('<%= lblGLTotal.ClientID %>');
-                function Blink(controlId) {
-                        var control = document.getElementById(controlId);
-                        if (!control) return;
-                        control.style.backgroundColor = control.style.backgroundColor === 'red' ? 'blue' : 'red';
-                }
- 
-                function CallBlink(controlId) {
-                        setInterval(function() { Blink(controlId); }, 500);
-                }
-             
-    </script>
     <div>
         <div style="height: 10px">
         </div>
