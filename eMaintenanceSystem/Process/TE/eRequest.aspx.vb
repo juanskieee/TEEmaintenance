@@ -267,7 +267,7 @@ Public Class eRequest_TE
         Me.tblTESample.Visible = True
 
         '[Quality] rev 11/08/2021
-        Me.lblFTADisk.Text = "A-Disk Used? / System Version Check"
+        Me.lblFTADisk.Text = "Confirm A-Disk Used (ICT1800)? / System Version Check and with evidence?"
         Me.Quality1EDSCSP.Style("display") = "content"
         Me.Quality2EDSCSP.Style("display") = "content"
         Me.Quality3EDSCSP.Style("display") = "content"
@@ -382,7 +382,7 @@ Public Class eRequest_TE
         Me.tblTESample.Visible = False
 
         '[Quality] rev 11/08/2021
-        Me.lblFTADisk.Text = "A-Disk Used? / System Version Check"
+        Me.lblFTADisk.Text = "Confirm A-Disk Used (ICT1800)? / System Version Check and with evidence?"
         '  Me.tbxQProd5.SelectedValue = "N/A"
         ' Me.ddlQJudgement5.SelectedValue = "Yes"
         'Me.tbxQProd6.SelectedValue = "N/A"

@@ -4609,7 +4609,7 @@ function validateEMakingUpdate() {
                                             </strong></td>
                                         </tr>
                                         <tr>
-                                            <td class="auto-style19">Is this occurred in ALL DUT or channel during low Yield investigation?
+                                            <td class="auto-style19">Is this occurred only in a certain channel in low yld investigation (MULTI-CHANNEL ONLY)?
                                                  <asp:TextBox ID="txtProd" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
                                                 <asp:TextBox ID="txtJudge" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
                                             </td>
@@ -4632,7 +4632,7 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td>Confirm device name, lot slip vs. OIS?<asp:RequiredFieldValidator ID="RequiredFieldValidator238" runat="server" ControlToValidate="tbxLotSlipvsOIS" ErrorMessage="[Quality] - No Confirm device name, lot slip vs. OIS" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                            <td><%If (Me.txtReqProc.Text = "EDS") Then %>Confirm device name E-lotslip vs. Machine Montouch Wafer Display and with evidence?<%Else%>Confirm device name, lot slip vs. OIS is tally and with evidence?<%End If%><asp:RequiredFieldValidator ID="RequiredFieldValidator238" runat="server" ControlToValidate="tbxLotSlipvsOIS" ErrorMessage="[Quality] - No Confirm device name, lot slip vs. OIS" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
                                                 &nbsp;
                                                  <asp:TextBox ID="tbxLotSlipvsOIS" runat="server" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                             </td>
@@ -4657,7 +4657,7 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td class="auto-style19">Confirm program name load vs. OIS?<asp:RequiredFieldValidator ID="RequiredFieldValidator239" runat="server" ControlToValidate="tbxLoadOIS" ErrorMessage="[Quality] - Confirm program name load vs. OIS?" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                            <td class="auto-style19"><%If (Me.txtReqProc.Text = "EDS") Then %>Confirm program name E-lotslip vs. Tester Program Loaded, flow (A?) and with evidence?<%Else%>Confirm program name loaded, test Flow (A?) vs. OIS and with evidence?<%End If%><asp:RequiredFieldValidator ID="RequiredFieldValidator239" runat="server" ControlToValidate="tbxLoadOIS" ErrorMessage="[Quality] - Confirm program name load vs. OIS?" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
                                                 &nbsp;<asp:TextBox ID="tbxLoadOIS" runat="server" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                                 &nbsp;Test Flow?&nbsp;<asp:TextBox ID="tbxLoadTestFlow" runat="server" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                             </td>
@@ -4684,7 +4684,7 @@ function validateEMakingUpdate() {
                                         </tr>
                                         <tr>
                                             <td class="auto-style19">
-                                                <asp:Label ID="lblFTADisk" runat="server">A-Disk Used? / System Version Check</asp:Label>&nbsp;<asp:RequiredFieldValidator ID="RequiredFieldValidator241" runat="server" ControlToValidate="tbxFTADisk" ErrorMessage="[Quality] - No FT A-Disk Used? / System Version Check" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:Label ID="lblFTADisk" runat="server">Confirm A-Disk Used (ICT1800)? / System Version Check and with evidence?</asp:Label>&nbsp;<asp:RequiredFieldValidator ID="RequiredFieldValidator241" runat="server" ControlToValidate="tbxFTADisk" ErrorMessage="[Quality] - No FT A-Disk Used? / System Version Check" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
                                                 &nbsp;<asp:TextBox ID="tbxFTADisk" runat="server" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                             </td>
                                             <td class="auto-style10">
@@ -4709,7 +4709,7 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td class="auto-style19">Conduct Tester CPU  Changed/Repaired?</td>
+                                            <td class="auto-style19">Conduct Tester CPU Change, Repair or virus scanning?</td>
                                             <td class="auto-style19"></td>
                                             <td class="auto-style10">
                                                 <asp:DropDownList ID="ddlCPUtest" runat="server" CssClass="css-combobox100" OnSelectedIndexChanged="ddlCPUtest_SelectedIndexChanged" onchange="validatePMQuality();" AutoPostBack="True" ValidationGroup="vgFormMain">
@@ -4721,7 +4721,7 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td colspan="3" class="auto-style19">If yes, What is the tester Serial Number?&nbsp;&nbsp;
+                                            <td colspan="3" class="auto-style19">If yes, With picture evidence. Tester Serial Number:&nbsp;&nbsp;
                                                
                                                     <asp:TextBox ID="tbxTestSN" runat="server" CssClass="css-input20" MaxLength="20" ValidationGroup="vgFormMain"></asp:TextBox>
                                                 <%If (ddlCPUtest.Text = "Yes") Then  %>
@@ -4798,7 +4798,7 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td style="border-bottom: 0 none white; border-bottom-width: thin; border-bottom-style: solid;">External Accessories Connected/Power On address set.<asp:RequiredFieldValidator ID="RequiredFieldValidator242" runat="server" ControlToValidate="tbxExternalAccessories" ErrorMessage="[Quality] - No External Accessories Connected/Power On address set" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                            <td style="border-bottom: 0 none white; border-bottom-width: thin; border-bottom-style: solid;">Confirm connected Option/External Equipment Address, setting value and with evidence?<asp:RequiredFieldValidator ID="RequiredFieldValidator242" runat="server" ControlToValidate="tbxExternalAccessories" ErrorMessage="[Quality] - No External Accessories Connected/Power On address set" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
                                                 &nbsp;A&nbsp;<asp:TextBox ID="tbxExternalAccessories" runat="server" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                                 &nbsp;B
                                                  <asp:TextBox ID="tbxExternalAccessories_B" runat="server" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
@@ -4939,7 +4939,7 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr id="OverdriveCheck" runat="server">
-                                            <td runat="server" class="auto-style12">Overdrive Check:&nbsp;&nbsp;&nbsp;&nbsp;
+                                            <td runat="server" class="auto-style12">Confirm Overdrive Check, With picture evidence (Before and After).&nbsp;&nbsp;&nbsp;&nbsp;
                                                  BEFORE:&nbsp;&nbsp;
                                                  <asp:TextBox ID="txtOverDriveBefore" runat="server" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                                 &nbsp;&nbsp;&nbsp;&nbsp;
@@ -4968,7 +4968,7 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td class="auto-style19">Last test no.check ( Test no.
+                                            <td class="auto-style19">Confirm Last test no.check and with evidence? (Test no.
                                                  <asp:TextBox ID="tbxLastTestNoCheck" runat="server" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                                 &nbsp;)
                                                  <asp:RequiredFieldValidator ID="RequiredFieldValidator243" runat="server" ControlToValidate="tbxLastTestNoCheck" ErrorMessage="[Quality] - Last test no.check" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
@@ -4997,7 +4997,7 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td class="auto-style19">TELEKO check with evidence(m/c print-out or picture).
+                                            <td class="auto-style19">Confirm TELEKO check with evidence (m/c print-out or picture)?
                                             </td>
 
                                             <td class="auto-style10">
@@ -5042,7 +5042,7 @@ function validateEMakingUpdate() {
                                         </tr>
                                       <%--  <%End If%>--%>
                                         <tr>
-                                            <td>Tester Boards History Up-dated? (if boards was changed)</td>
+                                            <td>Is Tester Boards History Up-dated? (if boards was changed)</td>
 
                                             <td class="text-center">
                                                 <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator263" runat="server" ControlToValidate="tbxQProd10" ErrorMessage="[Quality] - No Production" ForeColor="Red" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
@@ -5196,7 +5196,7 @@ function validateEMakingUpdate() {
                                 <td>
                                     <table style="width: 100%" class="css-table-01">
                                         <tr>
-                                            <td>If BOX was changed from:<asp:Label ID="Label15" runat="server" CssClass="css-nocolor">0</asp:Label>
+                                            <td>If BOX was changed? With picture evidence (Before and After Box Change). From:<asp:Label ID="Label15" runat="server" CssClass="css-nocolor">0</asp:Label>
                                                 <asp:TextBox ID="tbxBoxChangedfrom" runat="server" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain" onchange="ChangeBT('1');"></asp:TextBox>
                                                 <% If lblBMStatusID.Text = "3" Then %>
                                                 <asp:RequiredFieldValidator ID="RequiredFieldValidator427" runat="server" ControlToValidate="tbxBoxChangedfrom" ErrorMessage="[Quality] - If BOX was changed from is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
@@ -5211,7 +5211,7 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td>If TESTER was changed from:<asp:Label ID="Label16" runat="server" CssClass="css-nocolor">0</asp:Label>
+                                            <td>If TESTER was changed? With picture evidence (Before and After Tester Change). From:<asp:Label ID="Label16" runat="server" CssClass="css-nocolor">0</asp:Label>
                                                 <asp:TextBox ID="tbxTesterChangeFrom" runat="server" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain" onchange="ChangeBT('2');"></asp:TextBox>
                                                 <% If lblBMStatusID.Text = "3" Then %>
                                                 <asp:RequiredFieldValidator ID="RequiredFieldValidator463" runat="server" ControlToValidate="tbxTesterChangeFrom" ErrorMessage="[Quality] - If TESTER was changed from is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
@@ -5282,7 +5282,7 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td>Is No IC check FAIL (1x), Test No. NG&nbsp;
+                                            <td>Is No IC check FAIL? (1x), with picture evidence. Test No. NG&nbsp;
                                                  <asp:TextBox ID="ddlQItemsNoIC" runat="server" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                                 <asp:RequiredFieldValidator ID="RequiredFieldValidator250" runat="server" ControlToValidate="ddlQItemsNoIC" ErrorMessage="[Quality] - No IC check" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
                                             </td>
