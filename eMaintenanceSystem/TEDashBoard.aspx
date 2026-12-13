@@ -186,7 +186,24 @@
     </div>
 
 
-    <p><strong>TE ANDON:</strong> <asp:LinkButton runat="server" ID="lblPMAndonCount" Text="0" OnClick="lblPMAndonCount_Click" ForeColor="Red" Font-Bold="true"></asp:LinkButton></p>
+    <div class="clearfix">
+        <p class="pull-left form-control-static"><strong>TE ANDON:</strong> <asp:LinkButton runat="server" ID="lblPMAndonCount" Text="0" OnClick="lblPMAndonCount_Click" ForeColor="Red" Font-Bold="true"></asp:LinkButton></p>
+        <div class="dropdown pull-right">
+            <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                Download Raw Data <span class="caret"></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-right">
+                <li class="panel-body" onclick="event.stopPropagation();">
+                    <div class="form-group">
+                        <label for="<%= ddlRawData.ClientID %>">Raw data category</label>
+                        <asp:DropDownList ID="ddlRawData" runat="server" AutoPostBack="False" CssClass="form-control input-sm" onkeydown="if (event.keyCode !== 27) event.stopPropagation();">
+                    </asp:DropDownList>
+                    </div>
+                    <asp:Button ID="btnExportMHExcel" runat="server" Text="Download" CssClass="btn btn-default btn-sm btn-block" />
+                </li>
+            </ul>
+        </div>
+    </div>
 
     <div style="align-content: center; width: 100%; align-items: center">
         <table style="border: 2px solid black; width: 100%">
@@ -511,10 +528,9 @@
                 <th class="text-nowrap small"><label for="<%= tbxDateFrom.ClientID %>">DATE FROM</label></th>
                 <th class="text-nowrap small"><label for="<%= tbxDateTo.ClientID %>">TO</label></th>
                 <th class="text-nowrap small"><label for="<%= ddlStatus.ClientID %>">BM STATUS</label></th>
-                <th class="text-nowrap small">QUALITY</th>
                 <th class="text-nowrap small"><label for="<%= ddlBmClass.ClientID %>">BM CLASSIFICATION</label></th>
+                <th class="text-nowrap small">QUALITY</th>
                 <th class="text-nowrap small"><label for="<%= tbxSearch.ClientID %>">SEARCH</label></th>
-                <th class="text-nowrap small">RAW DATA</th>
             </tr>
         </thead>
         <tbody>
@@ -553,11 +569,11 @@
                     </asp:DropDownList>
                 </td>
                 <td class="text-nowrap">
-                    <div class="checkbox"><asp:CheckBox ID="cbQuality" runat="server" Text=" QUALITY" Font-Bold="false" AutoPostBack="true" /></div>
-                </td>
-                <td class="text-nowrap">
                     <asp:DropDownList ID="ddlBmClass" runat="server" CssClass="form-control input-sm" AutoPostBack="True">
                     </asp:DropDownList>
+                </td>
+                <td class="text-nowrap">
+                    <div class="checkbox"><asp:CheckBox ID="cbQuality" runat="server" Text=" QUALITY" Font-Bold="false" AutoPostBack="true" /></div>
                 </td>
                 <td class="text-nowrap">
                     <div class="input-group input-group-sm">
@@ -565,23 +581,6 @@
                         <span class="input-group-btn">
                             <asp:Button runat="server" ID="btnFind" Text="FIND BM" CssClass="btn btn-default" OnClick="btnFind_Click" />
                         </span>
-                    </div>
-                </td>
-                <td class="text-nowrap">
-                    <div class="dropdown">
-                        <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            Download Raw Data <span class="caret"></span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-right">
-                            <li class="panel-body" onclick="event.stopPropagation();">
-                                <div class="form-group">
-                                    <label for="<%= ddlRawData.ClientID %>">Raw data category</label>
-                                    <asp:DropDownList ID="ddlRawData" runat="server" AutoPostBack="False" CssClass="form-control input-sm" onkeydown="if (event.keyCode !== 27) event.stopPropagation();">
-                            </asp:DropDownList>
-                                </div>
-                                <asp:Button ID="btnExportMHExcel" runat="server" Text="Download" CssClass="btn btn-default btn-sm btn-block" />
-                            </li>
-                        </ul>
                     </div>
                 </td>
             </tr>
