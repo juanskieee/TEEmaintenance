@@ -919,6 +919,32 @@ Public Class TEDashBoard
     '    'End If
     'End Sub
 
+    Private Function BuildRawDataFileName() As String
+        Dim category As String = If(ddlRawData.SelectedItem IsNot Nothing, ddlRawData.SelectedItem.Text, "DONE BM")
+        Dim process As String = If(ddlProcID.SelectedValue = "0", "ALL", ddlProcID.SelectedValue)
+        Dim location As String = If(ddlLocID.SelectedValue = "0", "ALL", ddlLocID.SelectedValue)
+
+        Return "TE_RawData_" & RawDataFilePart(category) &
+            "_" & RawDataFilePart(process) &
+            "_" & RawDataFilePart(location) &
+            "_" & RawDataFileDate(tbxDateFrom.Text) &
+            "_to_" & RawDataFileDate(tbxDateTo.Text) & ".csv"
+    End Function
+
+    Private Function RawDataFilePart(value As String) As String
+        'Keep response filenames ASCII-safe and free of header/path separators.
+        Dim part As String = System.Text.RegularExpressions.Regex.Replace(value.ToUpperInvariant(), "[^A-Z0-9-]+", "_").Trim("_"c)
+        Return If(part.Length = 0, "UNKNOWN", part)
+    End Function
+
+    Private Function RawDataFileDate(value As String) As String
+        Dim selectedDate As DateTime
+        If DateTime.TryParse(value, selectedDate) Then
+            Return selectedDate.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture)
+        End If
+        Return RawDataFilePart(value)
+    End Function
+
     Private Sub ExportFLRawData(_critSQL As String)
         Dim fromDate As String = Me.tbxDateFrom.Text
         Dim toDate As String = Me.tbxDateTo.Text
@@ -949,67 +975,16 @@ Public Class TEDashBoard
             sqlWhereProc = " AND Process='" & inProc & "' "
         End If
 
-        Dim TargetViewRawData As String = ""
+        'Retain the legacy export eligibility rules; the filename now reflects the
+        'selected filters rather than the signed-in process alone.
+        Select Case Me.inProc
+            Case "FL", "TP", "EDS", "DB", "MP", "FT", "PL", "WB", "DC", "PE", "TE"
+                'Supported raw data export processes.
+            Case Else
+                Exit Sub
+        End Select
 
-        If Me.inProc = "FL" Then
-            If Me.inRole = "PE" Then
-                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
-            Else
-                TargetViewRawData = "FLFinalBMRawData"
-            End If
-        ElseIf Me.inProc = "TP" Then
-            If Me.inRole = "PE" Then
-                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
-            Else
-                TargetViewRawData = "TPFinalBMRawData"
-            End If
-        ElseIf Me.inProc = "EDS" Then
-            If Me.inRole = "PE" Then
-                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
-            Else
-                TargetViewRawData = "EDSFinalBMRawData"
-            End If
-        ElseIf Me.inProc = "DB" Then
-            If Me.inRole = "PE" Then
-                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
-            Else
-                TargetViewRawData = "DBFinalBMRawData"
-            End If
-        ElseIf Me.inProc = "MP" Then
-            If Me.inRole = "PE" Then
-                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
-            Else
-                TargetViewRawData = "MPFinalBMRawData"
-            End If
-        ElseIf Me.inProc = "FT" Then
-            If Me.inRole = "PE" Then
-                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
-            Else
-                TargetViewRawData = "FTFinalBMRawData"
-            End If
-        ElseIf Me.inProc = "PL" Then
-            If Me.inRole = "PE" Then
-                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
-            Else
-                TargetViewRawData = "PLFinalBMRawData"
-            End If
-        ElseIf Me.inProc = "WB" Then
-            If Me.inRole = "PE" Then
-                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
-            Else
-                TargetViewRawData = "WBFinalBMRawData"
-            End If
-        ElseIf Me.inProc = "DC" Then
-            If Me.inRole = "PE" Then
-                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
-            Else
-                TargetViewRawData = "DCFinalBMRawData"
-            End If
-        ElseIf Me.inProc = "PE" Or Me.inProc = "TE" Then
-            TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
-        Else
-            Exit Sub 'once 
-        End If
+        Dim rawDataFileName As String = BuildRawDataFileName()
 
         Dim dateRangeforBMClosed = ""
         'If ddlProcessList.SelectedValue = "14" Then
@@ -1261,7 +1236,7 @@ here:
                         'Download the CSV file.
                         Response.Clear()
                         Response.Buffer = True
-                        Response.AddHeader("content-disposition", "attachment;filename=" & TargetViewRawData & ".csv")
+                        Response.AddHeader("content-disposition", "attachment;filename=" & rawDataFileName)
                         Response.Charset = ""
                         Response.ContentType = "application/text"
                         Response.Output.Write(csv)
