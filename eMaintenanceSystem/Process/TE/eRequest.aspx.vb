@@ -6482,50 +6482,50 @@ p:
         End If
         Try
             Using connection As New SqlConnection(connStr)
-            connection.Open()
-            Dim oldCategory As String
-            Dim oldPath As String
-            Using command As New SqlCommand("SELECT BMEvidence_Category, BMEvidence_ImgFile FROM TEBMEvidenceMaking WHERE bmID=@bmID AND BMEvidenceID=@id AND Condition=@condition", connection)
-                command.Parameters.AddWithValue("@bmID", bmId)
-                command.Parameters.AddWithValue("@id", evidenceId)
-                command.Parameters.AddWithValue("@condition", condition)
-                Using reader As SqlDataReader = command.ExecuteReader()
-                    If Not reader.Read() Then
-                        ShowQualityEvidenceMessage("The selected evidence no longer belongs to this BM and condition.")
-                        Return True
-                    End If
-                    oldCategory = reader("BMEvidence_Category").ToString()
-                    oldPath = reader("BMEvidence_ImgFile").ToString()
+                connection.Open()
+                Dim oldCategory As String
+                Dim oldPath As String
+                Using command As New SqlCommand("SELECT BMEvidence_Category, BMEvidence_ImgFile FROM TEBMEvidenceMaking WHERE bmID=@bmID AND BMEvidenceID=@id AND Condition=@condition", connection)
+                    command.Parameters.AddWithValue("@bmID", bmId)
+                    command.Parameters.AddWithValue("@id", evidenceId)
+                    command.Parameters.AddWithValue("@condition", condition)
+                    Using reader As SqlDataReader = command.ExecuteReader()
+                        If Not reader.Read() Then
+                            ShowQualityEvidenceMessage("The selected evidence no longer belongs to this BM and condition.")
+                            Return True
+                        End If
+                        oldCategory = reader("BMEvidence_Category").ToString()
+                        oldPath = reader("BMEvidence_ImgFile").ToString()
+                    End Using
                 End Using
-            End Using
-            If oldCategory <> QualityEvidenceCategory AndAlso category <> QualityEvidenceCategory Then Return False
-            If Not canEdit OrElse oldCategory <> QualityEvidenceCategory OrElse category <> QualityEvidenceCategory Then
-                ShowQualityEvidenceMessage("Quality Check evidence cannot be converted to or from another category. Upload a separate item.")
-                Return True
-            End If
-            If Not ValidateQualityEvidenceInput(item, remarks, condition, notApplicable, upload, oldPath) Then Return True
-            Dim imagePath As String = If(notApplicable, "", oldPath)
-            If upload.HasFile Then
-                Dim filename As String = Guid.NewGuid().ToString() & ".jpg"
-                upload.PostedFile.SaveAs("//172.26.220.161/TEeMaintenanceSystem" & QualityEvidenceFolder & filename)
-                imagePath = "~" & QualityEvidenceFolder & filename
-            End If
-            Using command As New SqlCommand("UPDATE TEBMEvidenceMaking SET BMEvidence_Title=@title, BMEvidence_Desc=@remarks, BMEvidence_ImgFile=@image, BMEvidence_DateTime=@updated, BMEvidence_UploadedBy=@account WHERE bmID=@bmID AND BMEvidenceID=@id AND Condition=@condition AND BMEvidence_Category=@category", connection)
-                command.Parameters.AddWithValue("@title", item)
-                command.Parameters.AddWithValue("@remarks", remarks)
-                command.Parameters.AddWithValue("@image", imagePath)
-                command.Parameters.AddWithValue("@updated", DateTime.Now)
-                command.Parameters.AddWithValue("@account", inAccountNo)
-                command.Parameters.AddWithValue("@bmID", bmId)
-                command.Parameters.AddWithValue("@id", evidenceId)
-                command.Parameters.AddWithValue("@condition", condition)
-                command.Parameters.AddWithValue("@category", QualityEvidenceCategory)
-                If command.ExecuteNonQuery() <> 1 Then
-                    ShowQualityEvidenceMessage("The selected evidence was not updated. Reload and try again.")
+                If oldCategory <> QualityEvidenceCategory AndAlso category <> QualityEvidenceCategory Then Return False
+                If Not canEdit OrElse oldCategory <> QualityEvidenceCategory OrElse category <> QualityEvidenceCategory Then
+                    ShowQualityEvidenceMessage("Quality Check evidence cannot be converted to or from another category. Upload a separate item.")
                     Return True
                 End If
+                If Not ValidateQualityEvidenceInput(item, remarks, condition, notApplicable, upload, oldPath) Then Return True
+                Dim imagePath As String = If(notApplicable, "", oldPath)
+                If upload.HasFile Then
+                    Dim filename As String = Guid.NewGuid().ToString() & ".jpg"
+                    upload.PostedFile.SaveAs("//172.26.220.161/TEeMaintenanceSystem" & QualityEvidenceFolder & filename)
+                    imagePath = "~" & QualityEvidenceFolder & filename
+                End If
+                Using command As New SqlCommand("UPDATE TEBMEvidenceMaking SET BMEvidence_Title=@title, BMEvidence_Desc=@remarks, BMEvidence_ImgFile=@image, BMEvidence_DateTime=@updated, BMEvidence_UploadedBy=@account WHERE bmID=@bmID AND BMEvidenceID=@id AND Condition=@condition AND BMEvidence_Category=@category", connection)
+                    command.Parameters.AddWithValue("@title", item)
+                    command.Parameters.AddWithValue("@remarks", remarks)
+                    command.Parameters.AddWithValue("@image", imagePath)
+                    command.Parameters.AddWithValue("@updated", DateTime.Now)
+                    command.Parameters.AddWithValue("@account", inAccountNo)
+                    command.Parameters.AddWithValue("@bmID", bmId)
+                    command.Parameters.AddWithValue("@id", evidenceId)
+                    command.Parameters.AddWithValue("@condition", condition)
+                    command.Parameters.AddWithValue("@category", QualityEvidenceCategory)
+                    If command.ExecuteNonQuery() <> 1 Then
+                        ShowQualityEvidenceMessage("The selected evidence was not updated. Reload and try again.")
+                        Return True
+                    End If
+                End Using
             End Using
-        End Using
         Catch ex As Exception
             ShowQualityEvidenceMessage("Evidence could not be updated. Check the evidence list before retrying, or contact support.")
             Return True

@@ -6,7 +6,7 @@ Baseline: merged Phase 3 PR #22. This is a source-level review, not evidence tha
 
 - The restored reference schema defines title/category as varchar(50), description/image path as varchar(100), condition as varchar(10), and uploader as varchar(20). Both evidence views accept all categories. The legacy save procedures perform a BM-wide update of shared TELEKO/quality metadata. New QUALITY CHECK uploads now insert only the evidence row, and the shared metadata loader skips QUALITY CHECK rows. No database migration is needed.
 - New N/A rows have an empty image path. Old generated N/A paths remain supported; verify the file share is accessible before checking completion. Contradictory change pictures and N/A records are rejected.
-- Existing role/panel and status rules remain; delete now respects the existing enabled panel. Both grids handle paging separately from edit/delete. Record selection and update are scoped to BM and condition.
+- Existing role/panel and status rules remain; delete now respects the existing enabled panel. Both grids handle paging separately from edit/delete. Record selection and update are scoped to BM and condition. QC-only remarks length is checked server-side; legacy UI limits are unchanged. Direct QC INSERT/UPDATE needs the application database account to have the corresponding table permissions (verify in development).
 - Existing report template and appendix are retained. Verify actual GemBox rendering and licensing. No new gate for TELEKO or tester-board history is added in this PR; existing judgment and category behavior remains. Returned repair status 5 remains subject to the original editable-panel gate, and PE-specific completion is unchanged.
 
 ## Development acceptance tests (all pending)
