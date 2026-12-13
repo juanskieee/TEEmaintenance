@@ -663,6 +663,8 @@
                         <HeaderStyle HorizontalAlign="Center" Wrap="False" />
                         <ItemStyle HorizontalAlign="Center" Wrap="False" />
                     </asp:BoundField>
+                    <asp:BoundField DataField="BoxNo" HeaderText="BOX NO." />
+                    <asp:BoundField DataField="ReqTestNoNG" HeaderText="REQTESTNO NG" />
                     <asp:BoundField DataField="RequestItem" HeaderText="REQUEST ITEM" Visible="False">
                         <HeaderStyle HorizontalAlign="Center" Wrap="True" />
                         <ItemStyle HorizontalAlign="Center" Wrap="True" />
