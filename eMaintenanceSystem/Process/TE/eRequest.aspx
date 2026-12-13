@@ -2870,7 +2870,7 @@ function validateEMakingUpdate() {
                                         <tr id="tr_Rem" runat="server">
                                             <td runat="server">Remarks: </td>
                                             <td runat="server">
-                                                <asp:TextBox ID="tbxBMEvidence_Desc" runat="server" CssClass="css-input90" />
+                                                <asp:TextBox ID="tbxBMEvidence_Desc" runat="server" CssClass="css-input90" MaxLength="100" />
                                                 <br />
                                                 <span>Quality Check item (select QUALITY CHECK category):</span>
                                                 <asp:TextBox ID="tbxBMEvidence_Title" runat="server" CssClass="css-input90" MaxLength="50" list="qcEvidenceItems"></asp:TextBox>
@@ -5476,7 +5476,7 @@ function validateEMakingUpdate() {
                                         <tr id="tr3" runat="server">
                                             <td runat="server">Remarks: </td>
                                             <td runat="server">
-                                                <asp:TextBox ID="tbxBMEvidence_Desc_After" runat="server" CssClass="css-input90" />
+                                                <asp:TextBox ID="tbxBMEvidence_Desc_After" runat="server" CssClass="css-input90" MaxLength="100" />
                                                 <br />
                                                 <span>Quality Check item (select QUALITY CHECK category):</span>
                                                 <asp:TextBox ID="tbxBMEvidence_Title_After" runat="server" CssClass="css-input90" MaxLength="50" list="qcEvidenceItems_After"></asp:TextBox>
