@@ -520,7 +520,7 @@
     </div>
     <asp:Button ID="HiddenButton" Style="display: none;" OnClientClick="return false;" runat="server" Text="Button"></asp:Button>
     <asp:Button ID="Button2" Style="display: none;" OnClientClick="return false;" runat="server" Text="Button"></asp:Button>
-    <table class="table table-condensed">
+    <table class="table table-condensed auto-style7">
         <thead>
             <tr>
                 <th class="text-nowrap small"><label for="<%= ddlProcID.ClientID %>">PROCESS</label></th>
@@ -529,7 +529,7 @@
                 <th class="text-nowrap small"><label for="<%= tbxDateTo.ClientID %>">TO</label></th>
                 <th class="text-nowrap small"><label for="<%= ddlStatus.ClientID %>">BM STATUS</label></th>
                 <th class="text-nowrap small"><label for="<%= ddlBmClass.ClientID %>">BM CLASSIFICATION</label></th>
-                <th class="text-nowrap small">QUALITY</th>
+                <th class="text-nowrap small text-center"><label for="<%= cbQuality.ClientID %>">QUALITY</label></th>
                 <th class="text-nowrap small"><label for="<%= tbxSearch.ClientID %>">SEARCH</label></th>
             </tr>
         </thead>
@@ -572,8 +572,8 @@
                     <asp:DropDownList ID="ddlBmClass" runat="server" CssClass="form-control input-sm" AutoPostBack="True">
                     </asp:DropDownList>
                 </td>
-                <td class="text-nowrap">
-                    <div class="checkbox"><asp:CheckBox ID="cbQuality" runat="server" Text=" QUALITY" Font-Bold="false" AutoPostBack="true" /></div>
+                <td class="text-nowrap text-center">
+                    <div class="form-control-static input-sm"><asp:CheckBox ID="cbQuality" runat="server" AutoPostBack="true" /></div>
                 </td>
                 <td class="text-nowrap">
                     <div class="input-group input-group-sm">
@@ -587,8 +587,6 @@
         </tbody>
     </table>
 
-    <div style="height: 10px">
-    </div>
     <asp:Panel ID="Panel1" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center" DefaultButton="HiddenButton">
 
 
