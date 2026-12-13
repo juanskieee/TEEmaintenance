@@ -367,13 +367,13 @@ Public Class TEDashBoard
         HiddenField1.Value = SqlDataSource1.SelectCommand.ToString
 
         For Each grow As GridViewRow In GridView1.Rows
-            If grow.Cells(1).Text = "PRIORITY" Then
+            If grow.Cells(2).Text = "PRIORITY" Then
                 grow.ForeColor = Color.Blue
                 grow.Font.Bold = True
-            ElseIf grow.Cells(1).Text = "QUALITY BM" Then
+            ElseIf grow.Cells(2).Text = "QUALITY BM" Then
                 grow.ForeColor = Color.Red
                 grow.Font.Bold = True
-            ElseIf grow.Cells(1).Text = "INTERNAL TE DEFECT" Then
+            ElseIf grow.Cells(2).Text = "INTERNAL TE DEFECT" Then
                 grow.ForeColor = Color.DarkViolet
                 grow.Font.Bold = True
             End If
@@ -443,8 +443,8 @@ Public Class TEDashBoard
         Dim joUserData As JObject = JObject.Parse(_Ticket.UserData)
         Dim strTemp As String = String.Empty
 
-        If joUserData.ContainsKey(GridView1.SelectedRow.Cells(9).Text) Then
-            strTemp = joUserData(GridView1.SelectedRow.Cells(9).Text)
+        If joUserData.ContainsKey(GridView1.SelectedRow.Cells(10).Text) Then
+            strTemp = joUserData(GridView1.SelectedRow.Cells(10).Text)
         Else
             strTemp = "No License"
         End If
@@ -1623,13 +1623,13 @@ here:
 
     Protected Sub GridView1_RowDataBound(sender As Object, e As GridViewRowEventArgs)
         If e.Row.RowIndex >= 0 Then
-            If e.Row.Cells(7).Text = e.Row.Cells(23).Text Then
-                e.Row.Cells(7).ForeColor = Color.Blue
-                e.Row.Cells(7).Font.Bold = True
+            If e.Row.Cells(8).Text = e.Row.Cells(24).Text Then
+                e.Row.Cells(8).ForeColor = Color.Blue
+                e.Row.Cells(8).Font.Bold = True
             End If
-            If e.Row.Cells(9).Text = e.Row.Cells(24).Text Then
-                e.Row.Cells(9).ForeColor = Color.Red
-                e.Row.Cells(9).Font.Bold = True
+            If e.Row.Cells(10).Text = e.Row.Cells(25).Text Then
+                e.Row.Cells(10).ForeColor = Color.Red
+                e.Row.Cells(10).Font.Bold = True
             End If
         End If
 
