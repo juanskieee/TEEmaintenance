@@ -6341,6 +6341,12 @@ p:
         ScriptManager.RegisterStartupScript(Me, Me.GetType(), "QualityEvidence", "alert(" & System.Web.HttpUtility.JavaScriptStringEncode(message, True) & ");", True)
     End Sub
 
+    Protected Sub QualityEvidence_PreRender(sender As Object, e As EventArgs) Handles Me.PreRender
+        'Match the existing remarks permission on both evidence forms.
+        tbxBMEvidence_Title.Enabled = pnlEvidenceMaking.Enabled AndAlso tbxBMEvidence_Desc.Enabled
+        tbxBMEvidence_Title_After.Enabled = pnlEvidenceMaking_After.Enabled AndAlso tbxBMEvidence_Desc_After.Enabled
+    End Sub
+
     Private Function IsQualityPair(item As String) As Boolean
         Return item = "BOX change" OrElse item = "TESTER change" OrElse item = "Overdrive"
     End Function
@@ -6452,10 +6458,22 @@ p:
         End Using
         If condition = "BEFORE" Then
             LoadEvidenceMaking(lblbmID.Text)
+            tbxBMEvidence_Title.Text = ""
+            tbxBMEvidence_Desc.Text = ""
+            tbxBMEvidence_Category.SelectedIndex = 0
+            hfBMEvidenceID.Value = ""
+            chbE_NA.Checked = False
+            btnUpdateEMaking.Enabled = False
             lblUploadResult.Text = "Quality Check evidence updated."
             frmConfirmation.Visible = True
         Else
             LoadEvidenceMaking_After(lblbmID.Text)
+            tbxBMEvidence_Title_After.Text = ""
+            tbxBMEvidence_Desc_After.Text = ""
+            tbxBMEvidence_Category_After.SelectedIndex = 0
+            hfBMEvidenceID_After.Value = ""
+            chbE_NA_After.Checked = False
+            btnUpdateEMaking_After.Enabled = False
             lblUploadResult_After.Text = "Quality Check evidence updated."
             frmConfirmation_After.Visible = True
         End If
@@ -12316,6 +12334,71 @@ skip:
         Me.EMakingPrint(Me.lblbmID.Text, True)
     End Sub
 
+
+    'The legacy CWC template has a fixed number of category image slots.
+    'Keep those pages intact and append a separate sheet only when Quality Check evidence exists.
+    Private Sub AppendQualityEvidenceReport(workbook As ExcelFile, connection As SqlConnection, bmId As String)
+        Using command As New SqlCommand("SELECT BMEvidence_Title, Condition, BMEvidence_Desc, BMEvidence_ImgFile FROM TEBMEvidenceMaking WHERE bmID=@bmID AND BMEvidence_Category=@category ORDER BY CASE WHEN Condition='BEFORE' THEN 0 ELSE 1 END, BMEvidenceID", connection)
+            command.Parameters.AddWithValue("@bmID", bmId)
+            command.Parameters.AddWithValue("@category", QualityEvidenceCategory)
+            Using reader As SqlDataReader = command.ExecuteReader()
+                If Not reader.HasRows Then Exit Sub
+                Dim sheet As ExcelWorksheet = workbook.Worksheets.Add("Quality Check Evidence")
+                sheet.Columns(0).Width = 12 * 256
+                sheet.Columns(1).Width = 29 * 256
+                sheet.Columns(2).Width = 33 * 256
+                sheet.Columns(3).Width = 37 * 256
+                sheet.Cells("A1").Value = "QUALITY CHECK EVIDENCE"
+                sheet.Cells("A2").Value = "BM ID: " & bmId
+                sheet.Cells("A3").Value = "CONDITION"
+                sheet.Cells("B3").Value = "CHECK ITEM"
+                sheet.Cells("C3").Value = "REMARKS"
+                sheet.Cells("D3").Value = "PICTURE"
+                For column As Integer = 0 To 3
+                    sheet.Cells(2, column).Style.Font.Weight = ExcelFont.BoldWeight
+                Next
+
+                Dim row As Integer = 3
+                While reader.Read()
+                    Dim title As String = reader("BMEvidence_Title").ToString()
+                    Dim path As String = reader("BMEvidence_ImgFile").ToString()
+                    sheet.Cells(row, 0).Value = reader("Condition").ToString()
+                    sheet.Cells(row, 1).Value = title
+                    sheet.Cells(row, 2).Value = reader("BMEvidence_Desc").ToString()
+                    sheet.Cells(row, 1).Style.WrapText = True
+                    sheet.Cells(row, 2).Style.WrapText = True
+                    sheet.Rows(row).Height = 3300
+                    If IsQualityNotApplicable(title) Then
+                        sheet.Cells(row, 3).Value = "N/A (reason recorded)"
+                    ElseIf QualityPictureExists(path) Then
+                        Dim fullPath As String = "//172.26.220.161/TEeMaintenanceSystem" & path.Substring(1)
+                        Try
+                            Dim width As Double
+                            Dim height As Double
+                            Using picture As System.Drawing.Image = System.Drawing.Image.FromFile(fullPath)
+                                Dim scale As Double = Math.Min(235.0 / picture.Width, 205.0 / picture.Height)
+                                width = picture.Width * scale
+                                height = picture.Height * scale
+                            End Using
+                            sheet.Pictures.Add(fullPath, "D" & (row + 1).ToString(), width, height, LengthUnit.Pixel)
+                        Catch
+                            sheet.Cells(row, 3).Value = "Picture could not be loaded"
+                        End Try
+                    Else
+                        sheet.Cells(row, 3).Value = "Picture unavailable"
+                    End If
+                    row += 1
+                End While
+                sheet.PrintOptions.PaperType = PaperType.A4
+                sheet.PrintOptions.Portrait = False
+                sheet.PrintOptions.FitToPage = True
+                sheet.PrintOptions.FitWorksheetWidthToPages = 1
+                sheet.PrintOptions.FitWorksheetHeightToPages = 0
+                sheet.PrintOptions.HorizontalCentered = True
+            End Using
+        End Using
+    End Sub
+
     Private Sub EMakingPrint(bmID As String, isPdf As Boolean)
         SpreadsheetInfo.SetLicense("FREE-LIMITED-KEY")
         Dim wb As ExcelFile = ExcelFile.Load(Server.MapPath("~/Templates/CWC.xlsx"))
@@ -12341,7 +12424,7 @@ skip:
         Dim mSQLStr9_A As String = "Select TOP 1 * From TEBMEvidenceMaking Where BMEvidence_Category = 'AFTER QUALITY CONDITION' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
         Dim mSQLStr10_A As String = "Select TOP 1 * From TEBMEvidenceMaking Where BMEvidence_Category = 'IDEAL QUALITY CONDITION' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
 
-        Dim mSQLStr_Data As String = "Select Distinct TelekoCheckingData, TelekoEvidence, Ideas, Remarks, WaferNo,QualityDefect From TEBMEvidenceMaking Where bmID=" & bmID & "  GROUP BY TelekoCheckingData, TelekoEvidence, Ideas, Remarks, WaferNo,QualityDefect"
+        Dim mSQLStr_Data As String = "Select Distinct TelekoCheckingData, TelekoEvidence, Ideas, Remarks, WaferNo,QualityDefect From TEBMEvidenceMaking Where bmID=" & bmID & " AND (BMEvidence_Category IS NULL OR BMEvidence_Category <> 'QUALITY CHECK') GROUP BY TelekoCheckingData, TelekoEvidence, Ideas, Remarks, WaferNo,QualityDefect"
         Dim mSQLStr_Cat_Remarks As String = "select Distinct BMEvidence_Category, Condition, BMEvidence_Desc from TEBMEvidenceMaking where bmID = " & bmID & "  and BMEvidence_Category <> 'TELEKO EVIDENCE' AND BMEvidence_Desc <> ''"
         Dim emCatR As New SqlCommand(mSQLStr_Cat_Remarks, oConn)
         Dim emDRCat As SqlDataReader = (emCatR.ExecuteReader)
@@ -12748,6 +12831,8 @@ skip:
             End If
         Loop
         emDR_Data.Close()
+
+        AppendQualityEvidenceReport(wb, oConn, bmID)
 
         Dim Sql As String = "SELECT * FROM ViewTEData_Test Where bmID ='" & bmID & "'"
         Dim DC As New SqlCommand(Sql, oConn)
