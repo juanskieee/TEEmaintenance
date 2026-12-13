@@ -640,10 +640,10 @@ Public Class TEDashBoard
         Return criteria
     End Function
 
-    Private Function ReloadComposite() As Boolean
+    Private Function ReloadComposite(Optional resetPage As Boolean = True) As Boolean
         Dim criteria As String = BuildCompositeCriteria()
         If criteria Is Nothing Then Return False
-        GridView1.PageIndex = 0
+        If resetPage Then GridView1.PageIndex = 0
         initSqlSearchCrit.Value = "0"
         LoadBMList(criteria)
         Return True
@@ -1530,7 +1530,7 @@ here:
     End Sub
 
     Private Sub doRefreshDetails()
-        If ReloadComposite() Then Return
+        If ReloadComposite(False) Then Return
         If Me.IsPostBack() Then
             'Dim _searchCriteria As String = " And BMStatusID=" & ddlProcessList.SelectedValue & " "
             'If ddlProcID.SelectedValue <> "0" Then _searchCriteria += " And Process='" & ddlProcID.SelectedItem.Text & "' "
@@ -1631,6 +1631,7 @@ here:
     End Sub
 
     Protected Sub cbIsSpecialDev_CheckedChanged(sender As Object, e As EventArgs) Handles cbIsSpecialDev.CheckedChanged
+        If ReloadComposite() Then Return
         'Me.LoadBMList("")
         Me.doRefreshDetails()
     End Sub
@@ -1753,10 +1754,12 @@ here:
     End Sub
 
     Protected Sub ddlProcID_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlProcID.SelectedIndexChanged
+        If ReloadComposite() Then Return
         Me.doRefreshDetails()
     End Sub
 
     Protected Sub ddlLocID_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlLocID.SelectedIndexChanged
+        If ReloadComposite() Then Return
         Me.doRefreshDetails()
     End Sub
 
