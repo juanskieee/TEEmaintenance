@@ -19,82 +19,6 @@
     }
     </script>
     <style type="text/css">
-        .te-raw-download {
-            position: relative;
-            display: inline-block;
-            text-align: left;
-        }
-
-        .te-raw-download summary {
-            cursor: pointer;
-            padding: 3px 8px;
-            border: 1px solid #aaa;
-            border-radius: 3px;
-            background: #f5f5f5;
-            white-space: nowrap;
-        }
-
-        .te-raw-download-panel {
-            position: absolute;
-            z-index: 1000;
-            top: calc(100% + 4px);
-            right: 0;
-            min-width: 275px;
-            padding: 10px;
-            background: #fff;
-            border: 1px solid #ccc;
-            box-shadow: 0 3px 8px rgba(0, 0, 0, .15);
-        }
-
-        .te-raw-download-panel select {
-            display: block;
-            width: 100%;
-            margin-bottom: 8px;
-        }
-
-        .te-filter-row {
-            display: flex;
-            flex-wrap: nowrap;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 8px;
-            min-width: 100%;
-            width: max-content;
-            margin-bottom: 1px;
-            font-size: 12px;
-        }
-
-        .te-filter-group {
-            display: flex;
-            flex: 0 0 auto;
-            align-items: center;
-            gap: 4px;
-            white-space: nowrap;
-        }
-
-        .te-filter-group label {
-            margin: 0;
-        }
-
-        .te-filter-group select {
-            width: auto;
-            max-width: 145px;
-        }
-
-        .te-filter-date input[type="text"] {
-            width: 90px;
-        }
-
-        .te-filter-status select,
-        .te-filter-class select {
-            width: 145px;
-        }
-
-        .te-filter-quality input {
-            margin: 0 3px 0 0;
-            vertical-align: middle;
-        }
-
         .modalBackground {
             height: 100%;
             background-color: #EBEBEB;
@@ -262,43 +186,7 @@
     </div>
 
 
-    <div style="align-content: center; width: 100%;">
-        <table style="width: 100%;">
-            <tr style="height: 50px">
-
-                <td style="font-weight: 800; width: 10%; text-align: left">TE ANDON: 
-                     <asp:LinkButton runat="server" ID="lblPMAndonCount" Text="0" OnClick="lblPMAndonCount_Click" ForeColor="Red" Font-Bold="true"></asp:LinkButton>
-                </td>
-
-
-                <td style="width: 60%; text-align: right">
-                    <b>SEARCH:</b> <asp:TextBox runat="server" ID="tbxSearch" CssClass="css-input100" placeholder="BM ID or other search terms" ToolTip="Search by BM ID, machine, device, lot, package, tester, repaired by or test number NG." />
-
-
-                    <asp:Button runat="server" ID="btnFind" Text="FIND BM" OnClick="btnFind_Click" />
-
-
-                </td>
-                <td style="width: 30%; text-align: right">
-
-
-
-
-                    <details class="te-raw-download">
-                        <summary>Download Raw Data</summary>
-                        <div class="te-raw-download-panel">
-                            <label for="<%= ddlRawData.ClientID %>">Raw data category</label>
-                            <asp:DropDownList ID="ddlRawData" runat="server" AutoPostBack="False">
-                            </asp:DropDownList>
-                            <asp:Button ID="btnExportMHExcel" runat="server" Text="Download" CssClass="auto-style7" />
-                        </div>
-                    </details>
-
-                </td>
-
-            </tr>
-        </table>
-    </div>
+    <p><strong>TE ANDON:</strong> <asp:LinkButton runat="server" ID="lblPMAndonCount" Text="0" OnClick="lblPMAndonCount_Click" ForeColor="Red" Font-Bold="true"></asp:LinkButton></p>
 
     <div style="align-content: center; width: 100%; align-items: center">
         <table style="border: 2px solid black; width: 100%">
@@ -613,56 +501,92 @@
         <div style="height: 10px">
         </div>
     </div>
-    <div class="te-filter-row">
-        <asp:Button ID="HiddenButton" Style="display: none;" OnClientClick="return false;" runat="server" Text="Button"></asp:Button>
-        <asp:Button ID="Button2" Style="display: none;" OnClientClick="return false;" runat="server" Text="Button"></asp:Button>
-        <div class="te-filter-group">
-            <label for="<%= ddlProcID.ClientID %>">PROCESS:</label>
-            <asp:DropDownList ID="ddlProcID" runat="server" Visible="True" AutoPostBack="True">
-            <asp:ListItem Value="0">ALL</asp:ListItem>
-            <asp:ListItem Value="FL">FL</asp:ListItem>
-            <asp:ListItem Value="FT">FT</asp:ListItem>
-            <asp:ListItem Value="TP">TP</asp:ListItem>
-            <asp:ListItem Value="MEMS">MEMS</asp:ListItem>
-            <asp:ListItem Value="EDS">EDS</asp:ListItem>
-        </asp:DropDownList>
-        </div>
-        <div class="te-filter-group">
-            <label for="<%= ddlLocID.ClientID %>">LOCATION:</label>
-            <asp:DropDownList ID="ddlLocID" runat="server" Visible="True" AutoPostBack="True">
-            <asp:ListItem Value="0">All Location</asp:ListItem>
-            <asp:ListItem Value="LSI1-2F">LSI1</asp:ListItem>
-            <asp:ListItem Value="LSI2-1F">LSI2-1F</asp:ListItem>
-            <asp:ListItem Value="LSI2-2F">LSI2-2F</asp:ListItem>
-            <asp:ListItem Value="LSI2-3F">LSI2-3F</asp:ListItem>
-            <asp:ListItem Value="LSI3-2F">LSI3-2F</asp:ListItem>
-            <asp:ListItem Value="LSI3-4F">LSI3-4F</asp:ListItem>
-        </asp:DropDownList>
-        </div>
-        <div class="te-filter-group te-filter-date">
-            <label for="<%= tbxDateFrom.ClientID %>">DATE FROM:</label>
-            <asp:TextBox runat="server" ID="tbxDateFrom" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateFrom_TextChanged"></asp:TextBox>
-            <ajaxToolkit:CalendarExtender ID="CalendarExtender2" runat="server" TargetControlID="tbxDateFrom" />
-        </div>
-        <div class="te-filter-group te-filter-date">
-            <label for="<%= tbxDateTo.ClientID %>">TO:</label>
-            <asp:TextBox ID="tbxDateTo" runat="server" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateTo_TextChanged"></asp:TextBox>
-            <ajaxToolkit:CalendarExtender ID="CalendarExtender1" runat="server" TargetControlID="tbxDateTo" />
-        </div>
-        <div class="te-filter-group te-filter-status">
-            <label for="<%= ddlStatus.ClientID %>">BM STATUS:</label>
-            <asp:DropDownList ID="ddlStatus" runat="server" CssClass="css-combobox10" AutoPostBack="True">
-        </asp:DropDownList>
-        </div>
-        <div class="te-filter-group te-filter-quality">
-            <asp:CheckBox ID="cbQuality" runat="server" Text=" QUALITY" Font-Bold="false" AutoPostBack="true" />
-        </div>
-        <div class="te-filter-group te-filter-class">
-            <label for="<%= ddlBmClass.ClientID %>">BM CLASSIFICATION:</label>
-            <asp:DropDownList ID="ddlBmClass" runat="server" CssClass="css-combobox10" AutoPostBack="True">
-        </asp:DropDownList>
-        </div>
-    </div>
+    <asp:Button ID="HiddenButton" Style="display: none;" OnClientClick="return false;" runat="server" Text="Button"></asp:Button>
+    <asp:Button ID="Button2" Style="display: none;" OnClientClick="return false;" runat="server" Text="Button"></asp:Button>
+    <table class="table table-condensed">
+        <thead>
+            <tr>
+                <th class="text-nowrap small"><label for="<%= ddlProcID.ClientID %>">PROCESS</label></th>
+                <th class="text-nowrap small"><label for="<%= ddlLocID.ClientID %>">LOCATION</label></th>
+                <th class="text-nowrap small"><label for="<%= tbxDateFrom.ClientID %>">DATE FROM</label></th>
+                <th class="text-nowrap small"><label for="<%= tbxDateTo.ClientID %>">TO</label></th>
+                <th class="text-nowrap small"><label for="<%= ddlStatus.ClientID %>">BM STATUS</label></th>
+                <th class="text-nowrap small">QUALITY</th>
+                <th class="text-nowrap small"><label for="<%= ddlBmClass.ClientID %>">BM CLASSIFICATION</label></th>
+                <th class="text-nowrap small"><label for="<%= tbxSearch.ClientID %>">SEARCH</label></th>
+                <th class="text-nowrap small">RAW DATA</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="text-nowrap">
+                    <asp:DropDownList ID="ddlProcID" runat="server" CssClass="form-control input-sm" Visible="True" AutoPostBack="True">
+                        <asp:ListItem Value="0">ALL</asp:ListItem>
+                        <asp:ListItem Value="FL">FL</asp:ListItem>
+                        <asp:ListItem Value="FT">FT</asp:ListItem>
+                        <asp:ListItem Value="TP">TP</asp:ListItem>
+                        <asp:ListItem Value="MEMS">MEMS</asp:ListItem>
+                        <asp:ListItem Value="EDS">EDS</asp:ListItem>
+                    </asp:DropDownList>
+                </td>
+                <td class="text-nowrap">
+                    <asp:DropDownList ID="ddlLocID" runat="server" CssClass="form-control input-sm" Visible="True" AutoPostBack="True">
+                        <asp:ListItem Value="0">All Location</asp:ListItem>
+                        <asp:ListItem Value="LSI1-2F">LSI1</asp:ListItem>
+                        <asp:ListItem Value="LSI2-1F">LSI2-1F</asp:ListItem>
+                        <asp:ListItem Value="LSI2-2F">LSI2-2F</asp:ListItem>
+                        <asp:ListItem Value="LSI2-3F">LSI2-3F</asp:ListItem>
+                        <asp:ListItem Value="LSI3-2F">LSI3-2F</asp:ListItem>
+                        <asp:ListItem Value="LSI3-4F">LSI3-4F</asp:ListItem>
+                    </asp:DropDownList>
+                </td>
+                <td class="text-nowrap">
+                    <asp:TextBox runat="server" CssClass="form-control input-sm" Columns="10" ID="tbxDateFrom" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateFrom_TextChanged"></asp:TextBox>
+                    <ajaxToolkit:CalendarExtender ID="CalendarExtender2" runat="server" TargetControlID="tbxDateFrom" />
+                </td>
+                <td class="text-nowrap">
+                    <asp:TextBox ID="tbxDateTo" runat="server" CssClass="form-control input-sm" Columns="10" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateTo_TextChanged"></asp:TextBox>
+                    <ajaxToolkit:CalendarExtender ID="CalendarExtender1" runat="server" TargetControlID="tbxDateTo" />
+                </td>
+                <td class="text-nowrap">
+                    <asp:DropDownList ID="ddlStatus" runat="server" CssClass="form-control input-sm" AutoPostBack="True">
+                    </asp:DropDownList>
+                </td>
+                <td class="text-nowrap">
+                    <div class="checkbox"><asp:CheckBox ID="cbQuality" runat="server" Text=" QUALITY" Font-Bold="false" AutoPostBack="true" /></div>
+                </td>
+                <td class="text-nowrap">
+                    <asp:DropDownList ID="ddlBmClass" runat="server" CssClass="form-control input-sm" AutoPostBack="True">
+                    </asp:DropDownList>
+                </td>
+                <td class="text-nowrap">
+                    <div class="input-group input-group-sm">
+                        <asp:TextBox runat="server" ID="tbxSearch" CssClass="form-control" Columns="15" placeholder="BM ID or other search terms" ToolTip="Search by BM ID, machine, device, lot, package, tester, repaired by or test number NG." />
+                        <span class="input-group-btn">
+                            <asp:Button runat="server" ID="btnFind" Text="FIND BM" CssClass="btn btn-default" OnClick="btnFind_Click" />
+                        </span>
+                    </div>
+                </td>
+                <td class="text-nowrap">
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Download Raw Data <span class="caret"></span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right">
+                            <li class="panel-body" onclick="event.stopPropagation();">
+                                <div class="form-group">
+                                    <label for="<%= ddlRawData.ClientID %>">Raw data category</label>
+                                    <asp:DropDownList ID="ddlRawData" runat="server" AutoPostBack="False" CssClass="form-control input-sm" onkeydown="if (event.keyCode !== 27) event.stopPropagation();">
+                            </asp:DropDownList>
+                                </div>
+                                <asp:Button ID="btnExportMHExcel" runat="server" Text="Download" CssClass="btn btn-default btn-sm btn-block" />
+                            </li>
+                        </ul>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
 
     <div style="height: 10px">
     </div>
