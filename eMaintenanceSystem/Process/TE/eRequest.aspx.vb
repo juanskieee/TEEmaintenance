@@ -15283,21 +15283,6 @@ skip:
         tbxNGU5.Text = inAccountNo
     End Sub
 
-    Protected Sub ddlCPUtest_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlCPUtest.SelectedIndexChanged
-        If Me.ddlCPUtest.SelectedIndex = 3 Then
-            Me.tbxTestSN.Enabled = False
-            Me.tbxTestSN.Text = ""
-        ElseIf Me.ddlCPUtest.SelectedIndex = 2 Then
-            Me.tbxTestSN.Enabled = True
-            Me.tbxTestSN.Text = ""
-        ElseIf Me.ddlCPUtest.SelectedIndex = 1 Then
-            Me.tbxTestSN.Enabled = False
-            Me.tbxTestSN.Text = ""
-        Else
-            Me.tbxTestSN.Enabled = False
-        End If
-    End Sub
-
     Protected Sub ddl4m_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddl4m.SelectedIndexChanged
         If Me.IsPostBack Then
             If ddl4m.SelectedValue = 1 Then
