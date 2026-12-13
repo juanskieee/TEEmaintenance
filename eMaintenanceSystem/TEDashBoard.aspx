@@ -196,7 +196,7 @@
 
 
                 <td style="width: 60%; text-align: right">
-                    <b>SEARCH:</b>:<asp:TextBox runat="server" ID="tbxSearch" CssClass="css-input100" />
+                    <b>SEARCH:</b> <asp:TextBox runat="server" ID="tbxSearch" CssClass="css-input100" placeholder="BM ID or other search terms" ToolTip="Search by BM ID, machine, device, lot, package, tester, repaired by or test number NG." />
 
 
                     <asp:Button runat="server" ID="btnFind" Text="FIND BM" OnClick="btnFind_Click" />
