@@ -598,16 +598,16 @@
                 <AlternatingRowStyle BackColor="#E9E9E9" />
                 <Columns>
                     <asp:BoundField DataField="bmID" HeaderText="BMID" />
-                    <asp:TemplateField HeaderStyle-ForeColor="#f9f9f9" HeaderText="-" ItemStyle-HorizontalAlign="Center">
+                    <asp:TemplateField HeaderText="ACTION" ItemStyle-HorizontalAlign="Center">
                         <ItemTemplate>
-                            <asp:LinkButton ID="btnSelect" runat="server" CommandArgument='<%# Eval("bmID") %>' CommandName="Select" Text="Select">Select</asp:LinkButton>
+                            <asp:LinkButton ID="btnSelect" runat="server" CommandArgument='<%# Eval("bmID") %>' CommandName="Select" CssClass="btn btn-primary btn-xs" ToolTip="Open BM request"><span class="glyphicon glyphicon-folder-open" aria-hidden="true"></span> Select</asp:LinkButton>
                             <%If userData_Position.Text = "TE" Then %>
-                            <asp:Label ID="lblSeparator" runat="server" ForeColor="Gray" Text=" | " />
-                            <asp:LinkButton ID="btnPriority" runat="server" CommandArgument='<%# Eval("bmID") %>' CommandName="Setting" Text="Option">Setting</asp:LinkButton>
+                            <asp:Label ID="lblSeparator" runat="server" Visible="false" />
+                            <asp:LinkButton ID="btnPriority" runat="server" CommandArgument='<%# Eval("bmID") %>' CommandName="Setting" CssClass="btn btn-default btn-xs" ToolTip="BM settings"><span class="glyphicon glyphicon-cog" aria-hidden="true"></span> Settings</asp:LinkButton>
                             <%End If %>
                         </ItemTemplate>
-                        <HeaderStyle ForeColor="#F9F9F9" />
-                        <ItemStyle />
+                        <HeaderStyle ForeColor="#F9F9F9" Width="170px" Wrap="False" />
+                        <ItemStyle Width="170px" Wrap="False" />
                     </asp:TemplateField>
                     <asp:BoundField DataField="Priority" HeaderText="PRIORITY/ NORMAL" />
                     <%--additional column for thee requested MC Status--%>
