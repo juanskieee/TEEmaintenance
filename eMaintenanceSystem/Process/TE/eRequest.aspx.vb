@@ -6332,7 +6332,224 @@ p:
         'Response.Redirect("~/TEDashBoard.aspx")
     End Sub
 
+
+    'Quality-check evidence uses its own category so ordinary evidence counts and slots are unchanged.
+    Private Const QualityEvidenceCategory As String = "QUALITY CHECK"
+    Private Const QualityEvidenceFolder As String = "/Upload/Evidence/TE/"
+
+    Private Sub ShowQualityEvidenceMessage(message As String)
+        ScriptManager.RegisterStartupScript(Me, Me.GetType(), "QualityEvidence", "alert(" & System.Web.HttpUtility.JavaScriptStringEncode(message, True) & ");", True)
+    End Sub
+
+    Protected Sub QualityEvidence_PreRender(sender As Object, e As EventArgs) Handles Me.PreRender
+        'Match the existing remarks permission on both evidence forms.
+        tbxBMEvidence_Title.Enabled = pnlEvidenceMaking.Enabled AndAlso tbxBMEvidence_Desc.Enabled
+        tbxBMEvidence_Title_After.Enabled = pnlEvidenceMaking_After.Enabled AndAlso tbxBMEvidence_Desc_After.Enabled
+    End Sub
+
+    Private Function IsQualityPair(item As String) As Boolean
+        Return item = "BOX change" OrElse item = "TESTER change" OrElse item = "Overdrive"
+    End Function
+
+    Private Function IsQualityNotApplicable(item As String) As Boolean
+        Return item = "BOX change - N/A" OrElse item = "TESTER change - N/A"
+    End Function
+
+    Private Function QualityPictureExists(path As String) As Boolean
+        If Not path.StartsWith("~" & QualityEvidenceFolder, StringComparison.OrdinalIgnoreCase) Then Return False
+        Dim filename As String = path.Substring(("~" & QualityEvidenceFolder).Length)
+        Dim imageId As Guid
+        If Not filename.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) OrElse Not Guid.TryParse(filename.Substring(0, filename.Length - 4), imageId) Then Return False
+        Return File.Exists("//172.26.220.161/TEeMaintenanceSystem" & QualityEvidenceFolder & filename)
+    End Function
+
+    Private Function ValidQualityPicture(upload As FileUpload) As Boolean
+        If Not upload.HasFile Then Return False
+        Dim stream As Stream = upload.PostedFile.InputStream
+        If Not stream.CanSeek Then Return False
+        Try
+            stream.Position = 0
+            Using picture As System.Drawing.Image = System.Drawing.Image.FromStream(stream, True, True)
+                Return picture.RawFormat.Guid = System.Drawing.Imaging.ImageFormat.Jpeg.Guid OrElse picture.RawFormat.Guid = System.Drawing.Imaging.ImageFormat.Png.Guid
+            End Using
+        Catch
+            Return False
+        Finally
+            stream.Position = 0
+        End Try
+    End Function
+
+    Private Function ValidateQualityEvidenceInput(item As String, remarks As String, condition As String, notApplicable As Boolean, upload As FileUpload, Optional existingPath As String = "") As Boolean
+        Dim singleItems As String() = {"Device name", "Program / test flow", "A-Disk / system version", "CPU / tester serial", "External equipment settings", "Last test number", "No IC check"}
+        Dim validItem As Boolean = IsQualityPair(item) OrElse (condition = "AFTER" AndAlso (Array.IndexOf(singleItems, item) >= 0 OrElse IsQualityNotApplicable(item)))
+        If Not validItem OrElse (item = "Overdrive" AndAlso txtReqProc.Text <> "EDS") Then
+            ShowQualityEvidenceMessage("Select a valid Quality Check item for this BEFORE or AFTER tab.")
+            Return False
+        End If
+        If String.IsNullOrWhiteSpace(remarks) Then
+            ShowQualityEvidenceMessage("Enter the Quality Check evidence remarks or N/A reason.")
+            Return False
+        End If
+        If IsQualityNotApplicable(item) Then
+            If condition <> "AFTER" OrElse Not notApplicable OrElse upload.HasFile OrElse QualityPictureExists(existingPath) Then
+                ShowQualityEvidenceMessage("An unchanged BOX or TESTER requires its - N/A item, the N/A checkbox, a reason and no picture.")
+                Return False
+            End If
+        ElseIf notApplicable OrElse (upload.HasFile AndAlso Not ValidQualityPicture(upload)) OrElse (Not upload.HasFile AndAlso Not QualityPictureExists(existingPath)) Then
+            ShowQualityEvidenceMessage("This Quality Check item requires an actual JPEG or PNG picture. N/A is not picture evidence.")
+            Return False
+        End If
+        Return True
+    End Function
+
+    'Handle edits of the new category separately: keep the current BM and condition fixed.
+    'Legacy update procedures and their existing behavior are left alone.
+    Private Function HandleQualityEvidenceUpdate(condition As String, category As String, item As String, remarks As String, notApplicable As Boolean, upload As FileUpload, evidenceIdText As String, canEdit As Boolean) As Boolean
+        Dim bmId As Integer
+        Dim evidenceId As Integer
+        If Not Integer.TryParse(lblbmID.Text, bmId) OrElse Not Integer.TryParse(evidenceIdText, evidenceId) Then
+            ShowQualityEvidenceMessage("Select an evidence row before updating.")
+            Return True
+        End If
+        Using connection As New SqlConnection(connStr)
+            connection.Open()
+            Dim oldCategory As String
+            Dim oldPath As String
+            Using command As New SqlCommand("SELECT BMEvidence_Category, BMEvidence_ImgFile FROM TEBMEvidenceMaking WHERE bmID=@bmID AND BMEvidenceID=@id AND Condition=@condition", connection)
+                command.Parameters.AddWithValue("@bmID", bmId)
+                command.Parameters.AddWithValue("@id", evidenceId)
+                command.Parameters.AddWithValue("@condition", condition)
+                Using reader As SqlDataReader = command.ExecuteReader()
+                    If Not reader.Read() Then
+                        ShowQualityEvidenceMessage("The selected evidence no longer belongs to this BM and condition.")
+                        Return True
+                    End If
+                    oldCategory = reader("BMEvidence_Category").ToString()
+                    oldPath = reader("BMEvidence_ImgFile").ToString()
+                End Using
+            End Using
+            If oldCategory <> QualityEvidenceCategory AndAlso category <> QualityEvidenceCategory Then Return False
+            If Not canEdit OrElse oldCategory <> QualityEvidenceCategory OrElse category <> QualityEvidenceCategory Then
+                ShowQualityEvidenceMessage("Quality Check evidence cannot be converted to or from another category. Upload a separate item.")
+                Return True
+            End If
+            If Not ValidateQualityEvidenceInput(item, remarks, condition, notApplicable, upload, oldPath) Then Return True
+            Dim imagePath As String = oldPath
+            If upload.HasFile Then
+                Dim filename As String = Guid.NewGuid().ToString() & ".jpg"
+                upload.PostedFile.SaveAs("//172.26.220.161/TEeMaintenanceSystem" & QualityEvidenceFolder & filename)
+                imagePath = "~" & QualityEvidenceFolder & filename
+            End If
+            Using command As New SqlCommand("UPDATE TEBMEvidenceMaking SET BMEvidence_Title=@title, BMEvidence_Desc=@remarks, BMEvidence_ImgFile=@image, BMEvidence_DateTime=@updated, BMEvidence_UploadedBy=@account WHERE bmID=@bmID AND BMEvidenceID=@id AND Condition=@condition AND BMEvidence_Category=@category", connection)
+                command.Parameters.AddWithValue("@title", item)
+                command.Parameters.AddWithValue("@remarks", remarks)
+                command.Parameters.AddWithValue("@image", imagePath)
+                command.Parameters.AddWithValue("@updated", DateTime.Now)
+                command.Parameters.AddWithValue("@account", inAccountNo)
+                command.Parameters.AddWithValue("@bmID", bmId)
+                command.Parameters.AddWithValue("@id", evidenceId)
+                command.Parameters.AddWithValue("@condition", condition)
+                command.Parameters.AddWithValue("@category", QualityEvidenceCategory)
+                If command.ExecuteNonQuery() <> 1 Then
+                    ShowQualityEvidenceMessage("The selected evidence was not updated. Reload and try again.")
+                    Return True
+                End If
+            End Using
+        End Using
+        If condition = "BEFORE" Then
+            LoadEvidenceMaking(lblbmID.Text)
+            tbxBMEvidence_Title.Text = ""
+            tbxBMEvidence_Desc.Text = ""
+            tbxBMEvidence_Category.SelectedIndex = 0
+            hfBMEvidenceID.Value = ""
+            chbE_NA.Checked = False
+            btnUpdateEMaking.Enabled = False
+            lblUploadResult.Text = "Quality Check evidence updated."
+            frmConfirmation.Visible = True
+        Else
+            LoadEvidenceMaking_After(lblbmID.Text)
+            tbxBMEvidence_Title_After.Text = ""
+            tbxBMEvidence_Desc_After.Text = ""
+            tbxBMEvidence_Category_After.SelectedIndex = 0
+            hfBMEvidenceID_After.Value = ""
+            chbE_NA_After.Checked = False
+            btnUpdateEMaking_After.Enabled = False
+            lblUploadResult_After.Text = "Quality Check evidence updated."
+            frmConfirmation_After.Visible = True
+        End If
+        Return True
+    End Function
+
+    Private Function LegacyChangeValue(value As String) As Boolean
+        Dim text As String = value.Trim()
+        Return text.Replace("-", "").Trim() <> "" AndAlso Not String.Equals(text, "N/A", StringComparison.OrdinalIgnoreCase) AndAlso Not String.Equals(text, "NA", StringComparison.OrdinalIgnoreCase)
+    End Function
+
+    Private Function ValidateQualityCheckPictures() As Boolean
+        'Only enforce when the existing workflow permits both quality and AFTER evidence entry.
+        If Not tpQualityConfirmation.Visible OrElse Not pnlQualityConfirmation.Enabled OrElse Not tpEvidenceMakingAfter.Visible OrElse Not pnlEvidenceMaking_After.Enabled Then Return True
+        Dim bmId As Integer
+        If Not Integer.TryParse(lblbmID.Text, bmId) OrElse bmId <= 0 Then
+            ShowQualityEvidenceMessage("Cannot verify Quality Check pictures without a valid BM.")
+            Return False
+        End If
+        Dim pictures As New System.Collections.Generic.HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+        Dim notApplicable As New System.Collections.Generic.HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+        Try
+            Using connection As New SqlConnection(connStr)
+                Using command As New SqlCommand("SELECT BMEvidence_Title, Condition, BMEvidence_ImgFile, BMEvidence_Desc FROM TEBMEvidenceMaking WHERE bmID=@bmID AND BMEvidence_Category=@category", connection)
+                    command.Parameters.AddWithValue("@bmID", bmId)
+                    command.Parameters.AddWithValue("@category", QualityEvidenceCategory)
+                    connection.Open()
+                    Using reader As SqlDataReader = command.ExecuteReader()
+                        While reader.Read()
+                            Dim title As String = reader("BMEvidence_Title").ToString().Trim()
+                            Dim condition As String = reader("Condition").ToString().Trim()
+                            Dim imagePath As String = reader("BMEvidence_ImgFile").ToString()
+                            If QualityPictureExists(imagePath) AndAlso Not IsQualityNotApplicable(title) Then
+                                pictures.Add(condition & "|" & title)
+                            ElseIf condition = "AFTER" AndAlso IsQualityNotApplicable(title) AndAlso Not String.IsNullOrWhiteSpace(reader("BMEvidence_Desc").ToString()) AndAlso Not QualityPictureExists(imagePath) Then
+                                notApplicable.Add(title)
+                            End If
+                        End While
+                    End Using
+                End Using
+            End Using
+        Catch
+            ShowQualityEvidenceMessage("Could not verify Quality Check evidence. Check the evidence database and storage access, then retry.")
+            Return False
+        End Try
+        Dim missing As New System.Collections.Generic.List(Of String)
+        If ddlQJudgement2.SelectedValue <> "N/A" AndAlso Not pictures.Contains("AFTER|Device name") Then missing.Add("Device name (AFTER)")
+        If ddlQJudgement3.SelectedValue <> "N/A" AndAlso Not pictures.Contains("AFTER|Program / test flow") Then missing.Add("Program / test flow (AFTER)")
+        If ddlQJudgement4.SelectedValue <> "N/A" AndAlso Not pictures.Contains("AFTER|A-Disk / system version") Then missing.Add("A-Disk / system version (AFTER)")
+        If ddlCPUtest.SelectedValue = "Yes" AndAlso Not pictures.Contains("AFTER|CPU / tester serial") Then missing.Add("CPU / tester serial (AFTER)")
+        If ddlQJudgement6.SelectedValue <> "N/A" AndAlso Not pictures.Contains("AFTER|External equipment settings") Then missing.Add("External equipment settings (AFTER)")
+        If ddlQJudgement7.SelectedValue <> "N/A" AndAlso Not pictures.Contains("AFTER|Last test number") Then missing.Add("Last test number (AFTER)")
+        If ddlQItemsYN4.SelectedValue <> "N/A" AndAlso Not pictures.Contains("AFTER|No IC check") Then missing.Add("No IC check (AFTER)")
+        For Each item As String In New String() {"BOX change", "TESTER change"}
+            Dim changed As Boolean = pictures.Contains("BEFORE|" & item) OrElse pictures.Contains("AFTER|" & item)
+            If item = "BOX change" Then
+                changed = changed OrElse LegacyChangeValue(tbxBoxChangedfrom.Text) OrElse LegacyChangeValue(tbxBoxChangedTo.Text)
+            Else
+                changed = changed OrElse LegacyChangeValue(tbxTesterChangeFrom.Text) OrElse LegacyChangeValue(tbxTesterChangeTo.Text)
+            End If
+            If changed OrElse Not notApplicable.Contains(item & " - N/A") Then
+                If Not pictures.Contains("BEFORE|" & item) Then missing.Add(item & " (BEFORE, or N/A if unchanged)")
+                If Not pictures.Contains("AFTER|" & item) Then missing.Add(item & " (AFTER, or N/A if unchanged)")
+            End If
+        Next
+        If txtReqProc.Text = "EDS" AndAlso tbxEDSCSP1quality.SelectedValue <> "N/A" Then
+            If Not pictures.Contains("BEFORE|Overdrive") Then missing.Add("Overdrive (BEFORE)")
+            If Not pictures.Contains("AFTER|Overdrive") Then missing.Add("Overdrive (AFTER)")
+        End If
+        If missing.Count = 0 Then Return True
+        ShowQualityEvidenceMessage("Missing Quality Check picture evidence:" & vbCrLf & String.Join(vbCrLf, missing))
+        Return False
+    End Function
+
     Protected Sub btnPMEndRepair_Click(sender As Object, e As EventArgs) Handles btnPMEndRepair.Click
+        If Not ValidateQualityCheckPictures() Then Exit Sub
 
         'Add error trapping so that it could save if ever encountered Error 1/28/2021
         Try
@@ -7168,6 +7385,7 @@ skip:
         Return Result
     End Function
     Protected Sub btnUpdateEMaking_Click(sender As Object, e As EventArgs) Handles btnUpdateEMaking.Click
+        If HandleQualityEvidenceUpdate("BEFORE", tbxBMEvidence_Category.SelectedValue, tbxBMEvidence_Title.Text.Trim(), tbxBMEvidence_Desc.Text.Trim(), chbE_NA.Checked, oFile, hfBMEvidenceID.Value, pnlEvidenceMaking.Enabled AndAlso btnUpdateEMaking.Enabled AndAlso btnUpdateEMaking.Visible) Then Exit Sub
         Dim strFileName As String
         Dim strFilePath As String = ""
         Dim strFolder As String
@@ -7272,6 +7490,7 @@ skip:
         Me.LoadEvidenceData(Me.lblbmID.Text)
     End Sub
     Protected Sub btnUpdateEMaking_After_Click(sender As Object, e As EventArgs) Handles btnUpdateEMaking_After.Click
+        If HandleQualityEvidenceUpdate("AFTER", tbxBMEvidence_Category_After.SelectedValue, tbxBMEvidence_Title_After.Text.Trim(), tbxBMEvidence_Desc_After.Text.Trim(), chbE_NA_After.Checked, oFile_After, hfBMEvidenceID_After.Value, pnlEvidenceMaking_After.Enabled AndAlso btnUpdateEMaking_After.Enabled AndAlso btnUpdateEMaking_After.Visible) Then Exit Sub
         Dim strFileName As String
         Dim strFilePath As String = ""
         Dim strFolder As String
@@ -7320,7 +7539,7 @@ skip:
                 oCmd.Parameters.AddWithValue("CN", ddlCN_after.SelectedValue())
                 oCmd.Parameters.AddWithValue("Condition", ddlECondition_After.SelectedValue())
 
-                If oFile.HasFile = True Then
+                If oFile_After.HasFile = True Then
                     oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", "~" + strFilePath)
                     oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", Me.inAccountNo)
                 Else
@@ -7360,6 +7579,13 @@ skip:
     End Sub
 
     Protected Sub btnUpload_Click(sender As Object, e As EventArgs) Handles btnUpload.Click
+        If tbxBMEvidence_Category.SelectedValue = QualityEvidenceCategory Then
+            If Not pnlEvidenceMaking.Enabled OrElse Not btnUpload.Enabled OrElse Not btnUpload.Visible Then Exit Sub
+            If Not ValidateQualityEvidenceInput(tbxBMEvidence_Title.Text.Trim(), tbxBMEvidence_Desc.Text.Trim(), "BEFORE", chbE_NA.Checked, oFile) Then Exit Sub
+            tbxBMEvidence_Title.Text = tbxBMEvidence_Title.Text.Trim()
+            tbxBMEvidence_Desc.Text = tbxBMEvidence_Desc.Text.Trim()
+            ddlECondition.SelectedValue = "BEFORE"
+        End If
         Dim strFileName As String
         Dim strFilePath As String
         Dim strFolder As String
@@ -7534,6 +7760,13 @@ skip:
 
     End Sub
     Protected Sub btnUpload_After_Click(sender As Object, e As EventArgs) Handles btnUpload_After.Click
+        If tbxBMEvidence_Category_After.SelectedValue = QualityEvidenceCategory Then
+            If Not pnlEvidenceMaking_After.Enabled OrElse Not btnUpload_After.Enabled OrElse Not btnUpload_After.Visible Then Exit Sub
+            If Not ValidateQualityEvidenceInput(tbxBMEvidence_Title_After.Text.Trim(), tbxBMEvidence_Desc_After.Text.Trim(), "AFTER", chbE_NA_After.Checked, oFile_After) Then Exit Sub
+            tbxBMEvidence_Title_After.Text = tbxBMEvidence_Title_After.Text.Trim()
+            tbxBMEvidence_Desc_After.Text = tbxBMEvidence_Desc_After.Text.Trim()
+            ddlECondition_After.SelectedValue = "AFTER"
+        End If
         Dim strFileName As String
         Dim strFilePath As String
         Dim strFolder As String
@@ -7621,7 +7854,7 @@ skip:
                 End If
 
                 If ddlECondition_After.SelectedValue = "0" Then
-                    eCon = "BEFORE"
+                    eCon = "AFTER"
                 End If
 
                 Using oConn As New SqlConnection(Me.connStr)
@@ -11729,10 +11962,11 @@ skip:
         If (lblBMStatusID.Text = "3") Then
             Dim BMEvidenceID As Integer = Convert.ToInt32(GridView2.DataKeys(e.RowIndex).Values(0))
             Using oConn As New SqlConnection(Me.connStr)
-                Dim strSQL As String = "DELETE FROM TEBMEvidenceMaking WHERE BMEvidenceID='" & BMEvidenceID & "' AND Condition='BEFORE'"
+                Dim strSQL As String = "DELETE FROM TEBMEvidenceMaking WHERE BMEvidenceID=@id AND bmID=@bmID AND Condition='BEFORE'"
                 Using oCmd As New SqlCommand(strSQL, oConn)
 
-                    'oCmd.Parameters.AddWithValue("@BMEvidenceID", BMEvidenceID)
+                    oCmd.Parameters.AddWithValue("@id", BMEvidenceID)
+                    oCmd.Parameters.AddWithValue("@bmID", lblbmID.Text)
 
                     oConn.Open()
 
@@ -11768,10 +12002,11 @@ skip:
         If (lblBMStatusID.Text = "3") Then
             Dim BMEvidenceID As Integer = Convert.ToInt32(GridView6.DataKeys(e.RowIndex).Values(0))
             Using oConn As New SqlConnection(Me.connStr)
-                Dim strSQL As String = "DELETE FROM TEBMEvidenceMaking WHERE BMEvidenceID='" & BMEvidenceID & "' AND Condition='AFTER' "
+                Dim strSQL As String = "DELETE FROM TEBMEvidenceMaking WHERE BMEvidenceID=@id AND bmID=@bmID AND Condition='AFTER'"
                 Using oCmd As New SqlCommand(strSQL, oConn)
 
-                    'oCmd.Parameters.AddWithValue("@BMEvidenceID", BMEvidenceID)
+                    oCmd.Parameters.AddWithValue("@id", BMEvidenceID)
+                    oCmd.Parameters.AddWithValue("@bmID", lblbmID.Text)
 
                     oConn.Open()
 
@@ -11821,6 +12056,7 @@ skip:
             For Each drv As DataRowView In dv
                 'DETAILS OF REQUEST
                 tbxBMEvidence_Title.Text = drv("BMEvidence_Title").ToString
+                chbE_NA.Checked = drv("BMEvidence_Category").ToString = QualityEvidenceCategory AndAlso IsQualityNotApplicable(tbxBMEvidence_Title.Text)
                 tbxBMEvidence_Desc.Text = drv("BMEvidence_Desc").ToString
                 tbxBMEvidence_Category.SelectedValue = drv("BMEvidence_Category").ToString
                 hfBMEvidence_ImgFile.Value = drv("BMEvidence_ImgFile").ToString
@@ -11866,6 +12102,7 @@ skip:
             For Each drv As DataRowView In dv
                 'DETAILS OF REQUEST
                 tbxBMEvidence_Title_After.Text = drv("BMEvidence_Title").ToString
+                chbE_NA_After.Checked = drv("BMEvidence_Category").ToString = QualityEvidenceCategory AndAlso IsQualityNotApplicable(tbxBMEvidence_Title_After.Text)
                 tbxBMEvidence_Desc_After.Text = drv("BMEvidence_Desc").ToString
                 tbxBMEvidence_Category_After.SelectedValue = drv("BMEvidence_Category").ToString
                 hfBMEvidence_ImgFile_After.Value = drv("BMEvidence_ImgFile").ToString
@@ -12097,6 +12334,71 @@ skip:
         Me.EMakingPrint(Me.lblbmID.Text, True)
     End Sub
 
+
+    'The legacy CWC template has a fixed number of category image slots.
+    'Keep those pages intact and append a separate sheet only when Quality Check evidence exists.
+    Private Sub AppendQualityEvidenceReport(workbook As ExcelFile, connection As SqlConnection, bmId As String)
+        Using command As New SqlCommand("SELECT BMEvidence_Title, Condition, BMEvidence_Desc, BMEvidence_ImgFile FROM TEBMEvidenceMaking WHERE bmID=@bmID AND BMEvidence_Category=@category ORDER BY CASE WHEN Condition='BEFORE' THEN 0 ELSE 1 END, BMEvidenceID", connection)
+            command.Parameters.AddWithValue("@bmID", bmId)
+            command.Parameters.AddWithValue("@category", QualityEvidenceCategory)
+            Using reader As SqlDataReader = command.ExecuteReader()
+                If Not reader.HasRows Then Exit Sub
+                Dim sheet As ExcelWorksheet = workbook.Worksheets.Add("Quality Check Evidence")
+                sheet.Columns(0).Width = 12 * 256
+                sheet.Columns(1).Width = 29 * 256
+                sheet.Columns(2).Width = 33 * 256
+                sheet.Columns(3).Width = 37 * 256
+                sheet.Cells("A1").Value = "QUALITY CHECK EVIDENCE"
+                sheet.Cells("A2").Value = "BM ID: " & bmId
+                sheet.Cells("A3").Value = "CONDITION"
+                sheet.Cells("B3").Value = "CHECK ITEM"
+                sheet.Cells("C3").Value = "REMARKS"
+                sheet.Cells("D3").Value = "PICTURE"
+                For column As Integer = 0 To 3
+                    sheet.Cells(2, column).Style.Font.Weight = ExcelFont.BoldWeight
+                Next
+
+                Dim row As Integer = 3
+                While reader.Read()
+                    Dim title As String = reader("BMEvidence_Title").ToString()
+                    Dim path As String = reader("BMEvidence_ImgFile").ToString()
+                    sheet.Cells(row, 0).Value = reader("Condition").ToString()
+                    sheet.Cells(row, 1).Value = title
+                    sheet.Cells(row, 2).Value = reader("BMEvidence_Desc").ToString()
+                    sheet.Cells(row, 1).Style.WrapText = True
+                    sheet.Cells(row, 2).Style.WrapText = True
+                    sheet.Rows(row).Height = 3300
+                    If IsQualityNotApplicable(title) Then
+                        sheet.Cells(row, 3).Value = "N/A (reason recorded)"
+                    ElseIf QualityPictureExists(path) Then
+                        Dim fullPath As String = "//172.26.220.161/TEeMaintenanceSystem" & path.Substring(1)
+                        Try
+                            Dim width As Double
+                            Dim height As Double
+                            Using picture As System.Drawing.Image = System.Drawing.Image.FromFile(fullPath)
+                                Dim scale As Double = Math.Min(235.0 / picture.Width, 205.0 / picture.Height)
+                                width = picture.Width * scale
+                                height = picture.Height * scale
+                            End Using
+                            sheet.Pictures.Add(fullPath, "D" & (row + 1).ToString(), width, height, LengthUnit.Pixel)
+                        Catch
+                            sheet.Cells(row, 3).Value = "Picture could not be loaded"
+                        End Try
+                    Else
+                        sheet.Cells(row, 3).Value = "Picture unavailable"
+                    End If
+                    row += 1
+                End While
+                sheet.PrintOptions.PaperType = PaperType.A4
+                sheet.PrintOptions.Portrait = False
+                sheet.PrintOptions.FitToPage = True
+                sheet.PrintOptions.FitWorksheetWidthToPages = 1
+                sheet.PrintOptions.FitWorksheetHeightToPages = 0
+                sheet.PrintOptions.HorizontalCentered = True
+            End Using
+        End Using
+    End Sub
+
     Private Sub EMakingPrint(bmID As String, isPdf As Boolean)
         SpreadsheetInfo.SetLicense("FREE-LIMITED-KEY")
         Dim wb As ExcelFile = ExcelFile.Load(Server.MapPath("~/Templates/CWC.xlsx"))
@@ -12122,7 +12424,7 @@ skip:
         Dim mSQLStr9_A As String = "Select TOP 1 * From TEBMEvidenceMaking Where BMEvidence_Category = 'AFTER QUALITY CONDITION' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
         Dim mSQLStr10_A As String = "Select TOP 1 * From TEBMEvidenceMaking Where BMEvidence_Category = 'IDEAL QUALITY CONDITION' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
 
-        Dim mSQLStr_Data As String = "Select Distinct TelekoCheckingData, TelekoEvidence, Ideas, Remarks, WaferNo,QualityDefect From TEBMEvidenceMaking Where bmID=" & bmID & "  GROUP BY TelekoCheckingData, TelekoEvidence, Ideas, Remarks, WaferNo,QualityDefect"
+        Dim mSQLStr_Data As String = "Select Distinct TelekoCheckingData, TelekoEvidence, Ideas, Remarks, WaferNo,QualityDefect From TEBMEvidenceMaking Where bmID=" & bmID & " AND (BMEvidence_Category IS NULL OR BMEvidence_Category <> 'QUALITY CHECK') GROUP BY TelekoCheckingData, TelekoEvidence, Ideas, Remarks, WaferNo,QualityDefect"
         Dim mSQLStr_Cat_Remarks As String = "select Distinct BMEvidence_Category, Condition, BMEvidence_Desc from TEBMEvidenceMaking where bmID = " & bmID & "  and BMEvidence_Category <> 'TELEKO EVIDENCE' AND BMEvidence_Desc <> ''"
         Dim emCatR As New SqlCommand(mSQLStr_Cat_Remarks, oConn)
         Dim emDRCat As SqlDataReader = (emCatR.ExecuteReader)
@@ -12529,6 +12831,8 @@ skip:
             End If
         Loop
         emDR_Data.Close()
+
+        AppendQualityEvidenceReport(wb, oConn, bmID)
 
         Dim Sql As String = "SELECT * FROM ViewTEData_Test Where bmID ='" & bmID & "'"
         Dim DC As New SqlCommand(Sql, oConn)

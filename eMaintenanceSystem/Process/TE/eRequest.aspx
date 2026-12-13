@@ -1765,10 +1765,7 @@ function changebtnText_After() {
 }
 
 function validateEMakingUpdate() {
-    if(document.getElementById('<%=tbxBMEvidence_Title.ClientID%>').value == "") {
-        alert("Evidence Title field is empty, please try again.");
-        return false;
-    } else if (document.getElementById('<%=tbxBMEvidence_Desc.ClientID%>').value == "") {
+    if (document.getElementById('<%=tbxBMEvidence_Desc.ClientID%>').value == "" && document.getElementById('<%=tbxBMEvidence_Category.ClientID%>').value != "TELEKO EVIDENCE") {
         alert("Evidence Remarks field is empty, please try again.");
         return false;
     } else if (document.getElementById('<%=tbxBMEvidence_Category.ClientID%>').selectedIndex  == 0) {
@@ -1777,6 +1774,19 @@ function validateEMakingUpdate() {
             } else {
                 return askConfirm('You are about to Update Evidence for this BM Request, do you want to continue?');
             }
+    }
+
+    function validateEMakingUpdate_After() {
+        if (document.getElementById('<%=tbxBMEvidence_Desc_After.ClientID%>').value == "" &&
+            document.getElementById('<%=tbxBMEvidence_Category_After.ClientID%>').value != "TELEKO EVIDENCE") {
+            alert("Evidence Remarks field is empty, please try again.");
+            return false;
+        }
+        if (document.getElementById('<%=tbxBMEvidence_Category_After.ClientID%>').selectedIndex == 0) {
+            alert("No selected category, please try again.");
+            return false;
+        }
+        return askConfirm('You are about to Update Evidence for this BM Request, do you want to continue?');
     }
 
     function cSetup() {
@@ -2821,6 +2831,7 @@ function validateEMakingUpdate() {
                                                     <asp:ListItem Value="TEST CABLE">TEST CABLE</asp:ListItem>
                                                     <asp:ListItem Value="TELEKO EVIDENCE">TELEKO EVIDENCE</asp:ListItem>
                                                     <asp:ListItem Value="OTHER EVIDENCE">OTHER EVIDENCE</asp:ListItem>
+                                                    <asp:ListItem Value="QUALITY CHECK">QUALITY CHECK</asp:ListItem>
                                                 </asp:DropDownList>
 
                                             </td>
@@ -2860,7 +2871,11 @@ function validateEMakingUpdate() {
                                             <td runat="server">Remarks: </td>
                                             <td runat="server">
                                                 <asp:TextBox ID="tbxBMEvidence_Desc" runat="server" CssClass="css-input90" />
-                                                <asp:TextBox ID="tbxBMEvidence_Title" runat="server" Visible="False" Width="5px"></asp:TextBox>
+                                                <br />
+                                                <span>Quality Check item (select QUALITY CHECK category):</span>
+                                                <asp:TextBox ID="tbxBMEvidence_Title" runat="server" CssClass="css-input90" MaxLength="50" list="qcEvidenceItems"></asp:TextBox>
+                                                <datalist id="qcEvidenceItems"><option value="BOX change"></option><option value="TESTER change"></option><% If Me.txtReqProc.Text = "EDS" Then %><option value="Overdrive"></option><% End If %></datalist>
+                                                <br /><small>Use BOX change, TESTER change or EDS Overdrive for BEFORE pictures.</small>
                                             </td>
                                         </tr>
                                         <tr>
@@ -3121,7 +3136,7 @@ function validateEMakingUpdate() {
                                                                 <asp:LinkButton ID="LinkButton1" runat="server" CommandName="Delete" DataTextField="BMEvidenceID" CommandArgument='<%# Eval("BMEvidenceID") %>' OnClientClick="return confirm('Are you sure you want to Delete this entry?');">DELETE </asp:LinkButton>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
-                                                        <asp:BoundField DataField="BMEvidence_Title" HeaderText="TITLE" Visible="False">
+                                                        <asp:BoundField DataField="BMEvidence_Title" HeaderText="ITEM">
                                                             <HeaderStyle Wrap="True" />
                                                             <ItemStyle Wrap="True" />
                                                         </asp:BoundField>
@@ -4569,7 +4584,7 @@ function validateEMakingUpdate() {
                                 <td>
                                     <table class="css-table-01">
                                         <tr>
-                                            <td class="auto-style23"><strong>CHECK ITEMS</strong> (Confirmation After BM)</td>
+                                            <td class="auto-style23"><strong>CHECK ITEMS</strong> (Confirmation After BM)<br /><small>Upload the corresponding pictures in Evidence Making using the QUALITY CHECK category. Use both BEFORE and AFTER for BOX, TESTER and EDS Overdrive. N/A requires the applicable selection or reason.</small></td>
                                             <td class="auto-style24"><strong>PRODUCTION </strong></td>
                                             <td class="auto-style24"><strong>TE Confirmation<asp:RequiredFieldValidator ID="RequiredFieldValidator281" runat="server" ControlToValidate="txtJudge" ErrorMessage="[Quality] - Incomplete Judgement" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
                                             </strong></td>
@@ -5413,6 +5428,7 @@ function validateEMakingUpdate() {
                                                     <asp:ListItem Value="TEST CABLE">TEST CABLE</asp:ListItem>
                                                     <asp:ListItem Value="TELEKO EVIDENCE">TELEKO EVIDENCE</asp:ListItem>
                                                     <asp:ListItem Value="OTHER EVIDENCE">OTHER EVIDENCE</asp:ListItem>
+                                                    <asp:ListItem Value="QUALITY CHECK">QUALITY CHECK</asp:ListItem>
                                                 </asp:DropDownList>
 
                                             </td>
@@ -5461,7 +5477,11 @@ function validateEMakingUpdate() {
                                             <td runat="server">Remarks: </td>
                                             <td runat="server">
                                                 <asp:TextBox ID="tbxBMEvidence_Desc_After" runat="server" CssClass="css-input90" />
-                                                <asp:TextBox ID="tbxBMEvidence_Title_After" runat="server" Visible="False" Width="5px"></asp:TextBox>
+                                                <br />
+                                                <span>Quality Check item (select QUALITY CHECK category):</span>
+                                                <asp:TextBox ID="tbxBMEvidence_Title_After" runat="server" CssClass="css-input90" MaxLength="50" list="qcEvidenceItems_After"></asp:TextBox>
+                                                <datalist id="qcEvidenceItems_After"><option value="Device name"></option><option value="Program / test flow"></option><option value="A-Disk / system version"></option><option value="CPU / tester serial"></option><option value="External equipment settings"></option><option value="Last test number"></option><option value="No IC check"></option><option value="BOX change"></option><option value="TESTER change"></option><option value="BOX change - N/A"></option><option value="TESTER change - N/A"></option><% If Me.txtReqProc.Text = "EDS" Then %><option value="Overdrive"></option><% End If %></datalist>
+                                                <br /><small>Select the matching confirmation item. For unchanged BOX/TESTER, choose its - N/A item, check N/A and enter the reason.</small>
                                             </td>
                                         </tr>
                                         <tr>
@@ -5516,7 +5536,7 @@ function validateEMakingUpdate() {
                                                                 <asp:LinkButton ID="LinkButton1" runat="server" CommandName="Delete" DataTextField="BMEvidenceID" CommandArgument='<%# Eval("BMEvidenceID") %>' OnClientClick="return confirm('Are you sure you want to Delete this entry?');">DELETE </asp:LinkButton>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
-                                                        <asp:BoundField DataField="BMEvidence_Title" HeaderText="TITLE" Visible="False">
+                                                        <asp:BoundField DataField="BMEvidence_Title" HeaderText="ITEM">
                                                             <HeaderStyle Wrap="True" />
                                                             <ItemStyle Wrap="True" />
                                                         </asp:BoundField>
