@@ -736,9 +736,9 @@
                     <asp:BoundField DataField="bmID" HeaderText="Record ID" Visible="False" />
                 </Columns>
                 <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
-                <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="false" BackColor="#222222" BorderColor="#666666" BorderStyle="Solid" BorderWidth="2px" ForeColor="White" Font-Bold="True" Height="20px" Width="150px" />
+                <HeaderStyle Font-Names="Segoe UI" Font-Size="12px" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="false" BackColor="#222222" BorderColor="#666666" BorderStyle="Solid" BorderWidth="2px" ForeColor="White" Font-Bold="True" Height="20px" Width="150px" />
                 <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
-                <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="X-Small" BorderColor="#666666" BorderStyle="Solid" BorderWidth="2px" />
+                <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="12px" BorderColor="#666666" BorderStyle="Solid" BorderWidth="2px" />
             </asp:GridView>
         </div>
         <%--    
