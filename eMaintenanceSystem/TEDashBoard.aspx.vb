@@ -1595,7 +1595,13 @@ here:
         Dim _searchCriteria As String = ""
         If Me.tbxSearch.Text <> "" Then
             'additional criteria on searching in the table "TesterNo" and "TestNoNG" and "Device Name" and "Machine No" and "Test No" rev 6/2/2021
-            _searchCriteria += " AND (mcNo LIKE '%" & tbxSearch.Text & "%' OR DeviceName LIKE '%" & tbxSearch.Text & "%' OR LOTNo LIKE '%" & tbxSearch.Text & "%' OR PkgName LIKE '%" & tbxSearch.Text & "%' OR TesterNo LIKE '%" & tbxSearch.Text & "%' OR RepairedByEnd LIKE '%" & tbxSearch.Text & "%' OR TestNoNG LIKE '%" & tbxSearch.Text & "%') "
+            Dim searchText As String = tbxSearch.Text.Replace("'", "''")
+            Dim bmId As Integer
+            Dim bmIdCriteria As String = ""
+            If Integer.TryParse(tbxSearch.Text.Trim(), bmId) AndAlso bmId > 0 Then
+                bmIdCriteria = "bmID = " & bmId.ToString(System.Globalization.CultureInfo.InvariantCulture) & " OR "
+            End If
+            _searchCriteria += " AND (" & bmIdCriteria & "mcNo LIKE '%" & searchText & "%' OR DeviceName LIKE '%" & searchText & "%' OR LOTNo LIKE '%" & searchText & "%' OR PkgName LIKE '%" & searchText & "%' OR TesterNo LIKE '%" & searchText & "%' OR RepairedByEnd LIKE '%" & searchText & "%' OR TestNoNG LIKE '%" & searchText & "%') "
 
             If Me.ddlFilter.SelectedValue <> "0" Then
                 _searchCriteria += " AND RequestItem='" & ddlFilter.SelectedItem.Text & "' "
