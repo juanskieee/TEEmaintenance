@@ -207,30 +207,30 @@
     </div>
 
     <div style="align-content: center; width: 100%; align-items: center">
-        <table style="border: 2px solid black; width: 100%">
+        <table style="border: 2px solid black; width: 100%; table-layout: fixed">
             <tr style="height: 80px">
-                <td style="height: 22px; width: 15%; background-color: #F6F7C4; color: black; font-weight: 600; text-align: center; border: 1px solid Black">&nbsp;OP TO GL APPROVAL: &nbsp;<br />
+                <td style="height: 22px; width: 16.6667%; background-color: #F6F7C4; color: black; font-weight: 600; text-align: center; border: 1px solid Black">&nbsp;OP TO GL APPROVAL: &nbsp;<br />
                     <asp:LinkButton runat="server" ID="lblGLTotal" Text="0" OnClick="lblGLTotal_Click" ForeColor="Black"> </asp:LinkButton>
                     &nbsp;</td>
-                <td style="height: 22px; width: 13%; background-color: #C3BEF0; color: black; font-weight: 600; text-align: center; border: 1px solid Black">&nbsp;TE RETURN TO GL: &nbsp;<br />
+                <td style="height: 22px; width: 16.6667%; background-color: #C3BEF0; color: black; font-weight: 600; text-align: center; border: 1px solid Black">&nbsp;TE RETURN TO GL: &nbsp;<br />
                     <asp:LinkButton runat="server" ID="lblTEretGL" Text="0" ForeColor="Black"> </asp:LinkButton>
                     &nbsp;</td>
-                <td style="height: 22px; width: 12%; background-color: #FF9494; color: black; font-weight: 600; text-align: center; border: 1px solid Black">&nbsp;TE BM REMAIN:
+                <td style="height: 22px; width: 16.6667%; background-color: #FF9494; color: black; font-weight: 600; text-align: center; border: 1px solid Black">&nbsp;TE BM REMAIN:
                     <br />
                     <asp:LinkButton runat="server" ID="lblPMTotal" Text="0" OnClick="lblPMTotal_Click" ForeColor="Black"></asp:LinkButton>
                     &nbsp;
                 </td>
-                <td style="height: 22px; width: 15%; background-color: #A1EEBD; color: black; font-weight: 600; text-align: center; border: 1px solid Black">&nbsp;TE REPAIR DONE TO GL:
+                <td style="height: 22px; width: 16.6667%; background-color: #A1EEBD; color: black; font-weight: 600; text-align: center; border: 1px solid Black">&nbsp;TE REPAIR DONE TO GL:
                     <br />
                     <asp:LinkButton runat="server" ID="lblPMPETotal" Text="0" OnClick="lblPMPETotal_Click" ForeColor="Black"> </asp:LinkButton>
                     &nbsp;
                 </td>
-                <td style="background-color: #7BD3EA; color: black; font-weight: 600; text-align: center; height: 22px; width: 21%; border: 1px solid Black">ACCREDITOR RETURNED TO TE:<br />
+                <td style="background-color: #7BD3EA; color: black; font-weight: 600; text-align: center; height: 22px; width: 16.6667%; border: 1px solid Black">ACCREDITOR RETURNED TO TE:<br />
                     <asp:LinkButton runat="server" ID="lblRettoTETotal" Text="0" OnClick="lblRettoTETotal_Click" ForeColor="Black"> </asp:LinkButton>
                     &nbsp;
                 </td>
 
-                <td style="background-color: #F6D6D6; color: black; font-weight: 600; text-align: center; height: 22px; width: 24%; border: 1px solid Black">&nbsp;TE RETURNED TO ACCREDITOR: &nbsp;<br />
+                <td style="background-color: #F6D6D6; color: black; font-weight: 600; text-align: center; height: 22px; width: 16.6667%; border: 1px solid Black">&nbsp;TE RETURNED TO ACCREDITOR: &nbsp;<br />
                     <asp:LinkButton runat="server" ID="lblRettoAccTotal" Text="0" OnClick="lblRettoAccTotal_Click" ForeColor="Black"> </asp:LinkButton>
                     &nbsp;
                 </td>
