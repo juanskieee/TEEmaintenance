@@ -112,52 +112,52 @@ Public Class TEDashBoard
                 Me.tbxDateFrom.Text = year.ToShortDateString
 
                 Me.tbxDateTo.Text = DateTime.Now.ToShortDateString
-                ddlProcID.SelectedValue = Me.inProc
+                ddlProcID.SelectedValue = If(ddlProcID.Items.FindByValue(Me.inProc) IsNot Nothing, Me.inProc, "0")
 
 
                 If Me.inRole = "TEI" Or Me.inRole = "TES" Or Me.inRole = "TED" Then
                     ddlLocID.SelectedValue = 0
                 Else
-                    ddlLocID.SelectedValue = Me.inLoc
+                    ddlLocID.SelectedValue = If(ddlLocID.Items.FindByValue(Me.inLoc) IsNot Nothing, Me.inLoc, "0")
                 End If
 
                 Dim uProc As String = ""
 
                 If Me.inRole = "OP" Then
-                    Me.ddlStatus.SelectedValue = 1 '1 GL APPROVAL
+                    SelectAvailableStatus("1") '1 GL APPROVAL
                     sqlWhereLoc = " AND Location='" & inLoc & "' "
                     sqlWhereProc = " AND Process='" & inProc & "' "
                     uProc = "'1'"
                 ElseIf Me.inRole = "TE" Then
-                    Me.ddlStatus.SelectedValue = "(2, 3, 21, 22)" 'From "2 = PM WAITING" to "(2, 3, 21) = PENDING PM" 6/16/2021
+                    SelectAvailableStatus("(2, 3, 21, 22)") 'From "2 = PM WAITING" to "(2, 3, 21) = PENDING PM" 6/16/2021
                     'sqlWhereLoc = " AND Location='" & inLoc & "' "
                     'sqlWhereProc = " AND Process='" & inProc & "' "
                     sqlWhereLoc = "  "
                     sqlWhereProc = "  " 'Remove location/ process criteria, requested by Jayson Vibora [TE]
                     uProc = "'2','3','21', '22'" '"'2','3','4','5','13'" 'Requested by Sir Mark to display only PM Waiting
                 ElseIf Me.inRole = "GL" Then
-                    Me.ddlStatus.SelectedValue = 1 '1 GL APPROVAL
+                    SelectAvailableStatus("1") '1 GL APPROVAL
                     sqlWhereLoc = " AND Location='" & inLoc & "' "
                     sqlWhereProc = " AND Process='" & inProc & "' "
                     uProc = "'1','4'" '"'1','2','3','4','5','6','7','8'" 'Requested by Sir Mark to Display Only GL Approval
                 ElseIf Me.inRole = "TEI" Or Me.inRole = "PEI" Then
-                    Me.ddlStatus.SelectedValue = 11 '11 ACCREDITOR APPROVAL
+                    SelectAvailableStatus("11") '11 ACCREDITOR APPROVAL
                     sqlWhereLoc = " AND Location='" & inLoc & "' "
                     sqlWhereProc = " AND Process='" & inProc & "' "
                     uProc = "11" '"'2','3','11','12','13','14'" Requested by Sir Mark to display only Accreditor Approval
                 ElseIf Me.inRole = "TES" Then
-                    Me.ddlStatus.SelectedValue = 32
+                    SelectAvailableStatus("32")
                     sqlWhereLoc = " AND Location='" & inLoc & "' "
                     sqlWhereProc = " AND Process='" & inProc & "' "
                     uProc = "32"
                 ElseIf Me.inRole = "TED" Then
-                    Me.ddlStatus.SelectedValue = 14
+                    SelectAvailableStatus("14")
                     sqlWhereLoc = " AND Location='" & inLoc & "' "
                     sqlWhereProc = " AND Process='" & inProc & "' "
                     uProc = "14"
                 End If
 
-                Dim _searchCriteria As String = " AND (BMStatusID in (" & uProc & ")) "
+                Dim _searchCriteria As String = StatusListCriteria(uProc)
 
                 If ddlStatus.SelectedValue = "0" Then
                     _searchCriteria = ""
@@ -183,6 +183,15 @@ Public Class TEDashBoard
         'Me.displayStatistics()
 
     End Sub
+
+    Private Sub SelectAvailableStatus(value As String)
+        ddlStatus.SelectedValue = If(ddlStatus.Items.FindByValue(value) IsNot Nothing, value, "0")
+    End Sub
+
+    Private Function StatusListCriteria(statusIds As String) As String
+        If String.IsNullOrWhiteSpace(statusIds) OrElse ddlStatus.SelectedValue = "0" Then Return String.Empty
+        Return " AND (BMStatusID IN (" & statusIds & ")) "
+    End Function
 
     Private Sub displayTEStatistic()
         Dim temp_fromDate As Date = Date.Now
@@ -316,7 +325,7 @@ Public Class TEDashBoard
         SqlDataSource1.ConnectionString = Me.connStr
 
         'ADD column on the PM Category format for the requested MCStatus 11/10/2020
-        Dim sqlFields As String = "DISTINCT Priority, TestNoNG, LotNG, QAction, OPPosition, Designation, CellLine, RepairedByStart, TestFlow, TesterNo, bmID, [Process], [Location], IIF(BMStatusID=14,AccPMCategory,PMCategory) AS PMCategory, BMStatusID, TesterNo, MCType, MCStatus, MCNo, PkgName, DeviceName, LOTNo, RequestItem, RequestedBy, TimeOfRequest, GLConfirmOPReqBy, GLConfirmOPReqDate, PMConfirmGLOPReqDate, BMStatus, PMConfirmGLOPReqBy, StartOfRepair, EndOfRepair, RepairedByEnd, SpecialDevName, BMCaseDefectModeName, CurrentTE, BMProblem, EndBMBy "
+        Dim sqlFields As String = "DISTINCT Priority, TestNoNG, LotNG, QAction, (SELECT bm.BoxNo FROM dbo.TEBMMaintenance AS bm WHERE bm.bmID = g.bmID) AS BoxNo, (SELECT bm.ReqTestNoNG FROM dbo.TEBMMaintenance AS bm WHERE bm.bmID = g.bmID) AS ReqTestNoNG, OPPosition, Designation, CellLine, RepairedByStart, TestFlow, TesterNo, bmID, [Process], [Location], IIF(BMStatusID=14,AccPMCategory,PMCategory) AS PMCategory, BMStatusID, MCType, MCStatus, MCNo, PkgName, DeviceName, LOTNo, RequestItem, RequestedBy, TimeOfRequest, GLConfirmOPReqBy, GLConfirmOPReqDate, PMConfirmGLOPReqDate, BMStatus, PMConfirmGLOPReqBy, StartOfRepair, EndOfRepair, RepairedByEnd, SpecialDevName, BMCaseDefectModeName, CurrentTE, BMProblem, EndBMBy "
 
         Dim strRTime As String = ""
         Dim strRTimeA As String = ""
@@ -378,9 +387,9 @@ Public Class TEDashBoard
 
         'added dateRangecrit in the query for additinal parameter 9-7-2020
         'NOTE: Replace the arrangement of the "TimeofRequest" From DESC to ASC rev 10/16/2020
-        'SqlDataSource1.SelectCommand = "SELECT " & sqlFields & ", " & strRTime & " FROM gridTEData WHERE " & dateRangecrit & Me.sqlWhereLoc & " " & Me.sqlWhereProc & " " & searchCriteria & specialCritDev & " ORDER BY TimeofRequest DESC"
-        Dim rawQUery As String = "SELECT " & sqlFields & " FROM gridTEData WHERE " & Me.sqlWhereLoc & " " & Me.sqlWhereProc & " " & searchCriteria & specialCritDev & " ORDER BY TimeofRequest DESC"
-        SqlDataSource1.SelectCommand = "SELECT " & sqlFields & " FROM gridTEData WHERE " & dateRangecrit & " " & Me.sqlWhereLoc & " " & Me.sqlWhereProc & " " & searchCriteria & specialCritDev & " ORDER BY TimeofRequest ASC"
+        'SqlDataSource1.SelectCommand = "SELECT " & sqlFields & ", " & strRTime & " FROM gridTEData AS g WHERE " & dateRangecrit & Me.sqlWhereLoc & " " & Me.sqlWhereProc & " " & searchCriteria & specialCritDev & " ORDER BY TimeofRequest DESC"
+        Dim rawQUery As String = "SELECT " & sqlFields & " FROM gridTEData AS g WHERE " & Me.sqlWhereLoc & " " & Me.sqlWhereProc & " " & searchCriteria & specialCritDev & " ORDER BY TimeofRequest DESC"
+        SqlDataSource1.SelectCommand = "SELECT " & sqlFields & " FROM gridTEData AS g WHERE " & dateRangecrit & " " & Me.sqlWhereLoc & " " & Me.sqlWhereProc & " " & searchCriteria & specialCritDev & " ORDER BY TimeofRequest ASC"
 
         GridView1.DataSource = SqlDataSource1
         GridView1.DataBind()
@@ -1596,38 +1605,40 @@ here:
             Dim uProc As String = ""
 
             If Me.inRole = "OP" Then
-                Me.ddlStatus.SelectedValue = 1 '1 GL APPROVAL
+                SelectAvailableStatus("1") '1 GL APPROVAL
                 uProc = "'1'"
             ElseIf Me.inRole = "TE" Then
-                Me.ddlStatus.SelectedValue = "(2, 3, 21, 22)" 'From "2 = PM WAITING" to "(2, 3, 21) = PENDING PM" 6/16/2021
+                SelectAvailableStatus("(2, 3, 21, 22)") 'From "2 = PM WAITING" to "(2, 3, 21) = PENDING PM" 6/16/2021
                 uProc = "'2','3','21'" '"'2','3','4','5','13'" 'Requested by Sir Mark to display only PM Waiting
             ElseIf Me.inRole = "CC" Or Me.inRole = "VIS" Then
-                Me.ddlStatus.SelectedValue = 7 '6 PE TURNOVER APPROVAL
+                SelectAvailableStatus("7") '6 PE TURNOVER APPROVAL
                 uProc = "'7'" '"'10','6','7','8'" 'Requested by Sir Mark to Display only PE Turnover Approval
             ElseIf Me.inRole = "GL" Then
-                Me.ddlStatus.SelectedValue = 1 '1 GL APPROVAL
+                SelectAvailableStatus("1") '1 GL APPROVAL
                 uProc = "'1','4'" '"'1','2','3','4','5','6','7','8'" 'Requested by Sir Mark to Display Only GL Approval
             ElseIf Me.inRole = "TEI" Then
-                Me.ddlStatus.SelectedValue = 11 '1 GL APPROVAL
+                SelectAvailableStatus("11") '1 GL APPROVAL
                 uProc = "'11'" '"'1','2','3','4','5','6','7','8'" 'Requested by Sir Mark to Display Only GL Approval
             ElseIf Me.inRole = "TES"
-                Me.ddlStatus.SelectedValue = 32 '1 GL APPROVAL
+                SelectAvailableStatus("32") '1 GL APPROVAL
                 uProc = "'32'" '"'1','2','3','4','5','6','7','8'" 'Requested by Sir Mark to Display Only GL Approval
             ElseIf Me.inRole = "TED"
-                Me.ddlStatus.SelectedValue = 14 '1 GL APPROVAL
+                SelectAvailableStatus("14") '1 GL APPROVAL
                 uProc = "'14'" '"'1','2','3','4','5','6','7','8'" 'Requested by Sir Mark to Display Only GL Approval
             End If
 
+            If String.IsNullOrWhiteSpace(uProc) Then SelectAvailableStatus("0")
             Dim _searchCriteria As String = " "
 
             'If cbQuality.Checked = True Then
             '    _searchCriteria += " AND (BMStatusID in (2,3,4,14,11,13) and (priority = 'QUALITY BM')) "
             'Else
-            _searchCriteria += " AND (BMStatusID in (" & uProc & ")) "
+            _searchCriteria += StatusListCriteria(uProc)
             'End If
 
 
 
+            GridView1.PageIndex = 0
             initSqlSearchCrit.Value = "0"
             Me.hfSearchCrit.Value = _searchCriteria
             Me.LoadBMList(_searchCriteria)
@@ -1636,6 +1647,7 @@ here:
 
     Protected Sub btnFind_Click(sender As Object, e As EventArgs) Handles btnFind.Click
         If ReloadComposite() Then Return
+        GridView1.PageIndex = 0
         Dim _searchCriteria As String = ""
         If Me.tbxSearch.Text <> "" Then
             'additional criteria on searching in the table "TesterNo" and "TestNoNG" and "Device Name" and "Machine No" and "Test No" rev 6/2/2021
@@ -1788,7 +1800,7 @@ here:
         SavePriority()
         If ReloadComposite() Then Return
         'Dim _searchCriteria As String = " AND (BMStatusID='" & ddlStatus.SelectedValue & "') " 'Debug error on query - Migs 9/13/2021
-        Dim _searchCriteria As String = " AND (BMStatusID IN (" & ddlStatus.SelectedValue.Replace("(", "").Replace(")", "") & ")) "
+        Dim _searchCriteria As String = StatusListCriteria(ddlStatus.SelectedValue.Replace("(", "").Replace(")", ""))
         LoadBMList(_searchCriteria)
     End Sub
 
@@ -1816,7 +1828,7 @@ here:
         SaveBMProblem()
         If ReloadComposite() Then Return
         'Dim _searchCriteria As String = " AND (BMStatusID='" & ddlStatus.SelectedValue & "') " 'Debug error on query - Migs 9/13/2021
-        Dim _searchCriteria As String = " AND (BMStatusID IN (" & ddlStatus.SelectedValue.Replace("(", "").Replace(")", "") & ")) "
+        Dim _searchCriteria As String = StatusListCriteria(ddlStatus.SelectedValue.Replace("(", "").Replace(")", ""))
         LoadBMList(_searchCriteria)
     End Sub
 
