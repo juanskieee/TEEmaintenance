@@ -597,6 +597,7 @@
             <asp:GridView ID="GridView1" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="bmID" OnPageIndexChanging="GridView1_PageIndexChanging" OnRowDataBound="GridView1_RowDataBound" PageSize="1000" BorderStyle="Solid" BorderWidth="1" BorderColor="Black">
                 <AlternatingRowStyle BackColor="#E9E9E9" />
                 <Columns>
+                    <asp:BoundField DataField="bmID" HeaderText="BMID" />
                     <asp:TemplateField HeaderStyle-ForeColor="#f9f9f9" HeaderText="-" ItemStyle-HorizontalAlign="Center">
                         <ItemTemplate>
                             <asp:LinkButton ID="btnSelect" runat="server" CommandArgument='<%# Eval("bmID") %>' CommandName="Select" Text="Select">Select</asp:LinkButton>
@@ -734,7 +735,6 @@
                         <HeaderStyle HorizontalAlign="Center" VerticalAlign="Middle" Width="0" Wrap="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
-                    <asp:BoundField DataField="bmID" HeaderText="Record ID" Visible="False" />
                 </Columns>
                 <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
                 <HeaderStyle Font-Names="Segoe UI" Font-Size="12px" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="false" BackColor="#222222" BorderColor="#666666" BorderStyle="Solid" BorderWidth="2px" ForeColor="White" Font-Bold="True" Height="20px" Width="150px" />
