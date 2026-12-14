@@ -9505,7 +9505,7 @@ skip:
                     ws.Cells("B83").Value = tbxWD10.Text
                     ws.Cells("Q84").Value = tbxWDate10.Text & " " & tbxTime10.Text 'P84 & P88
                     ws.Cells("Q88").Value = tbxDate10End.Text & " " & tbxTime10End.Text
-                    manualFields.Cells(If(updatedTemplate, "B16", "P83")).Value = tbxWAcc10.Text
+                    ws.Cells("P83").Value = tbxWAcc10.Text
                 Catch ex As Exception
 
                 End Try
