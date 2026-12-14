@@ -7180,9 +7180,12 @@ skip:
         Return history
     End Function
 
-    Private Sub LoadBMList(machineNo As String)
+    Private Sub LoadBMList(machineNo As String, Optional pageIndex As Integer = 0)
         ViewState("MaintenanceHistoryMachine") = machineNo
-        GridView1.DataSource = GetMaintenanceHistory(machineNo)
+        Dim history As DataTable = GetMaintenanceHistory(machineNo)
+        Dim lastPageIndex As Integer = Math.Max(0, (history.Rows.Count - 1) \ GridView1.PageSize)
+        GridView1.PageIndex = Math.Max(0, Math.Min(pageIndex, lastPageIndex))
+        GridView1.DataSource = history
         GridView1.DataBind()
     End Sub
 
@@ -12261,6 +12264,8 @@ skip:
         Response.ContentEncoding = System.Text.Encoding.UTF8
         Response.ContentType = "text/csv"
         Response.AddHeader("content-disposition", "attachment;filename=" & machineNo & "_History.csv")
+        ' Include the UTF-8 signature so Excel detects non-ASCII text correctly.
+        Response.BinaryWrite(System.Text.Encoding.UTF8.GetPreamble())
         Response.Output.Write(csv.ToString())
         Response.End()
     End Sub
@@ -13662,8 +13667,7 @@ skip:
     End Sub
 
     Protected Sub GridView1_PageIndexChanging(sender As Object, e As GridViewPageEventArgs) Handles GridView1.PageIndexChanging
-        GridView1.PageIndex = e.NewPageIndex
-        Me.LoadBMList(Convert.ToString(ViewState("MaintenanceHistoryMachine")))
+        Me.LoadBMList(Convert.ToString(ViewState("MaintenanceHistoryMachine")), e.NewPageIndex)
     End Sub
 
     Protected Sub btnChangeCurrentPE_Click(sender As Object, e As EventArgs)
