@@ -33,7 +33,7 @@ Partial Public Class ManagePassword
             Dim message = Request.QueryString("m")
             If message IsNot Nothing Then
                 ' Strip the query string from action
-                Form.Action = ResolveUrl("~/Account/Manage")
+                Form.Action = ResolveUrl("~/Process/Account/Manage")
             End If
         End If
     End Sub
@@ -46,7 +46,7 @@ Partial Public Class ManagePassword
             If result.Succeeded Then
                 Dim userInfo = manager.FindById(User.Identity.GetUserId())
                 signInManager.SignIn(userInfo, isPersistent := False, rememberBrowser := False)
-                Response.Redirect("~/Account/Manage?m=ChangePwdSuccess")
+                Response.Redirect("~/Process/Account/Manage?m=ChangePwdSuccess")
             Else
                 AddErrors(result)
             End If
@@ -59,7 +59,7 @@ Partial Public Class ManagePassword
           Dim manager = Context.GetOwinContext().GetUserManager(Of ApplicationUserManager)()
           Dim result As IdentityResult = manager.AddPassword(User.Identity.GetUserId(), password.Text)
           If result.Succeeded Then
-              Response.Redirect("~/Account/Manage?m=SetPwdSuccess")
+              Response.Redirect("~/Process/Account/Manage?m=SetPwdSuccess")
           Else
               AddErrors(result)
           End If

@@ -15,7 +15,7 @@ Partial Public Class OpenAuthProviders
                 Return
             End If
             ' Request a redirect to the external login provider
-            Dim redirectUrl As String = ResolveUrl([String].Format(CultureInfo.InvariantCulture, "~/Account/RegisterExternalLogin?{0}={1}&returnUrl={2}", IdentityHelper.ProviderNameKey, provider, ReturnUrl))
+            Dim redirectUrl As String = ResolveUrl([String].Format(CultureInfo.InvariantCulture, "~/Process/Account/RegisterExternalLogin?{0}={1}&returnUrl={2}", IdentityHelper.ProviderNameKey, provider, ReturnUrl))
             Dim properties As AuthenticationProperties = New AuthenticationProperties() With {.RedirectUri = redirectUrl}
             'Add xsrf verification when linking accounts
             If (Context.User.Identity.IsAuthenticated) Then
@@ -27,15 +27,7 @@ Partial Public Class OpenAuthProviders
         End If
     End Sub
 
-    Public Property ReturnUrl() As String
-        Get
-            Return m_ReturnUrl
-        End Get
-        Set(value As String)
-            m_ReturnUrl = value
-        End Set
-    End Property
-    Private m_ReturnUrl As String
+    Public Property ReturnUrl As String
 
     Public Function GetProviderNames() As IEnumerable(Of String)
         Return Context.GetOwinContext().Authentication.GetExternalAuthenticationTypes().[Select](Function(t) t.AuthenticationType)

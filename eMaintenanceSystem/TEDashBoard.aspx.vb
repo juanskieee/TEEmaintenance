@@ -46,7 +46,7 @@ Public Class TEDashBoard
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
 
         If Me.Page.User.Identity.IsAuthenticated = False Then
-            Response.Redirect("~/Account/Login.aspx")
+            Response.Redirect("~/Process/Account/Login.aspx")
         End If
 
         If Me.Page.User.Identity.IsAuthenticated Then

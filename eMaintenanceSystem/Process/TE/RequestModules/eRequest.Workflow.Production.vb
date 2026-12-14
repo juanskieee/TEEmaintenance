@@ -169,7 +169,7 @@ Partial Public Class eRequest_TE
                         If inRole = "OP" Then
                             Session.Abandon() 'this will abandon all created session
 
-                            Dim MyScript As String = "alert('You have successfully submitted BM Request. Please Login Again!');window.top.location='../../Account/Login.aspx';"
+                            Dim MyScript As String = "alert('You have successfully submitted BM Request. Please Login Again!');window.top.location=" & HttpUtility.JavaScriptStringEncode(ResolveUrl("~/Process/Account/Login.aspx"), True) & ";"
                             ScriptManager.RegisterClientScriptBlock(Page, Page.GetType(), "BM REQUEST", MyScript, True)
                             Exit Select
 

@@ -15,4 +15,32 @@ Public Class Global_asax
             .DebugPath = "~/Assets/JS/jquery-3.3.1.js"
         })
     End Sub
+    ' Preserve old bookmarked account URLs without retaining duplicate pages.
+    Private Shared ReadOnly LegacyAccountPages As String() = {
+        "AddPhoneNumber", "Confirm", "Forgot", "Lockout", "Login", "Manage",
+        "ManageLogins", "ManagePassword", "Register", "RegisterExternalLogin",
+        "ResetPassword", "ResetPasswordConfirmation", "TwoFactorAuthenticationSignIn", "VerifyPhoneNumber"
+    }
+
+    Sub Application_BeginRequest(sender As Object, e As EventArgs)
+        If Request.HttpMethod <> "GET" AndAlso Request.HttpMethod <> "HEAD" Then Return
+
+        Const legacyPrefix As String = "~/Account/"
+        Dim path As String = Request.AppRelativeCurrentExecutionFilePath
+        If Not path.StartsWith(legacyPrefix, StringComparison.OrdinalIgnoreCase) Then Return
+        If Not String.IsNullOrEmpty(Request.PathInfo) Then Return
+
+        Dim pageName As String = path.Substring(legacyPrefix.Length)
+        If pageName.EndsWith(".aspx", StringComparison.OrdinalIgnoreCase) Then
+            pageName = pageName.Substring(0, pageName.Length - 5)
+        End If
+
+        Dim target As String = Array.Find(LegacyAccountPages,
+            Function(name) String.Equals(name, pageName, StringComparison.OrdinalIgnoreCase))
+        If target Is Nothing Then Return
+
+        Response.Redirect(VirtualPathUtility.ToAbsolute("~/Process/Account/" & target) & Request.Url.Query, False)
+        CompleteRequest()
+    End Sub
+
 End Class

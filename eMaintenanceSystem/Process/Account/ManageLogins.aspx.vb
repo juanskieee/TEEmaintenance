@@ -53,6 +53,6 @@ Partial Public Class ManageLogins
             signInManager.SignIn(userInfo, isPersistent := False, rememberBrowser := False)
             msg = "?m=RemoveLoginSuccess"
         End If
-        Response.Redirect("~/Account/ManageLogins" & msg)
+        Response.Redirect("~/Process/Account/ManageLogins" & msg)
     End Sub
 End Class

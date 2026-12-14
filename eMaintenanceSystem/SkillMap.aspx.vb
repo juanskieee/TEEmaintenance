@@ -11,7 +11,7 @@ Public Class SkillMap
     Inherits System.Web.UI.Page
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
-        If Me.Page.User.Identity.IsAuthenticated = False Then Response.Redirect("~/Account/Login.aspx")
+        If Me.Page.User.Identity.IsAuthenticated = False Then Response.Redirect("~/Process/Account/Login.aspx")
 
         If Me.Page.User.Identity.IsAuthenticated Then
             Dim _ID As FormsIdentity = User.Identity

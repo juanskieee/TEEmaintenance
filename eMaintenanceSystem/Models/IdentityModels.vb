@@ -54,12 +54,12 @@ Public Class IdentityHelper
     End Function
 
     Public Shared Function GetResetPasswordRedirectUrl(code As String, request As HttpRequest) As String
-        Dim absoluteUri = "/Account/ResetPassword?" + CodeKey + "=" + HttpUtility.UrlEncode(code)
+        Dim absoluteUri = VirtualPathUtility.ToAbsolute("~/Process/Account/ResetPassword", request.ApplicationPath) + "?" + CodeKey + "=" + HttpUtility.UrlEncode(code)
         Return New Uri(request.Url, absoluteUri).AbsoluteUri.ToString()
     End Function
 
     Public Shared Function GetUserConfirmationRedirectUrl(code As String, userId As String, request As HttpRequest) As String
-        Dim absoluteUri = "/Account/Confirm?" + CodeKey + "=" + HttpUtility.UrlEncode(code) + "&" + UserIdKey + "=" + HttpUtility.UrlEncode(userId)
+        Dim absoluteUri = VirtualPathUtility.ToAbsolute("~/Process/Account/Confirm", request.ApplicationPath) + "?" + CodeKey + "=" + HttpUtility.UrlEncode(code) + "&" + UserIdKey + "=" + HttpUtility.UrlEncode(userId)
         Return New Uri(request.Url, absoluteUri).AbsoluteUri.ToString()
     End Function
 

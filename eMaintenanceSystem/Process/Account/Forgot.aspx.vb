@@ -10,9 +10,6 @@ Partial Public Class ForgotPassword
 
     Protected Property StatusMessage() As String
 
-    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
-    End Sub
-
     Protected Sub Forgot(sender As Object, e As EventArgs)
         If IsValid Then
             ' Validate the user's email address
@@ -23,11 +20,7 @@ Partial Public Class ForgotPassword
                 ErrorMessage.Visible = True
                 Return
             End If
-            ' For more information on how to enable account confirmation and password reset please visit https://go.microsoft.com/fwlink/?LinkID=320771
-            ' Send email with the code and the redirect to reset password page
-            ' Dim code = manager.GeneratePasswordResetToken(user.Id)
-            ' Dim callbackUrl = IdentityHelper.GetResetPasswordRedirectUrl(code, Request)
-            ' manager.SendEmail(user.Id, "Reset Password", "Please reset your password by clicking <a href=""" & callbackUrl & """>here</a>.")
+            ' Email delivery and confirmation remain disabled until configured.
             loginForm.Visible = False
             DisplayEmail.Visible = True
         End If

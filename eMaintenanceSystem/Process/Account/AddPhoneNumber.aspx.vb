@@ -16,6 +16,6 @@ Partial Public Class AddPhoneNumber
             manager.SmsService.Send(message)
         End If
 
-        Response.Redirect("/Account/VerifyPhoneNumber?PhoneNumber=" & HttpUtility.UrlEncode(PhoneNumber.Text))
+        Response.Redirect("~/Process/Account/VerifyPhoneNumber?PhoneNumber=" & HttpUtility.UrlEncode(PhoneNumber.Text))
     End Sub
 End Class
