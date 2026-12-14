@@ -4,7 +4,7 @@
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="ajaxToolkit" %>
 
 <asp:Content ID="PageStylesContent" ContentPlaceHolderID="PageStyles" runat="server">
-    <link runat="server" rel="stylesheet" href="~/Assets/CSS/pages/reports.css" />
+    <link rel="stylesheet" href="<%: ResolveUrl("~/Assets/CSS/pages/reports.css") %>" />
 </asp:Content>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
@@ -15,7 +15,7 @@
 
 <div>
     <div class="loading">
-        <img src="../../Assets/Images/loading.gif" alt="" />
+        <img src="<%: ResolveUrl("~/Assets/Images/loading.gif") %>" alt="" />
     </div>
     <script type="text/javascript" src="/Assets/JS/jquery.min.js"></script>
     <script type="text/javascript">
@@ -44,7 +44,7 @@
     <br />
     <hr />
     <br />--%>
-    <div style="visibility: hidden">
+    <div class="ems-visibility-hidden">
         <asp:DropDownList runat="server" ID="ddlPMEE" Visible="False">
             <asp:ListItem Value="PM" Selected="True">PM</asp:ListItem>
             <asp:ListItem Value="EE">EE</asp:ListItem>
@@ -65,11 +65,11 @@
     </div>
         <table>
          <tr>
-            <td style="height: 35px; width: 100px">
+            <td class="ems-height-35 ems-width-100">
                 Process:
             </td>
             <td>
-                <asp:DropDownList runat="server" ID="ddlProc" Width="100%" CssClass="form-control" Height="32px">
+                <asp:DropDownList runat="server" ID="ddlProc" CssClass="form-control ems-width-100-pct ems-height-32">
                     <asp:ListItem Value="5">ALL</asp:ListItem>
                     <asp:ListItem Value="6">FL</asp:ListItem>
                     <asp:ListItem Value="7">FT</asp:ListItem>
@@ -79,34 +79,34 @@
 
                 </asp:DropDownList>            
             </td>
-            <td style="width: 50px">
+            <td class="ems-width-50">
 
             </td>
             <td>
                 &nbsp;</td>
         </tr>
         <tr>
-            <td style="height: 35px; width: 100px">
+            <td class="ems-height-35 ems-width-100">
                 Location:
             </td>
             <td>
 
-                <asp:DropDownList ID="ddlLocID" runat="server" Visible="True" Width="100%" CssClass="form-control" Height="32px"/>
+                <asp:DropDownList ID="ddlLocID" runat="server" Visible="True" CssClass="form-control ems-width-100-pct ems-height-32"/>
 
             </td>
-            <td style="width: 50px">
+            <td class="ems-width-50">
 
             </td>
             <td>
                 &nbsp;</td>
         </tr>
         <tr>
-            <td style="height: 35px">
+            <td class="ems-height-35">
                 Report Type:
             </td>
             <td>
 
-                <asp:DropDownList runat="server" ID="ddlReportType" Width="100%" CssClass="form-control" Height="32px">
+                <asp:DropDownList runat="server" ID="ddlReportType" CssClass="form-control ems-width-100-pct ems-height-32">
                     <asp:ListItem Value="0">SELECT REPORT TYPE</asp:ListItem>
                     <asp:ListItem Value="MTTR" Enabled="False">MTTR</asp:ListItem>
                     <asp:ListItem Value="BM WAITING TIME" Enabled="False">BM WAITING TIME</asp:ListItem>
@@ -130,12 +130,12 @@
             <td>&nbsp;</td>
         </tr>
         <tr>
-            <td style="height: 35px">
+            <td class="ems-height-35">
                 Month:
             </td>
             <td>
 
-                <asp:DropDownList runat="server" ID="ddlCMonth" Width="100%" CssClass="form-control" Height="32px">
+                <asp:DropDownList runat="server" ID="ddlCMonth" CssClass="form-control ems-width-100-pct ems-height-32">
                         <asp:ListItem Value="0">Select Month</asp:ListItem>
                         <asp:ListItem Value="01">JAN</asp:ListItem>
                         <asp:ListItem Value="02">FEB</asp:ListItem>
@@ -156,12 +156,12 @@
             <td>&nbsp;</td>
         </tr>
         <tr>
-            <td style="height: 35px">
+            <td class="ems-height-35">
                 Year:
             </td>
             <td>
 
-                    <asp:DropDownList runat="server" ID="ddlYear" AutoPostBack="true" Width="100%" CssClass="form-control" Enabled="true">
+                    <asp:DropDownList runat="server" ID="ddlYear" AutoPostBack="true" CssClass="form-control ems-width-100-pct" Enabled="true">
                         <asp:ListItem Value="2019">2019</asp:ListItem>
                         <asp:ListItem Value="2020">2020</asp:ListItem>
                         <asp:ListItem Value="2021">2021</asp:ListItem>
@@ -173,11 +173,11 @@
             <td></td>
         </tr>
     </table>
-    <div style="padding-top: 15px" class="btn-group">
-                <asp:Button runat="server" ID="btnUpdate" Text="UPDATE" OnClick="btnUpdate_Click" Width="130px" CssClass="btn btn-primary"/>               
-                <asp:Button runat="server" ID="btnDownload" Text="DOWNLOAD" Width="130px" CssClass="btn btn-default"/>
-                <asp:Button runat="server" ID="btnExportData" Text="EXPORT DATA" Width="130px" OnClick="btnExportData_Click" CssClass="btn btn-default"/></div>
-   <table style="visibility: hidden"><tr><td><strong>GRAPH LEGEND:</strong> &nbsp;</td><td><asp:Image runat="server" ID="imglgegend" ImageUrl="../../Assets/Images/legend.png" /></td></tr></table><br>
+    <div class="btn-group ems-pt-15">
+                <asp:Button runat="server" ID="btnUpdate" Text="UPDATE" OnClick="btnUpdate_Click" CssClass="btn btn-primary ems-width-130"/>               
+                <asp:Button runat="server" ID="btnDownload" Text="DOWNLOAD" CssClass="btn btn-default ems-width-130"/>
+                <asp:Button runat="server" ID="btnExportData" Text="EXPORT DATA" OnClick="btnExportData_Click" CssClass="btn btn-default ems-width-130"/></div>
+   <table class="ems-visibility-hidden"><tr><td><strong>GRAPH LEGEND:</strong> &nbsp;</td><td><asp:Image runat="server" ID="imglgegend" ImageUrl="../../Assets/Images/legend.png" /></td></tr></table><br>
     <table>
         <%If ddlReportType.SelectedValue = "BM CONDITION" Then %>
         <tr>    
@@ -1809,10 +1809,10 @@
         </tr>
         <%End if %>
     </table>
-        <table style="visibility: visible">
+        <table class="ems-visibility-visible">
         <tr>
-            <td style="height:30px">&nbsp;</td>
-            <td> <asp:DropDownList ID="ddlProcID" runat="server" Visible="false" AutoPostBack="true" OnSelectedIndexChanged="ddlProcID_SelectedIndexChanged" Width="110"/></td>
+            <td class="ems-height-30">&nbsp;</td>
+            <td> <asp:DropDownList ID="ddlProcID" runat="server" Visible="false" AutoPostBack="true" OnSelectedIndexChanged="ddlProcID_SelectedIndexChanged" CssClass="ems-width-110"/></td>
             <td>&nbsp;</td>
             <td>&nbsp;</td>
             <td> 
@@ -1820,7 +1820,7 @@
             <td>&nbsp;</td>
             <td><%--Duration:--%></td>
             <td>
-                <asp:DropDownList runat="server" ID="ddlDuration" AutoPostBack="true" OnSelectedIndexChanged="ddlDuration_SelectedIndexChanged" Width="128" Enabled="false" Visible="False">
+                <asp:DropDownList runat="server" ID="ddlDuration" AutoPostBack="true" OnSelectedIndexChanged="ddlDuration_SelectedIndexChanged" Enabled="false" Visible="False" CssClass="ems-width-128">
                     <asp:ListItem Value="MONTHLY" Selected="True">MONTHLY</asp:ListItem>
                     <asp:ListItem Value="WEEKLY">WEEKLY</asp:ListItem>
                     <asp:ListItem Value="DAILY">DAILY</asp:ListItem>
@@ -1873,17 +1873,17 @@
             <td>&nbsp;</td>
         </tr>
         <tr>
-            <td style="height:30px">&nbsp;</td>
+            <td class="ems-height-30">&nbsp;</td>
             <td>&nbsp;</td>
             <td>&nbsp;</td>
             <td><%--Mc Type:--%></td>
-            <td><asp:CheckBox runat="server" ID="cbMcType" Enabled="false" AutoPostBack="true" OnCheckedChanged="cbMcType_CheckedChanged" Visible="False"/>&nbsp;<asp:DropDownList ID="ddlMCTypeID" runat="server" Visible="False" AutoPostBack="true" OnSelectedIndexChanged="ddlMCTypeID_SelectedIndexChanged" Width="110" Enabled="false"/></td>
+            <td><asp:CheckBox runat="server" ID="cbMcType" Enabled="false" AutoPostBack="true" OnCheckedChanged="cbMcType_CheckedChanged" Visible="False"/>&nbsp;<asp:DropDownList ID="ddlMCTypeID" runat="server" Visible="False" AutoPostBack="true" OnSelectedIndexChanged="ddlMCTypeID_SelectedIndexChanged" Enabled="false" CssClass="ems-width-110"/></td>
             <td>&nbsp;</td>
             <td><%--BM Case:--%></td>
-            <td><asp:CheckBox runat="server" ID="cbBMCase" Enabled="false" AutoPostBack="true" OnCheckedChanged="cbBMCase_CheckedChanged" Visible="False"/>&nbsp;<asp:DropDownList ID="ddlBMCase" runat="server" Visible="False" AutoPostBack="true" OnSelectedIndexChanged="ddlBMCase_SelectedIndexChanged" Width="110" Enabled="false"/></td>
+            <td><asp:CheckBox runat="server" ID="cbBMCase" Enabled="false" AutoPostBack="true" OnCheckedChanged="cbBMCase_CheckedChanged" Visible="False"/>&nbsp;<asp:DropDownList ID="ddlBMCase" runat="server" Visible="False" AutoPostBack="true" OnSelectedIndexChanged="ddlBMCase_SelectedIndexChanged" Enabled="false" CssClass="ems-width-110"/></td>
             <td>&nbsp;</td>
             <td><%--Mc Unit:--%></td>
-            <td><asp:CheckBox runat="server" ID="cbMcUnit" Enabled="false" AutoPostBack="true" OnCheckedChanged="cbMcUnit_CheckedChanged" Visible="False"/>&nbsp;<asp:DropDownList ID="ddlMcUnit" runat="server" Visible="False" AutoPostBack="true" OnSelectedIndexChanged="ddlMcUnit_SelectedIndexChanged" Width="110" Enabled="false"/></td>
+            <td><asp:CheckBox runat="server" ID="cbMcUnit" Enabled="false" AutoPostBack="true" OnCheckedChanged="cbMcUnit_CheckedChanged" Visible="False"/>&nbsp;<asp:DropDownList ID="ddlMcUnit" runat="server" Visible="False" AutoPostBack="true" OnSelectedIndexChanged="ddlMcUnit_SelectedIndexChanged" Enabled="false" CssClass="ems-width-110"/></td>
             
             <td>&nbsp;</td>
             <td>&nbsp;</td>
@@ -1906,14 +1906,14 @@
             <td>&nbsp;</td>
         </tr>
         <tr>
-            <td style="height:30px"><%--Category:--%></td>
-            <td><asp:DropDownList ID = "ddlPMCategory" runat="server" Width="110" Visible="False"/></td>
+            <td class="ems-height-30"><%--Category:--%></td>
+            <td><asp:DropDownList ID = "ddlPMCategory" runat="server" Visible="False" CssClass="ems-width-110"/></td>
             <td>&nbsp;</td>
             <td><%--Machine No:--%></td>
-            <td><asp:CheckBox runat="server" ID="cbMcNo" Enabled="false" AutoPostBack="true" OnCheckedChanged="cbMcNo_CheckedChanged" Visible="False"/>&nbsp;<asp:DropDownList ID="ddlMCNo" runat="server" Visible="False" AutoPostBack="true" OnSelectedIndexChanged="ddlMCNo_SelectedIndexChanged" Width="110" Enabled="false"/></td>
+            <td><asp:CheckBox runat="server" ID="cbMcNo" Enabled="false" AutoPostBack="true" OnCheckedChanged="cbMcNo_CheckedChanged" Visible="False"/>&nbsp;<asp:DropDownList ID="ddlMCNo" runat="server" Visible="False" AutoPostBack="true" OnSelectedIndexChanged="ddlMCNo_SelectedIndexChanged" Enabled="false" CssClass="ems-width-110"/></td>
             <td>&nbsp;</td>
             <td><%--Package:--%></td>
-            <td><asp:CheckBox runat="server" ID="cbPackage" Enabled="false" AutoPostBack="true" OnCheckedChanged="cbPackage_CheckedChanged" Visible="False"/>&nbsp;<asp:DropDownList ID="ddlPackage" runat="server" Visible="False" AutoPostBack="true" Width="110" Enabled="false"/></td>
+            <td><asp:CheckBox runat="server" ID="cbPackage" Enabled="false" AutoPostBack="true" OnCheckedChanged="cbPackage_CheckedChanged" Visible="False"/>&nbsp;<asp:DropDownList ID="ddlPackage" runat="server" Visible="False" AutoPostBack="true" Enabled="false" CssClass="ems-width-110"/></td>
             <td>&nbsp;</td>
             <td><%-- Year: --%></td>
             <td>

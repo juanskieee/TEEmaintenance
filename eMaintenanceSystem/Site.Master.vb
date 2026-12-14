@@ -44,21 +44,6 @@ Public Class SiteMaster
         AddHandler Page.PreLoad, AddressOf master_Page_PreLoad
     End Sub
 
-    Protected Overrides Sub OnPreRender(e As EventArgs)
-        MyBase.OnPreRender(e)
-        If Page.Header IsNot Nothing Then ResolveStylesheetLinks(Page.Header)
-    End Sub
-
-    Private Sub ResolveStylesheetLinks(parent As Control)
-        For Each child As Control In parent.Controls
-            Dim link = TryCast(child, System.Web.UI.HtmlControls.HtmlLink)
-            If link IsNot Nothing AndAlso link.Href.StartsWith("~/Assets/CSS/", StringComparison.OrdinalIgnoreCase) Then
-                link.Href = VirtualPathUtility.ToAbsolute(link.Href)
-            End If
-            If child.HasControls() Then ResolveStylesheetLinks(child)
-        Next
-    End Sub
-
     Protected Sub master_Page_PreLoad(sender As Object, e As EventArgs)
         If Not IsPostBack Then
             ' Set Anti-XSRF token

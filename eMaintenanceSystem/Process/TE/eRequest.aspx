@@ -7,7 +7,7 @@
 <%--Sir Migz updated Source Code 2/8/2021 Based Copy--%>
 
 <asp:Content ID="PageStylesContent" ContentPlaceHolderID="PageStyles" runat="server">
-    <link runat="server" rel="stylesheet" href="~/Assets/CSS/pages/te-request.css" />
+    <link rel="stylesheet" href="<%: ResolveUrl("~/Assets/CSS/pages/te-request.css") %>" />
 </asp:Content>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
@@ -1336,7 +1336,7 @@ function validateEMakingUpdate() {
 
     </script>
 
-    <link href="../../Assets/CSS/css/select2.min.css" rel="stylesheet" />
+    <link href="<%: ResolveUrl("~/Assets/CSS/css/select2.min.css") %>" rel="stylesheet" />
 
     <script src="../../Assets/JS/select2.min.js"></script>
 

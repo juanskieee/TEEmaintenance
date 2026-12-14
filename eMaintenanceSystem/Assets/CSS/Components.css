@@ -50,3 +50,18 @@
 .ems-width-90, .ems-grid .ems-width-90 { width: 90px; }
 .ems-grid .ems-wrap { white-space: normal; }
 .ems-bg-selected, .ems-grid .ems-bg-selected { background-color: var(--bg-skill-selected); }
+
+/* Configuration and report presentation (Phase 4). */
+.ems-align-left { text-align: left; }
+.ems-width-100, .form-control.ems-width-100 { width: 100px; }
+.ems-height-36, .form-control.ems-height-36 { height: 36px; }
+.ems-width-50, .form-control.ems-width-50 { width: 50px; }
+.ems-width-110, .form-control.ems-width-110 { width: 110px; }
+.ems-width-128, .form-control.ems-width-128 { width: 128px; }
+.ems-width-130, .form-control.ems-width-130 { width: 130px; }
+.ems-bg-sky { background-color: var(--bg-sky); }
+.ems-visibility-hidden { visibility: hidden; }
+.ems-height-35, .form-control.ems-height-35 { height: 35px; }
+.ems-height-32, .form-control.ems-height-32 { height: 32px; }
+.ems-pt-15 { padding-top: 15px; }
+.ems-visibility-visible { visibility: visible; }
