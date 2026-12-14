@@ -8009,6 +8009,62 @@ skip:
     End Function
 
 
+    'Apply the quotation slides 6/7 TO checklist to the printable sheet only.
+    'Keep all PD/TE judgment columns, other checklist items and database values intact.
+    Private Sub SetReportChecklistText(sheet As ExcelWorksheet, address As String, label As String, ParamArray oldMerges() As String)
+        For Each oldAddress As String In oldMerges
+            sheet.Cells.GetSubrange(oldAddress).Merged = False
+        Next
+        Dim target = sheet.Cells.GetSubrange(address)
+        target.Value = Nothing
+        target.Merged = True
+        Dim firstCell = sheet.Cells(address.Split(":"c)(0))
+        firstCell.Value = label
+        firstCell.Style.HorizontalAlignment = HorizontalAlignmentStyle.Left
+        firstCell.Style.WrapText = False
+        firstCell.Style.ShrinkToFit = True
+    End Sub
+
+    Private Sub ApplyReportChecklist(sheet As ExcelWorksheet, isEDS As Boolean)
+        If isEDS Then
+            SetReportChecklistText(sheet, "C61:AB61", "Confirm device name E-lotslip vs. Machine Montouch Wafer Display and with evidence?", "N61:AA61")
+            SetReportChecklistText(sheet, "C62:AB62", "Confirm program name E-lotslip vs. Tester Program Loaded, flow (A?) and with evidence?", "N62:T62", "Y62:AB62")
+            SetReportChecklistText(sheet, "C63:AB63", "Confirm A-Disk Used (ICT1800)? / System Version Check and with evidence?", "O63:T63")
+            SetReportChecklistText(sheet, "C65:AB65", "Confirm connected Option/External Equipment Address, setting value and with evidence?", "C65:P65", "S65:V65", "X65:AB65")
+            SetReportChecklistText(sheet, "C66:AB66", "Confirm Last test no.check and with evidence?", "L66:Q66")
+            SetReportChecklistText(sheet, "C67:AB67", "Confirm TELEKO check with evidence (m/c print-out or picture)?")
+            SetReportChecklistText(sheet, "C74:AB74", "Conduct Tester CPU Change, Repair or virus scanning?")
+            SetReportChecklistText(sheet, "C75:AB75", "If yes, With picture evidence", "M75:U75")
+            SetReportChecklistText(sheet, "C76:AB76", "Confirm Overdrive Check, With picture evidence (Before and After)", "M76:Q76", "V76:Z76")
+            SetReportChecklistText(sheet, "C78:AB78", "If BOX was changed? With picture evidence (Before and After Box Change)", "K78:O78", "P78:Q78", "S78:W78", "X78:Y78")
+            SetReportChecklistText(sheet, "C79:AB79", "If TESTER was changed? With picture evidence (Before and After Tester Change)", "L79:P79", "Q79:S79", "U79:Y79", "Z79:AA79")
+            SetReportChecklistText(sheet, "C84:U84", "Is No IC check FAIL? (1x), with picture evidence.")
+        Else
+            SetReportChecklistText(sheet, "C60:AB60", "Confirm device name, lot slip vs. OIS is tally and with evidence?", "N60:T60")
+            SetReportChecklistText(sheet, "C61:AB61", "Confirm program name loaded, test Flow (A?) vs. OIS and with evidence?", "N61:T61", "Y61:AB61")
+            SetReportChecklistText(sheet, "C62:AB62", "Confirm A-Disk Used (ICT1800)? / System Version Check and with evidence?", "O62:T62")
+            SetReportChecklistText(sheet, "C64:AB64", "Confirm connected Option/External Equipment Address, setting value and with evidence?", "V64:X64", "Z64:AB64")
+            SetReportChecklistText(sheet, "C65:AB65", "Confirm Last test no.check and with evidence?", "L65:Q65")
+            SetReportChecklistText(sheet, "C66:AB66", "Confirm TELEKO check with evidence (m/c print-out or picture)?")
+            SetReportChecklistText(sheet, "C73:AB73", "Conduct Tester CPU Change, Repair or virus scanning?")
+            SetReportChecklistText(sheet, "C74:AB74", "If yes, With picture evidence", "O74:Z74")
+            SetReportChecklistText(sheet, "C77:AB77", "If BOX was changed? With picture evidence (Before and After Box Change)", "K77:Q77", "S77:Y77")
+            SetReportChecklistText(sheet, "C78:AB78", "If TESTER was changed? With picture evidence (Before and After Tester Change)", "L78:S78", "U78:AA78")
+            SetReportChecklistText(sheet, "C83:U83", "Is No IC check FAIL? (1x), with picture evidence.", "P83:R83")
+        End If
+    End Sub
+
+    'Use the same established waiting + repair minutes in the BM and evidence reports.
+    'TotalStopTime alone is the on-hold adjustment in ViewTEData_Test.
+    Private Function ReportMachineStopMinutes(data As System.Data.IDataRecord) As Nullable(Of Decimal)
+        Dim waiting As Decimal
+        Dim repair As Decimal
+        If Decimal.TryParse(data("WaitingTime1").ToString(), waiting) AndAlso Decimal.TryParse(data("RepairTime1").ToString(), repair) Then
+            Return waiting + repair
+        End If
+        Return Nothing
+    End Function
+
     Private Sub BMPrint(bmID As String, isPdf As Boolean)
         SpreadsheetInfo.SetLicense("FREE-LIMITED-KEY")
 
@@ -8716,7 +8772,8 @@ skip:
 
                     'Dim TST As Decimal = wtTotal + rtTotal
                     ' ws.Cells("AS34").Value = TST.ToString
-                    ws.Cells("AQ30").Value = Decimal.Parse(DR("WaitingTime1").ToString) + Decimal.Parse(DR("RepairTime1").ToString)
+                    Dim totalMachineStop = ReportMachineStopMinutes(DR)
+                ws.Cells("AQ30").Value = If(totalMachineStop.HasValue, CType(totalMachineStop.Value, Object), Nothing)
                     ws.Cells("BB30").Value = DR("MonitoringTime1").ToString
                 Catch ex As Exception
 
@@ -9574,6 +9631,7 @@ skip:
 
 
 
+                If Me.txtReqProc.Text = "EDS" Then ApplyReportChecklist(wb.Worksheets(0), True)
                 Dim response As HttpResponse = Me.Response
                 If isPdf = True Then
                     wb.Save(response, DR("MCNo") + "-" + DR("MCType") + ".pdf", New GemBox.Spreadsheet.PdfSaveOptions() With {.SelectionType = SelectionType.EntireFile})
@@ -10298,7 +10356,8 @@ skip:
 
                 'Dim TST As Decimal = wtTotal + rtTotal
                 'ws.Cells("AS34").Value = TST.ToString
-                ws.Cells("AQ30").Value = Decimal.Parse(DR("WaitingTime1").ToString) + Decimal.Parse(DR("RepairTime1").ToString)
+                Dim totalMachineStop = ReportMachineStopMinutes(DR)
+                ws.Cells("AQ30").Value = If(totalMachineStop.HasValue, CType(totalMachineStop.Value, Object), Nothing)
                 ws.Cells("BB30").Value = DR("MonitoringTime1").ToString
                 'ws.Cells("G50").Value = DR("LotNoForInspection").ToString
 
@@ -11071,6 +11130,7 @@ skip:
 
 
 
+                ApplyReportChecklist(wb.Worksheets(0), False)
                 Dim response As HttpResponse = Me.Response
                 If isPdf = True Then
                     wb.Save(response, DR("MCNo") + "-" + DR("MCType") + ".pdf", New GemBox.Spreadsheet.PdfSaveOptions() With {.SelectionType = SelectionType.EntireFile})
@@ -12913,7 +12973,12 @@ skip:
             ws.Cells("M6").Value = DR("DeviceName").ToString 'Device Name
             ws.Cells("M8").Value = DR("LOTNo").ToString 'Lot No
             ws.Cells("B5").Value = tbxTestNoNG.Text
-            ws.Cells("Q10").Value = Decimal.Parse(DR("WaitingTime1").ToString) + Decimal.Parse(DR("RepairTime1").ToString) & " Mins."
+            ws.Cells("Q9").Value = "TOTAL MACHINE" & vbLf & "STOP TIME"
+            ws.Cells("Q9").Style.ShrinkToFit = False
+            ws.Cells("Q9").Style.WrapText = True
+            ws.Rows(8).Height = Math.Max(ws.Rows(8).Height, 24 * 20)
+            Dim totalMachineStop = ReportMachineStopMinutes(DR)
+            ws.Cells("Q10").Value = If(totalMachineStop.HasValue, totalMachineStop.Value.ToString() & " Mins.", String.Empty)
             ws.Cells("M14").Value = DR("OPRemarks").ToString
 
             If (DR("StartOfRepair").ToString <> "") Then
