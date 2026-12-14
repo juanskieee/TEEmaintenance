@@ -1,0 +1,1754 @@
+﻿Imports System.Web
+Imports System.Web.UI
+Imports Microsoft.AspNet.Identity
+Imports Microsoft.AspNet.Identity.EntityFramework
+Imports Microsoft.AspNet.Identity.Owin
+Imports Microsoft.Owin.Security
+Imports Owin
+Imports Newtonsoft.Json.Linq
+Imports System.Data.SqlClient
+Imports System.IO
+Imports GemBox.Spreadsheet
+Imports System.Drawing
+
+Public Class TEDashBoard
+    Inherits System.Web.UI.Page
+    Dim inRole As String = String.Empty
+    Dim inProc As String = String.Empty
+    Dim inLoc As String = String.Empty
+    Protected inAccountNo As String = String.Empty
+    Dim sqlWhereLoc As String = String.Empty
+    Dim sqlWhereProc As String = String.Empty
+    Dim connStr = ConfigurationManager.ConnectionStrings("connStr_Default").ConnectionString
+    Dim sqlQuery As String = String.Empty
+
+    'Temporary Additional Parameters for EDS-CSP Project rev 11/16/2021
+    Dim TElist As New List(Of String)
+    Dim TEbmID As String
+    Dim TimeOfRequest As String
+    Dim GLConfirmOPReqDate As String
+    Dim StartOfRepair As String
+    Dim EndOfRepair As String
+    Dim DateDiffHours As String
+    Dim DateDiffDays As String
+    Dim FirstShiftIn As Integer = 0
+    Dim FirstShiftOut As Integer = 0
+    Dim SecondShiftIn As Integer = 0
+    Dim SecondShiftOut As Integer = 0
+    Dim Remain As Integer = 0
+    Dim count As Integer = 0
+    Dim FiveHrs As Integer = 0
+    Dim TenHrs As Integer = 0
+    Dim TwentyFourHrs As Integer = 0
+    Dim FourtyEightHrs As Integer = 0
+
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+
+        If Me.Page.User.Identity.IsAuthenticated = False Then
+            Response.Redirect("~/Account/Login.aspx")
+        End If
+
+        If Me.Page.User.Identity.IsAuthenticated Then
+
+            Dim mp As MasterPage = Page.Master
+            Dim f As Object = mp.FindControl("frm").FindControl("lv1").Controls(0)
+            CType(f.FindControl("imgBtnSwitch"), ImageButton).ImageUrl = "~/images/PM.png" 'Change from  TE.png to PM.png 6/19/2020
+
+            'CType(Master.Master.FindControl("MainContent").FindControl("imgBtnSwitch"), ImageButton).ImageUrl = "~/images/TE.jpg"
+            'Master.ImgButtonURL = "~/images/TE.jpg"
+            'For Each ib As Control In Master.Controls
+            '    If (TypeOf ib Is ImageButton) Then
+            '        CType(ib, ImageButton).ImageUrl = "~/images/TE.jpg"
+            '    End If
+            'Next
+
+            Dim _ID As FormsIdentity = User.Identity
+            Dim _Ticket As FormsAuthenticationTicket = _ID.Ticket
+            Dim joUserData As JObject = JObject.Parse(_Ticket.UserData)
+
+            Me.inRole = joUserData("Position")
+            Me.inProc = joUserData("Process")
+            Me.inLoc = joUserData("Location")
+            Me.inAccountNo = joUserData("AccountNo")
+
+
+            userData_Position.Text = Me.inRole
+            userData_Process.Text = Me.inProc
+            userData_Location.Text = Me.inLoc
+
+            If Not Me.IsPostBack() Then
+                Session.Remove("_recID")
+                Session.Remove("_skillLevel")
+            End If
+
+            'TE Table Request Count view temporary OFF rev 11/12/2021 
+            Me.TETableRequestCount.Visible = False
+
+            'If Not IsPostBack Then
+            '    Me.getLocation("")
+            '    Me.getLocation(inProc)
+            'Else
+            '    Me.getLocation(ddlProcID.SelectedItem.Text)
+            '    If ddlProcID.SelectedValue <> "0" Then
+            '        userData_Process.Text = ddlProcID.SelectedItem.Text
+            '    Else
+            '        userData_Process.Text = inProc
+            '    End If
+            'End If
+
+            'Panel2.Visible = False
+            Me.getBMStatus()
+            'Me.getProcess()
+            Me.getBMCase(Me.inProc)
+
+
+            If Not Me.IsPostBack() Then
+                'Temporary remove and must set to the first date of the year.
+                'Me.tbxDateFrom.Text = DateTime.Now.AddMonths(-1).ToShortDateString
+
+                Dim year As New DateTime(DateTime.Now.Year, 1, 1)
+                Me.tbxDateFrom.Text = year.ToShortDateString
+
+                Me.tbxDateTo.Text = DateTime.Now.ToShortDateString
+                ddlProcID.SelectedValue = Me.inProc
+                ddlLocID.SelectedValue = Me.inLoc
+
+                Dim uProc As String = ""
+
+                If Me.inRole = "OP" Then
+                    Me.ddlStatus.SelectedValue = 1 '1 GL APPROVAL
+                    sqlWhereLoc = " AND Location='" & inLoc & "' "
+                    sqlWhereProc = " AND Process='" & inProc & "' "
+                    uProc = "'1'"
+                ElseIf Me.inRole = "TE" Then
+                    Me.ddlStatus.SelectedValue = "(2, 3, 21, 22)" 'From "2 = PM WAITING" to "(2, 3, 21) = PENDING PM" 6/16/2021
+                    'sqlWhereLoc = " AND Location='" & inLoc & "' "
+                    'sqlWhereProc = " AND Process='" & inProc & "' "
+                    sqlWhereLoc = "  "
+                    sqlWhereProc = "  " 'Remove location/ process criteria, requested by Jayson Vibora [TE]
+                    uProc = "'2','3','21', '22'" '"'2','3','4','5','13'" 'Requested by Sir Mark to display only PM Waiting
+                ElseIf Me.inRole = "GL" Then
+                    Me.ddlStatus.SelectedValue = 1 '1 GL APPROVAL
+                    sqlWhereLoc = " AND Location='" & inLoc & "' "
+                    sqlWhereProc = " AND Process='" & inProc & "' "
+                    uProc = "'1','4'" '"'1','2','3','4','5','6','7','8'" 'Requested by Sir Mark to Display Only GL Approval
+                ElseIf Me.inRole = "TEI" Or Me.inRole = "PEI" Then
+                    Me.ddlStatus.SelectedValue = 11 '11 ACCREDITOR APPROVAL
+                    sqlWhereLoc = " AND Location='" & inLoc & "' "
+                    sqlWhereProc = " AND Process='" & inProc & "' "
+                    uProc = "11" '"'2','3','11','12','13','14'" Requested by Sir Mark to display only Accreditor Approval
+                End If
+
+                Dim _searchCriteria As String = " AND (BMStatusID in (" & uProc & ")) "
+
+                If ddlStatus.SelectedValue = "0" Then
+                    _searchCriteria = ""
+                End If
+
+                initSqlSearchCrit.Value = _searchCriteria
+
+                Me.hfSearchCrit.Value = _searchCriteria
+
+                Me.LoadBMList(_searchCriteria)
+
+                If Me.inProc = "TE" Or Me.inProc = "TEI" Then
+                    Me.lblPMAndonCount.Text = getPMAndonCount(Me.inProc, Me.inLoc)
+                End If
+
+            End If
+
+            'If Me.inProc <> "PE" Then
+            '    Me.lblPMAndonCount.Text = getPMAndonCount(Me.inProc, Me.inLoc)
+            'End If
+        End If
+
+        'Me.displayStatistics()
+
+    End Sub
+
+    Private Sub displayTEStatistic()
+
+        'Reference to add for checking the TE Record Count table. rev 11/16/2021
+        Dim i As Integer = 0
+
+        Using oConn As New SqlConnection(connStr)
+            Using oCmd As New SqlCommand("SELECT bmID,GLConfirmOPReqDate,TimeOfRequest,StartOfRepair,EndOfRepair,DATEDIFF(HOUR, TimeOfRequest,EndOfRepair) AS DateDiffHours,DATEDIFF(DAY, TimeOfRequest,EndOfRepair) AS DateDiffDays FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] WHERE Convert(DATE,OccurrenceDate) BETWEEN '3/1/2021' AND '11/15/2021' AND Location LIKE '%%' AND (BMStatusID in ('11','12','13','14'))  ORDER BY TimeofRequest ASC", oConn)
+                oConn.Open()
+                Dim sda As SqlDataAdapter = New SqlDataAdapter(oCmd)
+                Using TEtable As New DataTable()
+                    sda.Fill(TEtable)
+
+                    Dim rCtr As Integer = 0
+                    For Each row As DataRow In TEtable.Rows
+                        For Each column As DataColumn In TEtable.Columns
+
+                            If column.ColumnName = "bmID" Then
+                                TEbmID = row(column.ColumnName).ToString()
+
+                            ElseIf column.ColumnName = "TimeOfRequest" Then
+                                TimeOfRequest = row(column.ColumnName).ToString()
+
+                            ElseIf column.ColumnName = "GLConfirmOPReqDate" Then
+                                GLConfirmOPReqDate = row(column.ColumnName).ToString()
+
+                            ElseIf column.ColumnName = "StartOfRepair" Then
+                                StartOfRepair = row(column.ColumnName).ToString()
+
+                            ElseIf column.ColumnName = "EndOfRepair" Then
+                                EndOfRepair = row(column.ColumnName).ToString()
+
+                            ElseIf column.ColumnName = "DateDiffHours" Then
+                                DateDiffHours = row(column.ColumnName).ToString()
+
+                            ElseIf column.ColumnName = "DateDiffDays" Then
+                                DateDiffDays = row(column.ColumnName).ToString()
+                            End If
+                        Next
+                        TElist.Add(TEbmID + "," + TimeOfRequest + "," + GLConfirmOPReqDate + "," + StartOfRepair + "," + EndOfRepair + "," + DateDiffHours + "," + DateDiffDays)
+                        rCtr += 1
+                    Next
+                    oConn.Close()
+                End Using
+            End Using
+        End Using
+
+        If TElist.Count <= 0 Then
+            Exit Sub
+        Else
+            count = TElist.Count - 1
+        End If
+
+        For Datalist = 0 To count
+            Dim rawdata As String = TElist(Datalist)
+            Dim rowdata() As String
+            rowdata = rawdata.Split(",")
+
+            'Convert String to Datetime:
+            Dim oTimeofRequest As DateTime = Convert.ToDateTime(rowdata(1))
+            Dim oEndOfRepair As DateTime = Convert.ToDateTime(rowdata(4))
+
+            'Make First Shift parameter for Start Time:
+            Dim FirstShiftStart = New DateTime(oTimeofRequest.Year, oTimeofRequest.Month, oTimeofRequest.Day, 8, 0, 0, 0)
+
+            'Make First Shift parameter for End Time:
+            Dim FirstShiftEnd = New DateTime(oTimeofRequest.Year, oTimeofRequest.Month, oTimeofRequest.Day, 19, 59, 0, 0)
+
+            'Make Second Shift parameter for Second Shift:
+            Dim SecondShiftStart = New DateTime(oTimeofRequest.Year, oTimeofRequest.Month, oTimeofRequest.Day, 20, 0, 0, 0)
+
+            'Make Second Shift parameter for Start Time:
+            Dim oTimeOfRequests As DateTime = oTimeofRequest.AddDays(1)
+            Dim SecondShiftEnds = New DateTime(oTimeOfRequests.Year, oTimeOfRequests.Month, oTimeOfRequests.Day, 7, 59, 0, 0)
+
+            'Check Time of Request if it is in First shift or Second shift
+            If oTimeofRequest >= FirstShiftStart And oTimeofRequest <= FirstShiftEnd Then
+                FirstShiftIn += 1
+            ElseIf oTimeofRequest >= SecondShiftStart And oTimeofRequest <= SecondShiftEnds Then
+                SecondShiftIn += 1
+            End If
+
+            'Check End of Repair if it is in First shift or Second shift
+            If oEndOfRepair >= FirstShiftStart And oEndOfRepair <= FirstShiftEnd Then
+                FirstShiftOut += 1
+            ElseIf oEndOfRepair >= SecondShiftStart And oEndOfRepair <= SecondShiftEnds Then
+                SecondShiftOut += 1
+            Else
+                Remain += 1
+            End If
+
+            'Check Time of TimeSpan of the request
+            If rowdata(5) <= 5 Then
+                FiveHrs += 1
+            ElseIf rowdata(5) <= 10 Then
+                TenHrs += 1
+            ElseIf rowdata(5) <= 24 Then
+                TwentyFourHrs += 1
+            Else
+                FourtyEightHrs += 1
+            End If
+
+
+            'If EndTime.Ticks < StartTime.Ticks Then
+            '    'EndTime is time for next day  
+            '    If (CurrentTime.Ticks >= StartTime.Ticks And CurrentTime.Ticks >= EndTime.Ticks) Or
+            '        (CurrentTime.Ticks <= StartTime.Ticks And CurrentTime.Ticks <= EndTime.Ticks) Then
+            '        Console.WriteLine("Time is within range.")
+            '    Else
+            '        Console.WriteLine("Time is outside of range.")
+            '    End If
+            'Else
+            '    If CurrentTime.Ticks >= StartTime.Ticks And CurrentTime.Ticks <= EndTime.Ticks Then
+            '        Console.WriteLine("Time is within range.")
+            '    Else
+            '        Console.WriteLine("Time is outside of range.")
+            '    End If
+            'End If
+            i += 1
+        Next
+
+
+
+
+    End Sub
+
+    Private Sub displayStatistics()
+        If Not IsPostBack Then
+            If inRole = "PE" Or inRole = "EE" Or inRole = "CC" Or inRole = "VIS" Or inRole = "TE" Or inRole = "TEI" Then
+                Me.getGLPMEEStats(inLoc)
+                If ddlProcID.SelectedValue = "0" Or ddlLocID.SelectedValue = "0" Then
+                    Me.getOverAllEEStats()
+                End If
+
+            Else
+                Me.getGLPMEEStats(inLoc)
+
+            End If
+
+        Else
+            If inRole = "PE" Or inRole = "EE" Or inRole = "CC" Or inRole = "VIS" Then
+                Me.getGLPMEEStats(inLoc)
+                Me.getOverAllEEStats()
+                If ddlProcID.SelectedValue = "0" Or ddlLocID.SelectedValue = "0" Then
+                    Me.getOverAllEEStats()
+                End If
+            Else
+                Me.getGLPMEEStats(ddlLocID.SelectedValue.ToString())
+            End If
+            'Me.getOverAllEEStats()
+        End If
+
+
+        If inRole = "EE" Or inRole = "PE" Or inRole = "CC" Or inRole = "VIS" Then
+            If ddlLocID.SelectedValue = 0 Then
+                lblGLTotal.Text = "0"
+                lblPMTotal.Text = "0"
+            End If
+        End If
+    End Sub
+
+    Private Sub LoadBMList(searchCriteria As String)
+        If Me.inProc = "TE" Or Me.inProc = "TEI" Then
+            Me.lblPMAndonCount.Text = getPMAndonCount(Me.inProc, Me.inLoc)
+        End If
+
+
+        displayStatistics()
+
+        'Had to put this method for the TECount rev 11/15/2021
+        displayTEStatistic()
+
+        Dim SqlDataSource1 As New SqlDataSource()
+        Dim fromDate As String = Me.tbxDateFrom.Text
+        Dim toDate As String = Me.tbxDateTo.Text
+        Dim specialCritDev As String = ""
+
+        SqlDataSource1.ID = "SqlDataSource1"
+        'Me.Page.Controls.Add(SqlDataSource1)
+        SqlDataSource1.ConnectionString = Me.connStr
+
+        'ADD column on the PM Category format for the requested MCStatus 11/10/2020
+        Dim sqlFields As String = "DISTINCT Priority, TestNoNG, LotNG, QAction, OPPosition, Designation, CellLine, RepairedByStart, TestFlow, TesterNo, bmID, [Process], [Location], IIF(BMStatusID=14,AccPMCategory,PMCategory) AS PMCategory, BMStatusID, TesterNo, MCType, MCStatus, MCNo, PkgName, DeviceName, LOTNo, RequestItem, RequestedBy, TimeOfRequest, GLConfirmOPReqBy, GLConfirmOPReqDate, PMConfirmGLOPReqDate, BMStatus, PMConfirmGLOPReqBy, StartOfRepair, EndOfRepair, RepairedByEnd, SpecialDevName, BMCaseDefectModeName, CurrentTE, BMProblem "
+
+        Dim strRTime As String = ""
+        Dim strRTimeA As String = ""
+        Dim strRTimeB As String = ""
+
+        strRTime += " FORMAT((Convert(decimal,DATEDIFF(minute,TimeOfRequest, IIF(GLConfirmOPReqBy is null,SYSDATETIME(),GLConfirmOPReqDate))) ),'###.##') AS RequestElapsed"
+        strRTime += ", FORMAT((Convert(decimal,DATEDIFF(minute,GLConfirmOPReqDate, IIF(PMConfirmGLOPReqBy is null,SYSDATETIME(),PMConfirmGLOPReqDate))) ),'###.##') AS RequestElapsed2"
+        strRTime += ", FORMAT((Convert(decimal,DATEDIFF(minute,StartOfRepair, IIF(RepairedByEnd is null,SYSDATETIME(),EndOfRepair))) ),'###.##') AS RequestElapsed3 "
+
+        'for PE or EE only
+        If inRole = "EE" Or Me.inRole = "PE" Or inRole = "CC" Or inRole = "VIS" Then
+            strRTimeA += " FORMAT((Convert(decimal,DATEDIFF(minute,a.TimeOfRequest, IIF(a.GLConfirmOPReqBy is null,SYSDATETIME(),a.GLConfirmOPReqDate))) ),'###.##') AS RequestElapsed"
+            strRTimeA += ", FORMAT((Convert(decimal,DATEDIFF(minute,a.GLConfirmOPReqDate, IIF(a.PMConfirmGLOPReqBy is null,SYSDATETIME(),a.PMConfirmGLOPReqDate))) ),'###.##') AS RequestElapsed2"
+            strRTimeA += ", FORMAT((Convert(decimal,DATEDIFF(minute,a.StartOfRepair, IIF(a.RepairedByEnd is null,SYSDATETIME(),a.EndOfRepair))) ),'###.##') AS RequestElapsed3 "
+
+            strRTimeB += " FORMAT((Convert(decimal,DATEDIFF(minute,b.TimeOfRequest, IIF(b.GLConfirmOPReqBy is null,SYSDATETIME(),b.GLConfirmOPReqDate))) ),'###.##') AS RequestElapsed"
+            strRTimeB += ", FORMAT((Convert(decimal,DATEDIFF(minute,b.GLConfirmOPReqDate, IIF(b.PMConfirmGLOPReqBy is null,SYSDATETIME(),b.PMConfirmGLOPReqDate))) ),'###.##') AS RequestElapsed2"
+            strRTimeB += ", FORMAT((Convert(decimal,DATEDIFF(minute,b.StartOfRepair, IIF(b.RepairedByEnd is null,SYSDATETIME(),b.EndOfRepair))) ),'###.##') AS RequestElapsed3 "
+        End If
+
+
+        'debug this part
+        'strRTime = strRTime & ",' '  AS RequestElapsed2 "
+        'strRTime = strRtime & ", ' ' AS RequestElapsed3 "
+        'If inRole = "TE" Or inRole = "TEI" Then
+        If ddlLocID.SelectedIndex = "0" Then
+            sqlWhereLoc = "Location LIKE '%%' "
+        Else
+            sqlWhereLoc = "Location='" & ddlLocID.SelectedValue & "' "
+        End If
+        'Else
+        '    sqlWhereLoc = "Location='" & inLoc & "' "
+        'End If
+
+        'If ddlLocID.SelectedValue = "0" And userData_Location.Text <> "<    >" And (inRole <> "OP" And inRole <> "GL") Then sqlWhereLoc = ""
+        'sqlWhereProc = " AND Process='" & inProc & "' "
+
+
+        If ddlProcID.SelectedIndex = "0" Then
+            sqlWhereProc = ""
+        Else
+            sqlWhereProc = " AND Process='" & ddlProcID.SelectedValue & "' "
+        End If
+
+        If cbIsSpecialDev.Checked = True Then
+            specialCritDev = " AND SpecialDevName IS NOT Null "
+        End If
+
+        If tbxDeviceName.Text <> "" Then
+            specialCritDev += " AND DeviceName LIKE '%" & tbxDeviceName.Text & "%' "
+        End If
+
+        Dim dateRangecrit As String = "Convert(DATE,OccurrenceDate) BETWEEN '" & fromDate & "' AND '" & toDate & "' AND"
+
+        'added dateRangecrit in the query for additinal parameter 9-7-2020
+        'NOTE: Replace the arrangement of the "TimeofRequest" From DESC to ASC rev 10/16/2020
+        'SqlDataSource1.SelectCommand = "SELECT " & sqlFields & ", " & strRTime & " FROM gridTEData WHERE " & dateRangecrit & Me.sqlWhereLoc & " " & Me.sqlWhereProc & " " & searchCriteria & specialCritDev & " ORDER BY TimeofRequest DESC"
+        Dim rawQUery As String = "SELECT " & sqlFields & " FROM gridTEData WHERE " & Me.sqlWhereLoc & " " & Me.sqlWhereProc & " " & searchCriteria & specialCritDev & " ORDER BY TimeofRequest DESC"
+        SqlDataSource1.SelectCommand = "SELECT " & sqlFields & " FROM gridTEData WHERE " & dateRangecrit & " " & Me.sqlWhereLoc & " " & Me.sqlWhereProc & " " & searchCriteria & specialCritDev & " ORDER BY TimeofRequest ASC"
+
+        GridView1.DataSource = SqlDataSource1
+        GridView1.DataBind()
+
+        HiddenField1.Value = SqlDataSource1.SelectCommand.ToString
+
+        For Each grow As GridViewRow In GridView1.Rows
+            If grow.Cells(1).Text = "PRIORITY" Then
+                grow.ForeColor = Color.Blue
+                grow.Font.Bold = True
+            ElseIf grow.Cells(1).Text = "QUALITY BM" Then
+                grow.ForeColor = Color.Red
+                grow.Font.Bold = True
+            End If
+        Next
+    End Sub
+
+    Private Sub exportToCSV()
+        Using con As New SqlConnection(Me.connStr)
+            Using cmd As New SqlCommand(HiddenField1.Value)
+                Using sda As New SqlDataAdapter()
+                    cmd.Connection = con
+                    sda.SelectCommand = cmd
+                    Using dtSpecialDevice As New DataTable
+                        sda.Fill(dtSpecialDevice)
+                        If dtSpecialDevice.Rows.Count > 0 Then
+                            'Build the CSV file data as a Comma separated string.
+                            Dim csv As String = String.Empty
+                            Dim notIncludedCOl As Integer = 4
+                            Dim iCtr As Integer = 0
+                            For Each column As DataColumn In dtSpecialDevice.Columns
+                                'Add the Header row for CSV file.
+                                If iCtr < (dtSpecialDevice.Columns.Count - notIncludedCOl) Then
+                                    csv += column.ColumnName + ","c
+                                End If
+
+                                iCtr += 1
+                            Next
+
+                            'Add new line.
+                            csv += vbCr & vbLf
+
+                            For Each row As DataRow In dtSpecialDevice.Rows
+                                Dim aCtr As Integer = 0
+                                For Each column As DataColumn In dtSpecialDevice.Columns
+                                    'Add the Data rows.
+                                    If aCtr < (dtSpecialDevice.Columns.Count - notIncludedCOl) Then
+                                        csv += row(column.ColumnName).ToString().Replace(",", ";").Replace(Environment.NewLine, " ") + ","c
+                                    End If
+                                    aCtr += 1
+                                Next
+
+                                'Add new line.
+                                csv += vbCr & vbLf
+
+                            Next
+
+                            'Download the CSV file.
+                            Response.Clear()
+                            Response.Buffer = True
+                            Response.AddHeader("content-disposition", "attachment;filename=TE_RawDataDownload.csv")
+                            Response.Charset = ""
+                            Response.ContentType = "application/text"
+                            Response.Output.Write(csv)
+                            Response.Flush()
+                            Response.End()
+                        End If
+                    End Using
+                End Using
+            End Using
+        End Using
+
+    End Sub
+
+    Protected Sub GridView1_SelectedIndexChanged(sender As Object, e As EventArgs) Handles GridView1.SelectedIndexChanged
+        Dim _ID As FormsIdentity = User.Identity
+        Dim _Ticket As FormsAuthenticationTicket = _ID.Ticket
+        Dim joUserData As JObject = JObject.Parse(_Ticket.UserData)
+        Dim strTemp As String = String.Empty
+
+        If joUserData.ContainsKey(GridView1.SelectedRow.Cells(9).Text) Then
+            strTemp = joUserData(GridView1.SelectedRow.Cells(9).Text)
+        Else
+            strTemp = "No License"
+        End If
+
+        Session("_skillLevel") = strTemp
+
+        Session("_recID") = GridView1.SelectedValue
+
+        'Session("Process") = GridView1.SelectedRow.Cells(1).Text
+
+        Response.Redirect("~\Process\TE\eRequest.aspx?recID=" & GridView1.SelectedValue)
+
+    End Sub
+
+    Private Function getPMAndonCount(myProcess As String, myLocation As String) As String
+
+        Dim fLoc As String = " AND [Location]='" & myLocation & "'"
+        Dim fProc As String = " AND Process = '" & myProcess & "'"
+
+        If ddlLocID.SelectedIndex = 0 Then
+            fLoc = " AND bmID <> '0' "
+        Else
+            fLoc = " AND Location = '" + ddlLocID.SelectedValue + "'"
+        End If
+
+        If ddlProcID.SelectedIndex = 0 Then
+            fProc = " AND bmID <> '0' "
+        Else
+            fProc = " AND Process = '" + ddlProcID.SelectedValue + "'"
+        End If
+
+        Using oConn As New SqlConnection(connStr)
+
+            Using oCmd As New SqlCommand("SELECT COUNT(GLAndon) AS rCount FROM TEBMMaintenance WHERE GLAndon='YES' " & fLoc & " " & fProc & " AND BMStatusID in ('3', '21') ", oConn)
+                oCmd.CommandType = CommandType.Text
+                oConn.Open()
+
+                Dim myReader As SqlDataReader = oCmd.ExecuteReader()
+                While myReader.Read
+                    If myReader.HasRows = True Then
+                        Return myReader("rCount").ToString()
+                    End If
+                End While
+
+                Return "0"
+
+                oConn.Close()
+            End Using
+        End Using
+    End Function
+
+    Private Sub getLocation(proc As String)
+        If Not Me.IsPostBack Then
+            Using oConn As New SqlConnection(connStr)
+                Using oCmd As New SqlCommand("SELECT LocID, LocName FROM Location WHERE Process='" & proc & "' ORDER BY Process", oConn)
+                    oCmd.CommandType = CommandType.Text
+                    oConn.Open()
+                    ddlLocID.DataSource = oCmd.ExecuteReader()
+                    ddlLocID.DataTextField = "LocName"
+                    ddlLocID.DataValueField = "LocID"
+                    ddlLocID.DataBind()
+                    oConn.Close()
+                End Using
+            End Using
+            ddlLocID.Items.Insert(0, New ListItem("All Location", "0"))
+        End If
+    End Sub
+
+    Private Sub getBMCase(proc As String)
+        If Not Me.IsPostBack Then
+            Using oConn As New SqlConnection(connStr)
+                Using oCmd As New SqlCommand("SELECT [BMCaseID], [BMCase] FROM [TECase] WHERE Process='" & proc & "' ", oConn)
+                    oCmd.CommandType = CommandType.Text
+                    oConn.Open()
+                    ddlFilter.DataSource = oCmd.ExecuteReader()
+                    ddlFilter.DataTextField = "BMCase"
+                    ddlFilter.DataValueField = "BMCaseID"
+                    ddlFilter.DataBind()
+                    oConn.Close()
+                End Using
+            End Using
+            ddlFilter.Items.Insert(0, New ListItem("Select", "0"))
+        End If
+    End Sub
+
+    Private Sub getProcess()
+        If Not Me.IsPostBack Then
+            Using oConn As New SqlConnection(connStr)
+                Using oCmd As New SqlCommand("SELECT ProcessID, ProcessName FROM Process", oConn)
+                    oCmd.CommandType = CommandType.Text
+                    oConn.Open()
+                    ddlProcID.DataSource = oCmd.ExecuteReader()
+                    ddlProcID.DataTextField = "ProcessName"
+                    ddlProcID.DataValueField = "ProcessID"
+                    ddlProcID.DataBind()
+                    oConn.Close()
+                End Using
+            End Using
+            ddlProcID.Items.Insert(0, New ListItem("Select", "0"))
+        End If
+    End Sub
+
+    Private Sub getBMStatus()
+        If Not Me.IsPostBack Then
+            Using oConn As New SqlConnection(connStr)
+                Using oCmd As New SqlCommand("SELECT * FROM TEStatus WHERE BMStatusEnabled=1", oConn)
+                    oCmd.CommandType = CommandType.Text
+                    oConn.Open()
+                    ddlStatus.DataSource = oCmd.ExecuteReader()
+                    ddlStatus.DataTextField = "BMStatus"
+                    ddlStatus.DataValueField = "BMStatusID"
+                    ddlStatus.DataBind()
+                    oConn.Close()
+                End Using
+            End Using
+            ddlStatus.Items.Insert(0, New ListItem("All BM Request", "0"))
+            ddlStatus.Items.Insert(ddlStatus.Items.Count, New ListItem("PENDING BM", "(2, 3, 21, 22)"))
+
+            'change BMStatusID from "4,11,14" to "11,12,13,14" rev 10/27/2020
+            ddlStatus.Items.Insert(ddlStatus.Items.Count, New ListItem("DONE BM", "(4, 11, 12, 13, 14)"))
+
+            'Add Item for status cancelled query  rev 11/06/2020
+            ddlStatus.Items.Insert(ddlStatus.Items.Count, New ListItem("CANCELLED REQUEST", "30"))
+
+        End If
+    End Sub
+
+    Protected Sub ddlStatus_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlStatus.SelectedIndexChanged
+        If Me.IsPostBack() Then
+            Dim _searchCriteria As String = String.Empty
+            If ddlStatus.SelectedValue = "(2, 3, 21, 22)" Then
+                _searchCriteria = " AND BMStatusID in " & ddlStatus.SelectedValue & " "
+            ElseIf ddlStatus.SelectedValue = "(4, 11, 12, 13, 14)" Then
+                _searchCriteria = " AND BMStatusID in " & ddlStatus.SelectedValue & " "
+            ElseIf ddlStatus.SelectedValue = "12" Then
+                'Additional criteria for the Request returned Accreditor to TE monitoring 6/10/2021 
+                _searchCriteria = " AND BMStatusID='" & ddlStatus.SelectedValue & "' AND CurrentTE='" & inAccountNo & "' "
+            Else
+                _searchCriteria = " AND BMStatusID='" & ddlStatus.SelectedValue & "' "
+            End If
+
+
+            'If ddlProcID.SelectedValue <> "0" Then _searchCriteria += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
+            'If ddlLocID.SelectedValue <> "0" Then _searchCriteria += " AND Location='" & ddlLocID.SelectedItem.Text & "' "
+
+            If ddlProcID.SelectedValue <> "0" Then
+                'additional settings on the "ALL" value in the query 9-7-2020
+                If ddlProcID.SelectedItem.Text = "ALL" Then
+                    _searchCriteria += " AND Process IN ('FL','FT','TP','EDS','CSP')"
+                Else
+                    _searchCriteria += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
+                End If
+
+            End If
+
+            If Me.ddlStatus.SelectedValue = "0" Then
+                _searchCriteria = ""
+            End If
+            initSqlSearchCrit.Value = "0"
+            Me.hfSearchCrit.Value = _searchCriteria
+            Me.LoadBMList(_searchCriteria)
+        End If
+    End Sub
+
+    Public Overrides Sub VerifyRenderingInServerForm(control As Control)
+        ' Confirms that an HtmlForm control is rendered for the specified ASP.NET
+        '           server control at run time.     
+        '  
+    End Sub
+
+    Protected Sub btnExportMHExcel_Click(sender As Object, e As EventArgs) Handles btnExportMHExcel.Click
+        If GridView1.Rows.Count > 0 Then
+            'Try
+            '    GridView1.Columns(0).Visible = False
+            '    Response.ClearContent()
+            '    Response.Buffer = True
+            '    Response.AddHeader("content-disposition", String.Format("attachment; filename={0}", "MachineHistory.xls"))
+            '    Response.ContentEncoding = Encoding.UTF8
+            '    Response.ContentType = "application/ms-excel"
+            '    Dim sw As New StringWriter()
+            '    Dim htw As New HtmlTextWriter(sw)
+            '    GridView1.RenderControl(htw)
+            '    Response.Write(sw.ToString())
+            '    Response.[End]()
+
+            'Catch ex As Exception
+            'Finally
+            '    GridView1.Columns(0).Visible = True
+            'End Try
+        End If
+
+        If cbIsSpecialDev.Checked = True Then
+            exportToCSV()
+            Exit Sub
+        End If
+
+
+        Dim _searchStat As String = String.Empty
+
+        'additional ElseIF statement that will screen query from "=" to "IN" value 11/6/2020
+        If ddlStatus.SelectedValue = "(4, 11, 12, 13, 14)" Or ddlStatus.SelectedValue = "(2, 3, 21, 22)" Then
+            _searchStat = " AND BMStatusID IN" & ddlStatus.SelectedValue & " "
+        ElseIf ddlStatus.SelectedValue = "12" Then
+            'Additional criteria for the Request returned Accreditor to TE monitoring 6/10/2021 
+            _searchStat = " AND BMStatusID='" & ddlStatus.SelectedValue & "' AND CurrentTE='" & inAccountNo & "' "
+        ElseIf ddlStatus.SelectedValue = "0" Then
+            _searchStat = ""
+        Else
+            _searchStat = " AND BMStatusID= " & ddlStatus.SelectedValue & " "
+        End If
+
+
+        'If ddlStatus.SelectedValue = 3 Then
+        Dim _searchCriteria As String = _searchStat
+
+        If ddlProcID.SelectedValue <> "0" Then
+            'additional settings on the "ALL" value in the query 9-3-2020
+            If ddlProcID.SelectedValue = "ALL" Then
+                _searchCriteria += " AND Process IN ('FL','FT','TP','EDS','CSP')"
+            Else
+                _searchCriteria += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
+            End If
+        End If
+
+        If ddlLocID.SelectedIndex = "0" Then
+            _searchCriteria += " AND Location LIKE '%%' "
+        Else
+            _searchCriteria += " AND Location= '" & ddlLocID.SelectedValue & "' "
+        End If
+
+        'If Me.ddlStatus.SelectedValue = "0" Then
+        '    Dim myCrit As String = ""
+        '    If ddlProcID.SelectedValue <> "0" Then myCrit += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
+        '    If ddlLocID.SelectedValue <> "0" Then myCrit += " AND Location='" & ddlLocID.SelectedValue.ToString() & "' "
+
+        '    _searchCriteria = myCrit
+        'End If
+
+        If initSqlSearchCrit.Value <> "0" Then
+            ExportFLRawData(initSqlSearchCrit.Value)
+        Else
+            ExportFLRawData(_searchCriteria)
+        End If
+
+
+
+    End Sub
+
+    Protected Sub GridView1_PageIndexChanging(sender As Object, e As GridViewPageEventArgs)
+        GridView1.PageIndex = e.NewPageIndex
+        LoadBMList(Me.hfSearchCrit.Value)
+    End Sub
+
+    Protected Sub tbxDateFrom_TextChanged(sender As Object, e As EventArgs) Handles tbxDateFrom.TextChanged
+        If Me.IsPostBack() Then
+
+            Dim _searchCriteria As String = String.Empty
+
+            'additional ElseIF statement that will screen query from "=" to "IN" value 11/6/2020
+            If ddlStatus.SelectedValue = "(4, 11, 12, 13, 14)" Or ddlStatus.SelectedValue = "(2, 3, 21, 22)" Then
+                _searchCriteria = " AND BMStatusID IN" & ddlStatus.SelectedValue & " "
+            ElseIf ddlStatus.SelectedValue = "12" Then
+                'Additional criteria for the Request returned Accreditor to TE monitoring 6/10/2021 
+                _searchCriteria = " AND BMStatusID='" & ddlStatus.SelectedValue & "' AND CurrentTE='" & inAccountNo & "' "
+            ElseIf ddlStatus.SelectedValue = "0" Then 'Add this code for checking when the selected value set to ALL
+                _searchCriteria = ""
+            Else
+                _searchCriteria = " AND BMStatusID=" & ddlStatus.SelectedValue & " "
+            End If
+
+            If ddlProcID.SelectedValue <> "0" Then
+                'additional settings on the "ALL" value in the query 9-7-2020
+                If ddlProcID.SelectedItem.Text = "ALL" Then
+                    _searchCriteria += " AND Process IN ('FL','FT','TP','EDS','CSP')"
+                Else
+                    _searchCriteria += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
+                End If
+            End If
+
+            If ddlLocID.SelectedIndex = "0" Then
+                _searchCriteria += " AND Location LIKE '%%' "
+            Else
+                _searchCriteria += " AND Location= '" & ddlLocID.SelectedValue & "' "
+            End If
+
+            'Temporary remove the "ddlLocID.SelectedValue.ToString()" due to not working had to use the "Location like = '%%' 6/10/2021"
+            'If ddlLocID.SelectedValue <> "0" Then _searchCriteria += ""
+            'If Me.ddlStatus.SelectedValue = "0" Then
+            '    Dim myCrit As String = ""
+            '    If ddlProcID.SelectedValue <> "0" Then myCrit += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
+            '    If ddlLocID.SelectedValue <> "0" Then myCrit += " AND Location='" & ddlLocID.SelectedValue.ToString() & "' "
+
+            '    _searchCriteria = myCrit
+            'End If
+
+            initSqlSearchCrit.Value = "0"
+            Me.hfSearchCrit.Value = _searchCriteria
+            Me.LoadBMList(_searchCriteria)
+        End If
+    End Sub
+
+    Protected Sub tbxDateTo_TextChanged(sender As Object, e As EventArgs) Handles tbxDateTo.TextChanged
+        If Me.IsPostBack() Then
+            Dim _searchCriteria As String
+
+            If ddlStatus.SelectedValue = "12" Or ddlStatus.SelectedValue = "(2, 3, 21, 22)" Or ddlStatus.SelectedValue = "(2, 3, 21, 22)" Then
+                'Additional criteria for the Request returned Accreditor to TE monitoring 6/10/2021 
+                _searchCriteria = " AND BMStatusID IN " & ddlStatus.SelectedValue & " AND CurrentTE='" & inAccountNo & "' "
+            Else
+                _searchCriteria = " AND BMStatusID=" & ddlStatus.SelectedValue & " "
+            End If
+
+            If ddlProcID.SelectedValue <> "0" Then
+                'additional settings on the "ALL" value in the query 9-7-2020
+                If ddlProcID.SelectedItem.Text = "ALL" Then
+                    _searchCriteria += " AND Process IN ('FL','FT','TP','EDS','CSP')"
+                Else
+                    _searchCriteria += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
+                End If
+            End If
+            If ddlLocID.SelectedValue <> "0" Then _searchCriteria += " AND Location='" & ddlLocID.SelectedValue.ToString() & "' "
+
+            If Me.ddlStatus.SelectedValue = "0" Then
+                Dim myCrit As String = ""
+                If ddlProcID.SelectedValue <> "0" Then myCrit += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
+                If ddlLocID.SelectedValue <> "0" Then myCrit += " AND Location='" & ddlLocID.SelectedValue.ToString() & "' "
+
+                _searchCriteria = myCrit
+            End If
+
+            initSqlSearchCrit.Value = "0"
+            Me.hfSearchCrit.Value = _searchCriteria
+            Me.LoadBMList(_searchCriteria)
+        End If
+    End Sub
+
+    'Protected Sub ddlLocID_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlLocID.SelectedIndexChanged
+    '    If Me.IsPostBack() Then
+    '        Dim _searchCriteria As String = " AND BMStatusID=" & ddlStatus.SelectedValue & " "
+    '        If ddlProcID.SelectedValue <> "0" Then _searchCriteria += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
+    '        If ddlLocID.SelectedValue <> "0" Then _searchCriteria += " AND Location='" & ddlLocID.SelectedItem.Text & "' "
+
+    '        If Me.ddlStatus.SelectedValue = "0" Then
+    '            Dim myCrit As String = ""
+    '            If ddlProcID.SelectedValue <> "0" Then myCrit += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
+    '            If ddlLocID.SelectedValue <> "0" Then myCrit += " AND Location='" & ddlLocID.SelectedItem.Text & "' "
+
+    '            _searchCriteria = myCrit
+    '        End If
+    '        initSqlSearchCrit.Value = "0"
+    '        Me.hfSearchCrit.Value = _searchCriteria
+    '        Me.LoadBMList(_searchCriteria)
+    '    End If
+    'End Sub
+
+    Private Sub getGLPMEEStats(gLocation As String)
+        Dim fLoc As String = " AND [Location]='" & gLocation & "'"
+        Dim fProc As String = " AND Process = '" & inProc & "'"
+
+        If ddlLocID.SelectedIndex = 0 Then
+            fLoc = " AND Location IN ('LSI1','LSI2-1F','LSI2-2F','LSI3')"
+        Else
+            fLoc = " AND Location = '" + ddlLocID.SelectedValue + "'"
+        End If
+
+        If ddlProcID.SelectedIndex = 0 Then
+            fProc = " AND Process IN ('FL','FT','TP','EDS','CSP')"
+        Else
+            fProc = " AND Process = '" + ddlProcID.SelectedValue + "'"
+        End If
+
+        Dim oConn As New SqlConnection
+
+        oConn = New SqlConnection(Me.connStr)
+        oConn.Open()
+        Dim Sql As String = "SELECT * FROM viewTEWaitingForApproval Where Location <> '0'"
+        If inRole = "TE" Or inRole = "TEI" Then
+
+            Sql = "SELECT * FROM viewTEWaitingForApproval Where Location <> ''" & fLoc & fProc
+        Else
+            Sql = "SELECT * FROM viewTEWaitingForApproval Where Location='" & gLocation & "' AND Process = '" & inProc & "'"
+
+        End If
+
+
+        Dim DC As New SqlCommand(Sql, oConn)
+        Dim DR = (DC.ExecuteReader)
+
+        Dim val1 As Integer = 0
+        Dim val2 As Integer = 0
+        Dim val3 As Integer = 0
+        Dim val4 As Integer = 0
+
+        Dim queryALL As String
+
+        'Temporary remove the += due to it doubles the value count of the reading and put IfElse to the
+        'method the correct value in the dash board 11-16-2020
+
+        'Do While DR.Read
+
+        '    If val1 = 0 Then
+        '        val1 = CInt(DR("WaitingForGLApprovalTotal").ToString)
+        '    Else
+        '    End If
+
+        '    If val2 = 0 Then
+        '        val2 = CInt(DR("WaitingForPMApprovalTotal").ToString)
+        '    Else
+        '    End If
+
+        '    If val3 = 0 Then
+        '        val3 = CInt(DR("PMRepairDoneTotal")) + CInt(DR("PERepairDoneTotal"))
+        '    Else
+        '    End If
+
+        '    'Requested to monitor Accreditor Returned request 6/09/2021
+        '    If val4 = 0 Then
+        '        val4 = CInt(DR("AccReturnedtoPM").ToString)
+        '    Else
+        '    End If
+
+
+        '    'Requested to be remove "GL returned request to TE" by Sir Jayson V - 6/09/2021 
+        '    'If val4 = 0 Then
+        '    '    val4 = CInt(DR("GLReturnedToPMTotal").ToString)
+        '    'Else
+        '    'End If
+        'Loop
+
+        oConn.Close()
+
+
+        If inRole = "GL" Or inRole = "OP" Then
+
+            'Additional criteria for the Request TE returned to GL monitoring 6/10/2021 
+            lblTEretGL.Text = PMRecCount("SELECT COUNT(BMStatusID) AS RecordCount FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] WHERE BMStatusID='1' AND Process ='" & Me.inProc & "' AND Location ='" & Me.inLoc & "' AND TEtoGLReturnBy IS NOT NULL AND TEtoGLReturnDate IS NOT NULL")
+
+            'Additional criteria for the monitoring the first level request but returned by the TE to GL 6/15/2021
+            lblGLTotal.Text = PMRecCount("SELECT COUNT(BMStatusID) AS RecordCount FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] WHERE BMStatusID='1' AND Process ='" & Me.inProc & "' AND Location ='" & Me.inLoc & "' AND TEtoGLReturnBy IS NULL AND TEtoGLReturnDate IS NULL")
+
+            'Additional criteria for the Request TE BM Remain monitoring 6/10/2021 
+            lblPMTotal.Text = PMRecCount("SELECT COUNT(BMStatusID) AS PMTotal FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] AS c WHERE (BMStatusID IN (2, 3, 21, 22)) AND Process ='" & Me.inProc & "' AND Location ='" & Me.inLoc & "'") 'temporary remove "val2" 6/11/2021
+
+            lblPMPETotal.Text = PMRecCount("SELECT COUNT(BMStatusID) AS PERepairDoneTotal FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] WHERE BMStatusID = '4' AND Process ='" & Me.inProc & "' AND Location ='" & Me.inLoc & "'")
+        Else
+
+            If ddlProcID.SelectedIndex = "0" Then
+                queryALL = " AND Process IN ('FL','FT','TP','EDS','CSP')"
+            Else
+                queryALL = " AND Process = '" & ddlProcID.SelectedValue & "'"
+            End If
+
+            If ddlLocID.SelectedValue = "All Location" Then
+                queryALL += " AND Location LIKE '%%'"
+            Else
+                queryALL += " AND Location = '" & ddlLocID.SelectedValue & "'"
+            End If
+
+            'Additional criteria for the Request TE returned to GL monitoring 6/10/2021 
+            lblTEretGL.Text = PMRecCount("SELECT COUNT(BMStatusID) AS RecordCount FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] WHERE BMStatusID='1'" & queryALL & " AND TEtoGLReturnBy IS NOT NULL AND TEtoGLReturnDate IS NOT NULL")
+
+            'Additional criteria for the monitoring the first level requested 6/15/2021
+            lblGLTotal.Text = PMRecCount("SELECT COUNT(BMStatusID) AS RecordCount FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] WHERE BMStatusID='1'" & queryALL & " AND TEtoGLReturnBy IS NULL AND TEtoGLReturnDate IS NULL")
+
+            'Additional criteria for the Request TE BM Remain monitoring 6/10/2021 
+            lblPMTotal.Text = PMRecCount("SELECT COUNT(BMStatusID) AS PMTotal FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] AS c WHERE (BMStatusID IN (2, 3, 21, 22))" + queryALL) 'temporary remove "val2" 6/11/2021
+
+            lblPMPETotal.Text = PMRecCount("SELECT COUNT(BMStatusID) AS PERepairDoneTotal FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] WHERE BMStatusID = '4'" + queryALL)
+        End If
+
+        'Additional criteria for the Request Accreditor returned to TE monitoring 6/10/2021 (Must be constant since it has additional query criteria for account name)
+        lblRettoTETotal.Text = PMRecCount("Select COUNT(BMStatusID) As RecordCount FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] WHERE BMStatusID='12' AND CurrentTE='" + inAccountNo + "'  AND Process IN ('FL','FT','TP','EDS','CSP')") ' temporary remove "val4" 6/11/2021
+
+        'Additional criteria for the Request Accreditor returned to TE monitoring 11/19/2021 (Must be constant since it has additional query criteria for account name)
+        lblRettoAccTotal.Text = PMRecCount("Select COUNT(BMStatusID) As RecordCount FROM [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] WHERE BMStatusID='13' AND AccreditorReturnToPMBy='" + inAccountNo + "'  AND Process IN ('FL','FT','TP','EDS','CSP')")
+
+    End Sub
+
+    Private Function PMRecCount(CMDQuery As String) As String
+
+        'Additional criteria for the Request returned Accreditor to TE monitoring 6/10/2021 
+        Dim connString As String = connStr
+        Dim query As String = CMDQuery
+        Dim recCount As String
+
+        Using conn As New SqlConnection(connString)
+            Using cmd As New SqlCommand()
+                With cmd
+                    .Connection = conn
+                    .CommandText = query
+                    .CommandType = CommandType.Text
+                End With
+
+                Try
+                    conn.Open()
+                    Dim count As Int32 = Convert.ToInt32(cmd.ExecuteScalar())
+                    recCount = count
+                Catch
+                    recCount = "0"
+                End Try
+
+            End Using
+        End Using
+
+        Return recCount
+
+    End Function
+
+
+
+    Private Sub getOverAllEEStats()
+        Dim oConn As New SqlConnection
+        Dim myTotal As String = "0"
+
+        oConn = New SqlConnection(Me.connStr)
+        oConn.Open()
+        Dim Sql As String = "select case when COUNT(BMStatusID) < 0 then 0 else COUNT(BMStatusID) end BMCount from TEBMMaintenance WHERE BMStatusID = 6"
+        Dim DC As New SqlCommand(Sql, oConn)
+        Dim DR = (DC.ExecuteReader)
+
+        'Do While DR.Read
+        '    'lblEETotal.Text = CInt(DR("FLTotal").ToString) + CInt(DR("TPTotal").ToString) + CInt(DR("EDSTotal").ToString)
+        '    lblEETotal.Text = DR("BMCount").ToString()
+        'Loop
+        oConn.Close()
+    End Sub
+
+    'Protected Sub ddlProcID_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlProcID.SelectedIndexChanged
+    '    'If Me.IsPostBack() Then
+    '    '    'Dim _searchCriteria As String = " AND BMStatusID=" & ddlStatus.SelectedValue & " "
+    '    '    'If ddlProcID.SelectedValue <> "0" Then _searchCriteria += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
+    '    '    'If ddlLocID.SelectedValue <> "0" Then _searchCriteria += " AND Location='" & ddlLocID.SelectedItem.Text & "' "
+
+    '    '    'If Me.ddlStatus.SelectedValue = "0" Then
+    '    '    '    Dim myCrit As String = ""
+    '    '    '    If ddlProcID.SelectedValue <> "0" Then myCrit += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
+    '    '    '    If ddlLocID.SelectedValue <> "0" Then myCrit += " AND Location='" & ddlLocID.SelectedItem.Text & "' "
+
+    '    '    '    _searchCriteria = myCrit
+    '    '    'End If
+    '    '    'Me.hfSearchCrit.Value = _searchCriteria
+    '    '    'Me.LoadBMList(_searchCriteria)
+
+    '    '    'Using oConn As New SqlConnection(connStr)
+    '    '    '    Using oCmd As New SqlCommand("SELECT LocID, LocName FROM Location WHERE Process='" & ddlProcID.SelectedItem.Text & "'", oConn)
+    '    '    '        oCmd.CommandType = CommandType.Text
+    '    '    '        oConn.Open()
+    '    '    '        ddlLocID.DataSource = oCmd.ExecuteReader()
+    '    '    '        ddlLocID.DataTextField = "LocName"
+    '    '    '        ddlLocID.DataValueField = "LocID"
+    '    '    '        ddlLocID.DataBind()
+    '    '    '        oConn.Close()
+    '    '    '    End Using
+    '    '    'End Using
+    '    '    'initSqlSearchCrit.Value = "0"
+    '    '    'ddlLocID.Items.Insert(0, New ListItem("ALL LOCATIONS", "0"))
+    '    'End If
+    'End Sub
+
+    Private Sub ExportFLRawData(_critSQL As String)
+        Dim fromDate As String = Me.tbxDateFrom.Text
+        Dim toDate As String = Me.tbxDateTo.Text
+
+        If inRole = "PE" Or inRole = "TE" Then
+
+            If ddlProcID.SelectedValue = "0" Or ddlLocID.SelectedValue = "0" Then
+                ExportDataFromGrid(fromDate, toDate)
+                Exit Sub
+            End If
+
+
+            If ddlLocID.SelectedValue <> "0" Then
+                sqlWhereLoc = " AND Location='" & ddlLocID.SelectedValue.ToString() & "' "
+            Else
+                sqlWhereLoc = ""
+            End If
+
+            If ddlProcID.SelectedValue <> "0" Then
+                sqlWhereProc = " AND Process='" & ddlProcID.SelectedItem.Text & "' "
+            Else
+                sqlWhereProc = ""
+            End If
+
+        Else
+            sqlWhereLoc = " AND Location='" & inLoc & "' "
+            If ddlLocID.SelectedIndex = "0" Then sqlWhereLoc = ""
+            sqlWhereProc = " AND Process='" & inProc & "' "
+        End If
+
+        Dim TargetViewRawData As String = ""
+
+        If Me.inProc = "FL" Then
+            If Me.inRole = "PE" Then
+                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
+            Else
+                TargetViewRawData = "FLFinalBMRawData"
+            End If
+        ElseIf Me.inProc = "TP" Then
+            If Me.inRole = "PE" Then
+                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
+            Else
+                TargetViewRawData = "TPFinalBMRawData"
+            End If
+        ElseIf Me.inProc = "EDS" Then
+            If Me.inRole = "PE" Then
+                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
+            Else
+                TargetViewRawData = "EDSFinalBMRawData"
+            End If
+        ElseIf Me.inProc = "DB" Then
+            If Me.inRole = "PE" Then
+                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
+            Else
+                TargetViewRawData = "DBFinalBMRawData"
+            End If
+        ElseIf Me.inProc = "MP" Then
+            If Me.inRole = "PE" Then
+                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
+            Else
+                TargetViewRawData = "MPFinalBMRawData"
+            End If
+        ElseIf Me.inProc = "FT" Then
+            If Me.inRole = "PE" Then
+                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
+            Else
+                TargetViewRawData = "FTFinalBMRawData"
+            End If
+        ElseIf Me.inProc = "PL" Then
+            If Me.inRole = "PE" Then
+                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
+            Else
+                TargetViewRawData = "PLFinalBMRawData"
+            End If
+        ElseIf Me.inProc = "WB" Then
+            If Me.inRole = "PE" Then
+                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
+            Else
+                TargetViewRawData = "WBFinalBMRawData"
+            End If
+        ElseIf Me.inProc = "DC" Then
+            If Me.inRole = "PE" Then
+                TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
+            Else
+                TargetViewRawData = "DCFinalBMRawData"
+            End If
+        ElseIf Me.inProc = "PE" Or Me.inProc = "TE" Then
+            TargetViewRawData = Me.ddlProcID.SelectedItem.Text & "FinalBMRawData"
+        Else
+            Exit Sub 'once 
+        End If
+
+        Dim dateRangeforBMClosed = ""
+        'If ddlProcessList.SelectedValue = "14" Then
+        dateRangeforBMClosed = " Convert(Date, OccurrenceDate) BETWEEN '" & fromDate & "' AND '" & toDate & "' "
+        'Else
+        'dateRangeforBMClosed = " BMStatusID <> 0 "
+        'End If
+        Dim sqlStrCmd As String = "SELECT * FROM TEFinalRawData WHERE " & dateRangeforBMClosed & _critSQL '& " " & Me.sqlWhereProc & " " & Me.sqlWhereLoc
+        Using con As New SqlConnection(Me.connStr)
+            Using cmd As New SqlCommand(sqlStrCmd)
+                Using sda As New SqlDataAdapter()
+                    cmd.Connection = con
+                    sda.SelectCommand = cmd
+                    Using dt As New DataTable()
+                        sda.Fill(dt)
+
+                        'Build the CSV file data as a Comma separated string.
+                        Dim csv As String = String.Empty
+
+                        'Adjust notIncludedCOl from 4 to 3 so we can view the additional coloumn needed 10-6-2020
+                        Dim notIncludedCOl As Integer = 3
+
+                        Dim iCtr As Integer = 0
+                        For Each column As DataColumn In dt.Columns
+                            'Add the Header row for CSV file.
+                            If iCtr < (dt.Columns.Count - notIncludedCOl) Then
+                                csv += column.ColumnName + ","c
+                            End If
+
+                            iCtr += 1
+                        Next
+
+                        'Add new line.
+                        csv += vbCr & vbLf
+
+                        Dim rCtr As Integer = 0
+                        For Each row As DataRow In dt.Rows
+                            Dim aCtr As Integer = 0
+                            For Each column As DataColumn In dt.Columns
+                                'Add the Data rows.
+                                If aCtr < (dt.Columns.Count - notIncludedCOl) Then
+                                    'additional function to support csv file to change date format code rev 10/15/2020
+                                    If column.ColumnName = "RequestDate" Or column.ColumnName = "EndDate" Then
+                                        Dim edate = row(column.ColumnName).ToString()
+                                        If edate <> "" Then
+                                            Dim expenddt As Date = Date.ParseExact(edate, "dd/MM/yyyy", System.Globalization.DateTimeFormatInfo.InvariantInfo)
+                                            csv += expenddt.ToString("MM/dd/yyyy").Replace(",", ";").Replace(Environment.NewLine, " ") + ","c
+                                        Else
+                                            GoTo here
+                                        End If
+
+                                        'additional function to support csv file to add a date for the request time cutoff code rev 11/10/2020
+                                    ElseIf column.ColumnName = "DAY" Then
+                                        Dim rows() As DataRow = dt.Select()
+                                        Dim searchedValue As String
+
+                                        'Had to add error trap when the searchedValue is set to null 6/9/2021
+                                        Try
+                                            searchedValue = rows(rCtr).Item("EndTime")
+                                        Catch
+                                            searchedValue = ""
+                                        End Try
+
+                                        'RAW Data report for all status and must be filtered for no ENDTIME Request 6/3/2021 ====================
+                                        If searchedValue = "" Then
+
+                                            '=== Had to remove this 12/29/2021 ==='
+                                            'GoTo here
+
+                                            '===Temporary Put this function if data has no End Date and Time it will register the request date 12/29/2021==='
+                                            Dim SDay As String = rows(rCtr).Item("RequestDate")
+                                            Dim SelDay As Date = Date.ParseExact(SDay, "dd/MM/yyyy", System.Globalization.DateTimeFormatInfo.InvariantInfo)
+                                            SDay = SelDay.ToString("dd")
+                                            csv += SDay.Replace(",", ";").Replace(Environment.NewLine, " ") + ","c
+                                        Else
+
+                                            Dim EDay As String = rows(rCtr).Item("EndDate")
+                                            Dim EndDay As Date = Date.ParseExact(EDay, "dd/MM/yyyy", System.Globalization.DateTimeFormatInfo.InvariantInfo)
+                                            Dim EMonth As String = EndDay.ToString("MM")
+                                            Dim EDate As String = EndDay.ToString("dd")
+                                            Dim Eyear As String = EndDay.ToString("yyyy")
+
+                                            searchedValue = searchedValue.Substring(0, 2)
+                                            If Integer.Parse(searchedValue) <= 7 Then
+                                                Dim Day As String = EDate - 1
+
+                                                If EDate = 1 Then
+                                                    If EMonth = 1 Then
+                                                        Day = DateTime.DaysInMonth(Integer.Parse(Eyear) - 1, 12).ToString()
+                                                    Else
+                                                        Day = DateTime.DaysInMonth(Integer.Parse(Eyear), Integer.Parse(EMonth) - 1).ToString()
+                                                    End If
+                                                End If
+
+                                                csv += Day.Replace(",", ";").Replace(Environment.NewLine, " ") + ","c
+                                            Else
+                                                csv += EDate.Replace(",", ";").Replace(Environment.NewLine, " ") + ","c
+                                                'GoTo here
+                                            End If
+
+
+                                            '===Temporary Disable this function due to New format of the date in the RAW Data 01/14/2022==='
+                                            'Dim EDay As String = rows(rCtr).Item("EndDate")
+                                            'Dim EndDay As Date = Date.ParseExact(EDay, "dd/MM/yyyy", System.Globalization.DateTimeFormatInfo.InvariantInfo)
+                                            'EDay = EndDay.ToString("dd")
+                                            'csv += EDay.Replace(",", ";").Replace(Environment.NewLine, " ") + ","c
+
+
+                                            '===Temporary Disable this function due to New format of the date in the RAW Data 12/29/2021==='                                                                                   
+                                            'searchedValue = searchedValue.Substring(0, 2)
+                                            'If Integer.Parse(searchedValue) <= 7 Then
+                                            '    Dim Day As String = Integer.Parse(row(column.ColumnName).ToString()) - 1
+
+                                            '    If Integer.Parse(row(column.ColumnName).ToString()) = 1 Then
+                                            '        If Integer.Parse(row("MONTH").ToString()) = 1 Then
+                                            '            Day = DateTime.DaysInMonth(Integer.Parse(row("YEAR").ToString()) - 1, 12).ToString()
+                                            '        Else
+                                            '            Day = DateTime.DaysInMonth(Integer.Parse(row("YEAR").ToString()), Integer.Parse(row("MONTH").ToString()) - 1).ToString()
+                                            '        End If
+                                            '    End If
+
+                                            '    csv += Day.Replace(",", ";").Replace(Environment.NewLine, " ") + ","c
+                                            'Else
+                                            '    GoTo here
+                                            'End If
+
+                                        End If
+
+
+                                        '=====================================================================
+                                        'searchedValue = rows(rCtr).Item("EndTime")  =====>'Temporary Remove 6/4/2021
+                                        'searchedValue = searchedValue.Substring(0, 2)  =====>'Temporary Remove 6/4/2021
+                                        'searchedValue = Integer.Parse(searchedValue) - 12
+                                        'If Integer.Parse(searchedValue) <= 7 Then   =====>'Temporary Remove 6/4/2021
+                                        '    Dim Day As String = Integer.Parse(row(column.ColumnName).ToString()) - 1
+                                        '    If Integer.Parse(row(column.ColumnName).ToString()) = 1 Then
+                                        '        If Integer.Parse(row("MONTH").ToString()) = 1 Then
+                                        '            Day = DateTime.DaysInMonth(Integer.Parse(row("YEAR").ToString()) - 1, 12).ToString()
+                                        '        Else
+                                        '            Day = DateTime.DaysInMonth(Integer.Parse(row("YEAR").ToString()), Integer.Parse(row("MONTH").ToString()) - 1).ToString()
+                                        '        End If
+                                        '    End If
+                                        '    csv += Day.Replace(",", ";").Replace(Environment.NewLine, " ") + ","c
+                                        'Else
+                                        '    GoTo here
+                                        'End If  =====>'Temporary Remove 6/4/2021
+
+                                    ElseIf column.ColumnName = "MONTH" Then
+                                        Dim rows() As DataRow = dt.Select()
+                                        Dim searchedValue As String
+
+                                        'Had to add error trap when the searchedValue is set to null 6/9/2021
+                                        Try
+                                            searchedValue = rows(rCtr).Item("EndTime")
+                                        Catch
+                                            searchedValue = ""
+                                        End Try
+
+                                        'RAW Data report for all status and must be filtered for no ENDTIME Request 6/3/2021 ====================
+                                        If searchedValue = "" Then
+
+                                            '=== Had to remove this 12/29/2021 ==='
+                                            'GoTo here
+
+                                            '===Temporary Put this function if data has no End Date and Time it will register the request date 12/29/2021==='
+                                            Dim SDay As String = rows(rCtr).Item("RequestDate")
+                                            Dim SelDay As Date = Date.ParseExact(SDay, "dd/MM/yyyy", System.Globalization.DateTimeFormatInfo.InvariantInfo)
+                                            SDay = SelDay.ToString("MM")
+                                            csv += SDay.Replace(",", ";").Replace(Environment.NewLine, " ") + ","c
+                                        Else
+
+                                            Dim EDay As String = rows(rCtr).Item("EndDate")
+                                            Dim EndDay As Date = Date.ParseExact(EDay, "dd/MM/yyyy", System.Globalization.DateTimeFormatInfo.InvariantInfo)
+                                            Dim EMonth As String = EndDay.ToString("MM")
+                                            Dim EDate As String = EndDay.ToString("dd")
+
+                                            searchedValue = searchedValue.Substring(0, 2)
+
+                                            If Integer.Parse(searchedValue) <= 7 Then
+                                                Dim Month As String = EMonth
+                                                If EDate = 1 Then
+                                                    If EMonth = 1 Then
+                                                        Month = "12"
+                                                    Else
+                                                        Month = (Integer.Parse(EMonth) - 1).ToString()
+                                                    End If
+                                                End If
+                                                csv += Month.Replace(",", ";").Replace(Environment.NewLine, " ") + ","c
+                                            Else
+                                                csv += EMonth.Replace(",", ";").Replace(Environment.NewLine, " ") + ","c
+                                                'GoTo here
+                                            End If
+
+                                            '===Temporary Disable this function due to New format of the date in the RAW Data 01/14/2022===' 
+                                            'Dim EDay As String = rows(rCtr).Item("EndDate")
+                                            'Dim EndDay As Date = Date.ParseExact(EDay, "dd/MM/yyyy", System.Globalization.DateTimeFormatInfo.InvariantInfo)
+                                            'EDay = EndDay.ToString("MM")
+                                            'csv += EDay.Replace(",", ";").Replace(Environment.NewLine, " ") + ","c
+
+                                            '===Temporary Disable this function due to New format of the date in the RAW Data 12/29/2021===' 
+                                            'searchedValue = searchedValue.Substring(0, 2)
+                                            'If Integer.Parse(searchedValue) <= 7 Then
+                                            '    Dim Day As String = Integer.Parse(row("MONTH").ToString())
+                                            '    If Integer.Parse(row("DAY").ToString()) = 1 Then
+                                            '        If Integer.Parse(row("MONTH").ToString()) = 1 Then
+                                            '            Day = "12"
+                                            '        Else
+                                            '            Day = (Integer.Parse(row("MONTH").ToString()) - 1).ToString()
+                                            '        End If
+                                            '    End If
+                                            '    csv += Day.Replace(",", ";").Replace(Environment.NewLine, " ") + ","c
+                                            'Else
+                                            '    GoTo here
+                                            'End If
+
+                                        End If
+
+
+                                        '=====================================================================
+                                        'searchedValue = searchedValue.Substring(0, 2)  =====>'Temporary Remove 6/4/2021
+                                        'searchedValue = Integer.Parse(searchedValue) - 12
+                                        'If Integer.Parse(searchedValue) <= 7 Then    =====>'Temporary Remove 6/4/2021
+                                        '    Dim Day As String = Integer.Parse(row("MONTH").ToString())
+                                        '    If Integer.Parse(row("DAY").ToString()) = 1 Then
+                                        '        If Integer.Parse(row("MONTH").ToString()) = 1 Then
+                                        '            Day = "12"
+                                        '        Else
+                                        '            Day = (Integer.Parse(row("MONTH").ToString()) - 1).ToString()
+                                        '        End If
+                                        '    End If
+                                        '    csv += Day.Replace(",", ";").Replace(Environment.NewLine, " ") + ","c
+                                        'Else
+                                        '    GoTo here
+                                        'End If   =====>'Temporary Remove 6/4/2021
+
+                                    Else
+here:
+                                        csv += row(column.ColumnName).ToString().Replace(",", ";").Replace(Environment.NewLine, " ") + ","c
+                                    End If
+                                    '==================================================================================
+                                End If
+                                aCtr += 1
+                            Next
+                            'Add new line.
+                            csv += vbCr & vbLf
+                            rCtr += 1
+                        Next
+
+                        'Download the CSV file.
+                        Response.Clear()
+                        Response.Buffer = True
+                        Response.AddHeader("content-disposition", "attachment;filename=" & TargetViewRawData & ".csv")
+                        Response.Charset = ""
+                        Response.ContentType = "application/text"
+                        Response.Output.Write(csv)
+                        Response.Flush()
+                        Response.End()
+                    End Using
+                End Using
+            End Using
+        End Using
+    End Sub
+
+    Private Sub ExportDataFromGrid(ByVal d_from As String, ByVal d_to As String)
+        Dim dateRangeforBMClosed As String = " Convert(Date, OccurrenceDate) BETWEEN '" & d_from & "' AND '" & d_to & "' "
+        Dim whereBMStat As String
+        If ddlStatus.SelectedIndex = 0 Then
+            whereBMStat = ""
+        Else
+            whereBMStat = " AND BMStatusID = " & ddlStatus.SelectedValue
+        End If
+        Dim FullQuery As String
+        Dim con As New SqlConnection(Me.connStr)
+        Dim cmd As New SqlCommand()
+        Dim sda As New SqlDataAdapter()
+        Dim dt As New DataTable()
+        cmd.Connection = con
+        con.Open()
+        If ddlLocID.SelectedValue <> 0 Then
+            sqlWhereLoc = " AND Location='" & ddlLocID.SelectedValue.ToString() & "' "
+        Else
+            sqlWhereLoc = ""
+        End If
+
+        If ddlProcID.SelectedValue <> "0" Then
+            FullQuery = "Select * from grid" & ddlProcID.SelectedValue & "Data where " & dateRangeforBMClosed & sqlWhereLoc & whereBMStat & " AND TURNOVER is not Null"
+            sda.SelectCommand = cmd
+            sda.Fill(dt)
+        Else
+            For Each prc As ListItem In ddlProcID.Items
+                If prc.Value <> 0 Then
+                    FullQuery = "Select * from grid" & prc.Text & "Data where " & dateRangeforBMClosed & sqlWhereLoc & whereBMStat & " AND TURNOVER is not Null"
+                    cmd.CommandText = FullQuery
+                    sda.SelectCommand = cmd
+                    sda.Fill(dt)
+                End If
+            Next
+        End If
+        con.Close()
+        Dim st As String = dt.Rows.Count.ToString()
+        Dim csv As String = String.Empty
+        Dim notIncludedCOl As Integer = 4
+        Dim iCtr As Integer = 0
+        For Each column As DataColumn In dt.Columns
+            'Add the Header row for CSV file.
+            If iCtr < (dt.Columns.Count - notIncludedCOl) Then
+                csv += column.ColumnName + ","c
+            End If
+
+            iCtr += 1
+        Next
+
+        'Add new line.
+        csv += vbCr & vbLf
+
+        For Each row As DataRow In dt.Rows
+            Dim aCtr As Integer = 0
+            For Each column As DataColumn In dt.Columns
+                'Add the Data rows.
+                If aCtr < (dt.Columns.Count - notIncludedCOl) Then
+                    csv += row(column.ColumnName).ToString().Replace(",", ";").Replace(Environment.NewLine, " ") + ","c
+                End If
+                aCtr += 1
+            Next
+
+            'Add new line.
+            csv += vbCr & vbLf
+
+        Next
+
+        'Download the CSV file.
+        Response.Clear()
+        Response.Buffer = True
+        Response.AddHeader("content-disposition", "attachment;filename=EEData_" & DateTime.Now.ToShortDateString() & ".csv")
+        Response.Charset = ""
+        Response.ContentType = "application/text"
+        Response.Output.Write(csv)
+        Response.Flush()
+        Response.End()
+
+    End Sub
+
+    Private Function getProcCodes(procCodeID As String, tableName As String, procCodeIDCrit As String, retValue As String) As String
+        Dim oConn As New SqlConnection
+        Dim pCodes As String = "0"
+
+        oConn = New SqlConnection(Me.connStr)
+        oConn.Open()
+        Dim Sql As String = "SELECT " & retValue & " FROM " & tableName & " Where " & procCodeIDCrit & "=" & procCodeID & ""
+        Dim DC As New SqlCommand(Sql, oConn)
+        Dim DR = (DC.ExecuteReader)
+
+        Do While DR.Read
+            pCodes = DR(retValue).ToString
+        Loop
+        oConn.Close()
+
+        Return pCodes
+
+    End Function
+
+    Protected Sub btnRefreshStats_Click(sender As Object, e As EventArgs) Handles btnRefreshStats.Click
+        'Me.displayStatistics()
+        Me.doRefreshDetails()
+
+    End Sub
+
+    Protected Sub tmrRefreshStats_Tick(sender As Object, e As EventArgs) Handles tmrRefreshStats.Tick
+        'Me.displayStatistics()
+        Me.doRefreshDetails()
+        If Me.inProc = "TE" Or Me.inProc = "TEI" Then
+            Me.lblPMAndonCount.Text = getPMAndonCount(Me.inProc, Me.inLoc)
+        End If
+    End Sub
+
+    Private Sub doRefreshDetails()
+        If Me.IsPostBack() Then
+            'Dim _searchCriteria As String = " AND BMStatusID=" & ddlProcessList.SelectedValue & " "
+            'If ddlProcID.SelectedValue <> "0" Then _searchCriteria += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
+            'If ddlLocID.SelectedValue <> "0" Then _searchCriteria += " AND Location='" & ddlLocID.SelectedItem.Text & "' "
+
+            'If Me.ddlProcessList.SelectedValue = "0" Then
+            '    Dim myCrit As String = ""
+            '    If ddlProcID.SelectedValue <> "0" Then myCrit += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
+            '    If ddlLocID.SelectedValue <> "0" Then myCrit += " AND Location='" & ddlLocID.SelectedItem.Text & "' "
+
+            '    _searchCriteria = myCrit
+            'End If
+
+            Dim uProc As String = ""
+
+            If Me.inRole = "OP" Then
+                Me.ddlStatus.SelectedValue = 1 '1 GL APPROVAL
+                uProc = "'1'"
+            ElseIf Me.inRole = "TE" Then
+                Me.ddlStatus.SelectedValue = "(2, 3, 21, 22)" 'From "2 = PM WAITING" to "(2, 3, 21) = PENDING PM" 6/16/2021
+                uProc = "'2','3','21'" '"'2','3','4','5','13'" 'Requested by Sir Mark to display only PM Waiting
+            ElseIf Me.inRole = "CC" Or Me.inRole = "VIS" Then
+                Me.ddlStatus.SelectedValue = 7 '6 PE TURNOVER APPROVAL
+                uProc = "7" '"'10','6','7','8'" 'Requested by Sir Mark to Display only PE Turnover Approval
+            ElseIf Me.inRole = "GL" Then
+                Me.ddlStatus.SelectedValue = 1 '1 GL APPROVAL
+                uProc = "'1','4'" '"'1','2','3','4','5','6','7','8'" 'Requested by Sir Mark to Display Only GL Approval
+            End If
+
+            Dim _searchCriteria As String = " AND (BMStatusID in (" & uProc & ")) "
+
+            initSqlSearchCrit.Value = "0"
+            Me.hfSearchCrit.Value = _searchCriteria
+            Me.LoadBMList(_searchCriteria)
+        End If
+    End Sub
+
+    Protected Sub btnFind_Click(sender As Object, e As EventArgs) Handles btnFind.Click
+        Dim _searchCriteria As String = ""
+        If Me.tbxSearch.Text <> "" Then
+            'additional criteria on searching in the table "TesterNo" and "TestNoNG" and "Device Name" and "Machine No" and "Test No" rev 6/2/2021
+            _searchCriteria += " AND (mcNo LIKE '%" & tbxSearch.Text & "%' OR DeviceName LIKE '%" & tbxSearch.Text & "%' OR LOTNo LIKE '%" & tbxSearch.Text & "%' OR PkgName LIKE '%" & tbxSearch.Text & "%' OR TesterNo LIKE '%" & tbxSearch.Text & "%' OR RepairedByEnd LIKE '%" & tbxSearch.Text & "%' OR TestNoNG LIKE '%" & tbxSearch.Text & "%') "
+
+            If Me.ddlFilter.SelectedValue <> "0" Then
+                _searchCriteria += " AND RequestItem='" & ddlFilter.SelectedItem.Text & "' "
+            End If
+
+            Me.hfSearchCrit.Value = _searchCriteria
+            Me.LoadBMList(_searchCriteria)
+        ElseIf Me.ddlFilter.SelectedValue <> "0" And Me.tbxSearch.Text = "" Then
+            _searchCriteria += " AND RequestItem='" & ddlFilter.SelectedItem.Text & "' "
+            Me.hfSearchCrit.Value = _searchCriteria
+            Me.LoadBMList(_searchCriteria)
+        Else
+            Me.hfSearchCrit.Value = _searchCriteria
+            Me.LoadBMList(_searchCriteria)
+        End If
+
+
+    End Sub
+
+    Protected Sub GridView1_RowDataBound(sender As Object, e As GridViewRowEventArgs)
+        If e.Row.RowIndex >= 0 Then
+            If e.Row.Cells(7).Text = e.Row.Cells(23).Text Then
+                e.Row.Cells(7).ForeColor = Color.Blue
+                e.Row.Cells(7).Font.Bold = True
+            End If
+            If e.Row.Cells(9).Text = e.Row.Cells(24).Text Then
+                e.Row.Cells(9).ForeColor = Color.Red
+                e.Row.Cells(9).Font.Bold = True
+            End If
+        End If
+
+    End Sub
+
+    Protected Sub cbIsSpecialDev_CheckedChanged(sender As Object, e As EventArgs) Handles cbIsSpecialDev.CheckedChanged
+        'Me.LoadBMList("")
+        Me.doRefreshDetails()
+    End Sub
+
+    Protected Sub lblPMAndonCount_Click(sender As Object, e As EventArgs) Handles lblPMAndonCount.Click
+        Me.LoadBMList(" AND GLAndon='YES' ")
+    End Sub
+
+    Protected Sub lblGLTotal_Click(sender As Object, e As EventArgs)
+
+        'Me.ddlStatus.SelectedValue = 1 '1 GL APPROVAL
+        'Dim _searchCriteria As String = " AND BMStatusID=" & ddlStatus.SelectedValue & " "
+
+        Me.ddlStatus.SelectedValue = 1 '1 GL APPROVAL
+        Dim _searchCriteria As String
+
+        If ddlProcID.SelectedValue = "ALL" Then
+            _searchCriteria = " AND BMStatusID = '1' AND TEtoGLReturnBy IS NULL AND TEtoGLReturnDate IS NULL AND Process IN ('FL','FT','TP','EDS','CSP')"
+        Else
+            _searchCriteria = " AND BMStatusID = '1' AND TEtoGLReturnBy IS NULL AND TEtoGLReturnDate IS NULL AND Process = '" & ddlProcID.SelectedItem.Text & "' "
+        End If
+
+        Me.LoadBMList(_searchCriteria)
+
+    End Sub
+
+    Protected Sub lblPMTotal_Click(sender As Object, e As EventArgs) Handles lblPMTotal.Click
+        Me.ddlStatus.SelectedValue = "(2, 3, 21, 22)" '1 GL APPROVAL
+        Dim _searchCriteria As String = " AND BMStatusID IN" & ddlStatus.SelectedValue & " "
+
+        'sqlWhereLoc = " AND Location='" & inLoc & "' "
+        'sqlWhereProc = " AND Process='" & inProc & "' "
+        Me.LoadBMList(_searchCriteria)
+    End Sub
+
+    'Protected Sub lblEETotal_Click(sender As Object, e As EventArgs) Handles lblEETotal.Click
+    '    Me.ddlProcessList.SelectedValue = 6 '1 GL APPROVAL
+    '    Dim _searchCriteria As String = " AND BMStatusID=" & ddlProcessList.SelectedValue & " "
+
+    '    'sqlWhereLoc = " AND Location='" & inLoc & "' "
+    '    'sqlWhereProc = " AND Process='" & inProc & "' "
+    '    Me.LoadBMList(_searchCriteria)
+    'End Sub
+
+    Protected Sub lblPMPETotal_Click(sender As Object, e As EventArgs)
+        Me.ddlStatus.SelectedValue = 4 '1 GL APPROVAL
+        Dim _searchCriteria As String = " AND (BMStatusID=4 OR BMStatusID=8) "
+
+        'sqlWhereLoc = " AND Location='" & inLoc & "' "
+        'sqlWhereProc = " AND Process='" & inProc & "' "
+        Me.LoadBMList(_searchCriteria)
+    End Sub
+
+    Protected Sub lblRettoTETotal_Click(sender As Object, e As EventArgs)
+        'Had to change it's monitoring target from ReturnedGLtoTE it's ReturnedACCtoTE 6/10/2021
+        Me.ddlStatus.SelectedValue = 12 '1 GL APPROVAL
+        Me.ddlLocID.SelectedValue = Me.inLoc
+        Dim _searchCriteria As String = " AND BMStatusID='12' AND CurrentTE='" + inAccountNo + "'  AND Process IN ('FL','FT','TP','EDS','CSP')"
+
+        'sqlWhereLoc = " AND Location='" & inLoc & "' "
+        'sqlWhereProc = " AND Process='" & inProc & "' "
+        Me.LoadBMList(_searchCriteria)
+    End Sub
+
+    Protected Sub lblRettoAccTotal_Click(sender As Object, e As EventArgs) Handles lblRettoAccTotal.Click
+        'Had to change it's monitoring target from ReturnedGLtoTE it's ReturnedACCtoTE 6/10/2021
+        Me.ddlStatus.SelectedValue = 12 '1 GL APPROVAL
+        Me.ddlLocID.SelectedValue = Me.inLoc
+        Dim _searchCriteria As String = " AND BMStatusID='13' AND AccreditorReturnToPMBy='" + inAccountNo + "'  AND Process IN ('FL','FT','TP','EDS','CSP')"
+
+        'sqlWhereLoc = " AND Location='" & inLoc & "' "
+        'sqlWhereProc = " AND Process='" & inProc & "' "
+        Me.LoadBMList(_searchCriteria)
+
+    End Sub
+
+    Protected Sub GridView1_RowCommand(sender As Object, e As GridViewCommandEventArgs) Handles GridView1.RowCommand
+        If e.CommandName = "Setting" Then
+            Dim arg As String = e.CommandArgument.ToString
+            Dim BMID As Integer = Convert.ToInt32(e.CommandArgument.ToString)
+            getSettingData(e.CommandArgument)
+            lblID.Text = BMID.ToString()
+            Panel2.Visible = True
+            modalPriority.Show()
+        End If
+    End Sub
+
+    Private Sub getSettingData(id As String)
+        Using oConn As New SqlConnection(Me.connStr)
+            oConn.Open()
+            Using oCmd As New SqlCommand("Select Priority, BMProblem from TEBMMaintenance where bmID = '" & id & "'", oConn)
+                Dim reader As SqlDataReader = oCmd.ExecuteReader()
+                While reader.Read()
+                    ddlPriority.SelectedValue = reader("Priority").ToString()
+                    ddlBMProblem.SelectedValue = reader("BMProblem").ToString()
+                End While
+            End Using
+            oConn.Close()
+        End Using
+    End Sub
+
+    Protected Sub btnSave_Click(sender As Object, e As EventArgs) Handles btnSave.Click
+        SavePriority()
+        'Dim _searchCriteria As String = " AND (BMStatusID='" & ddlStatus.SelectedValue & "') " 'Debug error on query - Migs 9/13/2021
+        Dim _searchCriteria As String = " AND (BMStatusID IN (" & ddlStatus.SelectedValue.Replace("(", "").Replace(")", "") & ")) "
+        LoadBMList(_searchCriteria)
+    End Sub
+
+    Private Sub SavePriority()
+        Using oConn As New SqlConnection(Me.connStr)
+            oConn.Open()
+            Using oCmd As New SqlCommand("Update TEBMMaintenance set Priority = '" & ddlPriority.SelectedValue & "' where bmID = '" & lblID.Text & "'", oConn)
+                oCmd.ExecuteNonQuery()
+            End Using
+            oConn.Close()
+        End Using
+    End Sub
+
+    Protected Sub ddlProcID_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlProcID.SelectedIndexChanged
+        Me.doRefreshDetails()
+    End Sub
+
+    Protected Sub ddlLocID_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlLocID.SelectedIndexChanged
+        Me.doRefreshDetails()
+    End Sub
+
+    Protected Sub btnSaveBMProblem_Click(sender As Object, e As EventArgs) Handles btnSaveBMProblem.Click
+        SaveBMProblem()
+        'Dim _searchCriteria As String = " AND (BMStatusID='" & ddlStatus.SelectedValue & "') " 'Debug error on query - Migs 9/13/2021
+        Dim _searchCriteria As String = " AND (BMStatusID IN (" & ddlStatus.SelectedValue.Replace("(", "").Replace(")", "") & ")) "
+        LoadBMList(_searchCriteria)
+    End Sub
+
+    Private Sub SaveBMProblem()
+        Using oConn As New SqlConnection(Me.connStr)
+            oConn.Open()
+            Using oCmd As New SqlCommand("Update TEBMMaintenance set BMProblem = '" & ddlBMProblem.SelectedValue & "' where bmID = '" & lblID.Text & "'", oConn)
+                oCmd.ExecuteNonQuery()
+            End Using
+            oConn.Close()
+        End Using
+    End Sub
+
+    Protected Sub lblTEretGL_Click(sender As Object, e As EventArgs) Handles lblTEretGL.Click
+
+        'Additional Function on monitoring on the Return request of the TE to the GL 6/15/2021
+        Me.ddlStatus.SelectedValue = 1 '1 GL APPROVAL
+        Dim _searchCriteria As String
+
+        If ddlProcID.SelectedValue = "ALL" Then
+            _searchCriteria = " AND BMStatusID = '1' AND TEtoGLReturnBy IS NOT NULL AND TEtoGLReturnDate IS NOT NULL AND Process IN ('FL','FT','TP','EDS','CSP')"
+        Else
+            _searchCriteria = " AND BMStatusID = '1' AND TEtoGLReturnBy IS NOT NULL AND TEtoGLReturnDate IS NOT NULL AND Process = '" & ddlProcID.SelectedItem.Text & "' "
+        End If
+
+        'sqlWhereLoc = " And Location ='" & inLoc & "' "
+        'sqlWhereProc = " AND Process='" & inProc & "' "
+        Me.LoadBMList(_searchCriteria)
+    End Sub
+End Class
