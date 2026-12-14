@@ -205,13 +205,6 @@
     <Content Include="Assets\CSS\css\select2.css" />
     <Content Include="Assets\CSS\css\select2.min.css" />
     <Content Include="Assets\CSS\Site.css" />
-    <Content Include="Assets\CSS\pages\te-request.css" />
-    <Content Include="Assets\CSS\pages\te-dashboard.css" />
-    <Content Include="Assets\CSS\pages\pm-dashboard.css" />
-    <Content Include="Assets\CSS\pages\te-home.css" />
-    <Content Include="Assets\CSS\pages\reports.css" />
-    <Content Include="Assets\CSS\Tokens.css" />
-    <Content Include="Assets\CSS\Components.css" />
     <Content Include="Assets\Images\PM.png" />
     <Content Include="Assets\Images\TE.png" />
     <Content Include="Assets\Images\wafermap.JPG" />
@@ -538,66 +531,26 @@
       <DependentUpon>eRequest.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.Lookups.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.Access.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.RequestForm.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.Quality.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.Reports.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.Access.TE.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.Evidence.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.RecordLoading.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.WorkDetails.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.RequestData.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.Workflow.Production.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.RepairPersistence.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.Workflow.Repair.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.Workflow.Engineering.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.MaintenanceHistory.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.Countermeasures.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.Reports.BM.EdsCsp.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.Reports.BM.Standard.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.MachineScanning.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.Reports.Evidence.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
+    <Compile Include="Process\TE\RequestModules\eRequest.Lookups.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.Access.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.RequestForm.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.Quality.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.Reports.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.Access.TE.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.Evidence.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.RecordLoading.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.WorkDetails.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.RequestData.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.Workflow.Production.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.RepairPersistence.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.Workflow.Repair.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.Workflow.Engineering.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.MaintenanceHistory.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.Countermeasures.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.Reports.BM.EdsCsp.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.Reports.BM.Standard.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.MachineScanning.vb" />
+    <Compile Include="Process\TE\RequestModules\eRequest.Reports.Evidence.vb" />
     <Compile Include="Site.Master.designer.vb">
       <DependentUpon>Site.Master</DependentUpon>
     </Compile>
