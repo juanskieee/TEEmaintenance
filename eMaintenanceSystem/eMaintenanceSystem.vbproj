@@ -222,7 +222,6 @@
     <Content Include="Assets\Images\wafermap.JPG" />
     <Content Include="Process\TE_Report\rptGenReports_TE.aspx" />
     <Content Include="DashBoard.aspx" />
-    <Content Include="Default.aspx" />
     <Content Include="Assets\CSS\EMSStyle.css" />
     <Content Include="Assets\Images\favicon.ico" />
     <Content Include="Assets\Fonts\glyphicons-halflings-regular.svg" />
@@ -501,13 +500,6 @@
       <DependentUpon>DashBoard.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="Default.aspx.designer.vb">
-      <DependentUpon>Default.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Default.aspx.vb">
-      <DependentUpon>Default.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="Global.asax.vb">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
@@ -581,20 +573,6 @@
       <DependentUpon>Default_TE.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="ViewSwitcher.ascx.vb">
-      <DependentUpon>ViewSwitcher.ascx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ViewSwitcher.ascx.designer.vb">
-      <DependentUpon>ViewSwitcher.ascx</DependentUpon>
-    </Compile>
-    <Compile Include="Site.Mobile.Master.vb">
-      <DependentUpon>Site.Mobile.Master</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Site.Mobile.Master.designer.vb">
-      <DependentUpon>Site.Mobile.Master</DependentUpon>
-    </Compile>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="My Project\Resources.resx">
@@ -615,29 +593,23 @@
       <LastGenOutput>Settings.Designer.vb</LastGenOutput>
     </None>
     <Content Include="Site.Master" />
-    <Content Include="Site.Mobile.Master" />
-    <Content Include="ViewSwitcher.ascx" />
     <None Include="packages.config" />
     <Content Include="Assets\JS\jquery-3.3.1.slim.min.map" />
     <Content Include="Assets\JS\jquery-3.3.1.min.map" />
-    <Content Include="Templates\FLTemplate.xlsx" />
-    <Content Include="Templates\EvidenceMaking.xlsx" />
-    <Content Include="Templates\FLTemplate2.xlsx" />
-    <Content Include="Templates\TPTemplate.xlsx" />
-    <Content Include="Templates\FLReportsRawData.xlsx" />
     <Content Include="Templates\GraphIndices.xlsx" />
-    <Content Include="Templates\MPTemplate.xlsx" />
-    <Content Include="Templates\DBTemplate.xlsx" />
-    <Content Include="Templates\EDSTemplate.xlsx" />
-    <Content Include="Templates\FTTemplate.xlsx" />
-    <Content Include="Templates\WBTemplate.xlsx" />
-    <Content Include="Templates\PLTemplate.xlsx" />
-    <Content Include="Templates\DCTemplate_1.xlsx" />
-    <Content Include="Templates\DCTemplate_2.xlsx" />
+    <Content Include="Templates\GraphTemplate.xlsx" />
     <Content Include="Templates\TETemplate.xlsx" />
     <Content Include="Templates\TE-EDS-BM.xlsx" />
     <Content Include="Templates\TE-FT-BM.xlsx" />
     <Content Include="Templates\CWC.xlsx" />
+    <Content Include="Templates\PMCheckSheet\DBTemplate.xlsx" />
+    <Content Include="Templates\PMCheckSheet\DCTemplate_1.xlsx" />
+    <Content Include="Templates\PMCheckSheet\DCTemplate_2.xlsx" />
+    <Content Include="Templates\PMCheckSheet\FTTemplate.xlsx" />
+    <Content Include="Templates\PMCheckSheet\GraphTemplate.xlsx" />
+    <Content Include="Templates\PMCheckSheet\MPTemplate.xlsx" />
+    <Content Include="Templates\PMCheckSheet\TETemplate-copy.xlsx" />
+    <Content Include="Templates\PMCheckSheet\WBTemplate.xlsx" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
