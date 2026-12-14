@@ -127,13 +127,7 @@ Public Class SiteMaster
     End Sub
 
     Protected Sub imgBtnSwitch_Click(sender As Object, e As ImageClickEventArgs)
-
-        If (HttpContext.Current.Request.Url.AbsolutePath.Contains("TE")) Then
-            Response.Redirect("~/DashBoard.aspx")
-        Else
-            Response.Redirect("~/TEDashBoard.aspx")
-        End If
-
+        Response.Redirect("~/TEDashBoard.aspx")
     End Sub
 
     Public Property ImgButtonURL() As String

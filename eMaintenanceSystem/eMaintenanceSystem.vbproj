@@ -282,16 +282,7 @@
     <Content Include="Assets\Images\ROHM_logo.jpg" />
     <Content Include="Process\Common\configTargetActionLine.aspx" />
     <Content Include="Process\Common\rptGenReports.aspx" />
-    <Content Include="Process\DB\eRequest.aspx" />
-    <Content Include="Process\DC\eRequest.aspx" />
-    <Content Include="Process\EDS\eRequest.aspx" />
-    <Content Include="Process\FL\eRequest.aspx" />
-    <Content Include="Process\FT\eRequest.aspx" />
-    <Content Include="Process\MP\eRequest.aspx" />
-    <Content Include="Process\PL\eRequest.aspx" />
     <Content Include="Process\TE\eRequest.aspx" />
-    <Content Include="Process\TP\eRequest.aspx" />
-    <Content Include="Process\WB\eRequest.aspx" />
     <Content Include="Assets\JS\bootstrap.js" />
     <Content Include="Assets\JS\bootstrap.min.js" />
     <Content Include="Assets\JS\i18n\af.js" />
@@ -554,73 +545,10 @@
       <DependentUpon>rptGenReports.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="Process\DB\eRequest.aspx.designer.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Process\DB\eRequest.aspx.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\DC\eRequest.aspx.designer.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Process\DC\eRequest.aspx.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\EDS\eRequest.aspx.designer.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Process\EDS\eRequest.aspx.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\FL\eRequest.aspx.designer.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Process\FL\eRequest.aspx.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\FT\eRequest.aspx.designer.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Process\FT\eRequest.aspx.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\MP\eRequest.aspx.designer.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Process\MP\eRequest.aspx.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\PL\eRequest.aspx.designer.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Process\PL\eRequest.aspx.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="Process\TE\eRequest.aspx.designer.vb">
       <DependentUpon>eRequest.aspx</DependentUpon>
     </Compile>
     <Compile Include="Process\TE\eRequest.aspx.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\TP\eRequest.aspx.designer.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Process\TP\eRequest.aspx.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Process\WB\eRequest.aspx.designer.vb">
-      <DependentUpon>eRequest.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Process\WB\eRequest.aspx.vb">
       <DependentUpon>eRequest.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>

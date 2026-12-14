@@ -22,7 +22,7 @@ Public Class SkillMap
             strArray = _ID.Ticket.UserData.ToString.Replace("'", "").Replace("{", "").Replace("}", "").Split(",")
 
             If strArray(1).ToString().Contains("OP") Or strArray(1).ToString().Contains("GL") Then
-                Response.Redirect("~/DashBoard.aspx")
+                Response.Redirect("~/TEDashBoard.aspx")
             End If
 
             If UBound(strArray) > 5 Then

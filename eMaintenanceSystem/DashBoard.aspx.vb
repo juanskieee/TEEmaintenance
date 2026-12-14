@@ -24,6 +24,8 @@ Public Class DashBoard
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
 
+        Response.Redirect("~/TEDashBoard.aspx")
+
         If Me.Page.User.Identity.IsAuthenticated = False Then
             Response.Redirect("~/Account/Login.aspx")
         End If
@@ -376,7 +378,7 @@ Public Class DashBoard
 
         Session("_recID") = GridView1.SelectedValue
 
-        Response.Redirect("~\Process\" & GridView1.SelectedRow.Cells(1).Text & "\eRequest.aspx?recID=" & GridView1.SelectedValue)
+        Response.Redirect("~\Process\TE\eRequest.aspx?recID=" & GridView1.SelectedValue)
 
     End Sub
 
