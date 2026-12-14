@@ -1,43 +1,44 @@
 # TE request code-behind organization
 
-The existing Web Forms page and generated designer still use the same `eRequest_TE` class. The partial files under `Process/TE/RequestModules` compile into that class; they are not separate pages or services.
+The Web Forms page and generated designer use the existing `eRequest_TE` class. Partial files under `Process/TE/RequestModules` compile into that class. They are not separate pages or services.
 
-## Module map
+## Current module map
 
-| Module | Lines at refactor | Responsibility |
-| --- | ---: | --- |
-| `eRequest.aspx.vb` | 142 | Page lifecycle and state |
-| `RequestModules/eRequest.ProcessSetup.vb` | 306 | ProcessSetup |
-| `RequestModules/eRequest.Lookups.vb` | 896 | Lookups |
-| `RequestModules/eRequest.Access.vb` | 241 | Access |
-| `RequestModules/eRequest.Access.Production.vb` | 553 | Access / Production |
-| `RequestModules/eRequest.Access.Engineering.vb` | 757 | Access / Engineering |
-| `RequestModules/eRequest.Access.TE.vb` | 1187 | Access / TE |
-| `RequestModules/eRequest.Evidence.vb` | 1369 | Evidence |
-| `RequestModules/eRequest.RecordLoading.vb` | 927 | RecordLoading |
-| `RequestModules/eRequest.WorkDetails.vb` | 544 | WorkDetails |
-| `RequestModules/eRequest.RequestData.vb` | 906 | RequestData |
-| `RequestModules/eRequest.Workflow.Production.vb` | 534 | Workflow / Production |
-| `RequestModules/eRequest.QualityData.vb` | 362 | QualityData |
-| `RequestModules/eRequest.RepairPersistence.vb` | 582 | RepairPersistence |
-| `RequestModules/eRequest.QualityEvidence.vb` | 288 | QualityEvidence |
-| `RequestModules/eRequest.Workflow.Repair.vb` | 618 | Workflow / Repair |
-| `RequestModules/eRequest.Workflow.Engineering.vb` | 491 | Workflow / Engineering |
-| `RequestModules/eRequest.RequestInput.vb` | 282 | RequestInput |
-| `RequestModules/eRequest.MaintenanceHistory.vb` | 95 | MaintenanceHistory |
-| `RequestModules/eRequest.Countermeasures.vb` | 245 | Countermeasures |
-| `RequestModules/eRequest.Reports.BM.vb` | 150 | Reports / BM |
-| `RequestModules/eRequest.Reports.BM.EdsCsp.vb` | 1557 | Reports / BM / EdsCsp |
-| `RequestModules/eRequest.Reports.BM.Standard.vb` | 1510 | Reports / BM / Standard |
-| `RequestModules/eRequest.MachineScanning.vb` | 899 | MachineScanning |
-| `RequestModules/eRequest.ReplacedParts.vb` | 48 | ReplacedParts |
-| `RequestModules/eRequest.Reports.Evidence.vb` | 606 | Reports / Evidence |
-| `RequestModules/eRequest.PMCheckSheets.vb` | 47 | PMCheckSheets |
+| Module | Lines at cleanup |
+| --- | ---: |
+| `eRequest.aspx.vb` | 127 |
+| `RequestModules/eRequest.Access.vb` | 1405 |
+| `RequestModules/eRequest.Access.TE.vb` | 1095 |
+| `RequestModules/eRequest.Countermeasures.vb` | 231 |
+| `RequestModules/eRequest.Evidence.vb` | 1140 |
+| `RequestModules/eRequest.Lookups.vb` | 791 |
+| `RequestModules/eRequest.MachineScanning.vb` | 781 |
+| `RequestModules/eRequest.MaintenanceHistory.vb` | 94 |
+| `RequestModules/eRequest.Quality.vb` | 563 |
+| `RequestModules/eRequest.RecordLoading.vb` | 837 |
+| `RequestModules/eRequest.RepairPersistence.vb` | 513 |
+| `RequestModules/eRequest.Reports.vb` | 180 |
+| `RequestModules/eRequest.Reports.BM.EdsCsp.vb` | 1010 |
+| `RequestModules/eRequest.Reports.BM.Standard.vb` | 1148 |
+| `RequestModules/eRequest.Reports.Evidence.vb` | 565 |
+| `RequestModules/eRequest.RequestData.vb` | 763 |
+| `RequestModules/eRequest.RequestForm.vb` | 434 |
+| `RequestModules/eRequest.WorkDetails.vb` | 384 |
+| `RequestModules/eRequest.Workflow.Engineering.vb` | 466 |
+| `RequestModules/eRequest.Workflow.Production.vb` | 443 |
+| `RequestModules/eRequest.Workflow.Repair.vb` | 471 |
 
-## Refactor guardrails
+## Cleanup baseline
 
-- Keep the ASPX markup, designer, root namespace, control IDs, handler signatures and Handles clauses unchanged.
-- Prefer placing new behavior in the relevant module rather than the page lifecycle file. Keep same-control handlers in one partial file.
-- The two BM report branches are extracted with unchanged worksheet-binding statements; template selection and database reader lifecycle stay in BMPrint.
-- This is structural separation, not a rewrite of SQL, access checks or business rules. Existing long methods such as permission setup and record hydration remain candidates for later smaller helper extraction after runtime regression tests.
-- Build the VB.NET Web Application using Visual Studio/.NET Framework and retest login, roles, BM lifecycle, history, quality evidence, QR/scanning, PM checksheets and Excel/PDF exports before deployment.
+- Removed 1873 full-line comments matching obsolete VB statements; retained explanatory comments and active statements.
+- Consolidated role access, form setup/input, quality, work details/replaced parts, and BM/checksheet exports. The module count is 20 (previously 26).
+- Consolidated 40 identical date/time change handlers into one method with all 40 original control events and the same ordered calls.
+- Total source lines across the page and modules: 16142 → 13441. Counts include blank lines and comments; they are not a runtime performance measurement.
+
+## Guardrails
+
+- Keep ASPX markup, generated designer, root namespace, control IDs, role permissions, database statements and report bindings intact.
+- Do not remove event methods just because their bodies are empty: markup and designer bindings must be checked first.
+- Do not merge unrelated modules merely to reduce file counts. The EDS/CSP and standard workbook bindings remain separate.
+- Deeper extraction of long procedures and database performance optimization require regression tests and actual profiling; this cleanup is intentionally structural.
+- Build the VB.NET Web Application in Visual Studio and retest role access, BM lifecycle, QR scanning, work details, quality evidence, history, checksheets and Excel/PDF exports before deployment.

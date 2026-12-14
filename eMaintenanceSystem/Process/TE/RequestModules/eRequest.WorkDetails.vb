@@ -144,18 +144,7 @@ Partial Public Class eRequest_TE
     End Function
 
     Private Sub WorkDetailsButtonEnable()
-        'clockin1.Enabled = IIf(tbx1DateEnd.Text = "" And tbxDate1End.Text = "", True, False)
-        'clockin2.Enabled = IIf(tbx2DateEnd.Text = "" And tbxDate2End.Text = "", True, False)
-        'clockin3.Enabled = IIf(tbx3DateEnd.Text = "" And tbxDate3End.Text = "", True, False)
-        'clockin4.Enabled = IIf(tbx4DateEnd.Text = "" And tbxDate4End.Text = "", True, False)
-        'clockin5.Enabled = IIf(tbx5DateEnd.Text = "" And tbxDate5End.Text = "", True, False)
-        'clockin6.Enabled = IIf(tbx6DateEnd.Text = "" And tbxDate6End.Text = "", True, False)
-        'clockin7.Enabled = IIf(tbx7DateEnd.Text = "" And tbxDate7End.Text = "", True, False)
-        'clockin8.Enabled = IIf(tbx8DateEnd.Text = "" And tbxDate8End.Text = "", True, False)
-        'clockin9.Enabled = IIf(tbx9DateEnd.Text = "" And tbxDate9End.Text = "", True, False)
-        'clockin10.Enabled = IIf(tbx10DateEnd.Text = "" And tbxDate10End.Text = "", True, False)
     End Sub
-
 
     Private Function CheckDatetimeSave(ByRef DateText As TextBox, ByRef TimeText As TextBox, tbxWD As String) As String
 
@@ -176,7 +165,6 @@ Partial Public Class eRequest_TE
 
     End Function
 
-
     Private Function rfvenable(ByRef DateText As TextBox, tbxWD As String) As String
 
         Dim retval As String
@@ -193,7 +181,6 @@ Partial Public Class eRequest_TE
         Return retval
 
     End Function
-
 
     Private Sub Datetimeload(ByRef DateText As TextBox, ByRef TimeText As TextBox, WDate1 As String)
 
@@ -342,203 +329,56 @@ Partial Public Class eRequest_TE
 
     End Sub
 
-    Protected Sub tbxWDate1_TextChanged(sender As Object, e As EventArgs) Handles tbxWDate1.TextChanged
+    Protected Sub WorkDateTime_TextChanged(sender As Object, e As EventArgs) Handles tbxWDate1.TextChanged, tbxTime1.TextChanged, tbxDate1End.TextChanged, tbxTime1End.TextChanged,
+        tbxWDate2.TextChanged, tbxTime2.TextChanged, tbxDate2End.TextChanged, tbxTime2End.TextChanged,
+        tbxWDate3.TextChanged, tbxTime3.TextChanged, tbxDate3End.TextChanged, tbxTime3End.TextChanged,
+        tbxWDate4.TextChanged, tbxTime4.TextChanged, tbxDate4End.TextChanged, tbxTime4End.TextChanged,
+        tbxWDate5.TextChanged, tbxTime5.TextChanged, tbxDate5End.TextChanged, tbxTime5End.TextChanged,
+        tbxWDate6.TextChanged, tbxTime6.TextChanged, tbxDate6End.TextChanged, tbxTime6End.TextChanged,
+        tbxWDate7.TextChanged, tbxTime7.TextChanged, tbxDate7End.TextChanged, tbxTime7End.TextChanged,
+        tbxWDate8.TextChanged, tbxTime8.TextChanged, tbxDate8End.TextChanged, tbxTime8End.TextChanged,
+        tbxWDate9.TextChanged, tbxTime9.TextChanged, tbxDate9End.TextChanged, tbxTime9End.TextChanged,
+        tbxWDate10.TextChanged, tbxTime10.TextChanged, tbxDate10End.TextChanged, tbxTime10End.TextChanged
         UpdateRFVStatus()
         DateTimeEnable()
     End Sub
 
-    Protected Sub tbxTime1_TextChanged(sender As Object, e As EventArgs) Handles tbxTime1.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
+    ' ReplacedParts
+
+    Private Function ComputeDateReplaced(pDate As String) As String
+        If Me.IsPostBack Then
+            If tbxChangePartsDate1.Text IsNot "" Then
+                Dim mInterval As Long = DateDiff(DateInterval.Month, CDate(pDate), Date.Now)
+                If mInterval < 1 Then
+                    Dim dInterval As Long = DateDiff(DateInterval.Day, CDate(pDate), Date.Now)
+                    Return dInterval.ToString & " DAY(s)"
+                Else
+                    Return mInterval.ToString & " MONTH(s)"
+                End If
+            Else
+                Return ""
+            End If
+        End If
+        Return ""
+    End Function
+
+    Protected Sub tbxChangePartsDate1_TextChanged(sender As Object, e As EventArgs) Handles tbxChangePartsDate1.TextChanged
+        Me.tbxChangePartsMonths1.Text = ComputeDateReplaced(Me.tbxChangePartsDate1.Text)
     End Sub
 
-    Protected Sub tbxDate1End_TextChanged(sender As Object, e As EventArgs) Handles tbxDate1End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
+    Protected Sub tbxChangePartsDate2_TextChanged(sender As Object, e As EventArgs) Handles tbxChangePartsDate2.TextChanged
+        Me.tbxChangePartsMonths2.Text = ComputeDateReplaced(Me.tbxChangePartsDate2.Text)
     End Sub
 
-    Protected Sub tbxTime1End_TextChanged(sender As Object, e As EventArgs) Handles tbxTime1End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
+    Protected Sub tbxChangePartsDate3_TextChanged(sender As Object, e As EventArgs) Handles tbxChangePartsDate3.TextChanged
+        Me.tbxChangePartsMonths3.Text = ComputeDateReplaced(Me.tbxChangePartsDate3.Text)
     End Sub
 
-    Protected Sub tbxWDate2_TextChanged(sender As Object, e As EventArgs) Handles tbxWDate2.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
+    Protected Sub tbxChangePartsDate4_TextChanged(sender As Object, e As EventArgs) Handles tbxChangePartsDate4.TextChanged
+        Me.tbxChangePartsMonths4.Text = ComputeDateReplaced(Me.tbxChangePartsDate4.Text)
     End Sub
 
-    Protected Sub tbxTime2_TextChanged(sender As Object, e As EventArgs) Handles tbxTime2.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxDate2End_TextChanged(sender As Object, e As EventArgs) Handles tbxDate2End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxTime2End_TextChanged(sender As Object, e As EventArgs) Handles tbxTime2End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxWDate3_TextChanged(sender As Object, e As EventArgs) Handles tbxWDate3.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxTime3_TextChanged(sender As Object, e As EventArgs) Handles tbxTime3.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxDate3End_TextChanged(sender As Object, e As EventArgs) Handles tbxDate3End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxTime3End_TextChanged(sender As Object, e As EventArgs) Handles tbxTime3End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxWDate4_TextChanged(sender As Object, e As EventArgs) Handles tbxWDate4.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxTime4_TextChanged(sender As Object, e As EventArgs) Handles tbxTime4.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxDate4End_TextChanged(sender As Object, e As EventArgs) Handles tbxDate4End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxTime4End_TextChanged(sender As Object, e As EventArgs) Handles tbxTime4End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxWDate5_TextChanged(sender As Object, e As EventArgs) Handles tbxWDate5.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxTime5_TextChanged(sender As Object, e As EventArgs) Handles tbxTime5.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxDate5End_TextChanged(sender As Object, e As EventArgs) Handles tbxDate5End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxTime5End_TextChanged(sender As Object, e As EventArgs) Handles tbxTime5End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxWDate6_TextChanged(sender As Object, e As EventArgs) Handles tbxWDate6.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxTime6_TextChanged(sender As Object, e As EventArgs) Handles tbxTime6.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxDate6End_TextChanged(sender As Object, e As EventArgs) Handles tbxDate6End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxTime6End_TextChanged(sender As Object, e As EventArgs) Handles tbxTime6End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxWDate7_TextChanged(sender As Object, e As EventArgs) Handles tbxWDate7.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxTime7_TextChanged(sender As Object, e As EventArgs) Handles tbxTime7.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxDate7End_TextChanged(sender As Object, e As EventArgs) Handles tbxDate7End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxTime7End_TextChanged(sender As Object, e As EventArgs) Handles tbxTime7End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxWDate8_TextChanged(sender As Object, e As EventArgs) Handles tbxWDate8.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxTime8_TextChanged(sender As Object, e As EventArgs) Handles tbxTime8.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxDate8End_TextChanged(sender As Object, e As EventArgs) Handles tbxDate8End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxTime8End_TextChanged(sender As Object, e As EventArgs) Handles tbxTime8End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxWDate9_TextChanged(sender As Object, e As EventArgs) Handles tbxWDate9.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxTime9_TextChanged(sender As Object, e As EventArgs) Handles tbxTime9.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxDate9End_TextChanged(sender As Object, e As EventArgs) Handles tbxDate9End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxTime9End_TextChanged(sender As Object, e As EventArgs) Handles tbxTime9End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxWDate10_TextChanged(sender As Object, e As EventArgs) Handles tbxWDate10.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxTime10_TextChanged(sender As Object, e As EventArgs) Handles tbxTime10.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxDate10End_TextChanged(sender As Object, e As EventArgs) Handles tbxDate10End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
-    End Sub
-
-    Protected Sub tbxTime10End_TextChanged(sender As Object, e As EventArgs) Handles tbxTime10End.TextChanged
-        UpdateRFVStatus()
-        DateTimeEnable()
+    Protected Sub tbxChangePartsDate5_TextChanged(sender As Object, e As EventArgs) Handles tbxChangePartsDate5.TextChanged
+        Me.tbxChangePartsMonths5.Text = ComputeDateReplaced(Me.tbxChangePartsDate5.Text)
     End Sub
 End Class

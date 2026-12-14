@@ -51,19 +51,6 @@ Partial Public Class eRequest_TE
                 ws.Cells("AV2").Value = DR("GLAndon2").ToString
                 'nath 2022
                 ws.Cells("AE4").Value = DR("GLConfirmOPReqBy").ToString
-                'ws.Cells("AD2").Value = DR("AQI").ToString
-                ''ws.Cells("AJ2").Value = DR("PMAndon").ToString
-                'ws.Cells("AJ2").Value = DR("Andon").ToString
-                'ws.Cells("AP2").Value = DR("GLAndon2").ToString
-                'ws.Cells("AJ4").Value = DR("GLConfirmOPReqBy").ToString
-
-
-                'ws.Cells("AG7").Value = DR("OccurrenceDate").ToString.Split(" ").ToArray().First
-                'ws.Cells("AM7").Value = DR("GLConfirmOPReqDate").ToString.Split(" ").ToArray().First
-                'ws.Cells("AR7").Value = DR("PMConfirmGLOPReqDate").ToString.Split(" ").ToArray().First
-                'ws.Cells("AW7").Value = DR("GLRepairConfirmation").ToString.Split(" ").ToArray().First
-                'ws.Cells("BD7").Value = DR("EndBM").ToString.Split(" ").ToArray().First
-
 
                 Try
                     If DR("Priority").ToString = "QUALITY BM" Then
@@ -79,27 +66,19 @@ Partial Public Class eRequest_TE
 
                 End Try
 
-
-
                 'Redo the structure of the conditional statement to its thru value in the Combo box 7-27-2020
                 If DR("PMCategoryID").ToString = "1" Then 'Before BM
                     ws.Cells("G10").Value = "1. BM"
-                    ' ws.Cells("G10").Style.Font.UnderlineStyle = UnderlineStyle.Single
                 ElseIf DR("PMCategoryID").ToString = "2" Then 'Before PM
                     ws.Cells("G10").Value = "2. PM"
-                    ' ws.Cells("L10").Style.Font.UnderlineStyle = UnderlineStyle.Single
                 ElseIf DR("PMCategoryID").ToString = "3" Then 'Before CM
                     ws.Cells("G10").Value = "3. CM"
-                    ' ws.Cells("Q10").Style.Font.UnderlineStyle = UnderlineStyle.Single
                 ElseIf DR("PMCategoryID").ToString = "4" Then ' Before Set-up/TC
                     ws.Cells("G10").Value = "4. SET-UP"
-                    'ws.Cells("V10").Style.Font.UnderlineStyle = UnderlineStyle.Single
                 ElseIf DR("PMCategoryID").ToString = "5" Then 'Before Pre-Process
                     ws.Cells("G10").Value = "5. Pre-Process"
-                    ' ws.Cells("AA10").Style.Font.UnderlineStyle = UnderlineStyle.Single
                 ElseIf DR("PMCategoryID").ToString = "6" Or DR("PMCategoryID").ToString = "7" Then  'Others Others
                     ws.Cells("G10").Value = "6. Others"
-                    ' ws.Cells("AF10").Style.Font.UnderlineStyle = UnderlineStyle.Single
                 End If
 
                 '"✔"
@@ -119,24 +98,8 @@ Partial Public Class eRequest_TE
                 End If '
 
                 'Temporary remove due to wrong print out of the 4M circle 6-29-2020
-                'If txt4M_PM.Text = "Machine" Then
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/MC.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
-                'ElseIf txt4M_PM.Text = "MAN" Then
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Man.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
-                'Else
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Others.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
-                'End If
 
                 '4M BM Print out Circle Selection update 6-29-2020
-                'If ddl4m.SelectedValue = "1" Then
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Man.png"), "AP37", 2.17, 0.19, LengthUnit.Inch)
-                'ElseIf ddl4m.SelectedValue = "2" Then
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/MC.png"), "AP37", 2.17, 0.19, LengthUnit.Inch)
-                'Else
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Others.png"), "AP37", 2.17, 0.19, LengthUnit.Inch)
-                'End If
-
-
 
                 'Updated due for the Lot selection of the  BMPrint 7/27/2020
                 If DR("OPPosition").ToString = "Start of Lot" Then
@@ -153,30 +116,7 @@ Partial Public Class eRequest_TE
                     ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "AI16", 14, 14, LengthUnit.Pixel)
                 End If
 
-
-                'If DR("OPRemarks").ToString = "Stable NG" Then
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "G17", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G18", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G19", 14, 14, LengthUnit.Pixel)
-                'ElseIf DR("OPRemarks").ToString = "Unstable Testing" Then
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G17", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "G18", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G19", 14, 14, LengthUnit.Pixel)
-                'ElseIf DR("OPRemarks").ToString = "Re-occurrence" Then
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G17", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G18", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "G19", 14, 14, LengthUnit.Pixel)
-                'End If
-
                 ws.Cells("G17").Value = DR("OPRemarks").ToString
-
-                'If DR("Designation").ToString = "Urgent" Then
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/one.png"), "I22", 14, 14, LengthUnit.Pixel)
-                'ElseIf DR("Designation").ToString = "Delay" Then
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/two.png"), "N22", 14, 14, LengthUnit.Pixel)
-                'ElseIf DR("Designation").ToString = "Normal" Then
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/three.png"), "S22", 14, 14, LengthUnit.Pixel)
-                'End If
 
                 ws.Cells("I22").Value = DR("Designation").ToString
 
@@ -204,7 +144,6 @@ Partial Public Class eRequest_TE
 
                 ws.Cells("BC17").Value = DR("ShipmentDate").ToString()
 
-
                 If getProcCodes(DR("BMContentID").ToString, "BMContent", "BMContentID", "BMContent") = "MEKA" Then
                     ws.Cells("G11").Style.Font.UnderlineStyle = UnderlineStyle.Single
                 ElseIf getProcCodes(DR("BMContentID").ToString, "BMContent", "BMContentID", "BMContent") = "QUALITY" Then
@@ -231,7 +170,6 @@ Partial Public Class eRequest_TE
                 'Update the WorkDetails printout to extend the row space. 6/2/2021
                 'Update the WorkDetails printout added time by Rey 2022
 
-
                 ws.Cells("K13").Value = DR("TestNoNG").ToString
                 ws.Cells("K14").Value = DR("LotNG").ToString
                 ws.Cells("K15").Value = DR("KeepSample").ToString
@@ -254,14 +192,12 @@ Partial Public Class eRequest_TE
                 ws.Cells("R25").Value = DR("IronPlateBefore").ToString
                 ws.Cells("AE25").Value = DR("IronPlateAfter").ToString
                 ws.Cells("Y4").Value = DR("RequestedBy").ToString 'OP ID No.
-                'ws.Cells("AG4").Style.WrapText = True
 
                 ws.Cells("AE78").Value = DR("GLConfirmOPReqBy").ToString 'GL ID No.
                 ws.Cells("AQ88").Value = DR("AccreditorPMReply").ToString
 
                 ws.Cells("AT92").Value = DR("SectionRemarks").ToString
                 If DR("AccreditorRemarks").ToString <> "" Then
-
 
                     If DR("AccreditorRemarks").ToString <> "" Then
                         ws.Cells(91, 93).Style.Font.Color = SpreadsheetColor.FromName(ColorName.Red)
@@ -275,9 +211,7 @@ Partial Public Class eRequest_TE
                     ws.Cells("Z88").Value = DR("AccreditorRemarks_Max").ToString
                 End If
 
-
                 ws.Cells("AI78").Value = tbxTEJudgment.Text 'TE ID No. rev 12/4/2020
-
 
                 'Additional Function in the report due to adjustment with the TEReport rev 05/04/2022
                 'Modified 03-15-2023
@@ -288,7 +222,6 @@ Partial Public Class eRequest_TE
                     ws.Cells("AF79").Value = "N/A"
                 End If
 
-
                 If (DR("PMConfirmGLOPReqBy").ToString = DR("RepairedByEnd").ToString) Then
                     ws.Cells("AK4").Value = DR("PMConfirmGLOPReqBy").ToString()  'PM ID No.
                 Else
@@ -296,171 +229,38 @@ Partial Public Class eRequest_TE
                 End If
 
                 'Temporary remove due to adjustment with the TEReport rev 05/04/2022
-                'ws.Cells("AI75").Value = tbxTEJudgment.Text 'CurrentTE ID No. rev 12/4/2020
 
                 ws.Cells("AQ4").Value = DR("GLRepairConfirmationBy").ToString 'GL ID No.
                 ws.Cells("BC4").Value = DR("SectCommentBy").ToString 'PM ID No.
                 ws.Cells("AW4").Value = DR("EndBMBy").ToString 'PM ID No.
-                'ws.Cells("BC62").Value = DR("EndBMBy").ToString 'PM ID No.
-
 
                 ws.Cells("AB55").Value = DR("MittomonaiClaim").ToString
 
-                'If ddlMittomonaiClaim.SelectedValue = "Yes" Then
-                '    ws.Cells("AB55").Style.Font.UnderlineStyle = UnderlineStyle.Single
-                'ElseIf ddlMittomonaiClaim.SelectedValue = "No" Then
-                '    ws.Cells("AD55").Style.Font.UnderlineStyle = UnderlineStyle.Single
-                'ElseIf ddlMittomonaiClaim.SelectedValue = "Not Applicable" Then
-                '    ws.Cells("AF55").Style.Font.UnderlineStyle = UnderlineStyle.Single
-                'End If
-
                 If DR("MCStatus").ToString = "" Then
                 ElseIf DR("MCStatus").ToString = "Stop" Then
-                    'ws.Cells("AQ16").Style.Font.Weight = ExcelFont.BoldWeight
                     ws.Cells("AQ16").Style.Font.UnderlineStyle = UnderlineStyle.Single
                 ElseIf DR("MCStatus").ToString = "Running" Then
-                    'ws.Cells("AZ16").Style.Font.Weight = ExcelFont.BoldWeight
                     ws.Cells("AZ16").Style.Font.UnderlineStyle = UnderlineStyle.Single
                 End If
 
-
                 Dim arrDT As String() = DR("OccurrenceDate").ToString().Split(" ").ToArray()
 
-                'ws.Cells("AS18").Value = arrDT(1) & " " & arrDT(2) 'Time Requested
-                'ws.Cells("AS20").Value = DR("StartOfRepair").ToString 'TE Request Time
-                '  ws.Cells("AS24").Value = DR("StartOfRepair").ToString 'Time Ended
                 ws.Cells("AS24").Value = DR("EndOfRepair").ToString 'Time Ended
 
-                'ws.Cells("K13").Value = DR("RequestItem").ToString
                 ws.Cells("AS20").Value = DR("OccurrenceDate").ToString()
                 ws.Cells("AS22").Value = DR("StartOfRepair").ToString 'Time Ended
-
-                'ws.Cells("K15").Value = DR("RequestContent").ToString
-                'ws.Cells("E23").Value = DR("ConditionAfterAdj").ToString & " " & DR("ConditionAfterAdjMin").ToString & "/" & DR("ConditionAfterAdjMax").ToString
-                'ws.Cells("AC17").Value = DR("AQI").ToString
 
                 ws.Cells("AO38").Value = DR("Why1")
                 ws.Cells("AO41").Value = DR("Why2")
                 ws.Cells("AO44").Value = DR("Why3")
                 ws.Cells("AO47").Value = DR("Why5")
-                'ws.Cells("E34").Value = DR("Why3")
-                'ws.Cells("E37").Value = ddlWhy4.SelectedItem.Text
-                'ws.Cells("AQ28").Value = DR("AccreditorRemarks").ToString
                 ws.Cells("AM77").Value = DR("PMUnknown")
 
-
                 'Temporary Disable this items for the changes in the TEReport 05/02/2022
-                'ws.Cells("AS57").Value = DR("LotSampleNG").ToString()
-                'ws.Cells("AW57").Value = DR("LotSampleUntested").ToString()
-                'ws.Cells("BA57").Value = DR("LotSampleTTL").ToString()
 
                 'Temporary Added this function for the changes in the TEReport 05/02/2022
-                'Dim LotSampleNGUntested = DR("UntestedSample")
-                'Dim arrData() As String = LotSampleNGUntested.Split("|")
-                'If (arrData.Length = 5) Then
-                '    Dim arrDataVal1() As String = arrData(0).Split(",")
-                '    ws.Cells("AQ70").Value = arrDataVal1(0).ToString
-                '    ws.Cells("AT70").Value = arrDataVal1(1).ToString
-                '    ws.Cells("AX70").Value = arrDataVal1(2).ToString
-                '    Try
-                '        ws.Cells("BB70").Value = arrDataVal1(3).ToString
-                '        ws.Cells("BE70").Value = arrDataVal1(4).ToString
-                '    Catch ex As Exception
-
-                '    End Try
-
-
-                '    Dim arrDataVal2() As String = arrData(1).Split(",")
-                '    ws.Cells("AQ71").Value = arrDataVal2(0).ToString
-                '    ws.Cells("AT71").Value = arrDataVal2(1).ToString
-                '    ws.Cells("AX71").Value = arrDataVal2(2).ToString
-                '    Try
-                '        ws.Cells("BB71").Value = arrDataVal2(3).ToString
-                '        ws.Cells("BE71").Value = arrDataVal2(4).ToString
-                '    Catch ex As Exception
-
-                '    End Try
-
-
-                '    Dim arrDataVal3() As String = arrData(2).Split(",")
-                '    ws.Cells("AQ72").Value = arrDataVal2(0).ToString
-                '    ws.Cells("AT72").Value = arrDataVal2(1).ToString
-                '    ws.Cells("AX72").Value = arrDataVal2(2).ToString
-                '    Try
-                '        ws.Cells("BB72").Value = arrDataVal2(3).ToString
-                '        ws.Cells("BE72").Value = arrDataVal2(4).ToString
-                '    Catch ex As Exception
-
-                '    End Try
-
-
-                '    Dim arrDataVal4() As String = arrData(3).Split(",")
-                '    ws.Cells("AQ73").Value = arrDataVal2(0).ToString
-                '    ws.Cells("AT73").Value = arrDataVal2(1).ToString
-                '    ws.Cells("AX73").Value = arrDataVal2(2).ToString
-                '    Try
-                '        ws.Cells("BB73").Value = arrDataVal2(3).ToString
-                '        ws.Cells("BE73").Value = arrDataVal2(4).ToString
-                '    Catch ex As Exception
-
-                '    End Try
-
-
-                '    Dim arrDataVal5() As String = arrData(4).Split(",")
-                '    ws.Cells("AQ74").Value = arrDataVal2(0).ToString
-                '    ws.Cells("AT74").Value = arrDataVal2(1).ToString
-                '    ws.Cells("AX74").Value = arrDataVal2(2).ToString
-                '    Try
-                '        ws.Cells("BB74").Value = arrDataVal2(3).ToString
-                '        ws.Cells("BE74").Value = arrDataVal2(4).ToString
-                '    Catch ex As Exception
-
-                '    End Try
-
-
-                'End If
-
-                'Dim _WData As String = DR("ItemTotalQTYData").ToString
-                'If _WData <> "" Then
-                '    Dim arrWData() As String = _WData.Split("|")
-                '    If arrWData.Length = 2 Then
-                '        Dim arrWDataVal1() As String = arrWData(0).Split(",")
-                '        ws.Cells("AP52").Value = arrWDataVal1(0).ToString
-                '        ws.Cells("AS52").Value = arrWDataVal1(1).ToString
-                '        ws.Cells("AV52").Value = arrWDataVal1(2).ToString
-                '        ws.Cells("AY52").Value = arrWDataVal1(3).ToString
-                '        ws.Cells("BB52").Value = arrWDataVal1(4).ToString
-
-                '        Dim arrWDataVal2() As String = arrWData(1).Split(",")
-                '        ws.Cells("AP54").Value = arrWDataVal2(0).ToString
-                '        ws.Cells("AS54").Value = arrWDataVal2(1).ToString
-                '        ws.Cells("AV54").Value = arrWDataVal2(2).ToString
-                '        ws.Cells("AY54").Value = arrWDataVal2(3).ToString
-                '        ws.Cells("BB54").Value = arrWDataVal2(4).ToString
 
                 '        'Additional code if ever the value here is incomplete 01/08/2021
-                '        If ws.Cells("AP54").Value = "" Then
-                '            ws.Cells("AP54").Value = tbxCheckedBy2.Text
-                '        End If
-
-                '        If ws.Cells("AS54").Value = "" Then
-                '            ws.Cells("AS54").Value = tbxPass2.Text
-                '        End If
-
-                '        If ws.Cells("AV54").Value = "" Then
-                '            ws.Cells("AV54").Value = tbxFail2.Text
-                '        End If
-
-                '        If ws.Cells("AY54").Value = "" Then
-                '            ws.Cells("AY54").Value = tbxTTL2.Text
-                '        End If
-
-                '        If ws.Cells("BB54").Value = "" Then
-                '            ws.Cells("BB54").Value = tbxVisual2.Text
-                '        End If
-
-                '    End If
-                'End If
 
                 Dim _4Data As String = DR("FourMData").ToString
                 If _4Data <> "" Then
@@ -486,24 +286,6 @@ Partial Public Class eRequest_TE
                     End If
 
                     ' for checking of the 4M which is the Cause and Prevention 7/27/2020
-                    'If arrWData.Length = 4 Then
-                    '    Dim arrWDataVal1() As String = arrWData(0).Split(",")
-                    '    ws.Cells("AQ62").Value = arrWDataVal1(0).ToString
-                    '    ws.Cells("AY62").Value = arrWDataVal1(1).ToString
-
-                    '    Dim arrWDataVal2() As String = arrWData(1).Split(",")
-                    '    ws.Cells("AQ64").Value = arrWDataVal2(0).ToString
-                    '    ws.Cells("AY64").Value = arrWDataVal2(1).ToString
-
-                    '    Dim arrWDataVal3() As String = arrWData(2).Split(",")
-                    '    ws.Cells("AQ66").Value = arrWDataVal3(0).ToString
-                    '    ws.Cells("AY66").Value = arrWDataVal3(1).ToString
-
-                    '    Dim arrWDataVal4() As String = arrWData(3).Split(",")
-                    '    ws.Cells("AQ68").Value = arrWDataVal4(0).ToString
-                    '    ws.Cells("AY68").Value = arrWDataVal4(1).ToString
-
-                    'End If
 
                 End If
 
@@ -528,22 +310,11 @@ Partial Public Class eRequest_TE
                     End If
                 End If
 
-                'ws.Cells("BE52").Value = DR("TESign").ToString()
-                'ws.Cells("BE53").Value = DR("PDSign1").ToString()
-                'ws.Cells("BE54").Value = DR("GLRepairConfirmationBy").ToString() '
-
                 'Temporary Disabled this item due to changes in the TEReport 5/02/2022
-                'ws.Cells("BD57").Value = DR("TESign").ToString()
 
-                'ws.Cells("M23").Value = DR("DropICCheck").ToString()
                 ws.Cells("D25").Value = DR("ReqTestNoNG").ToString()
-                'ws.Cells("AB23").Value = DR("DropICTreatedBy").ToString()
 
                 'nath 2022
-                'ws.Cells("AS53").Value = DR("StopAddressX1").ToString()
-                'ws.Cells("AX53").Value = DR("StopAddressX2").ToString()
-                'ws.Cells("BA53").Value = DR("StopAddressY1").ToString()
-                'ws.Cells("BF53").Value = DR("StopAddressY2").ToString()
                 ws.Cells("AS53").Value = DR("StopAddressX").ToString()
                 ws.Cells("BA53").Value = DR("StopAddressY").ToString()
                 ws.Cells("AS54").Value = DR("TEX").ToString()
@@ -575,16 +346,6 @@ Partial Public Class eRequest_TE
                 ws.Cells("T33").Value = tbxCI_B6.Text
                 ws.Cells("T34").Value = tbxCI_B7.Text
 
-                'ws.Cells("Y27").Value = tbxCI_C1.Text
-                'ws.Cells("Y28").Value = tbxCI_C2.Text
-                'ws.Cells("Y29").Value = tbxCI_C19.Text
-                'ws.Cells("Y30").Value = tbxCI_C3.Text
-                'ws.Cells("Y31").Value = tbxCI_C4.Text
-                'ws.Cells("Y32").Value = tbxCI_C5.Text
-                'ws.Cells("Y33").Value = tbxCI_C6.Text
-                'ws.Cells("Y34").Value = tbxCI_C7.Text
-                'ws.Cells("Y35").Value = tbxCI_C8.Text
-
                 ws.Cells("Y27").Value = tbxCI_C1.Text
                 ws.Cells("Y28").Value = tbxCI_C2.Text
                 ws.Cells("Y29").Value = tbxCI_C3.Text
@@ -606,7 +367,6 @@ Partial Public Class eRequest_TE
 
                 If DR("AccreditorRemarks").ToString <> "" Then
 
-
                     If DR("AccreditorRemarks").ToString <> "" Then
                         ws.Cells(91, 93).Style.Font.Color = SpreadsheetColor.FromName(ColorName.Red)
                     End If
@@ -619,52 +379,32 @@ Partial Public Class eRequest_TE
                     ws.Cells("AT92").Value = DR("AccreditorRemarks_Max").ToString
                 End If
 
-
-
-
-                'ws.Cells("AZ25").Value = DR("AccreditorPMReply").ToString
-                'ws.Cells("E50").Value = Me.getBMWhyInfo(DR("Why4"), "BM4M")
-                'ws.Cells("BD65").Value = Me.getBMWhyInfo(DR("Why4"), "BM4M")
-
                 ws.Cells("AB83").Value = DR("ChangePartsName1").ToString
                 ws.Cells("AQ83").Value = DR("ChangePartsType1").ToString
                 ws.Cells("BE83").Value = DR("ChangePartsQty1").ToString
-                'ws.Cells("BC50").Value = If(DR("ChangePartsName1").ToString IsNot "", DR("ChangePartsNewReworked1").ToString, "")
 
                 ws.Cells("AB84").Value = DR("ChangePartsName2").ToString
                 ws.Cells("AQ84").Value = DR("ChangePartsType2").ToString
                 ws.Cells("BE84").Value = DR("ChangePartsQty2").ToString
-                'ws.Cells("BC51").Value = If(DR("ChangePartsName2").ToString IsNot "", DR("ChangePartsNewReworked2").ToString, "")
 
                 ws.Cells("AB85").Value = DR("ChangePartsName3").ToString
                 ws.Cells("AQ85").Value = DR("ChangePartsType3").ToString
                 ws.Cells("BE85").Value = DR("ChangePartsQty3").ToString
-                'ws.Cells("BC52").Value = If(DR("ChangePartsName3").ToString IsNot "", DR("ChangePartsNewReworked3").ToString, "")
 
                 ws.Cells("AB86").Value = DR("ChangePartsName4").ToString
                 ws.Cells("AQ86").Value = DR("ChangePartsType4").ToString
                 ws.Cells("BE86").Value = DR("ChangePartsQty4").ToString
-                'ws.Cells("BC53").Value = If(DR("ChangePartsName4").ToString IsNot "", DR("ChangePartsNewReworked4").ToString, "")
 
                 'Temporary change the formula it should be the time when the GL Approves the request to TE Accept the request plus when it is on hold 2/5/2021
-                'Dim wtTotal As Decimal = DateDiff(DateInterval.Minute, CDate(DR("OccurrenceDate").ToString), CDate(DR("PMConfirmGLOPReqDate").ToString)) 'convert it to min instead of hour
-                'ws.Cells("AS26").Value = wtTotal.ToString 'WT
-                'Dim rtTotal As Decimal = DateDiff(DateInterval.Minute, CDate(DR("StartOfRepair").ToString), CDate(DR("EndOfRepair").ToString)) 'convert it to min instead of hour
-                'ws.Cells("AS28").Value = rtTotal.ToString 'RT
 
-
-                'Dim wtTotal As Decimal = DateDiff(DateInterval.Minute, CDate(DR("GLConfirmOPReqDate").ToString), CDate(DR("PMConfirmGLOPReqDate").ToString)) 'convert it to min instead of hour
                 Dim TStopTime As String = DR("TotalStopTime").ToString
                 If TStopTime = "" Then
                     TStopTime = "0"
                 End If
-                'wtTotal = wtTotal + Decimal.Parse(TStopTime)
-                '  ws.Cells("AS30").Value = wtTotal.ToString 'WT
                 ws.Cells("AS26").Value = DR("WaitingTime1").ToString
-                '  ws.Cells("").Value = DR("MonitoringTime1").ToString
                 ws.Cells("AS28").Value = DR("RepairTime1").ToString
                 'Had to update the formula for the repair time and remove the time for the SOCKETPD ON HOLD BM requested 6-28-2021
-                'Had to modify the rtTotal so that we could filter the old that doesn't SOCKETPD DATE 7-5-2021 
+                'Had to modify the rtTotal so that we could filter the old that doesn't SOCKETPD DATE 7-5-2021
                 'Rey 2022
 
                 Dim DCStartOfRepair As String = DR("StartOfRepair").ToString
@@ -673,19 +413,8 @@ Partial Public Class eRequest_TE
                 Dim DCSKCTPDReleaseDate As String = DR("SKCTPDReleaseDate").ToString
 
                 'Rey 2022
-                'Dim rtTotal As Decimal
                 Try
-                    'If lblTotalSocketPDtime.Text = "" Or (lblSocketPDOnHold_Date.Text = "" And lblSocketPDOnHold_Release.Text = "") Then
-                    '    rtTotal = DateDiff(DateInterval.Minute, CDate(DR("StartOfRepair").ToString), CDate(DR("EndOfRepair").ToString)) - Decimal.Parse(TStopTime)
-                    'Else
-                    '    rtTotal = DateDiff(DateInterval.Minute, CDate(DR("StartOfRepair").ToString), CDate(DR("EndOfRepair").ToString)) - Decimal.Parse(DR("TotalSKCTPDtime").ToString) - Decimal.Parse(TStopTime) 'convert it to min instead of hour
-                    'End If
 
-                    'rtTotal = rtTotal - Decimal.Parse(TStopTime)
-                    '  ws.Cells("AS32").Value = rtTotal.ToString 'RT
-
-                    'Dim TST As Decimal = wtTotal + rtTotal
-                    ' ws.Cells("AS34").Value = TST.ToString
                     ws.Cells("AQ30").Value = Decimal.Parse(DR("WaitingTime1").ToString) + Decimal.Parse(DR("RepairTime1").ToString)
                     ws.Cells("BB30").Value = DR("MonitoringTime1").ToString
                 Catch ex As Exception
@@ -694,13 +423,7 @@ Partial Public Class eRequest_TE
 
                 '==================================================================================================================
 
-                'Dim rtTotal As Decimal = DateDiff(DateInterval.Minute, CDate(DR("StartOfRepair").ToString), CDate(DR("EndOfRepair").ToString)) 'convert it to min instead of hour
-
-
-                'ws.Cells("G50").Value = DR("LotNoForInspection").ToString
-
                 ws.Cells("A92").Value = DR("RepairedByEnd").ToString
-                'ws.Cells("H65").Value = Me.getProcCodes(DR("BMCategoryID").ToString, "PMCategory", "PMCategoryID", "PMCategory")
                 ws.Cells("F92").Value = ddlOPClassification.SelectedItem.Text
                 ws.Cells("K92").Value = Me.getProcCodes(DR("BMContentID").ToString, "TEContent", "BMContentID", "BMContent")
                 ws.Cells("P92").Value = Me.getProcCodes(DR("BMCaseID").ToString, "TECase", "BMCaseID", "BMCase")
@@ -710,25 +433,9 @@ Partial Public Class eRequest_TE
                 ws.Cells("AJ92").Value = Me.getProcCodes(DR("BMCauseID").ToString, "TECause ", "BMCauseID", "BMCause")
                 ws.Cells("AO92").Value = Me.getProcCodes(DR("PrevMeasureID").ToString, "TEPREVMeasure", "PREVMeasureID", "PREVMeasure")
 
-
-
-
                 ws.Cells("AL65").Value = DR("AcredINSPN").ToString
 
-
-
-
                 'Treatment
-                'ws_Action.Cells("B2").Value = DR("Treatment1").ToString
-                'ws_Action.Cells("B6").Value = DR("Treatment2").ToString
-                'ws_Action.Cells("B10").Value = DR("Treatment3").ToString
-                'ws_Action.Cells("B14").Value = DR("Treatment4").ToString
-                'ws_Action.Cells("B18").Value = DR("Treatment5").ToString
-                'ws_Action.Cells("B22").Value = DR("Treatment6").ToString
-                'ws_Action.Cells("B26").Value = DR("Treatment7").ToString
-                'ws_Action.Cells("B30").Value = DR("Treatment8").ToString
-                'ws_Action.Cells("B34").Value = DR("Treatment9").ToString
-                'ws_Action.Cells("B38").Value = DR("Treatment10").ToString
 
                 'Add On Data on WorkDetails rev 11/11/2021
                 ws.Cells("AF81").Value = DR("WDSetupQty").ToString
@@ -743,12 +450,6 @@ Partial Public Class eRequest_TE
                     ws.Cells("AF25").Value = DR("IronPlateAfter").ToString
                     ws.Cells("AC15").Value = DR("EDSTotalDutNG").ToString
                     ws.Cells("AI15").Value = DR("EDSTotalDutCOUNT").ToString
-                    'ws.Cells("K20").Value = DR("StopAddAxisX").ToString
-                    'ws.Cells("O20").Value = DR("StopAddAxisY").ToString
-                    'ws.Cells("K21").Value = DR("StartAddAxisX").ToString
-                    'ws.Cells("O21").Value = DR("StartAddAxisY").ToString
-                    'ws.Cells("M76").Value = DR("OverDriveBefore").ToString
-                    'ws.Cells("V76").Value = DR("OverDriveAFter").ToString
                 Else
                 End If
 
@@ -785,7 +486,6 @@ Partial Public Class eRequest_TE
 
                         '------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-
                         Dim arrQCDataVal2() As String = arrQCData(1).Split(",")
                         If (arrQCDataVal2(1) = "Pass" Or arrQCDataVal2(1) = "Yes") And arrQCDataVal2(1) <> "" And arrQCDataVal2(1) <> "0" Then
                             ws.Cells("AE61").Value = "Yes"
@@ -800,8 +500,6 @@ Partial Public Class eRequest_TE
 
                         '------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-
-
                         Dim arrQCDataVal3() As String = arrQCData(2).Split(",")
                         If (arrQCDataVal3(1) = "Pass" Or arrQCDataVal3(1) = "Yes") And arrQCDataVal3(1) <> "" And arrQCDataVal3(1) <> "0" Then
                             ws.Cells("AE62").Value = "Yes"
@@ -814,9 +512,7 @@ Partial Public Class eRequest_TE
                             ws.Cells("AC62").Value = "N/A"
                         End If
 
-
                         '------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 
                         Dim arrQCDataVal4() As String = arrQCData(3).Split(",")
                         If (arrQCDataVal4(1) = "Pass" Or arrQCDataVal4(1) = "Yes") And arrQCDataVal4(1) <> "" And arrQCDataVal4(1) <> "0" Then
@@ -825,10 +521,7 @@ Partial Public Class eRequest_TE
                             ws.Cells("AE63").Value = "N/A"
                         End If
 
-
-
                         '------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 
                         Dim arrQCDataVal5() As String = arrQCData(4).Split(",")
                         If (arrQCDataVal5(1) = "Pass" Or arrQCDataVal5(1) = "Yes") And arrQCDataVal5(1) <> "" And arrQCDataVal5(1) <> "0" Then
@@ -836,12 +529,6 @@ Partial Public Class eRequest_TE
                         Else
                             ws.Cells("AE74").Value = "N/A"
                         End If
-                        'If (arrQCDataVal5(0) = "Pass" Or arrQCDataVal5(0) = "Yes") And arrQCDataVal5(0) <> "" And arrQCDataVal5(0) <> "0" Then
-                        '    ws.Cells("AC74").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AC74").Value = "N/A"
-                        'End If
-
 
                         '------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -857,9 +544,7 @@ Partial Public Class eRequest_TE
                             ws.Cells("AC65").Value = "N/A"
                         End If
 
-
                         '------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 
                         Dim arrQCDataVal9() As String = arrQCData(8).Split(",")
                         If (arrQCDataVal9(1) = "Pass" Or arrQCDataVal9(1) = "Yes") And arrQCDataVal9(1) <> "" And arrQCDataVal9(1) <> "0" Then
@@ -869,7 +554,6 @@ Partial Public Class eRequest_TE
                         End If
 
                         '------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 
                         Dim arrQCDataVal10() As String = arrQCData(9).Split(",")
                         If (arrQCDataVal10(1) = "Pass" Or arrQCDataVal10(1) = "Yes") And arrQCDataVal10(1) <> "" And arrQCDataVal10(1) <> "0" Then
@@ -939,135 +623,29 @@ Partial Public Class eRequest_TE
                             manualFields.Cells(If(updatedTemplate, "B11", "M75")).Value = arrQCDataVal16(0).ToString
                         End If
 
-
-
                     Else
 
-                        '''''''''''''''''''''Is this occurred in ALL DUT or channel during low 
-                        'Dim arrQCDataVal1() As String = arrQCData(0).Split(",")
-                        'If (arrQCDataVal1(1) = "Pass" Or arrQCDataVal1(1) = "Yes") And arrQCDataVal1(1) <> "" And arrQCDataVal1(1) <> "0" Then
-                        '    ws.Cells("AE60").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AE60").Value = "N/A"
-                        'End If
-
+                        '''''''''''''''''''''Is this occurred in ALL DUT or channel during low
 
                         ''''''''''''''''''''Confirm device name, lot slip vs. OIS?
-                        'Dim arrQCDataVal2() As String = arrQCData(1).Split(",")
-                        'If (arrQCDataVal2(0) = "Pass" Or arrQCDataVal2(0) = "Yes") And arrQCDataVal2(0) <> "" And arrQCDataVal2(0) <> "0" Then
-                        '    ws.Cells("AC61").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AC61").Value = "N/A"
-                        'End If
-                        'If (arrQCDataVal2(1) = "Pass" Or arrQCDataVal2(1) = "Yes") And arrQCDataVal2(1) <> "" And arrQCDataVal2(1) <> "0" Then
-                        '    ws.Cells("AE61").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AE61").Value = "N/A"
-                        'End If
 
-
-                        '''''''''''''''''''''Confirm program name load vs. OIS? 
-                        'Dim arrQCDataVal3() As String = arrQCData(2).Split(",")
-                        ''If (arrQCDataVal3(0) = "Pass" Or arrQCDataVal3(0) = "Yes") And arrQCDataVal3(0) <> "" And arrQCDataVal3(0) <> "0" Then
-                        ''    ws.Cells("AC62").Value = "Yes"
-                        ''Else
-                        ''    ws.Cells("AC62").Value = "N/A"
-                        ''End If
-                        'If (arrQCDataVal3(1) = "Pass" Or arrQCDataVal3(1) = "Yes") And arrQCDataVal3(1) <> "" And arrQCDataVal3(1) <> "0" Then
-                        '    ws.Cells("AE62").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AE62").Value = "N/A"
-                        'End If
-
+                        '''''''''''''''''''''Confirm program name load vs. OIS?
 
                         '''''''''''''''''''''''A-Disk Used? / System Version Check
-                        'Dim arrQCDataVal4() As String = arrQCData(3).Split(",")
-                        'If (arrQCDataVal4(1) = "Pass" Or arrQCDataVal4(1) = "Yes") And arrQCDataVal4(1) <> "" And arrQCDataVal4(1) <> "0" Then
-                        '    ws.Cells("AE63").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AE63").Value = "N/A"
-                        'End If
-
-
 
                         '''''''''''''''''''''Need to conduct repeat accuracy check in burned chip mode n=10pcsx10times
-                        'Dim arrQCDataVal5() As String = arrQCData(4).Split(",")
-                        'If (arrQCDataVal5(0) = "Pass" Or arrQCDataVal5(0) = "Yes") And arrQCDataVal5(0) <> "" And arrQCDataVal5(0) <> "0" Then
-                        '    ws.Cells("AC64").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AC64").Value = "N/A"
-                        'End If
-                        'If (arrQCDataVal5(1) = "Pass" Or arrQCDataVal5(1) = "Yes") And arrQCDataVal5(1) <> "" And arrQCDataVal5(1) <> "0" Then
-                        '    ws.Cells("AE64").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AE64").Value = "N/A"
-                        'End If
-
 
                         ''''''''''''''''''''''Lot Monitoring (Bunrui/ mix check) 10 pcs. Min
-                        'Dim arrQCDataVal6() As String = arrQCData(5).Split(",")
-                        'If (arrQCDataVal6(0) = "Pass" Or arrQCDataVal6(0) = "Yes") And arrQCDataVal6(0) <> "" And arrQCDataVal6(0) <> "0" Then
-                        '    ws.Cells("AC73").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AC73").Value = "N/A"
-                        'End If
-                        'If (arrQCDataVal6(1) = "Pass" Or arrQCDataVal6(1) = "Yes") And arrQCDataVal6(1) <> "" And arrQCDataVal6(1) <> "0" Then
-                        '    ws.Cells("AE73").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AE73").Value = "N/A"
-                        'End If
-
 
                         '''''''''''''''''''''External Accessories Connected/Power On address set
-                        'Dim arrQCDataVal7() As String = arrQCData(6).Split(",")
-                        'If (arrQCDataVal7(0) = "Pass" Or arrQCDataVal7(0) = "Yes") And arrQCDataVal7(0) <> "" And arrQCDataVal7(0) <> "0" Then
-                        '    ws.Cells("AC65").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AC65").Value = "N/A"
-                        'End If
-                        'If (arrQCDataVal7(1) = "Pass" Or arrQCDataVal7(1) = "Yes") And arrQCDataVal7(1) <> "" And arrQCDataVal7(1) <> "0" Then
-                        '    ws.Cells("AE65").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AE65").Value = "N/A"
-                        'End If
 
-                        '''''''''''''''''''''''Last test no.check ( Test no. 
-                        'Dim arrQCDataVal9() As String = arrQCData(8).Split(",")
-                        'If (arrQCDataVal9(1) = "Pass" Or arrQCDataVal9(1) = "Yes") And arrQCDataVal9(1) <> "" And arrQCDataVal9(1) <> "0" Then
-                        '    ws.Cells("AE66").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AE66").Value = "N/A"
-                        'End If
-
+                        '''''''''''''''''''''''Last test no.check ( Test no.
 
                         ''''''''''''''''''''''TELEKO check with evidence(m/c print-out or picture).
-                        'Dim arrQCDataVal10() As String = arrQCData(9).Split(",")
-                        'If (arrQCDataVal10(0) = "Pass" Or arrQCDataVal10(0) = "Yes") And arrQCDataVal10(0) <> "" And arrQCDataVal10(0) <> "0" Then
-                        '    ws.Cells("AC67").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AC67").Value = "N/A"
-                        'End If
-                        'If (arrQCDataVal10(1) = "Pass" Or arrQCDataVal10(1) = "Yes") And arrQCDataVal10(1) <> "" And arrQCDataVal10(1) <> "0" Then
-                        '    ws.Cells("AE67").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AE67").Value = "N/A"
-                        'End If
 
                         ''''''''''''''''''''''Tester Boards History Up-dated? (if boards was changed)
-                        'Dim arrQCDataVal11() As String = arrQCData(10).Split(",")
-                        'If (arrQCDataVal11(1) = "Pass" Or arrQCDataVal11(1) = "Yes") And arrQCDataVal11(1) <> "" And arrQCDataVal11(1) <> "0" Then
-                        '    ws.Cells("AE68").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AE68").Value = "N/A"
-                        'End If
 
                         '''''''''''''''''''''''Tester Network Connection?  (is it properly connect?)
-                        'Dim arrQCDataVal12() As String = arrQCData(13).Split(",")
-                        'If (arrQCDataVal12(1) = "Pass" Or arrQCDataVal12(1) = "Yes") And arrQCDataVal12(1) <> "" And arrQCDataVal12(1) <> "0" Then
-                        '    ws.Cells("AE71").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AE71").Value = "N/A"
-                        'End If
 
                         '------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -1079,7 +657,6 @@ Partial Public Class eRequest_TE
                         End If
 
                         '------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 
                         Dim arrQCDataVal2() As String = arrQCData(1).Split(",")
                         If (arrQCDataVal2(1) = "Pass" Or arrQCDataVal2(1) = "Yes") And arrQCDataVal2(1) <> "" And arrQCDataVal2(1) <> "0" Then
@@ -1095,8 +672,6 @@ Partial Public Class eRequest_TE
 
                         '------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-
-
                         Dim arrQCDataVal3() As String = arrQCData(2).Split(",")
                         If (arrQCDataVal3(1) = "Pass" Or arrQCDataVal3(1) = "Yes") And arrQCDataVal3(1) <> "" And arrQCDataVal3(1) <> "0" Then
                             ws.Cells("AE62").Value = "Yes"
@@ -1109,9 +684,7 @@ Partial Public Class eRequest_TE
                             ws.Cells("AC62").Value = "N/A"
                         End If
 
-
                         '------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 
                         Dim arrQCDataVal4() As String = arrQCData(3).Split(",")
                         If (arrQCDataVal4(1) = "Pass" Or arrQCDataVal4(1) = "Yes") And arrQCDataVal4(1) <> "" And arrQCDataVal4(1) <> "0" Then
@@ -1120,10 +693,7 @@ Partial Public Class eRequest_TE
                             ws.Cells("AE63").Value = "N/A"
                         End If
 
-
-
                         '------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 
                         Dim arrQCDataVal5() As String = arrQCData(4).Split(",")
                         If (arrQCDataVal5(1) = "Pass" Or arrQCDataVal5(1) = "Yes") And arrQCDataVal5(1) <> "" And arrQCDataVal5(1) <> "0" Then
@@ -1131,12 +701,6 @@ Partial Public Class eRequest_TE
                         Else
                             ws.Cells("AE74").Value = "N/A"
                         End If
-                        'If (arrQCDataVal5(0) = "Pass" Or arrQCDataVal5(0) = "Yes") And arrQCDataVal5(0) <> "" And arrQCDataVal5(0) <> "0" Then
-                        '    ws.Cells("AC74").Value = "Yes"
-                        'Else
-                        '    ws.Cells("AC74").Value = "N/A"
-                        'End If
-
 
                         '------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -1152,9 +716,7 @@ Partial Public Class eRequest_TE
                             ws.Cells("AC65").Value = "N/A"
                         End If
 
-
                         '------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 
                         Dim arrQCDataVal9() As String = arrQCData(8).Split(",")
                         If (arrQCDataVal9(1) = "Pass" Or arrQCDataVal9(1) = "Yes") And arrQCDataVal9(1) <> "" And arrQCDataVal9(1) <> "0" Then
@@ -1164,7 +726,6 @@ Partial Public Class eRequest_TE
                         End If
 
                         '------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 
                         Dim arrQCDataVal10() As String = arrQCData(9).Split(",")
                         If (arrQCDataVal10(1) = "Pass" Or arrQCDataVal10(1) = "Yes") And arrQCDataVal10(1) <> "" And arrQCDataVal10(1) <> "0" Then
@@ -1222,42 +783,27 @@ Partial Public Class eRequest_TE
                             ws.Cells("AE71").Value = "N/A"
                         End If
 
-
-
                     End If
                 End If
                 manualFields.Cells(If(updatedTemplate, "B12", "M76")).Value = DR("OverDriveBefore").ToString
                 manualFields.Cells(If(updatedTemplate, "B13", "V76")).Value = DR("OverDriveAFter").ToString
 
-
-
                 manualFields.Cells(If(updatedTemplate, "B4", "N61")).Value = DR("LotSlipvsOIS").ToString
                 manualFields.Cells(If(updatedTemplate, "B5", "N62")).Value = DR("LoadOIS").ToString
                 manualFields.Cells(If(updatedTemplate, "B6", "Y62")).Value = DR("LoadTestFlow").ToString
                 manualFields.Cells(If(updatedTemplate, "B7", "O63")).Value = DR("FTADisk").ToString
-                'If ((tbxExternalAccessories_B.Text.Contains("N/A")) Or (tbxExternalAccessories_B.Text = "")) And (tbxExternalAccessories.Text <> "") Then
-                '    ws.Cells("S65").Value = ""
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/A.png"), "S65", 12, 13.5, LengthUnit.Pixel)
                 '    ' ws.Cells("T65").Value = DR("ExternalAccessories").ToString
-                'Else
-                '    ws.Cells("X65").Value = ""
-                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/B.png"), "X65", 12, 13.5, LengthUnit.Pixel)
                 '    ' ws.Cells("AA65").Value = DR("ExternalAccessories_B").ToString
-                'End If
-
 
                 If ((tbxExternalAccessories_B.Text.Contains("N/A")) Or (tbxExternalAccessories_B.Text = "")) And (tbxExternalAccessories.Text <> "") Then
                     manualFields.Cells(If(updatedTemplate, "B8", "S65")).Value = ""
-                    ' ws.Pictures.Add(Server.MapPath("~/Assets/Images/A.png"), "Z64", 12, 13.5, LengthUnit.Pixel)
                     manualFields.Cells(If(updatedTemplate, "B8", "S65")).Value = DR("ExternalAccessories").ToString
                 Else
                     manualFields.Cells(If(updatedTemplate, "B9", "X65")).Value = ""
-                    'ws.Pictures.Add(Server.MapPath("~/Assets/Images/B.png"), "AA64", 12, 13.5, LengthUnit.Pixel)
                     manualFields.Cells(If(updatedTemplate, "B9", "X65")).Value = DR("ExternalAccessories_B").ToString
                 End If
 
                 manualFields.Cells(If(updatedTemplate, "B10", "L66")).Value = DR("LastTestNoCheck").ToString
-
 
                 manualFields.Cells(If(updatedTemplate, "B14", "K78")).Value = DR("BoxChangedfrom").ToString
                 manualFields.Cells(If(updatedTemplate, "B15", "S78")).Value = DR("BoxChangedTo").ToString
@@ -1297,18 +843,6 @@ Partial Public Class eRequest_TE
                     ws.Cells("V85").Value = "N/A"
                 End If
 
-                'If getProbe() = "" Or getProbe() = DBNull.Value.ToString Then
-                '    ws.Cells("V86").Value = "N/A"
-                'Else
-                '    ws.Cells("V86").Value = getProbe()
-                'End If
-
-                'If getProbeAccountNumber() = "" Or getProbeAccountNumber() = DBNull.Value.ToString() Then
-                '    ws.Cells("P86").Value = ""
-                'Else
-                '    ws.Cells("P86").Value = getProbeAccountNumber()
-                'End If
-
                 ws.Cells("H60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("H61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("H62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
@@ -1341,87 +875,20 @@ Partial Public Class eRequest_TE
                 If Not updatedTemplate Then ws.Cells("AB61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("AB62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
-
-                'Dim _CPData As String = DR("CPData").ToString
-                'If _CPData <> "" Then
-                '    Dim arrCPData() As String = _CPData.Split("|")
-                '    If arrCPData.Length = 3 Then
-                '        Dim arrCPDataVal1() As String = arrCPData(0).Split(",")
-                '        Dim arrCPDataVal2() As String = arrCPData(1).Split(",")
-                '        Dim arrCPDataVal3() As String = arrCPData(2).Split(",")
-
-                '        ws.Pictures.Add(Server.MapPath(Me.RetABCImg(arrCPDataVal1(0))), "AQ54", 72, 24, LengthUnit.Pixel)
-                '        ws.Pictures.Add(Server.MapPath(Me.RetABCImg(arrCPDataVal1(1))), "AV54", 72, 24, LengthUnit.Pixel)
-
-                '        ws.Pictures.Add(Server.MapPath(Me.RetABCImg(arrCPDataVal2(0))), "AQ55", 72, 24, LengthUnit.Pixel)
-                '        ws.Pictures.Add(Server.MapPath(Me.RetABCImg(arrCPDataVal2(1))), "AV55", 72, 24, LengthUnit.Pixel)
-
-                '        ws.Pictures.Add(Server.MapPath(Me.RetABCImg(arrCPDataVal3(0))), "AQ56", 72, 24, LengthUnit.Pixel)
-                '        ws.Pictures.Add(Server.MapPath(Me.RetABCImg(arrCPDataVal3(1))), "AV56", 72, 24, LengthUnit.Pixel)
-
-                '    End If
-                'End If
-
-
-                'If DR("BMStatusID") = "14" Then
-                '    If DR("AcredPMCategoryID").ToString <> DR("PMCategoryID").ToString Then
-                '        ws.Cells(72, 4).Style.Font.Color = SpreadsheetColor.FromName(ColorName.Red)
-                '        ws.Cells("F91").Value = ddlAcceditorBMCategory.SelectedItem.Text 'Me.getProcCodes(DR("AcredPMCategoryID").ToString, "PMCategory", "PMCategoryID", "PMCategory")
-                '    End If
-
-                '    If DR("AcredBMContentID").ToString <> DR("BMContentID").ToString Then
-                '        ws.Cells(72, 7).Style.Font.Color = SpreadsheetColor.FromName(ColorName.Red)
-                '        ws.Cells("K91").Value = ddlAccBMContentID.SelectedItem.Text 'Me.getProcCodes(DR("AcredBMContentID").ToString, "BMContent", "BMContentID", "BMContent")
-                '    End If
-
-                '    If DR("AcredBMCaseID").ToString <> DR("BMCaseID").ToString Then
-                '        ws.Cells(72, 10).Style.Font.Color = SpreadsheetColor.FromName(ColorName.Red)
-                '        ws.Cells("P91").Value = ddlAccRequestItem.SelectedItem.Text 'Me.getProcCodes(DR("AcredBMCaseID").ToString, "BMCase", "BMCaseID", "BMCase")
-                '    End If
-
-                '    If DR("AcredBMMCUnitID").ToString <> DR("BMUnitID").ToString Then
-                '        ws.Cells(72, 13).Style.Font.Color = SpreadsheetColor.FromName(ColorName.Red)
-                '        ws.Cells("U91").Value = ddlACCBMUnitID.SelectedItem.Text 'Me.getProcCodes(DR("AcredBMMCUnitID").ToString, "BMMCUnit", "BMMCUnitID", "BMMCUnit")
-                '    End If
-
                 '    'If DR("AcredBMPointID").ToString <> DR("BMPointID").ToString Then
                 '    '    ws.Cells(72, 16).Style.Font.Color = SpreadsheetColor.FromName(ColorName.Red)
                 '    '    ws.Cells("AE69").Value = Me.getProcCodes(DR("AcredBMPointID").ToString, "BMPoint", "BMPointID", "BMPoint")
                 '    'End If
 
-                '    If DR("AcredBMWorkContentID").ToString <> DR("BMWorkContentID").ToString Then
-                '        ws.Cells(72, 19).Style.Font.Color = SpreadsheetColor.FromName(ColorName.Red)
-                '        ws.Cells("AE91").Value = ddlBMACCWorkContentID.SelectedItem.Text 'Me.getProcCodes(DR("AcredBMWorkContentID").ToString, "BMWorkContent", "BMWorkContentID", "BMWorkContent")
-                '    End If
-
-                '    If DR("Why4").ToString <> DR("AcredBMCauseID").ToString Then
-                '        ws.Cells(72, 22).Style.Font.Color = SpreadsheetColor.FromName(ColorName.Red)
-                '        ws.Cells("AJ91").Value = ddlBMACCCauseID.SelectedItem.Text 'Me.getProcCodes(DR("AcredBMCauseID").ToString, "BMWhy", "BMWhyID", "BMWhy")
-                '    End If
-
                 '    'If DR("AcredPREVMeasureID").ToString <> DR("PrevMeasureID").ToString Then
                 '    '    ws.Cells(72, 25).Style.Font.Color = SpreadsheetColor.FromName(ColorName.Red)
                 '    '    ws.Cells("Y74").Value = Me.getProcCodes(DR("AcredPREVMeasureID").ToString, "PREVMeasure", "PREVMeasureID", "PREVMeasure")
                 '    'End If
-                'End If
 
                 'Total Waiting Time/Stop Time
-                'ws.Cells("AS30").Value = DR("TotalStopTime").ToString
-
-                'ws.Cells("H69").Style.ShrinkToFit = True 'PM Category
-                'ws.Cells("N69").Style.ShrinkToFit = True 'BM Content
-                'ws.Cells("T69").Style.ShrinkToFit = True 'Case
-                'ws.Cells("Z69").Style.ShrinkToFit = True 'Machine Unit
-                'ws.Cells("AE69").Style.ShrinkToFit = True 'Position
-                'ws.Cells("AJ69").Style.ShrinkToFit = True 'Work Content
-                'ws.Cells("AO69").Style.ShrinkToFit = True 'BM Cause
-                'ws.Cells("Y72").Style.ShrinkToFit = True 'Preventive Measure
-                'ws_Action.Cells("A2").Value = "TEST"\\
 
                 ws = wb.Worksheets(1)
-                'Dim ws_Action As ExcelWorksheet = wb.Worksheets.Item(2)
                 Try
-
 
                     ws.Cells("B2").Value = tbxWD1.Text
                     ws.Cells("Q3").Value = tbxWDate1.Text & " " & tbxTime1.Text 'P3 & P7
@@ -1478,15 +945,11 @@ Partial Public Class eRequest_TE
                 ws = wb.Worksheets(3)
                 Try
 
-
                     ws.Cells("A2").Value = DR("ExternalAccessories").ToString
                     ws.Cells("B2").Value = DR("ExternalAccessories_B").ToString
 
-
-
                     Dim arrCPData1() As String = DR("ExternalAccessoriesData").ToString.Split("|")
                     If arrCPData1.Length <> 0 Then
-
 
                         Dim arrCPDataVal2() As String = arrCPData1(0).Split(",")
                         If arrCPDataVal2.Length <> 0 Then
@@ -1499,7 +962,6 @@ Partial Public Class eRequest_TE
                             ws.Cells("A4").Value = arrCPDataVal3(0)
                             ws.Cells("B4").Value = arrCPDataVal3(1)
                         End If
-
 
                         Dim arrCPDataVal4() As String = arrCPData1(2).Split(",")
                         If arrCPDataVal4.Length <> 0 Then
@@ -1515,9 +977,6 @@ Partial Public Class eRequest_TE
 
                     End If
 
-
-
-
                     Dim arr() As String = DR("QualityCheckData").ToString.Split("|")
                     If arr.Length <> 0 Then
                         Dim arrCPDataVal7() As String = arr(6).Split(",")
@@ -1529,9 +988,6 @@ Partial Public Class eRequest_TE
 
                 End Try
 
-
-
-
                 ws.PrintOptions.BottomMargin = (0)
                 ws.PrintOptions.LeftMargin = (0)
                 ws.PrintOptions.TopMargin = (0)
@@ -1542,8 +998,6 @@ Partial Public Class eRequest_TE
                 ws.PrintOptions.VerticalCentered = True
                 ws.PrintOptions.Portrait = True
 
-
-
                 Dim response As HttpResponse = Me.Response
                 If isPdf = True Then
                     wb.Save(response, DR("MCNo") + "-" + DR("MCType") + ".pdf", New GemBox.Spreadsheet.PdfSaveOptions() With {.SelectionType = SelectionType.EntireFile})
@@ -1551,7 +1005,6 @@ Partial Public Class eRequest_TE
                     wb.Save(response, DR("MCNo") + "-" + DR("MCType") + ".xlsx")
                 End If
             Loop
-
 
     End Sub
 End Class

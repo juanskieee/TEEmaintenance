@@ -39,10 +39,9 @@ Partial Public Class eRequest_TE
 
     Public Overrides Sub VerifyRenderingInServerForm(control As Control)
         ' Confirms that an HtmlForm control is rendered for the specified ASP.NET
-        '           server control at run time.     
+        '           server control at run time.
 
     End Sub
-
 
     Private Function MaintenanceHistoryCsvValue(value As Object) As String
         Dim cellText As String

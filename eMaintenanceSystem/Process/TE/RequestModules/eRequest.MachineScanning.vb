@@ -9,14 +9,13 @@ Imports System.Drawing
 
 Partial Public Class eRequest_TE
 
-
     Protected Sub tbxAcceptQRCode_TextChanged(sender As Object, e As EventArgs) Handles tbxAcceptQRCode.TextChanged
         Dim lotInfoQRCode As String
         If Me.IsPostBack Then
             lotInfoQRCode = tbxAcceptQRCode.Text
             If lotInfoQRCode.Length > 1 Then
                 Me.tbxLOTNo.Text = lotInfoQRCode.Substring(30, 10).Trim.ToUpper
-                Me.tbxDeviceName.Text = lotInfoQRCode.Substring(166, 20).Trim.ToUpper 'Me.tbxDeviceName.Text = lotInfoQRCode.Substring(232, 20).Trim.ToUpper 
+                Me.tbxDeviceName.Text = lotInfoQRCode.Substring(166, 20).Trim.ToUpper 'Me.tbxDeviceName.Text = lotInfoQRCode.Substring(232, 20).Trim.ToUpper
                 If Me.tbxDeviceName.Text = "" Then Me.tbxDeviceName.Text = lotInfoQRCode.Substring(232, 20).Trim.ToUpper
                 Me.tbxPKGName.Text = lotInfoQRCode.Substring(0, 10).Trim.ToUpper
                 Me.tbxAcceptQRCode.Text = ""
@@ -28,17 +27,8 @@ Partial Public Class eRequest_TE
                 End If
             End If
 
-            'lotInfoQRCode = System.Text.RegularExpressions.Regex.Split(tbxAcceptQRCode.Text, "\s+")
-            'If lotInfoQRCode.Length > 1 Then
-            '    Me.tbxLOTNo.Text = lotInfoQRCode(1).Trim().Substring(0, 10).ToUpper
-            '    Me.tbxDeviceName.Text = lotInfoQRCode(11).Trim().ToUpper
-            '    Me.tbxPKGName.Text = lotInfoQRCode(10).Trim().ToUpper
-            '    Me.tbxAcceptQRCode.Text = ""
-            'End If
         End If
     End Sub
-
-
 
     Protected Sub btnNoQR_Click(sender As Object, e As EventArgs) Handles btnNoQR.Click
         If tbxLOTNo.ReadOnly Then
@@ -62,7 +52,6 @@ Partial Public Class eRequest_TE
             tbxDeviceName.Text = ""
         End If
     End Sub
-
 
     Private Function checkOnBMTester(selectedValue As String) As Boolean
         Using oConn As New SqlConnection(connStr)
@@ -94,60 +83,12 @@ Partial Public Class eRequest_TE
                 tbxTesterNo.Text = DecodeTesterNo(lotInfoQRCode)
 
                 'BM UNIT
-                'Using oConn As New SqlConnection(connStr)
-                '    Using oCmd As New SqlCommand("SELECT a.BMTEUnit, a.BMTEUnitID FROM BMTEUnit a WHERE a.TETYpe = '" & tbxTesterType.Text & "' ", oConn)
-                '        oCmd.CommandType = CommandType.Text
-                '        oConn.Open()
-                '        ddlBMUnitID.DataSource = oCmd.ExecuteReader()
-                '        ddlBMUnitID.DataTextField = "BMTEUnit"
-                '        ddlBMUnitID.DataValueField = "BMTEUnitID"
-                '        ddlBMUnitID.DataBind()
-                '        oConn.Close()
-                '    End Using
-                'End Using
-                'ddlBMUnitID.Items.Insert(0, New ListItem("Select", "0"))
 
                 'BM Point
-                'Using oConn As New SqlConnection(connStr)
-                '    Using oCmd As New SqlCommand("SELECT BMPointID, BMPoint FROM TEPoint WHERE Process='" & inProc & "' and TEType = '" & tbxTesterType.Text & "' ", oConn)
-                '        oCmd.CommandType = CommandType.Text
-                '        oConn.Open()
-                '        ddlBMPointID.DataSource = oCmd.ExecuteReader()
-                '        ddlBMPointID.DataTextField = "BMPoint"
-                '        ddlBMPointID.DataValueField = "BMPointID"
-                '        ddlBMPointID.DataBind()
-                '        oConn.Close()
-                '    End Using
-                'End Using
-                'ddlBMPointID.Items.Insert(0, New ListItem("Select", "0"))
 
                 'Work Content
-                'Using oConn As New SqlConnection(connStr)
-                '    Using oCmd As New SqlCommand("SELECT BMWorkContentID, BMWorkContent FROM BMWorkContent WHERE Process='" & vProc & "' ", oConn)
-                '        oCmd.CommandType = CommandType.Text
-                '        oConn.Open()
-                '        ddlBMWorkContentID.DataSource = oCmd.ExecuteReader()
-                '        ddlBMWorkContentID.DataTextField = "BMWorkContent"
-                '        ddlBMWorkContentID.DataValueField = "BMWorkContentID"
-                '        ddlBMWorkContentID.DataBind()
-                '        oConn.Close()
-                '    End Using
-                'End Using
-                'ddlBMWorkContentID.Items.Insert(0, New ListItem("Select", "0"))
 
                 'Prevention
-                'Using oConn As New SqlConnection(connStr)
-                '    Using oCmd As New SqlCommand("SELECT PREVMeasureID, PREVMeasure FROM PREVMeasure WHERE Process='" & inProc & "' ", oConn)
-                '        oCmd.CommandType = CommandType.Text
-                '        oConn.Open()
-                '        ddlPrevMeasureID.DataSource = oCmd.ExecuteReader()
-                '        ddlPrevMeasureID.DataTextField = "PREVMeasure"
-                '        ddlPrevMeasureID.DataValueField = "PREVMeasureID"
-                '        ddlPrevMeasureID.DataBind()
-                '        oConn.Close()
-                '    End Using
-                'End Using
-                'ddlPrevMeasureID.Items.Insert(0, New ListItem("Select", "0"))
 
             End If
         End If
@@ -163,7 +104,6 @@ Partial Public Class eRequest_TE
 
             no = tqr.ToUpper.Split(",")
 
-
             If no.Count = 1 Then
 
                 If (no(0).ToUpper.Contains("OS")) Then
@@ -171,7 +111,6 @@ Partial Public Class eRequest_TE
                     FTtesteno = ""
                     tbxTesterNo.Text = FTtesteno & cleanee
                     tbxTesterType.Text = "OS9500"
-                    'deleteans()
                 End If
             Else
                 If (no(1).ToUpper.Contains("HS") And no(1).ToUpper.Contains("TX")) Then
@@ -179,21 +118,18 @@ Partial Public Class eRequest_TE
                     FTtesteno = "ICT2011-"
                     tbxTesterNo.Text = FTtesteno & cleanee
                     tbxTesterType.Text = "ICT2011"
-                    'deleteans()
                 End If
                 If (no(1).ToUpper.Contains("H") And no(1).ToUpper.Contains("TX") And no(1).ToUpper.Contains("HS") = False) Then
                     cleanee = no(1).ToUpper.Substring(1, no(1).Length - 1).Replace("TX", "")
                     FTtesteno = "ICT20HV-"
                     tbxTesterType.Text = "ICT20HV"
                     tbxTesterNo.Text = FTtesteno & cleanee
-                    'deleteans()
                 End If
                 If (no(1).ToUpper.Contains("TX") And no(1).ToUpper.Contains("H") = False And no(1).ToUpper.ToUpper.Contains("HS") = False) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TX", "")
                     FTtesteno = "ICT20-"
                     tbxTesterType.Text = "ICT2000"
                     tbxTesterNo.Text = FTtesteno & cleanee
-                    'deleteans()
                 End If
 
                 If (no(1).ToUpper.Contains("TW")) Then
@@ -201,14 +137,12 @@ Partial Public Class eRequest_TE
                     FTtesteno = "ICT80-"
                     tbxTesterType.Text = "ICT8000"
                     tbxTesterNo.Text = FTtesteno & cleanee
-                    'deleteans()
                 End If
                 If (no(1).ToUpper.Contains("TN")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TN", "")
                     FTtesteno = "ICT18-"
                     tbxTesterType.Text = "ICT1800"
                     tbxTesterNo.Text = FTtesteno & cleanee
-                    'deleteans()
                 End If
 
                 'Sample Barcode for OS
@@ -220,7 +154,6 @@ Partial Public Class eRequest_TE
                     FTtesteno = ""
                     tbxTesterNo.Text = FTtesteno & cleanee
                     tbxTesterType.Text = "OS9500"
-                    'deleteans()
                 End If
 
                 ' * O L D  T E S T E R * '
@@ -228,13 +161,11 @@ Partial Public Class eRequest_TE
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TK", "")
                     FTtesteno = "ICT17-"
                     tbxTesterType.Text = "ICT1700"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("TZ")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TZ", "")
                     FTtesteno = "ICT71-"
                     tbxTesterType.Text = "ICT7100"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("TS")) Then
 
@@ -243,7 +174,6 @@ Partial Public Class eRequest_TE
                         FTtesteno = "RSX5000-"
                         tbxTesterType.Text = "RSX5000"
                         tbxTesterNo.Text = FTtesteno & cleanee
-                        'deleteans()
                     Else
 
                         cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TS", "")
@@ -251,56 +181,46 @@ Partial Public Class eRequest_TE
                         tbxTesterType.Text = "ICT9081"
                     End If
 
-
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("TR")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TR", "")
                     FTtesteno = "ICT9081-"
                     tbxTesterType.Text = "ICT9081"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("R") And no(1).ToUpper.Contains("TR")) Then
                     cleanee = no(1).ToUpper.Substring(1, no(1).Length - 1).Replace("TR", "")
                     FTtesteno = "ICT9081-"
                     tbxTesterType.Text = "ICT9081"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("TI")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TI", "")
                     FTtesteno = "ICT2100-"
                     tbxTesterType.Text = "ICT2100"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("TC")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TC", "")
                     FTtesteno = "ICT16-"
                     tbxTesterType.Text = "ICT1600"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("TL")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TL", "")
                     FTtesteno = "ICT2103-"
                     tbxTesterType.Text = "ICT2103"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("RT")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("RT", "")
                     FTtesteno = "RTH23-"
                     tbxTesterType.Text = "RTH2300"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("TA")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TA", "")
                     FTtesteno = "UIC5040-"
                     tbxTesterType.Text = "UIC5040"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("TB")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TB", "")
                     FTtesteno = "UIC5030-"
                     tbxTesterType.Text = "UIC5030"
-                    'oldTesterEnable()
                 End If
 
                 'Old Tester QR Code - 02/12/2021 -Migs
@@ -308,19 +228,16 @@ Partial Public Class eRequest_TE
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TF", "")
                     FTtesteno = "A360/A300-"
                     tbxTesterType.Text = "A360/A300"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("NA")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("NA", "")
                     FTtesteno = "NVT2600-"
                     tbxTesterType.Text = "NVT2600"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("TG")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TG", "")
                     FTtesteno = "T3347B-"
                     tbxTesterType.Text = "T3347B"
-                    'oldTesterEnable()
                 End If
                 'Old Tester QR Code - 02/12/2021 -Migs
 
@@ -329,7 +246,6 @@ Partial Public Class eRequest_TE
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TDX", "")
                     FTtesteno = "DMDX-"
                     tbxTesterType.Text = "DMDX"
-                    'oldTesterEnable()
                 End If
                 'Diamond X tester - 09/13/2021 - Migs
 
@@ -438,7 +354,6 @@ Partial Public Class eRequest_TE
                     cleanee = "10.3"
                 End If
 
-
                 If no(1).ToUpper.Contains("8.1") Then
                     tbxTesterNo.Text = "NX 8.1"
                     tbxTesterType.Text = "NI PXI 1065"
@@ -546,12 +461,10 @@ Partial Public Class eRequest_TE
 
             If no.Count = 1 Then
 
-
                 If (no(0).ToUpper.Contains("OS")) Then
                     cleanee = no(0).ToUpper
                     FTtesteno = ""
                     txtGLtoTEIQRValid.Text = FTtesteno & cleanee
-                    'deleteans()
                 End If
             Else
 
@@ -559,26 +472,18 @@ Partial Public Class eRequest_TE
                     cleanee = no(1).ToUpper.Substring(2, no(1).Length - 2).Replace("TX", "")
                     FTtesteno = "ICT2011-"
                     txtGLtoTEIQRValid.Text = FTtesteno & cleanee
-                    'deleteans()
                 End If
                 If (no(1).ToUpper.Contains("H") And no(1).ToUpper.Contains("TX") And no(1).ToUpper.Contains("HS") = False) Then
                     cleanee = no(1).ToUpper.Substring(1, no(1).Length - 1).Replace("TX", "")
                     FTtesteno = "ICT20HV-"
                     txtGLtoTEIQRValid.Text = FTtesteno & cleanee
-                    'deleteans()
                 End If
                 If (no(1).ToUpper.Contains("TX") And no(1).ToUpper.Contains("H") = False And no(1).ToUpper.ToUpper.Contains("HS") = False) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TX", "")
                     FTtesteno = "ICT20-"
                     txtGLtoTEIQRValid.Text = FTtesteno & cleanee
-                    'deleteans()
                 End If
-                'If (no(1).ToUpper.Contains("TSX")) Then
-                '    cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TSX", "")
-                '    FTtesteno = "RSX5000-"
-                '    txtGLtoTEIQRValid.Text = FTtesteno & cleanee
                 '    'deleteans()
-                'End If
 
                 If (no(1).ToUpper.Contains("TS")) Then
 
@@ -586,29 +491,23 @@ Partial Public Class eRequest_TE
                         cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TSX", "")
                         FTtesteno = "RSX5000-"
                         txtGLtoTEIQRValid.Text = FTtesteno & cleanee
-                        'deleteans()
                     Else
                         cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TS", "")
                         FTtesteno = "ICT9081-"
                         txtGLtoTEIQRValid.Text = "ICT9081"
                     End If
 
-
-                    'oldTesterEnable()
                 End If
-
 
                 If (no(1).ToUpper.Contains("TW")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TW", "")
                     FTtesteno = "ICT80-"
                     txtGLtoTEIQRValid.Text = FTtesteno & cleanee
-                    'deleteans()
                 End If
                 If (no(1).ToUpper.Contains("TN")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TN", "")
                     FTtesteno = "ICT18-"
                     txtGLtoTEIQRValid.Text = FTtesteno & cleanee
-                    'deleteans()
                 End If
 
                 'Sample Barcode for OS
@@ -619,59 +518,48 @@ Partial Public Class eRequest_TE
                     cleanee = no(1).ToUpper
                     FTtesteno = ""
                     txtGLtoTEIQRValid.Text = FTtesteno & cleanee
-                    'deleteans()
                 End If
 
                 ' * O L D  T E S T E R * '
                 If (no(1).ToUpper.Contains("TK")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TK", "")
                     FTtesteno = "ICT17-"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("TZ")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TZ", "")
                     FTtesteno = "ICT71-"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("TR")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TR", "")
                     FTtesteno = "ICT9081-"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("R") And no(1).ToUpper.Contains("TR")) Then
                     cleanee = no(1).ToUpper.Substring(1, no(1).Length - 1).Replace("TR", "")
                     FTtesteno = "ICT9081-"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("TI")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TI", "")
                     FTtesteno = "ICT2100-"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("TC")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TC", "")
                     FTtesteno = "ICT16-"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("TL")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TL", "")
                     FTtesteno = "ICT2103-"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("RT")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("RT", "")
                     FTtesteno = "RTH23-"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("TA")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TA", "")
                     FTtesteno = "UIC5040-"
-                    'oldTesterEnable()
                 End If
                 If (no(1).ToUpper.Contains("TB")) Then
                     cleanee = no(1).ToUpper.Substring(0, no(1).Length).Replace("TB", "")
                     FTtesteno = "UIC5030-"
-                    'oldTesterEnable()
                 End If
                 'Diamond X tester - 09/13/2021 - Migs
                 If (no(1).ToUpper.Contains("TDX")) Then
@@ -783,7 +671,6 @@ Partial Public Class eRequest_TE
                     txtGLtoTEIQRValid.Text = FTtesteno & cleanee
                 End If
 
-
                 If no(1).ToUpper.Contains("8.1") Then
 
                     FTtesteno = "NX" & " "
@@ -869,12 +756,7 @@ Partial Public Class eRequest_TE
                     txtGLtoTEIQRValid.Text = FTtesteno & cleanee
                 End If
 
-
-
-
             End If
-
-
 
             Return FTtesteno & cleanee.Trim
 

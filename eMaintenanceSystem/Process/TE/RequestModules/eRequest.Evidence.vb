@@ -118,20 +118,10 @@ Partial Public Class eRequest_TE
         End Using
         '=====================================================================================================================
 
-
         '===== LOCAL SERVER rev 03/23/2022 ===================================================================================
-        'Dim SqlDataSource1_EvidenceMaking As New SqlDataSource()
-
-        'SqlDataSource1_EvidenceMaking.ID = "SqlDataSource1_EvidenceMaking"
-        ''Me.Page.Controls.Add(SqlDataSource1_EvidenceMaking)
-        'SqlDataSource1_EvidenceMaking.ConnectionString = Me.connStr
 
         ''Added additional condition to separate the BEFORE and AFTER Evidence Making 9-3-2021
-        'SqlDataSource1_EvidenceMaking.SelectCommand = "SELECT * FROM TEBMEvidenceMaking WHERE bmID='" + bmID + "' AND Condition='BEFORE' ORDER BY BMEvidenceID"
 
-
-        'GridView2.DataSource = SqlDataSource1_EvidenceMaking
-        'GridView2.DataBind()
         '====================================================================================================================
 
         If getTOp6EMaking(bmID) >= 7 Then
@@ -157,7 +147,6 @@ Partial Public Class eRequest_TE
             End Using
         End Using
 
-
         If getTOp6EMaking_After(bmID) >= 7 Then
             BMEvidence_RCount_After.Text = "1"
         Else
@@ -166,27 +155,16 @@ Partial Public Class eRequest_TE
 
     End Sub
 
-    'Private Sub LoadEvidenceMakingAfter(bmID As String)
-    '    Dim SqlDataSource1_EvidenceMaking As New SqlDataSource()
-
-    '    SqlDataSource1_EvidenceMaking.ID = "SqlDataSource1_EvidenceMaking"
     '    'Me.Page.Controls.Add(SqlDataSource1_EvidenceMaking)
-    '    SqlDataSource1_EvidenceMaking.ConnectionString = Me.connStr
 
     '    '===== ONLINE SERVER rev 03/23/2022 ===================================================================================
     '    ''Added additional condition to separate the BEFORE and AFTER Evidence Making 9-3-2021
-    '    SqlDataSource1_EvidenceMaking.SelectCommand = "SELECT * FROM gridTEBMEvidenceMaking WHERE bmID='" + bmID + "' AND Condition='AFTER' ORDER BY BMEvidenceID"
     '    '======================================================================================================================
 
     '    '===== LOCAL SERVER rev 03/23/2022 ====================================================================================
     '    'Added additional condition to separate the BEFORE and AFTER Evidence Making 9-3-2021
     '    'SqlDataSource1_EvidenceMaking.SelectCommand = "SELECT * FROM TEBMEvidenceMaking WHERE bmID='" + bmID + "' AND Condition='AFTER' ORDER BY BMEvidenceID"
     '    '======================================================================================================================
-
-    '    GridView6.DataSource = SqlDataSource1_EvidenceMaking
-    '    GridView6.DataBind()
-
-    'End Sub
 
     Private Function getTOp6EMaking(bmID_ As String) As Integer
         Dim totRec As Integer = 0
@@ -200,7 +178,6 @@ Partial Public Class eRequest_TE
         Dim oBCmd6 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TELEKO EVIDENCE' AND Condition = 'BEFORE'", oConn)
         Dim oBCmd7 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'OTHER EVIDENCE' AND Condition = 'BEFORE'", oConn)
 
-
         oConn.Open()
         totRec += oBCmd1.ExecuteScalar()
         totRec += oBCmd2.ExecuteScalar()
@@ -209,7 +186,6 @@ Partial Public Class eRequest_TE
         totRec += oBCmd5.ExecuteScalar()
         totRec += oBCmd6.ExecuteScalar()
         totRec += oBCmd7.ExecuteScalar()
-
 
         oConn.Close()
 
@@ -221,7 +197,6 @@ Partial Public Class eRequest_TE
 
         Dim oConn As New SqlConnection(connStr)
 
-
         Dim _oACmd1 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'PHENOMENON' AND Condition = 'AFTER'", oConn)
         Dim _oACmd2 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'MACHINE COUNTER AND VISUAL BIN' AND Condition = 'AFTER'", oConn)
         Dim _oACmd3 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'PROGRAM LOADED' AND Condition = 'AFTER'", oConn)
@@ -230,7 +205,6 @@ Partial Public Class eRequest_TE
         Dim _oACmd6 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TELEKO EVIDENCE' AND Condition = 'AFTER'", oConn)
         Dim _oACmd7 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'OTHER EVIDENCE' AND Condition = 'AFTER'", oConn)
         oConn.Open()
-
 
         totRec += _oACmd1.ExecuteScalar()
         totRec += _oACmd2.ExecuteScalar()
@@ -261,7 +235,6 @@ Partial Public Class eRequest_TE
 
         'Create the directory if it does not exist.
         If (Not Directory.Exists(strFolder)) Then
-            'Directory.CreateDirectory(strFolder)
         End If
 
         '===== REMOTE SERVER VERSION rev 03/23/2022=====================================================================
@@ -278,24 +251,13 @@ Partial Public Class eRequest_TE
         End If
         '==============================================================================================================
 
-
         '===== LOCAL VERSION rev 03/23/2022=====================================================================
-        'If oFile.HasFile = True Then
         '    'Save the uploaded file to the server.
-        '    strFilePath = strFolder & strFileName & ".jpg"
 
-        '    If File.Exists(Server.MapPath(strFilePath)) Then
-        '        lblUploadResult.Text = strFileName & " already exists on the server!"
-        '    Else
-        '        oFile.PostedFile.SaveAs(Server.MapPath(strFilePath))
-        '        lblUploadResult.Text = strFileName & " has been successfully uploaded."
-        '    End If
-        'End If
         '======================================================================================================
 
         'Display the result of the upload.
         frmConfirmation.Visible = True
-
 
         Using oConn As New SqlConnection(Me.connStr)
             Using oCmd As New SqlCommand("spTEUpdateEvidence_Ver2", oConn)
@@ -318,10 +280,6 @@ Partial Public Class eRequest_TE
                     oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", hfBMEvidence_ImgFile.Value)
                     oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", hfBMEvidence_UploadedBy.Value)
                 End If
-
-                'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm1", rblBMEvidence_TCConfirm1.SelectedValue)
-                'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm2", rblBMEvidence_TCConfirm2.SelectedValue)
-                'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm3", rblBMEvidence_TCConfirm3.SelectedValue)
 
                 oCmd.Parameters.AddWithValue("Process", inProc)
                 oConn.Open()
@@ -366,9 +324,7 @@ Partial Public Class eRequest_TE
 
         'Create the directory if it does not exist.
         If (Not Directory.Exists(strFolder)) Then
-            'Directory.CreateDirectory(strFolder)
         End If
-
 
         If oFile_After.HasFile = True Then
             'Save the uploaded file to the server.
@@ -383,7 +339,6 @@ Partial Public Class eRequest_TE
         End If
 
         frmConfirmation_After.Visible = True
-
 
         Using oConn As New SqlConnection(Me.connStr)
             Using oCmd As New SqlCommand("spTEUpdateEvidence", oConn)
@@ -406,10 +361,6 @@ Partial Public Class eRequest_TE
                     oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", hfBMEvidence_ImgFile_After.Value)
                     oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", hfBMEvidence_UploadedBy_After.Value)
                 End If
-
-                'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm1", rblBMEvidence_TCConfirm1.SelectedValue)
-                'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm2", rblBMEvidence_TCConfirm2.SelectedValue)
-                'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm3", rblBMEvidence_TCConfirm3.SelectedValue)
 
                 oCmd.Parameters.AddWithValue("Process", inProc)
                 oConn.Open()
@@ -463,7 +414,6 @@ Partial Public Class eRequest_TE
 
         'Create the directory if it does not exist.
         If (Not Directory.Exists(strFolder)) Then
-            'Directory.CreateDirectory(strFolder)
         End If
 
         If Not chbE_NA.Checked Then
@@ -476,32 +426,20 @@ Partial Public Class eRequest_TE
         '=Save the uploaded file to the server=.
         strFilePath = strFolder & strFileName & ".jpg"
 
-        'If File.Exists(Server.MapPath(strFilePath)) Then ' for migration of path folder 02232021
         If File.Exists(strFileServer & strFilePath) Then
             lblUploadResult.Text = strFileName & " already exists on the server!"
         Else
             If Not chbE_NA.Checked Then
-                'oFile.PostedFile.SaveAs(Server.MapPath(strFilePath)) ' for migration of path folder 02232021
                 oFile.PostedFile.SaveAs(strFileServer & strFilePath)
                 lblUploadResult.Text = strFileName & " has been successfully uploaded."
             End If
         End If
         '==============================================================================================================
 
-        '===== LOCAL VERSION rev 03/23/2022=====================================================================       
+        '===== LOCAL VERSION rev 03/23/2022=====================================================================
         '=Save the uploaded file to the server=.
-        'strFilePath = strFolder & strFileName & ".jpg"
 
-        'If File.Exists(Server.MapPath(strFilePath)) Then
-        '    lblUploadResult.Text = strFileName & " already exists on the server!"
-        'Else
-        '    If Not chbE_NA.Checked Then
-        '        oFile.PostedFile.SaveAs(Server.MapPath(strFilePath))
-        '        lblUploadResult.Text = strFileName & " has been successfully uploaded."
-        '    End If
-        'End If
         '=======================================================================================================
-
 
         'Display the result of the upload.
         frmConfirmation.Visible = True
@@ -514,11 +452,6 @@ Partial Public Class eRequest_TE
             If ddlECondition.SelectedValue = "0" Then
                 TeleCon = "BEFORE"
             End If
-            'If Not CheckBeforeEvidence() Then
-            '    If ddlECondition.SelectedValue = "0" Then
-            '        TeleCon = "BEFORE"
-            '    End If
-            'End If
             Using oConn As New SqlConnection(connStr)
                 oConn.Open()
                 Using oCmd As New SqlCommand("Insert into TEBMEvidenceMaking (bmID, TelekoEvidence, BMEvidence_Category, Condition, BMEvidence_ImgFile) values ('" + lblbmID.Text + "', '" + "~" + strFilePath + "', 'TELEKO EVIDENCE', '" + TeleCon + "', '" + "~" + strFilePath + "' )", oConn)
@@ -553,18 +486,7 @@ Partial Public Class eRequest_TE
                     eCon = "BEFORE"
                 End If
 
-
-
-                'If Not CheckBeforeEvidence() Then
-                '    If tbxBMEvidence_Category.SelectedValue = "TEST BOARD" Then
-                '        If ddlCN.SelectedValue = "0" Then
-                '            eCN = "CN1"
-                '        End If
-                '    End If
-                '    If ddlECondition.SelectedValue = "0" Then
-                '        eCon = "BEFORE"
                 '    End IftbxPKGName
-                'End If
 
                 Using oConn As New SqlConnection(Me.connStr)
                     Using oCmd As New SqlCommand("spTESaveEvidence_Ver1", oConn)
@@ -600,8 +522,6 @@ Partial Public Class eRequest_TE
                 End Using
             End If
         End If
-
-
 
         tbxBMEvidence_Title.Text = ""
         tbxBMEvidence_Desc.Text = ""
@@ -644,7 +564,6 @@ Partial Public Class eRequest_TE
 
         'Create the directory if it does not exist.
         If (Not Directory.Exists(strFolder)) Then
-            'Directory.CreateDirectory(strFolder)
         End If
 
         If Not chbE_NA_After.Checked Then
@@ -657,12 +576,10 @@ Partial Public Class eRequest_TE
         '=Save the uploaded file to the server=.
         strFilePath = strFolder & strFileName & ".jpg"
 
-        'If File.Exists(Server.MapPath(strFilePath)) Then ' for migration of path folder 02232021
         If File.Exists(strFileServer & strFilePath) Then
             lblUploadResult_After.Text = strFileName & " already exists on the server!"
         Else
             If Not chbE_NA_After.Checked Then
-                'oFile.PostedFile.SaveAs(Server.MapPath(strFilePath)) ' for migration of path folder 02232021
                 oFile_After.PostedFile.SaveAs(strFileServer & strFilePath)
                 lblUploadResult_After.Text = strFileName & " has been successfully uploaded."
             End If
@@ -678,11 +595,6 @@ Partial Public Class eRequest_TE
             If ddlECondition_After.SelectedValue = "0" Then
                 TeleCon = "BEFORE"
             End If
-            'If Not CheckBeforeEvidence() Then
-            '    If ddlECondition.SelectedValue = "0" Then
-            '        TeleCon = "BEFORE"
-            '    End If
-            'End If
             Using oConn As New SqlConnection(connStr)
                 oConn.Open()
                 Using oCmd As New SqlCommand("Insert into TEBMEvidenceMaking (bmID, TelekoEvidence, BMEvidence_Category, Condition, BMEvidence_ImgFile) values ('" + lblbmID.Text + "', '" + "~" + strFilePath + "', 'TELEKO EVIDENCE', '" + TeleCon + "', '" + "~" + strFilePath + "' )", oConn)
@@ -751,8 +663,6 @@ Partial Public Class eRequest_TE
             End If
         End If
 
-
-
         tbxBMEvidence_Title_After.Text = ""
         tbxBMEvidence_Desc_After.Text = ""
         tbxBMEvidence_Category_After.SelectedIndex = 0
@@ -775,7 +685,6 @@ Partial Public Class eRequest_TE
             '===== ONLINE SERVER rev 03/23/2022 ===================================================================================
             Using oCmd As New SqlCommand("SELECT TOP 4 * FROM gridTEBMEvidenceMaking where bmID = '" + text + "' and BMEvidence_Category='TELEKO EVIDENCE' and TelekoEvidence <> '' and TelekoEvidence is not null ", oConn)
                 '===== LOCAL SERVER rev 03/23/2022 ====================================================================================
-                'Using oCmd As New SqlCommand("SELECT TOP 4 * FROM TEBMEvidenceMaking where bmID = '" + text + "' and BMEvidence_Category='TELEKO EVIDENCE' and TelekoEvidence <> '' and TelekoEvidence is not null ", oConn)
 
                 oConn.Open()
                 Dim sda As SqlDataAdapter = New SqlDataAdapter(oCmd)
@@ -822,7 +731,6 @@ Partial Public Class eRequest_TE
 
                 Me.LoadEvidenceMaking(Me.lblbmID.Text)
                 LoadEvidenceTeleko(lblbmID.Text)
-                'Response.Redirect(Request.RawUrl)
                 btnUpdateEMaking.Enabled = False
             End Using
         End If
@@ -836,7 +744,6 @@ Partial Public Class eRequest_TE
         oFile.Attributes.Clear()
         chbE_NA.Checked = False
         lblUploadResult.Text = ""
-
 
     End Sub
 
@@ -863,8 +770,6 @@ Partial Public Class eRequest_TE
                 End Using
 
                 Me.LoadEvidenceMaking_After(Me.lblbmID.Text)
-                ' LoadEvidenceTeleko(lblbmID.Text)
-                'Response.Redirect(Request.RawUrl)
                 btnUpdateEMaking_After.Enabled = False
             End Using
         End If
@@ -924,15 +829,10 @@ Partial Public Class eRequest_TE
                 End If
 
                 ddlECondition.SelectedValue = drv("Condition").ToString
-                'rblBMEvidence_TCConfirm1.SelectedValue = drv("BMEvidence_TCConfirm1").ToString
-                'rblBMEvidence_TCConfirm2.SelectedValue = drv("BMEvidence_TCConfirm2").ToString
-                'rblBMEvidence_TCConfirm3.SelectedValue = drv("BMEvidence_TCConfirm3").ToString
             Next
 
             btnUpdateEMaking.Enabled = True
-            'btnUpload.Enabled = False
         End If
-
 
     End Sub
 
@@ -979,13 +879,9 @@ Partial Public Class eRequest_TE
                 End If
 
                 ddlECondition_After.SelectedValue = drv("Condition").ToString
-                'rblBMEvidence_TCConfirm1.SelectedValue = drv("BMEvidence_TCConfirm1").ToString
-                'rblBMEvidence_TCConfirm2.SelectedValue = drv("BMEvidence_TCConfirm2").ToString
-                'rblBMEvidence_TCConfirm3.SelectedValue = drv("BMEvidence_TCConfirm3").ToString
             Next
 
             btnUpdateEMaking_After.Enabled = True
-            'btnUpload.Enabled = False
         End If
 
     End Sub
@@ -1022,80 +918,10 @@ Partial Public Class eRequest_TE
 
     Protected Sub ddlECondition_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlECondition.SelectedIndexChanged
 
-        'If (tbxBMEvidence_Category.Text = "PHENOMENON") Then
-        '    tr_Rem.Style("display") = "contents"
-        '    tbxBMEvidence_Desc.Visible = True
-
-        '    tr_CN.Style("display") = "none"
-        '    ddlCN.Visible = False
-
-        'ElseIf (tbxBMEvidence_Category.Text = "MACHINE COUNTER AND VISUAL BIN") Then
-        '    tr_Rem.Style("display") = "contents"
-        '    tbxBMEvidence_Desc.Visible = True
-
-        '    tr_CN.Style("display") = "none"
-        '    ddlCN.Visible = False
-
-        'ElseIf (tbxBMEvidence_Category.Text = "PROGRAM LOADED") Then
-        '    tr_Rem.Style("display") = "contents"
-        '    tbxBMEvidence_Desc.Visible = True
-
-        '    tr_CN.Style("display") = "none"
-        '    ddlCN.Visible = False
-
-        'ElseIf (tbxBMEvidence_Category.Text = "TEST BOARD") Then
-        '    tr_Rem.Style("display") = "contents"
-        '    tbxBMEvidence_Desc.Visible = True
-
-        '    tr_CN.Style("display") = "contents"
-        '    ddlCN.Visible = True
-
-        'ElseIf (tbxBMEvidence_Category.Text = "TEST CABLE") Then
-        '    tr_Rem.Style("display") = "contents"
-        '    tbxBMEvidence_Desc.Visible = True
-
-        '    tr_CN.Style("display") = "none"
-        '    ddlCN.Visible = False
-
-        'ElseIf (tbxBMEvidence_Category.Text = "TELEKO EVIDENCE") Then
-        '    tr_Rem.Style("display") = "contents"
-        '    tbxBMEvidence_Desc.Visible = True
-
-        '    tr_CN.Style("display") = "none"
-        '    ddlCN.Visible = False
-
-        'ElseIf (tbxBMEvidence_Category.Text = "OTHER EVIDENCE") Then
-        '    tr_Rem.Style("display") = "contents"
-        '    tbxBMEvidence_Desc.Visible = True
-
-        '    tr_CN.Style("display") = "none"
-        '    ddlCN.Visible = False
-
-        'End If
-
-        'If CategoryHasNoRemarks() Then
-        '    If tbxBMEvidence_Category.Text <> "OTHER EVIDENCE" Then
-        '        tbxBMEvidence_Desc.Visible = False
-        '        tr_Rem.Style("display") = "none"
-        '        tbxBMEvidence_Desc.Text = ""
-        '    Else
-        '        tbxBMEvidence_Desc.Visible = True
-        '        tr_Rem.Style("display") = "contents"
-        '        tbxBMEvidence_Desc.Text = ""
-        '    End If
         '    'had to add this elseif for "TELEKO EVIDENCE" with condition w/out remarks rev 10/27/2020
-        'ElseIf tbxBMEvidence_Category.Text = "TELEKO EVIDENCE" Then
-        '    tbxBMEvidence_Desc.Visible = False
-        '    tr_Rem.Style("display") = "none"
-        '    tbxBMEvidence_Desc.Text = ""
-        'Else
-        '    tbxBMEvidence_Desc.Visible = True
-        '    tr_Rem.Style("display") = "contents"
-        'End If
     End Sub
 
     Protected Sub GridView5_RowCommand(sender As Object, e As GridViewCommandEventArgs) Handles GridView5.RowCommand
-
 
         'added zoomimage function in the TELEKO evidence rev 10/21/2020
         If e.CommandName = "ZoomImage" Then
@@ -1122,16 +948,7 @@ Partial Public Class eRequest_TE
 
     Protected Sub tbxBMEvidence_Category_SelectedIndexChanged(sender As Object, e As EventArgs)
         'tbxBMEvidence combo box selected items rev 10/21/2020
-        'If CheckBeforeEvidence() Then 'disable so that it can access the remarks even in after rev 10/21/2020
         If tbxBMEvidence_Category.SelectedValue = "REQUEST CONTENT" Then
-            'tr_Rem.Style("display") = "none"
-            'tbxBMEvidence_Desc.Visible = False
-
-            'tr_Con.Style("display") = "none"
-            'ddlECondition.Visible = True
-
-            'tr_CN.Style("display") = "none"
-            'ddlCN.Visible = True
 
             Me.ddlECondition.Enabled = True
             Me.ddlCN.Enabled = False
@@ -1142,14 +959,6 @@ Partial Public Class eRequest_TE
 
         ElseIf tbxBMEvidence_Category.SelectedValue = "TEST BOARD" Then
 
-            'tr_Rem.Style("display") = "contents"
-            'tbxBMEvidence_Desc.Visible = True
-
-            'tr_Con.Style("display") = "contents"
-            'ddlECondition.Visible = True
-
-            'tr_CN.Style("display") = "contents"
-            'ddlCN.Visible = True
             Me.ddlECondition.Enabled = True
             Me.ddlCN.Enabled = True
             Me.tbxBMEvidence_Desc.Enabled = True
@@ -1157,17 +966,9 @@ Partial Public Class eRequest_TE
             btnUpload.Enabled = True
             btnUpdateEMaking.Enabled = True
 
-
         ElseIf tbxBMEvidence_Category.SelectedValue = "TELEKO EVIDENCE" Then
-            'tr_Rem.Style("display") = "none"
-            'tbxBMEvidence_Desc.Visible = False
 
             ''add condition for the before and after remarks rev 10/21/2020
-            'tr_Con.Style("display") = "contents"
-            'ddlECondition.Visible = True
-
-            'tr_CN.Style("display") = "none"
-            'ddlCN.Visible = True
 
             Me.ddlECondition.Enabled = True
             Me.ddlCN.Enabled = False
@@ -1223,23 +1024,12 @@ Partial Public Class eRequest_TE
                 btnUpdateEMaking.Enabled = True
             End If
 
-
         End If
-
 
     End Sub
     Protected Sub tbxBMEvidence_Category_After_SelectedIndexChanged(sender As Object, e As EventArgs)
         'tbxBMEvidence combo box selected items rev 10/21/2020
-        'If CheckBeforeEvidence() Then 'disable so that it can access the remarks even in after rev 10/21/2020
         If tbxBMEvidence_Category_After.SelectedValue = "REQUEST CONTENT" Then
-            'tr_Rem.Style("display") = "none"
-            'tbxBMEvidence_Desc.Visible = False
-
-            'tr_Con.Style("display") = "none"
-            'ddlECondition.Visible = True
-
-            'tr_CN.Style("display") = "none"
-            'ddlCN.Visible = True
 
             Me.ddlECondition_After.Enabled = True
             Me.ddlCN_after.Enabled = False
@@ -1250,14 +1040,6 @@ Partial Public Class eRequest_TE
 
         ElseIf tbxBMEvidence_Category_After.SelectedValue = "TEST BOARD" Then
 
-            'tr_Rem.Style("display") = "contents"
-            'tbxBMEvidence_Desc.Visible = True
-
-            'tr_Con.Style("display") = "contents"
-            'ddlECondition.Visible = True
-
-            'tr_CN.Style("display") = "contents"
-            'ddlCN.Visible = True
             Me.ddlECondition_After.Enabled = True
             Me.ddlCN_after.Enabled = True
             Me.tbxBMEvidence_Desc_After.Enabled = True
@@ -1265,17 +1047,9 @@ Partial Public Class eRequest_TE
             btnUpload_After.Enabled = True
             btnUpdateEMaking_After.Enabled = True
 
-
         ElseIf tbxBMEvidence_Category_After.SelectedValue = "TELEKO EVIDENCE" Then
-            'tr_Rem.Style("display") = "none"
-            'tbxBMEvidence_Desc.Visible = False
 
             ''add condition for the before and after remarks rev 10/21/2020
-            'tr_Con.Style("display") = "contents"
-            'ddlECondition.Visible = True
-
-            'tr_CN.Style("display") = "none"
-            'ddlCN.Visible = True
 
             Me.ddlECondition_After.Enabled = True
             Me.ddlCN_after.Enabled = False
@@ -1329,12 +1103,9 @@ Partial Public Class eRequest_TE
                 btnUpload_After.Enabled = True
                 btnUpdateEMaking_After.Enabled = True
 
-
             End If
 
-
         End If
-
 
     End Sub
     Protected Sub UploadButton_Click(sender As Object, e As EventArgs) Handles UploadButton.Click

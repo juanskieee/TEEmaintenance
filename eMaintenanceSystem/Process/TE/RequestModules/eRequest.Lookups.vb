@@ -28,7 +28,6 @@ Partial Public Class eRequest_TE
                     Try
                         ddlRequestItem.DataBind()
 
-
                     Catch ex As Exception
                         ddlRequestItem.Items.Insert(0, New ListItem("BMCase", "BMCaseID"))
                     End Try
@@ -45,21 +44,6 @@ Partial Public Class eRequest_TE
             strcCrit = " "
         End If
 
-        'If Not Me.IsPostBack Then
-        '    Using oConn As New SqlConnection(connStr)
-        '        Using oCmd As New SqlCommand("select a.TENo,b.ProcessName from TESTERList a inner join Process AS b on(a.ProcessID=b.ProcessID) WHERE isActive=1 " & strcCrit & " order by a.TENo ", oConn)
-        '            oCmd.CommandType = CommandType.Text
-        '            oConn.Open()
-        '            ddlTesterNo.DataSource = oCmd.ExecuteReader()
-        '            ddlTesterNo.DataTextField = "TENo"
-        '            ddlTesterNo.DataValueField = "TENo"
-        '            ddlTesterNo.DataBind()
-        '            oConn.Close()
-        '        End Using
-        '    End Using
-        '    ddlTesterNo.Items.Insert(0, New ListItem("Select", "0"))
-
-        'End If
     End Sub
 
     Private Function getBMTemplate(mcTYpe As String) As String
@@ -75,7 +59,6 @@ Partial Public Class eRequest_TE
                         retData = myReader("BMTemplate").ToString
                     End If
                 End While
-
 
                 oConn.Close()
             End Using
@@ -137,8 +120,6 @@ Partial Public Class eRequest_TE
             ddlWhy4.Items.Insert(0, New ListItem("Select", "0"))
         End If
     End Sub
-
-
 
     Private Function getProcName(ProcID As String) As String
         Dim oConn As New SqlConnection
@@ -216,10 +197,6 @@ Partial Public Class eRequest_TE
 
         Do While emDR.Read
 
-            'rblBMEvidence_TCConfirm1.SelectedValue = emDR("BMEvidence_TCConfirm1").ToString
-            'rblBMEvidence_TCConfirm2.SelectedValue = emDR("BMEvidence_TCConfirm2").ToString
-            'rblBMEvidence_TCConfirm3.SelectedValue = emDR("BMEvidence_TCConfirm3").ToString
-
         Loop
         emDR.Close()
 
@@ -277,20 +254,6 @@ Partial Public Class eRequest_TE
     End Sub
 
     Private Sub getBMContent_Accreditors(proc As String)
-        'If Not Me.IsPostBack Then
-        '    Using oConn As New SqlConnection(connStr)
-        '        Using oCmd As New SqlCommand("SELECT BMContentID, BMContent FROM TEContent ", oConn)
-        '            oCmd.CommandType = CommandType.Text
-        '            oConn.Open()
-        '            ddlAccBMContentID.DataSource = oCmd.ExecuteReader()
-        '            ddlAccBMContentID.DataTextField = "BMContent"
-        '            ddlAccBMContentID.DataValueField = "BMContentID"
-        '            ddlAccBMContentID.DataBind()
-        '            oConn.Close()
-        '        End Using
-        '    End Using
-        '    ddlAccBMContentID.Items.Insert(0, New ListItem("Select", "0"))
-        'End If
     End Sub
 
     Private Sub getBMCUnit_SummaryTab(vProc As String, MCType As String)
@@ -310,12 +273,8 @@ Partial Public Class eRequest_TE
                 strSQL = "AND a.Process='" & vProc & "'"
             End If
 
-
-
             Using oConn As New SqlConnection(connStr)
-                'Using oCmd As New SqlCommand("SELECT a.BMTEUnit, a.BMTEUnitID FROM BMTEUnit a inner join TEType b on(a.TETypeID=b.TETypeID) WHERE a.BMTEUnitID > 0 " & strSQL & critMCType, oConn)
                 Using oCmd As New SqlCommand("SELECT a.BMTEUnit, a.BMTEUnitID FROM BMTEUnit a", oConn)
-                    'Using oCmd As New SqlCommand("SELECT a.BMTEUnit, a.BMTEUnitID FROM BMTEUnit a WHERE a.TETYpe = '" & tbxTesterType.Text & "' ", oConn)
                     oCmd.CommandType = CommandType.Text
                     oConn.Open()
                     ddlBMUnitID.DataSource = oCmd.ExecuteReader()
@@ -340,7 +299,6 @@ Partial Public Class eRequest_TE
             End If
 
             Using oConn As New SqlConnection(connStr)
-                'Using oCmd As New SqlCommand("SELECT a.BMTEUnit, a.BMTEUnitID FROM BMTEUnit a inner join TEType b on(a.TETypeID=b.TETypeID) WHERE a.Process='" & vProc & "' " & critMCType, oConn)
                 Using oCmd As New SqlCommand("SELECT a.BMTEUnit, a.BMTEUnitID FROM BMTEUnit a", oConn)
                     oCmd.CommandType = CommandType.Text
                     oConn.Open()
@@ -372,9 +330,7 @@ Partial Public Class eRequest_TE
                 strSQL = " AND a.Process='" & vProc & "'"
             End If
 
-
             Using oConn As New SqlConnection(connStr)
-                'Using oCmd As New SqlCommand("SELECT a.BMTEUnit, a.BMTEUnitID FROM BMTEUnit a inner join TEType b on(a.TETypeID=b.TETypeID) WHERE a.BMTEUnitID > 0  " & strSQL & critMCType, oConn)
                 Using oCmd As New SqlCommand("SELECT a.BMTEUnit, a.BMTEUnitID FROM BMTEUnit a", oConn)
                     oCmd.CommandType = CommandType.Text
                     oConn.Open()
@@ -409,7 +365,6 @@ Partial Public Class eRequest_TE
 
     Private Sub getBMCPoint_SummaryTab(type As String)
         Using oConn As New SqlConnection(connStr)
-            'Using oCmd As New SqlCommand("SELECT BMPointID, BMPoint FROM TEPoint WHERE Process='" & vProc & "' and TEType = '" & type & "' ", oConn)
             Dim nType As String
             Dim nTypeDesc As String = ""
             Dim arrType() As String = {"1", "2", "8"}
@@ -480,7 +435,6 @@ Partial Public Class eRequest_TE
         End If
 
         Using oConn As New SqlConnection(connStr)
-            'Using oCmd As New SqlCommand("SELECT BMPointID, BMPoint FROM TEPoint WHERE Process='" & vProc & "' ", oConn)
             Using oCmd As New SqlCommand("SELECT BMPointID, BMPoint FROM TEPoint where BMTEUnitID = '" & nType & "'" & nTypeDesc, oConn)
                 oCmd.CommandType = CommandType.Text
                 oConn.Open()
@@ -497,7 +451,6 @@ Partial Public Class eRequest_TE
     Private Sub getBMWorkContent_SummaryTab(vProc As String)
         If Not Me.IsPostBack Then
             Using oConn As New SqlConnection(connStr)
-                'Using oCmd As New SqlCommand("SELECT BMWorkContentID, BMWorkContent FROM TEWorkContent WHERE Process='" & vProc & "' ", oConn)
                 Using oCmd As New SqlCommand("SELECT BMWorkContentID, BMWorkContent FROM TEWorkContent", oConn)
                     oCmd.CommandType = CommandType.Text
                     oConn.Open()
@@ -515,7 +468,6 @@ Partial Public Class eRequest_TE
     Private Sub getBMWorkContent_Accreditors(vProc As String)
         If Not Me.IsPostBack Then
             Using oConn As New SqlConnection(connStr)
-                'Using oCmd As New SqlCommand("SELECT BMWorkContentID, BMWorkContent FROM TEWorkContent WHERE Process='" & vProc & "' ", oConn)
                 Using oCmd As New SqlCommand("SELECT BMWorkContentID, BMWorkContent FROM TEWorkContent", oConn)
                     oCmd.CommandType = CommandType.Text
                     oConn.Open()
@@ -533,7 +485,6 @@ Partial Public Class eRequest_TE
     Private Sub getBMCause_SummaryTab(vProc As String)
         If Not Me.IsPostBack Then
             Using oConn As New SqlConnection(connStr)
-                'Using oCmd As New SqlCommand("SELECT BMCauseID, BMCause FROM TECause WHERE Process='" & vProc & "' ", oConn)
                 Using oCmd As New SqlCommand("SELECT BMCauseID, BMCause FROM TECause ", oConn)
                     oCmd.CommandType = CommandType.Text
                     oConn.Open()
@@ -551,7 +502,6 @@ Partial Public Class eRequest_TE
     Private Sub getBMCause_Accreditors(vProc As String)
         If Not Me.IsPostBack Then
             Using oConn As New SqlConnection(connStr)
-                'Using oCmd As New SqlCommand("SELECT BMCauseID, BMCause FROM TECause WHERE Process='" & vProc & "' ", oConn)
                 Using oCmd As New SqlCommand("SELECT BMCauseID, BMCause FROM TECause ", oConn)
                     oCmd.CommandType = CommandType.Text
                     oConn.Open()
@@ -564,20 +514,6 @@ Partial Public Class eRequest_TE
             End Using
             ddlBMACCCauseID.Items.Insert(0, New ListItem("Select", "0"))
         End If
-        'If Not Me.IsPostBack Then
-        '    Using oConn As New SqlConnection(connStr)
-        '        Using oCmd As New SqlCommand("SELECT BMWhyID, BMWhy FROM BMWhy ", oConn)
-        '            oCmd.CommandType = CommandType.Text
-        '            oConn.Open()
-        '            ddlBMACCCauseID.DataSource = oCmd.ExecuteReader()
-        '            ddlBMACCCauseID.DataTextField = "BMWhy"
-        '            ddlBMACCCauseID.DataValueField = "BMWhyID"
-        '            ddlBMACCCauseID.DataBind()
-        '            oConn.Close()
-        '        End Using
-        '    End Using
-        '    ddlBMACCCauseID.Items.Insert(0, New ListItem("Select", "0"))
-        'End If
     End Sub
 
     Private Sub getBMCauseSpecific_Accreditors(proc As String)
@@ -600,7 +536,6 @@ Partial Public Class eRequest_TE
     Private Sub getPrevMeasure_SummaryTab(vProc As String)
         If Not Me.IsPostBack Then
             Using oConn As New SqlConnection(connStr)
-                'Using oCmd As New SqlCommand("SELECT PREVMeasureID, PREVMeasure FROM TEPREVMeasure WHERE Process='" & vProc & "' ", oConn)
                 Using oCmd As New SqlCommand("SELECT PREVMeasureID, PREVMeasure FROM TEPREVMeasure ", oConn)
                     oCmd.CommandType = CommandType.Text
                     oConn.Open()
@@ -618,7 +553,6 @@ Partial Public Class eRequest_TE
     Private Sub getPrevMeasure_Accreditors(vProc As String)
         If Not Me.IsPostBack Then
             Using oConn As New SqlConnection(connStr)
-                'Using oCmd As New SqlCommand("SELECT PREVMeasureID, PREVMeasure FROM TEPREVMeasure WHERE Process='" & vProc & "' ", oConn)
                 Using oCmd As New SqlCommand("SELECT PREVMeasureID, PREVMeasure FROM TEPREVMeasure", oConn)
                     oCmd.CommandType = CommandType.Text
                     oConn.Open()
@@ -632,23 +566,6 @@ Partial Public Class eRequest_TE
             ddlACCPrevMeasureID.Items.Insert(0, New ListItem("Select", "0"))
         End If
     End Sub
-
-    'Private Sub get4M_SummaryTab()
-    '    If Not Me.IsPostBack Then
-    '        Using oConn As New SqlConnection(connStr)
-    '            Using oCmd As New SqlCommand("SELECT I4MID, I4M FROM I4M", oConn)
-    '                oCmd.CommandType = CommandType.Text
-    '                oConn.Open()
-    '                ddlI4MID.DataSource = oCmd.ExecuteReader()
-    '                ddlI4MID.DataTextField = "I4M"
-    '                ddlI4MID.DataValueField = "I4MID"
-    '                ddlI4MID.DataBind()
-    '                oConn.Close()
-    '            End Using
-    '        End Using
-    '        ddlI4MID.Items.Insert(0, New ListItem("Select", "0"))
-    '    End If
-    'End Sub
 
     Private Sub get4M_Accreditors()
         If Not Me.IsPostBack Then
@@ -667,23 +584,6 @@ Partial Public Class eRequest_TE
         End If
     End Sub
 
-    'Private Sub getSubProcess()
-    '    If Not Me.IsPostBack Then
-    '        Using oConn As New SqlConnection(connStr)
-    '            Using oCmd As New SqlCommand("SELECT SubProcessID,SubProcess FROM SubProcess", oConn)
-    '                oCmd.CommandType = CommandType.Text
-    '                oConn.Open()
-    '                ddlSubProcess.DataSource = oCmd.ExecuteReader()
-    '                ddlSubProcess.DataTextField = "SubProcess"
-    '                ddlSubProcess.DataValueField = "SubProcessID"
-    '                ddlSubProcess.DataBind()
-    '                oConn.Close()
-    '            End Using
-    '        End Using
-    '        ddlSubProcess.Items.Insert(0, New ListItem("Select", "0"))
-    '    End If
-    'End Sub
-
     Private Sub getRequestItem(vProc As String, MCType As String)
         If Not Me.IsPostBack Then
             Using oConn As New SqlConnection(connStr)
@@ -693,7 +593,6 @@ Partial Public Class eRequest_TE
                 Else
                     strSQL = " WHERE b.TEType='" & MCType & "' "
                 End If
-                'Using oCmd As New SqlCommand("SELECT BMCaseID, BMCase FROM [TECase] a INNER JOIN [TEType] b on(a.TETypeID=b.TETypeID)  " & strSQL & " ORDER BY a.BMCase", oConn)
                 Using oCmd As New SqlCommand("SELECT BMCaseID, BMCase FROM [TECase] a", oConn)
                     oCmd.CommandType = CommandType.Text
                     oConn.Open()
@@ -705,7 +604,6 @@ Partial Public Class eRequest_TE
                     Try
                         ddBMCase.DataBind()
                     Catch ex As Exception
-                        'ddBMCase.Items.Insert(0, New ListItem("BMCase", "BMCaseID"))
                     End Try
 
                     oConn.Close()
@@ -723,11 +621,9 @@ Partial Public Class eRequest_TE
                 If userData_Position.Text = "CC" Or userData_Position.Text = "VIS" Then
                     strSQL = " "
                 Else
-                    'strSQL = " WHERE b.TEType='" & MCType & "' "
                 End If
 
                 If (MCType <> "") Then
-                    'Using oCmd As New SqlCommand("SELECT BMCaseID, BMCase FROM [TECase] a INNER JOIN [TEType] b on(a.TETypeID=b.TETypeID)  " & strSQL & " ", oConn)
                     Using oCmd As New SqlCommand("SELECT BMCaseID, BMCase FROM [TECase]", oConn)
                         oCmd.CommandType = CommandType.Text
                         oConn.Open()
@@ -837,7 +733,6 @@ Partial Public Class eRequest_TE
         End Try
 
         Return Nothing
-
 
     End Function
 
