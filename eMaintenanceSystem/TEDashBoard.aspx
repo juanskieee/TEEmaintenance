@@ -122,8 +122,8 @@
         You're under
         <asp:Label ID="userData_Location" runat="server" />
         <asp:Label ID="userData_Process" runat="server" />
-        Process | <strong>TE REQUEST</strong>.     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<asp:Button ID="btnRefreshStats" runat="server" Text="Refresh Data" Style="height: 48px" Visible="false" OnClick="btnRefreshStats_Click" />&nbsp;&nbsp;
-        <asp:Timer ID="tmrRefreshStats" runat="server" Interval="300000" OnTick="tmrRefreshStats_Tick" Enabled="False">
+        Process | <strong>TE REQUEST</strong>.     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<asp:Button ID="btnRefreshStats" runat="server" Text="Refresh Data" Style="height: 48px" Visible="false" />&nbsp;&nbsp;
+        <asp:Timer ID="tmrRefreshStats" runat="server" Interval="300000" Enabled="False">
         </asp:Timer>
     </p>
 
@@ -479,6 +479,18 @@
         .auto-style7 {
             margin-bottom: 0;
         }
+        .bm-grid-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 12px; color: #444; }
+        .bm-grid-page-size { display: flex; align-items: center; gap: 8px; }
+        .bm-grid-page-size label { margin: 0; font-weight: normal; }
+        .bm-grid-page-size select { width: auto; min-width: 72px; }
+        .bm-grid-empty { padding: 24px 16px; text-align: left; color: #555; }
+        .bm-grid-empty .glyphicon { margin-right: 8px; color: #666; }
+        .bm-grid-empty strong { color: #222; }
+        .bm-grid-empty > span:last-child { display: block; margin-top: 6px; }
+        .bm-grid-pager table { margin: 4px 0; }
+        .bm-grid-pager table td { padding: 3px; border: none; }
+        .bm-grid-pager a, .bm-grid-pager table td > span { display: inline-block; min-width: 28px; padding: 5px 9px; border: 1px solid #ccc; border-radius: 3px; text-align: center; }
+        .bm-grid-pager table td > span { background: #222; color: white; border-color: #222; }
     </style>
 
     <div>
@@ -524,11 +536,11 @@
                     </asp:DropDownList>
                 </td>
                 <td class="text-nowrap">
-                    <asp:TextBox runat="server" ForeColor="#222222" BorderColor="#767676" CssClass="form-control input-sm" Columns="10" ID="tbxDateFrom" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateFrom_TextChanged"></asp:TextBox>
+                    <asp:TextBox runat="server" ForeColor="#222222" BorderColor="#767676" CssClass="form-control input-sm" Columns="10" ID="tbxDateFrom" onkeydown="return false" onpaste="return false" AutoPostBack="True"></asp:TextBox>
                     <ajaxToolkit:CalendarExtender ID="CalendarExtender2" runat="server" TargetControlID="tbxDateFrom" />
                 </td>
                 <td class="text-nowrap">
-                    <asp:TextBox ID="tbxDateTo" runat="server" ForeColor="#222222" BorderColor="#767676" CssClass="form-control input-sm" Columns="10" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateTo_TextChanged"></asp:TextBox>
+                    <asp:TextBox ID="tbxDateTo" runat="server" ForeColor="#222222" BorderColor="#767676" CssClass="form-control input-sm" Columns="10" onkeydown="return false" onpaste="return false" AutoPostBack="True"></asp:TextBox>
                     <ajaxToolkit:CalendarExtender ID="CalendarExtender1" runat="server" TargetControlID="tbxDateTo" />
                 </td>
                 <td class="text-nowrap">
@@ -540,13 +552,13 @@
                     </asp:DropDownList>
                 </td>
                 <td class="text-nowrap text-center">
-                    <div class="form-control-static input-sm"><asp:CheckBox ID="cbQuality" runat="server" AutoPostBack="true" /></div>
+                    <div class="form-control-static input-sm"><asp:CheckBox ID="cbQuality" runat="server" AutoPostBack="true" CausesValidation="False" /></div>
                 </td>
                 <td class="text-nowrap">
                     <div class="input-group input-group-sm">
                         <asp:TextBox runat="server" ForeColor="#222222" BorderColor="#767676" ID="tbxSearch" CssClass="form-control" Columns="15" placeholder="BM ID or other search terms" ToolTip="Search by BM ID, machine, device, lot, package, tester, repaired by or test number NG." />
                         <span class="input-group-btn">
-                            <asp:Button runat="server" ForeColor="#222222" BorderColor="#767676" ID="btnFind" Text="FIND BM" CssClass="btn btn-default" OnClick="btnFind_Click" />
+                            <asp:Button runat="server" ForeColor="#222222" BorderColor="#767676" ID="btnFind" Text="FIND BM" CssClass="btn btn-default" />
                         </span>
                     </div>
                 </td>
@@ -554,13 +566,31 @@
         </tbody>
     </table>
 
+    <div class="bm-grid-toolbar">
+        <div class="bm-grid-page-size">
+            <asp:Label runat="server" AssociatedControlID="ddlPageSize" Text="Entries per page" />
+            <asp:DropDownList ID="ddlPageSize" runat="server" CssClass="form-control input-sm" AutoPostBack="True" CausesValidation="False">
+                <asp:ListItem Value="10" Selected="True">10</asp:ListItem>
+                <asp:ListItem Value="50">50</asp:ListItem>
+                <asp:ListItem Value="100">100</asp:ListItem>
+            </asp:DropDownList>
+        </div>
+        <span role="status" aria-live="polite"><asp:Label ID="lblGridResults" runat="server" /></span>
+    </div>
     <asp:Panel ID="Panel1" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center" DefaultButton="HiddenButton">
 
 
 
 
         <div style="text-align: left">
-            <asp:GridView ID="GridView1" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="bmID" OnPageIndexChanging="GridView1_PageIndexChanging" OnRowDataBound="GridView1_RowDataBound" PageSize="1000" BorderStyle="Solid" BorderWidth="1" BorderColor="Black">
+            <asp:GridView ID="GridView1" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="bmID" OnPageIndexChanging="GridView1_PageIndexChanging" OnRowDataBound="GridView1_RowDataBound" PageSize="10" ShowHeaderWhenEmpty="True" BorderStyle="Solid" BorderWidth="1" BorderColor="Black">
+                <EmptyDataTemplate>
+                    <div class="bm-grid-empty" role="status">
+                        <span class="glyphicon glyphicon-search" aria-hidden="true"></span>
+                        <strong>No matching BM requests</strong>
+                        <span>Try a different search term, date range or filter.</span>
+                    </div>
+                </EmptyDataTemplate>
                 <AlternatingRowStyle BackColor="#E9E9E9" />
                 <Columns>
                     <asp:TemplateField HeaderText="ACTION" ItemStyle-HorizontalAlign="Center">
@@ -706,7 +736,8 @@
                 </Columns>
                 <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
                 <HeaderStyle Font-Names="Segoe UI" Font-Size="12px" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="false" BackColor="#222222" BorderColor="#666666" BorderStyle="Solid" BorderWidth="2px" ForeColor="White" Font-Bold="True" Height="20px" Width="150px" />
-                <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
+                <PagerSettings Mode="NumericFirstLast" FirstPageText="First" LastPageText="Last" PageButtonCount="5" />
+                 <PagerStyle CssClass="bm-grid-pager" HorizontalAlign="Left" VerticalAlign="Middle" />
                 <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="12px" BorderColor="#666666" BorderStyle="Solid" BorderWidth="2px" />
             </asp:GridView>
         </div>
@@ -786,12 +817,9 @@
                     <td>&nbsp;</td>
                 </tr>
             </table>
-            <asp:HiddenField ID="initSqlSearchCrit" runat="server" Value="0" />
-            <asp:HiddenField ID="hfSearchCrit" runat="server" Value="" />
-            <asp:HiddenField ID="HiddenField1" runat="server" Value="" />
             <asp:DropDownList ID="ddlFilter" runat="server" AutoPostBack="True" CssClass="css-combobox80" Visible="false">
             </asp:DropDownList>
-            <asp:CheckBox ID="cbIsSpecialDev" runat="server" AutoPostBack="true" Font-Bold="false" OnCheckedChanged="cbIsSpecialDev_CheckedChanged" Text="SPECIAL DEVICE" Visible="false" />
+            <asp:CheckBox ID="cbIsSpecialDev" runat="server" AutoPostBack="true" Font-Bold="false" Text="SPECIAL DEVICE" Visible="false" />
             <asp:TextBox ID="tbxDeviceName" runat="server" Visible="false" Width="90px"></asp:TextBox>
         </div>
     </asp:Panel>
