@@ -21,6 +21,8 @@ Public Class TEDashBoard
     Dim sqlWhereProc As String = String.Empty
     Dim connStr = ConfigurationManager.ConnectionStrings("connStr_Default").ConnectionString
     Dim sqlQuery As String = String.Empty
+    Private gridQuery As String = String.Empty
+    Private Const DashboardScopeKey As String = "DashboardStatusScope"
 
     'Temporary Additional Parameters for EDS-CSP Project rev 11/16/2021
     Dim TElist As New List(Of String)
@@ -163,11 +165,7 @@ Public Class TEDashBoard
                     _searchCriteria = ""
                 End If
 
-                initSqlSearchCrit.Value = _searchCriteria
-
-                Me.hfSearchCrit.Value = _searchCriteria
-
-                Me.LoadBMList(_searchCriteria)
+                LoadBMList(_searchCriteria)
 
                 If Me.inProc = "TE" Or Me.inProc = "TEI" Or Me.inProc = "TES" Or Me.inProc = "TED" Then
                     Me.lblPMAndonCount.Text = getPMAndonCount(Me.inProc, Me.inLoc)
@@ -299,12 +297,15 @@ Public Class TEDashBoard
         End Try
     End Sub
 
-    Private Sub LoadBMList(searchCriteria As String)
-        Dim compositeCriteria As String = BuildCompositeCriteria()
-        If compositeCriteria IsNot Nothing Then
-            searchCriteria = compositeCriteria
-            hfSearchCrit.Value = compositeCriteria
+    Private Sub LoadBMList(Optional statusScope As String = Nothing, Optional resetPage As Boolean = False)
+        ' Initial role defaults and statistic shortcuts retain their specific status scope.
+        If statusScope IsNot Nothing Then
+            ViewState(DashboardScopeKey) = statusScope
+            resetPage = True
         End If
+        If resetPage Then GridView1.PageIndex = 0
+        SyncCompositeSelectors()
+        Dim searchCriteria As String = BuildGridCriteria()
         If Me.inProc = "TE" Or Me.inProc = "TEI" Then
             Me.lblPMAndonCount.Text = getPMAndonCount(Me.inProc, Me.inLoc)
         End If
@@ -360,7 +361,6 @@ Public Class TEDashBoard
             End If
 
 
-
         'Else
         '    sqlWhereLoc = "Location='" & inLoc & "' "
         'End If
@@ -389,12 +389,28 @@ Public Class TEDashBoard
         'NOTE: Replace the arrangement of the "TimeofRequest" From DESC to ASC rev 10/16/2020
         'SqlDataSource1.SelectCommand = "SELECT " & sqlFields & ", " & strRTime & " FROM gridTEData AS g WHERE " & dateRangecrit & Me.sqlWhereLoc & " " & Me.sqlWhereProc & " " & searchCriteria & specialCritDev & " ORDER BY TimeofRequest DESC"
         Dim rawQUery As String = "SELECT " & sqlFields & " FROM gridTEData AS g WHERE " & Me.sqlWhereLoc & " " & Me.sqlWhereProc & " " & searchCriteria & specialCritDev & " ORDER BY TimeofRequest DESC"
-        SqlDataSource1.SelectCommand = "SELECT " & sqlFields & " FROM gridTEData AS g WHERE " & dateRangecrit & " " & Me.sqlWhereLoc & " " & Me.sqlWhereProc & " " & searchCriteria & specialCritDev & " ORDER BY TimeofRequest ASC"
+        SqlDataSource1.SelectCommand = "SELECT " & sqlFields & " FROM gridTEData AS g WHERE " & dateRangecrit & " " & Me.sqlWhereLoc & " " & Me.sqlWhereProc & " " & searchCriteria & specialCritDev & " ORDER BY TimeofRequest ASC, bmID ASC"
 
-        GridView1.DataSource = SqlDataSource1
+        ' Select once, then use the same result for the grid and total count.
+        gridQuery = SqlDataSource1.SelectCommand
+        Dim results As DataView = DirectCast(SqlDataSource1.Select(DataSourceSelectArguments.Empty), DataView)
+        Dim pageSize As Integer
+        If Not Integer.TryParse(ddlPageSize.SelectedValue, pageSize) OrElse
+            (pageSize <> 10 AndAlso pageSize <> 50 AndAlso pageSize <> 100) Then pageSize = 10
+
+        GridView1.PageSize = pageSize
+        Dim lastPage As Integer = Math.Max(0, CInt(Math.Ceiling(results.Count / CDbl(pageSize))) - 1)
+        GridView1.PageIndex = Math.Min(GridView1.PageIndex, lastPage)
+        GridView1.DataSource = results
         GridView1.DataBind()
 
-        HiddenField1.Value = SqlDataSource1.SelectCommand.ToString
+        If results.Count = 0 Then
+            lblGridResults.Text = "Showing 0 entries"
+        Else
+            Dim firstEntry As Integer = GridView1.PageIndex * pageSize + 1
+            Dim lastEntry As Integer = Math.Min(firstEntry + pageSize - 1, results.Count)
+            lblGridResults.Text = String.Format("Showing {0:N0}–{1:N0} of {2:N0} entries", firstEntry, lastEntry, results.Count)
+        End If
 
         For Each grow As GridViewRow In GridView1.Rows
             If grow.Cells(2).Text = "PRIORITY" Then
@@ -412,7 +428,7 @@ Public Class TEDashBoard
 
     Private Sub exportToCSV()
         Using con As New SqlConnection(Me.connStr)
-            Using cmd As New SqlCommand(HiddenField1.Value)
+            Using cmd As New SqlCommand(gridQuery)
                 Using sda As New SqlDataAdapter()
                     cmd.Connection = con
                     sda.SelectCommand = cmd
@@ -649,13 +665,42 @@ Public Class TEDashBoard
         Return criteria
     End Function
 
-    Private Function ReloadComposite(Optional resetPage As Boolean = True) As Boolean
-        Dim criteria As String = BuildCompositeCriteria()
-        If criteria Is Nothing Then Return False
-        If resetPage Then GridView1.PageIndex = 0
-        initSqlSearchCrit.Value = "0"
-        LoadBMList(criteria)
-        Return True
+    Private Function BuildGridCriteria() As String
+        Dim compositeCriteria As String = BuildCompositeCriteria()
+        If compositeCriteria IsNot Nothing Then Return compositeCriteria
+
+        Dim scope As String = TryCast(ViewState(DashboardScopeKey), String)
+        Dim criteria As String = If(scope, SelectedStatusCriteria())
+        Dim categoryId As Integer
+
+        ' Preserve the ordinary-status classification rules and the initial/shortcut scope.
+        If ddlStatus.SelectedValue <> "11" AndAlso ddlStatus.SelectedValue <> "32" Then
+            If Integer.TryParse(ddlBmClass.SelectedValue, categoryId) AndAlso categoryId >= 7 AndAlso categoryId <= 12 Then
+                criteria &= " AND PMCategoryID = " & categoryId.ToString(System.Globalization.CultureInfo.InvariantCulture) & " "
+            ElseIf scope Is Nothing Then
+                criteria &= " AND PMCategoryID NOT IN ('7','8','9','10','11','12') "
+            End If
+        End If
+
+        If cbQuality.Checked Then criteria &= " AND Priority = 'QUALITY BM' "
+        Return criteria & BuildCompositeSearchCriteria()
+    End Function
+
+    Private Function SelectedStatusCriteria() As String
+        Select Case ddlStatus.SelectedValue
+            Case "0", ""
+                Return String.Empty
+            Case "(2, 3, 21, 22)", DoneBMStatusValue
+                Return " AND BMStatusID IN " & ddlStatus.SelectedValue & " "
+            Case "12"
+                Return " AND BMStatusID = '12' AND CurrentTE = '" & inAccountNo.Replace("'", "''") & "' "
+            Case Else
+                Dim statusId As Integer
+                If Integer.TryParse(ddlStatus.SelectedValue, statusId) Then
+                    Return " AND BMStatusID = " & statusId.ToString(System.Globalization.CultureInfo.InvariantCulture) & " "
+                End If
+                Return String.Empty
+        End Select
     End Function
 
     Private Const DoneBMStatusValue As String = "(4, 11, 12, 13, 14)"
@@ -777,69 +822,8 @@ Public Class TEDashBoard
     End Sub
 
     Protected Sub ddlStatus_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlStatus.SelectedIndexChanged, ddlBmClass.SelectedIndexChanged
-        SyncCompositeSelectors()
-        If ReloadComposite() Then Return
-        If Me.IsPostBack() Then
-            Dim _searchCriteria As String = String.Empty
-            If ddlStatus.SelectedValue = "(2, 3, 21, 22)" Then
-                _searchCriteria = " AND BMStatusID in " & ddlStatus.SelectedValue & " "
-            ElseIf ddlStatus.SelectedValue = "(4, 11, 12, 13, 14)" Then
-                _searchCriteria = " AND BMStatusID in " & ddlStatus.SelectedValue & " "
-            ElseIf ddlStatus.SelectedValue = "12" Then
-                'Additional criteria for the Request returned Accreditor to TE monitoring 6/10/2021 
-                _searchCriteria = " AND BMStatusID='" & ddlStatus.SelectedValue & "' AND CurrentTE='" & inAccountNo & "' "
-            Else
-
-                If ddlStatus.SelectedValue = 0 Then
-                    _searchCriteria = " "
-                Else
-                    _searchCriteria = " AND BMStatusID='" & ddlStatus.SelectedValue & "' "
-                End If
-
-
-            End If
-
-            If ddlStatus.SelectedValue <> "11" And ddlStatus.SelectedValue <> "32" Then
-                If ddlBmClass.SelectedValue = 7 Then
-                    _searchCriteria += " AND PMCategoryID=" & ddlBmClass.SelectedValue & " "
-                ElseIf ddlBmClass.SelectedValue = 8 Then
-                    _searchCriteria += " AND PMCategoryID=" & ddlBmClass.SelectedValue & " "
-                ElseIf ddlBmClass.SelectedValue = 9 Then
-                    _searchCriteria += " AND PMCategoryID=" & ddlBmClass.SelectedValue & " "
-                ElseIf ddlBmClass.SelectedValue = 10 Then
-                    _searchCriteria += " AND PMCategoryID=" & ddlBmClass.SelectedValue & " "
-                ElseIf ddlBmClass.SelectedValue = 11 Then
-                    _searchCriteria += " AND PMCategoryID=" & ddlBmClass.SelectedValue & " "
-                ElseIf ddlBmClass.SelectedValue = 12 Then
-                    _searchCriteria += " AND PMCategoryID=" & ddlBmClass.SelectedValue & " "
-                Else
-                    _searchCriteria += " And PMCategoryID Not In ('7','8','9','10','11','12')  "
-                End If
-            End If
-
-
-
-
-            'If ddlProcID.SelectedValue <> "0" Then _searchCriteria += " And Process='" & ddlProcID.SelectedItem.Text & "' "
-            'If ddlLocID.SelectedValue <> "0" Then _searchCriteria += " AND Location='" & ddlLocID.SelectedItem.Text & "' "
-
-            If ddlProcID.SelectedValue <> "0" Then
-                'additional settings on the "ALL" value in the query 9-7-2020
-                If ddlProcID.SelectedItem.Text = "ALL" Then
-                    _searchCriteria += " AND Process IN ('FL','FT','TP','EDS','MEMS')"
-                Else
-                    _searchCriteria += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
-                End If
-
-            End If
-
-            'If Me.ddlStatus.SelectedValue = "0" Then
-            '    _searchCriteria = ""
-            'End If
-            initSqlSearchCrit.Value = "0"
-            Me.hfSearchCrit.Value = _searchCriteria
-            Me.LoadBMList(_searchCriteria)
-        End If
+        ViewState.Remove(DashboardScopeKey)
+        LoadBMList(resetPage:=True)
     End Sub
 
     Public Overrides Sub VerifyRenderingInServerForm(control As Control)
@@ -852,7 +836,7 @@ Public Class TEDashBoard
         Dim compositeCriteria As String = BuildCompositeCriteria(False)
         If compositeCriteria IsNot Nothing Then
             If cbIsSpecialDev.Checked Then
-                LoadBMList(BuildCompositeCriteria())
+                LoadBMList()
                 exportToCSV()
             Else
                 ExportFLRawData(compositeCriteria)
@@ -880,6 +864,7 @@ Public Class TEDashBoard
         'End If
 
         If cbIsSpecialDev.Checked = True Then
+            LoadBMList()
             exportToCSV()
             Exit Sub
         End If
@@ -924,6 +909,7 @@ Public Class TEDashBoard
 
 
         'If ddlStatus.SelectedValue = 3 Then
+        If cbQuality.Checked Then _searchStat &= " AND Priority = 'QUALITY BM' "
         Dim _searchCriteria As String = _searchStat
 
         If ddlProcID.SelectedValue <> "0" Then
@@ -956,102 +942,23 @@ Public Class TEDashBoard
         ' End If
 
 
+    End Sub
 
+    Protected Sub ddlPageSize_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlPageSize.SelectedIndexChanged
+        LoadBMList(resetPage:=True)
     End Sub
 
     Protected Sub GridView1_PageIndexChanging(sender As Object, e As GridViewPageEventArgs)
         GridView1.PageIndex = e.NewPageIndex
-        LoadBMList(Me.hfSearchCrit.Value)
+        LoadBMList()
     End Sub
 
     Protected Sub tbxDateFrom_TextChanged(sender As Object, e As EventArgs) Handles tbxDateFrom.TextChanged
-        If ReloadComposite() Then Return
-        If Me.IsPostBack() Then
-
-            Dim _searchCriteria As String = String.Empty
-
-            'additional ElseIF statement that will screen query from "=" to "IN" value 11/6/2020
-            If ddlStatus.SelectedValue = "(4, 11, 12, 13, 14)" Or ddlStatus.SelectedValue = "(2, 3, 21, 22)" Then
-                _searchCriteria = " AND BMStatusID IN " & ddlStatus.SelectedValue & " "
-            ElseIf ddlStatus.SelectedValue = "12" Then
-                'Additional criteria for the Request returned Accreditor to TE monitoring 6/10/2021 
-                _searchCriteria = " AND BMStatusID = '" & ddlStatus.SelectedValue & "' AND CurrentTE='" & inAccountNo & "' "
-            ElseIf ddlStatus.SelectedValue = "0" Then 'Add this code for checking when the selected value set to ALL
-                _searchCriteria = ""
-            Else
-                _searchCriteria = " AND BMStatusID=" & ddlStatus.SelectedValue & " "
-            End If
-
-            If ddlProcID.SelectedValue <> "0" Then
-                'additional settings on the "ALL" value in the query 9-7-2020
-                If ddlProcID.SelectedItem.Text = "ALL" Then
-                    _searchCriteria += " AND Process IN ('FL','FT','TP','EDS','MEMS')"
-                Else
-                    _searchCriteria += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
-                End If
-            End If
-
-            If ddlLocID.SelectedIndex = "0" Then
-                _searchCriteria += " AND Location LIKE '%%' "
-            Else
-                _searchCriteria += " AND Location= '" & ddlLocID.SelectedValue & "' "
-            End If
-
-            'Temporary remove the "ddlLocID.SelectedValue.ToString()" due to not working had to use the "Location like = '%%' 6/10/2021"
-            'If ddlLocID.SelectedValue <> "0" Then _searchCriteria += ""
-            'If Me.ddlStatus.SelectedValue = "0" Then
-            '    Dim myCrit As String = ""
-            '    If ddlProcID.SelectedValue <> "0" Then myCrit += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
-            '    If ddlLocID.SelectedValue <> "0" Then myCrit += " AND Location='" & ddlLocID.SelectedValue.ToString() & "' "
-
-            '    _searchCriteria = myCrit
-            'End If
-
-            initSqlSearchCrit.Value = "0"
-            Me.hfSearchCrit.Value = _searchCriteria
-            Me.LoadBMList(_searchCriteria)
-        End If
+        LoadBMList(resetPage:=True)
     End Sub
 
     Protected Sub tbxDateTo_TextChanged(sender As Object, e As EventArgs) Handles tbxDateTo.TextChanged
-        If ReloadComposite() Then Return
-        If Me.IsPostBack() Then
-            Dim _searchCriteria As String
-
-            If ddlStatus.SelectedValue = "12" Then
-                'Additional criteria for the Request returned Accreditor to TE monitoring 6/10/2021 
-                '_searchCriteria = " AND BMStatusID IN " & ddlStatus.SelectedValue & " AND CurrentTE='" & inAccountNo & "' "
-                _searchCriteria = " AND BMStatusID = " & ddlStatus.SelectedValue & " "
-            ElseIf ddlStatus.SelectedValue = "(2, 3, 21, 22)" Or ddlStatus.SelectedValue = "(2, 3, 21, 22)" Or ddlStatus.SelectedValue = "(4, 11, 12, 13, 14)" Then
-                _searchCriteria = " AND BMStatusID IN " & ddlStatus.SelectedValue & " "
-            Else
-                _searchCriteria = " AND BMStatusID ='" & ddlStatus.SelectedValue & "' "
-            End If
-
-            If ddlProcID.SelectedValue <> "0" Then
-                'additional settings on the "ALL" value in the query 9-7-2020
-                If ddlProcID.SelectedItem.Text = "ALL" Then
-                    _searchCriteria += " AND Process IN ('FL','FT','TP','EDS','MEMS')"
-                Else
-                    _searchCriteria += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
-                End If
-            End If
-            If ddlLocID.SelectedValue <> "0" Then
-                _searchCriteria += " AND Location='" & ddlLocID.SelectedValue.ToString() & "' "
-            End If
-
-            If Me.ddlStatus.SelectedValue = "0" Then
-                Dim myCrit As String = ""
-                If ddlProcID.SelectedValue <> "0" Then myCrit += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
-                If ddlLocID.SelectedValue <> "0" Then myCrit += " AND Location='" & ddlLocID.SelectedValue.ToString() & "' "
-
-                _searchCriteria = myCrit
-            End If
-
-            initSqlSearchCrit.Value = "0"
-            Me.hfSearchCrit.Value = _searchCriteria
-            Me.LoadBMList(_searchCriteria)
-        End If
+        LoadBMList(resetPage:=True)
     End Sub
 
     'Protected Sub ddlLocID_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlLocID.SelectedIndexChanged
@@ -1588,93 +1495,11 @@ here:
     End Sub
 
     Private Sub doRefreshDetails()
-        If ReloadComposite(False) Then Return
-        If Me.IsPostBack() Then
-            'Dim _searchCriteria As String = " And BMStatusID=" & ddlProcessList.SelectedValue & " "
-            'If ddlProcID.SelectedValue <> "0" Then _searchCriteria += " And Process='" & ddlProcID.SelectedItem.Text & "' "
-            'If ddlLocID.SelectedValue <> "0" Then _searchCriteria += " AND Location='" & ddlLocID.SelectedItem.Text & "' "
-
-            'If Me.ddlProcessList.SelectedValue = "0" Then
-            '    Dim myCrit As String = ""
-            '    If ddlProcID.SelectedValue <> "0" Then myCrit += " AND Process='" & ddlProcID.SelectedItem.Text & "' "
-            '    If ddlLocID.SelectedValue <> "0" Then myCrit += " AND Location='" & ddlLocID.SelectedItem.Text & "' "
-
-            '    _searchCriteria = myCrit
-            'End If
-
-            Dim uProc As String = ""
-
-            If Me.inRole = "OP" Then
-                SelectAvailableStatus("1") '1 GL APPROVAL
-                uProc = "'1'"
-            ElseIf Me.inRole = "TE" Then
-                SelectAvailableStatus("(2, 3, 21, 22)") 'From "2 = PM WAITING" to "(2, 3, 21) = PENDING PM" 6/16/2021
-                uProc = "'2','3','21'" '"'2','3','4','5','13'" 'Requested by Sir Mark to display only PM Waiting
-            ElseIf Me.inRole = "CC" Or Me.inRole = "VIS" Then
-                SelectAvailableStatus("7") '6 PE TURNOVER APPROVAL
-                uProc = "'7'" '"'10','6','7','8'" 'Requested by Sir Mark to Display only PE Turnover Approval
-            ElseIf Me.inRole = "GL" Then
-                SelectAvailableStatus("1") '1 GL APPROVAL
-                uProc = "'1','4'" '"'1','2','3','4','5','6','7','8'" 'Requested by Sir Mark to Display Only GL Approval
-            ElseIf Me.inRole = "TEI" Then
-                SelectAvailableStatus("11") '1 GL APPROVAL
-                uProc = "'11'" '"'1','2','3','4','5','6','7','8'" 'Requested by Sir Mark to Display Only GL Approval
-            ElseIf Me.inRole = "TES"
-                SelectAvailableStatus("32") '1 GL APPROVAL
-                uProc = "'32'" '"'1','2','3','4','5','6','7','8'" 'Requested by Sir Mark to Display Only GL Approval
-            ElseIf Me.inRole = "TED"
-                SelectAvailableStatus("14") '1 GL APPROVAL
-                uProc = "'14'" '"'1','2','3','4','5','6','7','8'" 'Requested by Sir Mark to Display Only GL Approval
-            End If
-
-            If String.IsNullOrWhiteSpace(uProc) Then SelectAvailableStatus("0")
-            Dim _searchCriteria As String = " "
-
-            'If cbQuality.Checked = True Then
-            '    _searchCriteria += " AND (BMStatusID in (2,3,4,14,11,13) and (priority = 'QUALITY BM')) "
-            'Else
-            _searchCriteria += StatusListCriteria(uProc)
-            'End If
-
-
-
-            GridView1.PageIndex = 0
-            initSqlSearchCrit.Value = "0"
-            Me.hfSearchCrit.Value = _searchCriteria
-            Me.LoadBMList(_searchCriteria)
-        End If
+        If IsPostBack Then LoadBMList()
     End Sub
 
     Protected Sub btnFind_Click(sender As Object, e As EventArgs) Handles btnFind.Click
-        If ReloadComposite() Then Return
-        GridView1.PageIndex = 0
-        Dim _searchCriteria As String = ""
-        If Me.tbxSearch.Text <> "" Then
-            'additional criteria on searching in the table "TesterNo" and "TestNoNG" and "Device Name" and "Machine No" and "Test No" rev 6/2/2021
-            Dim searchText As String = tbxSearch.Text.Replace("'", "''")
-            Dim bmId As Integer
-            Dim bmIdCriteria As String = ""
-            If Integer.TryParse(tbxSearch.Text.Trim(), bmId) AndAlso bmId > 0 Then
-                bmIdCriteria = "bmID = " & bmId.ToString(System.Globalization.CultureInfo.InvariantCulture) & " OR "
-            End If
-            _searchCriteria += " AND (" & bmIdCriteria & "mcNo LIKE '%" & searchText & "%' OR DeviceName LIKE '%" & searchText & "%' OR LOTNo LIKE '%" & searchText & "%' OR PkgName LIKE '%" & searchText & "%' OR TesterNo LIKE '%" & searchText & "%' OR RepairedByEnd LIKE '%" & searchText & "%' OR TestNoNG LIKE '%" & searchText & "%') "
-
-            If Me.ddlFilter.SelectedValue <> "0" Then
-                _searchCriteria += " AND RequestItem='" & ddlFilter.SelectedItem.Text & "' "
-            End If
-
-            Me.hfSearchCrit.Value = _searchCriteria
-            Me.LoadBMList(_searchCriteria)
-        ElseIf Me.ddlFilter.SelectedValue <> "0" And Me.tbxSearch.Text = "" Then
-            _searchCriteria += " AND RequestItem='" & ddlFilter.SelectedItem.Text & "' "
-            Me.hfSearchCrit.Value = _searchCriteria
-            Me.LoadBMList(_searchCriteria)
-        Else
-            Me.hfSearchCrit.Value = _searchCriteria
-            Me.LoadBMList(_searchCriteria)
-        End If
-
-
+        LoadBMList(resetPage:=True)
     End Sub
 
     Protected Sub GridView1_RowDataBound(sender As Object, e As GridViewRowEventArgs)
@@ -1692,9 +1517,7 @@ here:
     End Sub
 
     Protected Sub cbIsSpecialDev_CheckedChanged(sender As Object, e As EventArgs) Handles cbIsSpecialDev.CheckedChanged
-        If ReloadComposite() Then Return
-        'Me.LoadBMList("")
-        Me.doRefreshDetails()
+        LoadBMList(resetPage:=True)
     End Sub
 
     Protected Sub lblPMAndonCount_Click(sender As Object, e As EventArgs) Handles lblPMAndonCount.Click
@@ -1798,10 +1621,7 @@ here:
 
     Protected Sub btnSave_Click(sender As Object, e As EventArgs) Handles btnSave.Click
         SavePriority()
-        If ReloadComposite() Then Return
-        'Dim _searchCriteria As String = " AND (BMStatusID='" & ddlStatus.SelectedValue & "') " 'Debug error on query - Migs 9/13/2021
-        Dim _searchCriteria As String = StatusListCriteria(ddlStatus.SelectedValue.Replace("(", "").Replace(")", ""))
-        LoadBMList(_searchCriteria)
+        LoadBMList()
     End Sub
 
     Private Sub SavePriority()
@@ -1815,21 +1635,16 @@ here:
     End Sub
 
     Protected Sub ddlProcID_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlProcID.SelectedIndexChanged
-        If ReloadComposite() Then Return
-        Me.doRefreshDetails()
+        LoadBMList(resetPage:=True)
     End Sub
 
     Protected Sub ddlLocID_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlLocID.SelectedIndexChanged
-        If ReloadComposite() Then Return
-        Me.doRefreshDetails()
+        LoadBMList(resetPage:=True)
     End Sub
 
     Protected Sub btnSaveBMProblem_Click(sender As Object, e As EventArgs) Handles btnSaveBMProblem.Click
         SaveBMProblem()
-        If ReloadComposite() Then Return
-        'Dim _searchCriteria As String = " AND (BMStatusID='" & ddlStatus.SelectedValue & "') " 'Debug error on query - Migs 9/13/2021
-        Dim _searchCriteria As String = StatusListCriteria(ddlStatus.SelectedValue.Replace("(", "").Replace(")", ""))
-        LoadBMList(_searchCriteria)
+        LoadBMList()
     End Sub
 
     Private Sub SaveBMProblem()
@@ -1860,28 +1675,7 @@ here:
     End Sub
 
     Protected Sub cbQuality_CheckedChanged(sender As Object, e As EventArgs) Handles cbQuality.CheckedChanged
-        If ReloadComposite() Then Return
-
-
-        Dim uProc As String = ""
-
-        Me.ddlStatus.SelectedValue = 0
-
-        Dim _searchCriteria As String = " "
-
-        If cbQuality.Checked = True Then
-            _searchCriteria += " AND (BMStatusID in (2,3,4,14,11,13) and (priority = 'QUALITY BM')) "
-
-            initSqlSearchCrit.Value = "0"
-            Me.hfSearchCrit.Value = _searchCriteria
-            Me.LoadBMList(_searchCriteria)
-        Else
-            Me.doRefreshDetails()
-        End If
-
-
-
-
+        LoadBMList(resetPage:=True)
     End Sub
     Private Sub FillBMRawDataDownloader()
 
@@ -1914,9 +1708,6 @@ here:
         End If
     End Sub
 
-    Protected Sub ddlBmClass_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlBmClass.SelectedIndexChanged
-        '  Me.doRefreshDetails()
-    End Sub
 
     Protected Sub ddlRawData_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlRawData.SelectedIndexChanged
         'If Me.IsPostBack() Then

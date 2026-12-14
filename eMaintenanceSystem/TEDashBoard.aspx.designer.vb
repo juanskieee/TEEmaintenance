@@ -363,6 +363,9 @@ Partial Public Class TEDashBoard
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents Panel1 As Global.System.Web.UI.WebControls.Panel
+
+    Protected WithEvents ddlPageSize As Global.System.Web.UI.WebControls.DropDownList
+    Protected WithEvents lblGridResults As Global.System.Web.UI.WebControls.Label
     
     '''<summary>
     '''GridView1 control.
@@ -498,33 +501,6 @@ Partial Public Class TEDashBoard
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents btnDummyClose As Global.System.Web.UI.WebControls.Button
-    
-    '''<summary>
-    '''initSqlSearchCrit control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents initSqlSearchCrit As Global.System.Web.UI.WebControls.HiddenField
-    
-    '''<summary>
-    '''hfSearchCrit control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents hfSearchCrit As Global.System.Web.UI.WebControls.HiddenField
-    
-    '''<summary>
-    '''HiddenField1 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents HiddenField1 As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
     '''ddlFilter control.
