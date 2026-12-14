@@ -211,6 +211,7 @@
     <Content Include="Assets\CSS\pages\te-home.css" />
     <Content Include="Assets\CSS\pages\reports.css" />
     <Content Include="Assets\CSS\Tokens.css" />
+    <Content Include="Assets\CSS\Components.css" />
     <Content Include="Assets\Images\PM.png" />
     <Content Include="Assets\Images\TE.png" />
     <Content Include="Assets\Images\wafermap.JPG" />

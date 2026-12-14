@@ -83,7 +83,7 @@
                 }
              
         </script>
-        <div class="te-home-layout-11"><asp:Button ID="HiddenButton" style="display:none;" OnClientClick="return false;" runat="server" Text="Button"></asp:Button>
+        <div class="te-home-layout-11"><asp:Button ID="HiddenButton" OnClientClick="return false;" runat="server" Text="Button" CssClass="ems-initially-hidden"></asp:Button>
             
             Process: <asp:DropDownList ID="ddlProcID" runat="server" Visible="True">
                 <asp:ListItem>ALL</asp:ListItem>
@@ -100,19 +100,19 @@
                 <asp:ListItem Value="LSI3-2F">LSI3</asp:ListItem>
             </asp:DropDownList>
             
-            &nbsp;<asp:TextBox runat="server" ID="tbxDateFrom" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateFrom_TextChanged" Width="150px" Visible="False"></asp:TextBox>
+            &nbsp;<asp:TextBox runat="server" ID="tbxDateFrom" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateFrom_TextChanged" Visible="False" CssClass="ems-width-150"></asp:TextBox>
             <ajaxToolkit:CalendarExtender ID="CalendarExtender2" runat="server" TargetControlID="tbxDateFrom" />
     &nbsp; 
-            <asp:TextBox ID="tbxDateTo" runat="server" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateTo_TextChanged" Width="150px" Visible="False"></asp:TextBox>
+            <asp:TextBox ID="tbxDateTo" runat="server" onkeydown="return false" onpaste="return false" AutoPostBack="True" OnTextChanged="tbxDateTo_TextChanged" Visible="False" CssClass="ems-width-150"></asp:TextBox>
             <ajaxToolkit:CalendarExtender ID="CalendarExtender1" runat="server" TargetControlID="tbxDateTo" />
     &nbsp; 
             BM STATUS:
-            <asp:DropDownList ID="ddlProcessList" runat="server" CssClass="css-combobox10" AutoPostBack="True" Width="300px">
+            <asp:DropDownList ID="ddlProcessList" runat="server" CssClass="css-combobox10 ems-width-300" AutoPostBack="True">
                 
             </asp:DropDownList>
-            &nbsp;<asp:Button ID="btnRefreshStats" runat="server" Text="Refresh" style="" OnClick="btnRefreshStats_Click"/>
+            &nbsp;<asp:Button ID="btnRefreshStats" runat="server" Text="Refresh" OnClick="btnRefreshStats_Click"/>
         </div>
-   <asp:Panel ID="Panel1" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center" DefaultButton="HiddenButton">
+   <asp:Panel ID="Panel1" runat="server" ScrollBars="Horizontal" DefaultButton="HiddenButton" CssClass="ems-width-100-pct ems-align-center">
         <div>
 
         </div>
@@ -120,41 +120,41 @@
     
     
         <div class="te-home-layout-12">
-        <asp:GridView ID="GridView1" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="bmID" Style="margin-right: 0px" OnPageIndexChanging="GridView1_PageIndexChanging" PageSize="40">
+        <asp:GridView ID="GridView1" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover ems-grid-no-right-margin ems-grid" DataKeyNames="bmID" OnPageIndexChanging="GridView1_PageIndexChanging" PageSize="40">
             <Columns>
-                <asp:TemplateField ItemStyle-HorizontalAlign="Center">
+                <asp:TemplateField>
                     <ItemTemplate>
                         <asp:LinkButton ID="btnSelect" runat="server" Text ="Select"  CommandName="Select" CommandArgument='<%# Eval("bmID") %>'>Select</asp:LinkButton>
                     </ItemTemplate>
-                    <HeaderStyle ForeColor="#F9F9F9" />
-                    <ItemStyle/>
+                    <HeaderStyle CssClass="ems-text-off-white" />
+                    <ItemStyle CssClass="ems-align-center"/>
 
                 </asp:TemplateField>
                 <asp:BoundField DataField="Priority" HeaderText="PRIORITY/NORMAL" />
                 <asp:BoundField DataField="BMStatus" HeaderText="BM STATUS" />
                 <asp:BoundField DataField="Process" HeaderText="PROCESS">
-                <HeaderStyle HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" />
-                <ItemStyle Wrap="False" />
+                <HeaderStyle CssClass="ems-align-center ems-align-middle ems-nowrap" />
+                <ItemStyle CssClass="ems-nowrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="Location" HeaderText="LOCATION">
-                    <HeaderStyle HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" />
-                    <ItemStyle Wrap="False" />
+                    <HeaderStyle CssClass="ems-align-center ems-align-middle ems-nowrap" />
+                    <ItemStyle CssClass="ems-nowrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="CurrentTE" HeaderText="TE IN-CHARGE">
-                <HeaderStyle HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" />
-                <ItemStyle Wrap="False" />
+                <HeaderStyle CssClass="ems-align-center ems-align-middle ems-nowrap" />
+                <ItemStyle CssClass="ems-nowrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="PMCategory" HeaderText="CLASSIFICATION">
-                <HeaderStyle Wrap="False" />
-                <ItemStyle Wrap="False" />
+                <HeaderStyle CssClass="ems-nowrap" />
+                <ItemStyle CssClass="ems-nowrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="PkgName" HeaderText="PACKAGE NAME" >
-                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                    <ItemStyle CssClass="ems-align-center ems-nowrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="DeviceName" HeaderText="DEVICE NAME">
-                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                    <ItemStyle CssClass="ems-align-center ems-nowrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="TestFlow" HeaderText="PROCESS_FLOW" />
                 <asp:BoundField DataField="TestNoNG" HeaderText="NG TEST">
@@ -162,94 +162,94 @@
                 <asp:BoundField DataField="LotNG" HeaderText="NG DATA" />
                 <asp:BoundField DataField="OPPosition" HeaderText="LOT_CONDITION" />
                 <asp:BoundField DataField="MCType" HeaderText="TESTER TYPE">
-                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                    <ItemStyle CssClass="ems-align-center ems-nowrap" />
                 </asp:BoundField>
                     <asp:BoundField DataField="TesterNo" HeaderText="TESTER NO">
                 </asp:BoundField>
                 <asp:BoundField DataField="Designation" HeaderText="DESIGNATION" />
                 <asp:BoundField DataField="CellLine" HeaderText="CELL LINE" />
                 <asp:BoundField DataField="MCNo" HeaderText="MC NO">
-                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                <ItemStyle CssClass="ems-align-center ems-nowrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="PkgName" HeaderText="PACKAGE NAME" Visible="False">
-                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                <ItemStyle CssClass="ems-align-center ems-nowrap" />
                 </asp:BoundField>
                 <%--change of format of date from MM/dd/yyyy 10/14/2020  DataFormatString="{0:HH:mm}"--%>
                 <asp:BoundField DataField="TimeOfRequest" HeaderText="TIME OF REQUEST" DataFormatString="{0:MM-dd-yyyy HH:mm}">
-                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                <ItemStyle HorizontalAlign="Center" Wrap="True" />
+                <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                <ItemStyle CssClass="ems-align-center ems-wrap" />
                 </asp:BoundField>
                 <%--change of format of date from MM/dd/yyyy 10/14/2020  DataFormatString="{0:HH:mm}"--%>
                 <asp:BoundField DataField="StartOfRepair" HeaderText="DATE CONFIRMED" DataFormatString="{0:MM-dd-yyyy HH:mm}">
-                <HeaderStyle HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" />
-                <ItemStyle Wrap="False" />
+                <HeaderStyle CssClass="ems-align-center ems-align-middle ems-nowrap" />
+                <ItemStyle CssClass="ems-nowrap" />
                 </asp:BoundField>
                 <%--change of format of date from MM/dd/yyyy 10/14/2020  DataFormatString="{0:HH:mm}"--%>
                 <asp:BoundField DataField="EndOfRepair" HeaderText="FINISH DATE" DataFormatString="{0:MM-dd-yyyy HH:mm}">
-                <HeaderStyle HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" />
-                <ItemStyle Wrap="False" />
+                <HeaderStyle CssClass="ems-align-center ems-align-middle ems-nowrap" />
+                <ItemStyle CssClass="ems-nowrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="RequestedBy" HeaderText="OP IN-CHARGE">
-                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                <ItemStyle CssClass="ems-align-center ems-nowrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="LOTNo" HeaderText="LOT NO." Visible="False">
-                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                <ItemStyle CssClass="ems-align-center ems-nowrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="RequestItem" HeaderText="REQUEST ITEM" Visible="False">
-                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                <ItemStyle HorizontalAlign="Center" Wrap="True" />
+                <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                <ItemStyle CssClass="ems-align-center ems-wrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="RequestElapsed" HeaderText="ELAPSED TIME" Visible="False">
-                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                <ItemStyle CssClass="ems-align-center ems-nowrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="GLConfirmOPReqBy" HeaderText="GL CONFIRMED REQUEST BY" Visible="False">
-                <HeaderStyle HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" />
-                <ItemStyle Wrap="False" />
+                <HeaderStyle CssClass="ems-align-center ems-align-middle ems-nowrap" />
+                <ItemStyle CssClass="ems-nowrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="GLConfirmOPReqDate" HeaderText="GL CONFIRMED REQUEST BY" Visible="False">
-                <HeaderStyle HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" />
-                <ItemStyle Wrap="False" />
+                <HeaderStyle CssClass="ems-align-center ems-align-middle ems-nowrap" />
+                <ItemStyle CssClass="ems-nowrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="RequestElapsed2" HeaderText="GL ELAPSED TIME" Visible="False">
-                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                <ItemStyle CssClass="ems-align-center ems-nowrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="PMConfirmGLOPReqBy" HeaderText="PM CONFIRMED REQUEST BY" Visible="False">
-                <HeaderStyle HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" />
-                <ItemStyle Wrap="False" />
+                <HeaderStyle CssClass="ems-align-center ems-align-middle ems-nowrap" />
+                <ItemStyle CssClass="ems-nowrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="PMConfirmGLOPReqDate" HeaderText="PM CONFIRMED REQUEST DATE" Visible="False">
-                <HeaderStyle HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" />
-                <ItemStyle Wrap="False" />
+                <HeaderStyle CssClass="ems-align-center ems-align-middle ems-nowrap" />
+                <ItemStyle CssClass="ems-nowrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="RequestElapsed3" HeaderText="REPAIR TIME" Visible="False">
-                <HeaderStyle HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" />
-                <ItemStyle Wrap="False" />
-                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                <HeaderStyle CssClass="ems-align-center ems-align-middle ems-nowrap" />
+                <ItemStyle CssClass="ems-nowrap" />
+                <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                <ItemStyle CssClass="ems-align-center ems-nowrap" />
                 </asp:BoundField>
                 <asp:BoundField DataField="SpecialDevName" HeaderText="SPECIAL DEVICE" Visible="False">
-                    <HeaderStyle HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" Width="0"/>
-                    <ItemStyle Wrap="False"/>
+                    <HeaderStyle CssClass="ems-align-center ems-align-middle ems-nowrap ems-width-0"/>
+                    <ItemStyle CssClass="ems-nowrap"/>
                 </asp:BoundField>
                 <asp:BoundField DataField="BMCaseDefectModeName" HeaderText="DEFECT MODE" Visible="False">
-                    <HeaderStyle HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" Width="0"/>
-                    <ItemStyle Wrap="False"/>
+                    <HeaderStyle CssClass="ems-align-center ems-align-middle ems-nowrap ems-width-0"/>
+                    <ItemStyle CssClass="ems-nowrap"/>
                 </asp:BoundField>
                 
                 <asp:BoundField DataField="bmID" HeaderText="Record ID" Visible="False" />
                 
             </Columns>
-            <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
-            <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
-            <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
-            <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="Smaller" />
+            <EditRowStyle CssClass="ems-align-center ems-align-middle" />
+            <HeaderStyle CssClass="headerClass ems-font-ui ems-size-legacy-xs ems-align-center ems-align-middle ems-nowrap" />
+            <PagerStyle CssClass="ems-font-pager ems-size-legacy-lg ems-align-middle" />
+            <RowStyle CssClass="ems-align-center ems-align-middle ems-font-ui ems-size-relative-sm" />
         </asp:GridView>
     </div>
     </asp:Panel>
