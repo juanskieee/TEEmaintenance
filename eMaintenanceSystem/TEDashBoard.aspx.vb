@@ -404,13 +404,7 @@ Public Class TEDashBoard
         GridView1.DataSource = results
         GridView1.DataBind()
 
-        If results.Count = 0 Then
-            lblGridResults.Text = "Showing 0 entries"
-        Else
-            Dim firstEntry As Integer = GridView1.PageIndex * pageSize + 1
-            Dim lastEntry As Integer = Math.Min(firstEntry + pageSize - 1, results.Count)
-            lblGridResults.Text = String.Format("Showing {0:N0}–{1:N0} of {2:N0} entries", firstEntry, lastEntry, results.Count)
-        End If
+        UpdateGridPager(results.Count, pageSize)
 
         For Each grow As GridViewRow In GridView1.Rows
             If grow.Cells(2).Text = "PRIORITY" Then
@@ -948,8 +942,59 @@ Public Class TEDashBoard
         LoadBMList(resetPage:=True)
     End Sub
 
-    Protected Sub GridView1_PageIndexChanging(sender As Object, e As GridViewPageEventArgs)
-        GridView1.PageIndex = e.NewPageIndex
+    Private Sub UpdateGridPager(totalEntries As Integer, pageSize As Integer)
+        Dim pageCount As Integer = CInt(Math.Ceiling(totalEntries / CDbl(pageSize)))
+        Dim currentPage As Integer = GridView1.PageIndex + 1
+
+        pnlGridEmpty.Visible = totalEntries = 0
+        If totalEntries = 0 Then
+            lblGridResults.Text = "Showing 0 entries"
+        Else
+            Dim firstEntry As Integer = (currentPage - 1) * pageSize + 1
+            Dim lastEntry As Integer = Math.Min(firstEntry + pageSize - 1, totalEntries)
+            lblGridResults.Text = String.Format("Showing {0:N0}–{1:N0} of {2:N0} entries", firstEntry, lastEntry, totalEntries)
+        End If
+
+        btnGridFirst.Enabled = currentPage > 1 AndAlso pageCount > 0
+        btnGridPrevious.Enabled = btnGridFirst.Enabled
+        btnGridNext.Enabled = currentPage < pageCount
+        btnGridLast.Enabled = btnGridNext.Enabled
+
+        ' Keep up to five numeric page buttons around the current page.
+        Dim firstPage As Integer = Math.Max(1, Math.Min(currentPage - 2, pageCount - 4))
+        rptGridPages.DataSource = Enumerable.Range(firstPage, Math.Min(5, pageCount))
+        rptGridPages.DataBind()
+    End Sub
+
+    Protected Sub GridPager_Command(sender As Object, e As CommandEventArgs) Handles btnGridFirst.Command, btnGridPrevious.Command, btnGridNext.Command, btnGridLast.Command
+        NavigateGridPage(Convert.ToString(e.CommandArgument))
+    End Sub
+
+    Protected Sub GridPager_ItemCommand(sender As Object, e As RepeaterCommandEventArgs) Handles rptGridPages.ItemCommand
+        If e.CommandName = "Page" Then NavigateGridPage(Convert.ToString(e.CommandArgument))
+    End Sub
+
+    Private Sub NavigateGridPage(argument As String)
+        Dim pageCount As Integer = GridView1.PageCount
+        If pageCount <= 1 Then Return
+
+        Dim target As Integer
+        Select Case argument
+            Case "First"
+                target = 0
+            Case "Previous"
+                target = GridView1.PageIndex - 1
+            Case "Next"
+                target = GridView1.PageIndex + 1
+            Case "Last"
+                target = pageCount - 1
+            Case Else
+                Dim pageNumber As Integer
+                If Not Integer.TryParse(argument, pageNumber) OrElse pageNumber < 1 OrElse pageNumber > pageCount Then Return
+                target = pageNumber - 1
+        End Select
+
+        GridView1.PageIndex = Math.Max(0, Math.Min(target, pageCount - 1))
         LoadBMList()
     End Sub
 
