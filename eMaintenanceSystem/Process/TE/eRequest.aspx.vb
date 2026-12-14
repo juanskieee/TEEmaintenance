@@ -8009,6 +8009,94 @@ skip:
     End Function
 
 
+    ' Reuse the existing checklist space, leaving the adjacent judgments untouched.
+    ' Capture values before clearing the old input ranges; the PDF and Excel share this layout.
+    Private Sub ApplyBMChecklistLayout(workbook As ExcelFile, process As String, bmId As String)
+        If process <> "EDS" AndAlso process <> "FT" Then Return
+
+        Dim sheet As ExcelWorksheet = workbook.Worksheets(0)
+        Dim historical As New System.Collections.Generic.List(Of System.Collections.Generic.KeyValuePair(Of String, String))
+        Dim eds As Boolean = process = "EDS"
+        Dim fields As String(,) = If(eds,
+            New String(,) {{"N61", "Device confirmation"}, {"N62", "Program confirmation"}, {"Y62", "Test flow"}, {"O63", "A-Disk / system version"}, {"S65", "External equipment A"}, {"X65", "External equipment B"}, {"L66", "Last test number"}, {"M75", "Tester CPU serial number"}, {"M76", "Overdrive before"}, {"V76", "Overdrive after"}, {"K78", "Box changed from"}, {"S78", "Box changed to"}, {"L79", "Tester changed from"}, {"U79", "Tester changed to"}, {"P84", "No IC test number NG"}},
+            New String(,) {{"N60", "Device confirmation"}, {"N61", "Program confirmation"}, {"Y61", "Test flow"}, {"O62", "A-Disk / system version"}, {"V64", "External equipment A"}, {"Z64", "External equipment B"}, {"L65", "Last test number"}, {"O74", "Tester CPU serial number"}, {"K77", "Box changed from"}, {"S77", "Box changed to"}, {"L78", "Tester changed from"}, {"U78", "Tester changed to"}, {"P83", "No IC test number NG"}})
+
+        For i As Integer = 0 To fields.GetLength(0) - 1
+            Dim value As String = Convert.ToString(sheet.Cells(fields(i, 0)).Value)
+            If Not String.IsNullOrWhiteSpace(value) Then
+                historical.Add(New System.Collections.Generic.KeyValuePair(Of String, String)(fields(i, 1), value))
+            End If
+        Next
+
+        If eds Then
+            ReplaceBMChecklistRow(sheet, "C61:AB61", "Confirm device: E-lotslip vs. wafer display (picture evidence)", "N61:AA61")
+            ReplaceBMChecklistRow(sheet, "C62:AB62", "Confirm program: E-lotslip vs. tester flow (A?) (picture evidence)", "N62:T62", "Y62:AB62")
+            ReplaceBMChecklistRow(sheet, "C63:AB63", "A-Disk / system version check (picture evidence)", "O63:T63")
+            ReplaceBMChecklistRow(sheet, "C65:AB65", "External equipment address / settings (picture evidence)", "C65:P65", "S65:V65", "X65:AB65")
+            ReplaceBMChecklistRow(sheet, "C66:AB66", "Last test number check (picture evidence)", "L66:Q66")
+            ReplaceBMChecklistRow(sheet, "C74:AB74", "Conduct tester CPU change / repair / virus scan?")
+            ReplaceBMChecklistRow(sheet, "C75:AB75", "If yes, with picture evidence", "M75:U75")
+            ReplaceBMChecklistRow(sheet, "C76:AB76", "Overdrive check (before and after picture evidence)", "M76:Q76", "V76:Z76")
+            ReplaceBMChecklistRow(sheet, "C78:AB78", "If BOX was changed, with before and after picture evidence", "K78:O78", "P78:Q78", "S78:W78", "X78:Y78")
+            ReplaceBMChecklistRow(sheet, "C79:AB79", "If TESTER was changed, with before and after picture evidence", "L79:P79", "Q79:S79", "U79:Y79", "Z79:AA79")
+            ReplaceBMChecklistRow(sheet, "C84:U84", "No IC check FAIL? (1x), with picture evidence")
+        Else
+            ReplaceBMChecklistRow(sheet, "C60:AB60", "Confirm device name: lot slip vs. OIS (picture evidence)", "N60:T60")
+            ReplaceBMChecklistRow(sheet, "C61:AB61", "Confirm program / test flow (A?) vs. OIS (picture evidence)", "N61:T61", "Y61:AB61")
+            ReplaceBMChecklistRow(sheet, "C62:AB62", "A-Disk / system version check (picture evidence)", "O62:T62")
+            ReplaceBMChecklistRow(sheet, "C64:AB64", "External equipment address / settings (picture evidence)", "V64:X64", "Z64:AB64")
+            ReplaceBMChecklistRow(sheet, "C65:AB65", "Last test number check (picture evidence)", "L65:Q65")
+            ReplaceBMChecklistRow(sheet, "C73:AB73", "Conduct tester CPU change / repair / virus scan?")
+            ReplaceBMChecklistRow(sheet, "C74:AB74", "If yes, with picture evidence", "O74:Z74")
+            ReplaceBMChecklistRow(sheet, "C77:AB77", "If BOX was changed, with before and after picture evidence", "K77:Q77", "S77:Y77")
+            ReplaceBMChecklistRow(sheet, "C78:AB78", "If TESTER was changed, with before and after picture evidence", "L78:S78", "U78:AA78")
+            ReplaceBMChecklistRow(sheet, "C83:U83", "No IC check FAIL? (1x), with picture evidence", "P83:R83")
+        End If
+
+        ' Preserve previously exported values separately rather than leaving obsolete fill-out fields.
+        If historical.Count = 0 Then Return
+        Dim archive As ExcelWorksheet = workbook.Worksheets.Add("Historical Check Values")
+        archive.Columns(0).Width = 32 * 256
+        archive.Columns(1).Width = 65 * 256
+        archive.Cells("A1").Value = "HISTORICAL CHECK VALUES"
+        archive.Cells("A1").Style.Font.Weight = ExcelFont.BoldWeight
+        archive.Cells("A2").Value = "BM ID: " & bmId
+        archive.Cells("A3").Value = "Previous manual field"
+        archive.Cells("B3").Value = "Previously exported value"
+        archive.Cells("A3").Style.Font.Weight = ExcelFont.BoldWeight
+        archive.Cells("B3").Style.Font.Weight = ExcelFont.BoldWeight
+        For i As Integer = 0 To historical.Count - 1
+            archive.Cells(i + 3, 0).Value = historical(i).Key
+            archive.Cells(i + 3, 1).Value = historical(i).Value
+            archive.Cells(i + 3, 1).Style.WrapText = True
+            archive.Rows(i + 3).Height = 1200
+        Next
+        archive.PrintOptions.PaperType = PaperType.A4
+        archive.PrintOptions.Portrait = True
+        archive.PrintOptions.FitToPage = True
+        archive.PrintOptions.FitWorksheetWidthToPages = 1
+        archive.PrintOptions.FitWorksheetHeightToPages = 0
+        archive.PrintOptions.HorizontalCentered = True
+    End Sub
+
+    Private Sub ReplaceBMChecklistRow(sheet As ExcelWorksheet, address As String, label As String, ParamArray legacyMerges() As String)
+        For Each oldAddress As String In legacyMerges
+            sheet.Cells.GetSubrange(oldAddress).Merged = False
+        Next
+
+        Dim target As CellRange = sheet.Cells.GetSubrange(address)
+        Dim labelCell As ExcelCell = sheet.Cells(address.Split(":"c)(0))
+        ' Apply the original label formatting across the former input area so old lines disappear.
+        target.Style = labelCell.Style
+        target.Value = Nothing
+        target.Style.Borders.SetBorders(MultipleBorders.InsideVertical, SpreadsheetColor.FromName(ColorName.Black), LineStyle.None)
+        target.Merged = True
+        target.Value = label
+        target.Style.HorizontalAlignment = HorizontalAlignmentStyle.Left
+        target.Style.WrapText = False
+        target.Style.ShrinkToFit = True
+    End Sub
+
     Private Sub BMPrint(bmID As String, isPdf As Boolean)
         SpreadsheetInfo.SetLicense("FREE-LIMITED-KEY")
 
@@ -8023,31 +8111,6 @@ skip:
 
         Dim wb As ExcelFile = ExcelFile.Load(Server.MapPath("~/Templates/" & targetTemplate))
         Dim ws As ExcelWorksheet = wb.Worksheets(0)
-
-        ' Keep the legacy data and judgment cells intact; both Excel and PDF use these labels.
-        If Me.txtReqProc.Text = "EDS" Then
-            ws.Cells("C61").Value = "Device: E-lotslip vs. wafer display (evidence)"
-            ws.Cells("C62").Value = "Program: E-lotslip vs. tester flow (A?) (evidence)"
-            ws.Cells("C63").Value = "A-Disk / system version check (evidence)"
-            ws.Cells("C65").Value = "External equipment address/settings (evidence)"
-            ws.Cells("C66").Value = "Last test no. check (evidence); Test no."
-            ws.Cells("C74").Value = "CPU change / repair / virus scan? Picture if yes."
-            ws.Cells("C76").Value = "Overdrive check (before/after pictures)"
-            ws.Cells("C78").Value = "BOX change (before/after pictures); from:"
-            ws.Cells("C79").Value = "TESTER change (before/after pictures); from:"
-            ws.Cells("C84").Value = "No IC check FAIL? (1x), picture; Test No. NG"
-        ElseIf Me.txtReqProc.Text = "FT" Then
-            ws.Cells("C60").Value = "Device: lot slip vs. OIS (evidence)"
-            ws.Cells("C61").Value = "Program / test flow (A?) vs. OIS (evidence)"
-            ws.Cells("C62").Value = "A-Disk / system version check (evidence)"
-            ws.Cells("C64").Value = "External equipment address/settings (evidence)"
-            ws.Cells("C65").Value = "Last test no. check (evidence); Test no."
-            ws.Cells("C73").Value = "CPU change / repair / virus scan? Picture if yes."
-            ws.Cells("C77").Value = "BOX change (before/after pictures); from:"
-            ws.Cells("C78").Value = "TESTER change (before/after pictures); from:"
-            ws.Cells("C83").Value = "No IC check FAIL? (1x), picture; Test No. NG"
-        End If
-
 
         Dim TemplatePath As String = Server.MapPath("~/Images/Pictures/")
         Dim Filename As String = ""
@@ -9472,6 +9535,7 @@ skip:
                 'ws.Cells("Y72").Style.ShrinkToFit = True 'Preventive Measure
                 'ws_Action.Cells("A2").Value = "TEST"\\
 
+                ApplyBMChecklistLayout(wb, Me.txtReqProc.Text, bmID)
                 ws = wb.Worksheets(1)
                 'Dim ws_Action As ExcelWorksheet = wb.Worksheets.Item(2)
                 Try
@@ -10954,6 +11018,7 @@ skip:
                 End If
 
 
+                ApplyBMChecklistLayout(wb, Me.txtReqProc.Text, bmID)
                 ws = wb.Worksheets(1)
                 Try
 
