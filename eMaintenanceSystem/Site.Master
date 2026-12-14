@@ -15,11 +15,6 @@
     </asp:PlaceHolder>
 
     <webopt:BundleReference runat="server" Path="~/Assets/CSS/bundle" />
-    <asp:PlaceHolder runat="server">
-        <link rel="stylesheet" href="<%: ResolveUrl("~/Assets/CSS/Tokens.css") %>" />
-        <link rel="stylesheet" href="<%: ResolveUrl("~/Assets/CSS/Components.css") %>" />
-    </asp:PlaceHolder>
-    <asp:ContentPlaceHolder ID="PageStyles" runat="server" />
     <link href="~/Assets/Images/favicon.ico" rel="shortcut icon" type="image/x-icon" runat="server" />
 </head>
 <body>
@@ -37,7 +32,7 @@
         <div class="navbar navbar-inverse navbar-fixed-top">
             <div class="container">
                 <div class="navbar-header">
-                    <asp:Image ID="Image1" runat="server" ImageUrl="~/Assets/Images/ROHM_logo.jpg" CssClass="ems-width-70 ems-height-50" />
+                    <asp:Image ID="Image1" runat="server" Width="70px" Height="50px" ImageUrl="~/Assets/Images/ROHM_logo.jpg" />
                 </div>
                 <div class="navbar-header">
                     <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
@@ -98,8 +93,8 @@
                                         <li><a runat="server" href="~/Process/Common/e-Maintenance Guide.pdf" target="_blank"><span class="glyphicon glyphicon-question-sign"></span>&nbsp;e-Maintenance Guide</a></li>
                                     </ul>
                                 </li>
-                                <li class="site-user-details">
-                                    <asp:ImageButton ID="imgBtnSwitch" runat="server" ImageUrl="~/Assets/Images/PM.png" OnClick="imgBtnSwitch_Click" Visible="false" CssClass="ems-width-33 ems-height-20" />
+                                <li style="vertical-align: central; padding-top: 16px">
+                                    <asp:ImageButton ID="imgBtnSwitch" runat="server" ImageUrl="~/Assets/Images/PM.png" OnClick="imgBtnSwitch_Click" Width="33px" Height="20px" Visible="false" />
                                 </li>
                             </ul>
                         </LoggedInTemplate>

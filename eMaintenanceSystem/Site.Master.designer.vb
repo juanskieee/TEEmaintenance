@@ -47,6 +47,5 @@ Partial Public Class SiteMaster
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents PageStyles As Global.System.Web.UI.WebControls.ContentPlaceHolder
     Protected WithEvents MainContent As Global.System.Web.UI.WebControls.ContentPlaceHolder
 End Class

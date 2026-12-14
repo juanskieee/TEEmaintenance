@@ -1,9 +1,0 @@
-.loading
-            {
-                width: 64px;
-                height: 64px;
-                display: none;
-                position: fixed;
-                background-color: var(--bg-gray);
-                z-index: 999;
-            }
