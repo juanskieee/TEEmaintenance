@@ -6,7 +6,7 @@
 
 
 <asp:Content ID="PageStylesContent" ContentPlaceHolderID="PageStyles" runat="server">
-    <link runat="server" rel="stylesheet" href="~/Assets/CSS/pages/pm-dashboard.css" />
+    <link rel="stylesheet" href="<%: ResolveUrl("~/Assets/CSS/pages/pm-dashboard.css") %>" />
 </asp:Content>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">

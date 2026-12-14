@@ -15,8 +15,10 @@
     </asp:PlaceHolder>
 
     <webopt:BundleReference runat="server" Path="~/Assets/CSS/bundle" />
-    <link runat="server" rel="stylesheet" href="~/Assets/CSS/Tokens.css" />
-    <link runat="server" rel="stylesheet" href="~/Assets/CSS/Components.css" />
+    <asp:PlaceHolder runat="server">
+        <link rel="stylesheet" href="<%: ResolveUrl("~/Assets/CSS/Tokens.css") %>" />
+        <link rel="stylesheet" href="<%: ResolveUrl("~/Assets/CSS/Components.css") %>" />
+    </asp:PlaceHolder>
     <asp:ContentPlaceHolder ID="PageStyles" runat="server" />
     <link href="~/Assets/Images/favicon.ico" rel="shortcut icon" type="image/x-icon" runat="server" />
 </head>

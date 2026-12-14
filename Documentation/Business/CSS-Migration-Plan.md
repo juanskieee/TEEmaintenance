@@ -30,9 +30,12 @@
 - Explicitly resolve first-party stylesheet HtmlLink URLs to application-absolute paths in Site.Master.vb, including nested pages and FriendlyUrls. This addresses the reported te-dashboard.css 404 when caused by relative URL resolution; the physical file and VB project content entries already exist. If 404 persists, capture the complete Network Request URL and IIS status/substatus and verify the deployed file exists.
 - No database, export, report template or request code-behind changes. Build and visual/role regression checks remain pending.
 
-## Remaining phases
+## Phase 4: Configuration, reporting and final stylesheet resolution
 
-4. Common configuration and reporting pages: migrate remaining inline/embedded presentation; distinguish browser CSS from ASP.NET chart properties, which are server-rendered image settings. Consolidate proven identical rules into shared component/utilities styles only after visual testing. Remove unused first-party CSS only after reference verification.
+- Migrate 942 browser presentation attributes from configuration and both report pages to shared Components.css classes. Preserve all 49 active ASP.NET Chart controls and their complete definitions byte-for-byte; chart sizes, series, axes, colors and image generation are server-rendered, not browser CSS. Preserve runtime loading-overlay positioning, controls, events, validators and export logic.
+- The latest main push uses explicit ResolveUrl in TE dashboard and TE home; keep both changes and the project subtype metadata. Apply the same server-evaluated URL pattern to remaining page stylesheet links, Select2 CSS and master Tokens/Components links (inside a server placeholder). Remove the superseded master control-tree resolver; literal links may not appear as HtmlLink controls. Keep stylesheet order and direct loading, not legacy CSS minification. Resolve report loading images similarly.
+- All four migration phases implemented. Five legacy TE request inline row visibility styles, native Web Forms rendering settings, server-rendered charts, dynamic runtime state, vendor CSS and uncompiled backups remain intentional exceptions. Account pages were audited and contain no active targeted static presentation attributes. Leave unused/legacy stylesheet cleanup pending visual/reference verification; do not remove CSS based only on selector text.
+- Reported IIS Express and JavaScript debug adapter exit code 0xFFFFFFFF does not establish an application crash or causal relationship with CSS 404s. Restart and run without debugger to isolate; if unexpected termination recurs, collect debugger log and Windows Application event details. No global exception suppression or IIS config changes.
 
 ## Verification
 
