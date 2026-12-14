@@ -4907,12 +4907,9 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr id="OverdriveCheck" runat="server">
-                                            <td runat="server" class="auto-style12">Confirm Overdrive Check, With picture evidence (Before and After).&nbsp;&nbsp;&nbsp;&nbsp;
-                                                 BEFORE:&nbsp;&nbsp;
-                                                 <asp:TextBox ID="txtOverDriveBefore" runat="server" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
-                                                &nbsp;&nbsp;&nbsp;&nbsp;
-                                                 AFTER:&nbsp;&nbsp;
-                                                 <asp:TextBox ID="txtOverDriveAFter" runat="server" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
+                                            <td runat="server" class="auto-style12">Confirm Overdrive Check, With picture evidence (Before and After).
+                                                 <asp:TextBox ID="txtOverDriveBefore" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
+                                                 <asp:TextBox ID="txtOverDriveAFter" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                             </td>
                                             <td class="auto-style26" runat="server">
                                                 <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator260" runat="server" ControlToValidate="tbxEDSCS1Pprod" ErrorMessage="[Quality] - No Production" ForeColor="Red" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
