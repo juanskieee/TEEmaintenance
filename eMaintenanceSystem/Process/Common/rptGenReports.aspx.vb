@@ -736,7 +736,6 @@ Public Class WebForm1
 
         Dim wb As ExcelFile = ExcelFile.Load(Server.MapPath("~/Templates/" & targetTemplate))
         Dim ws As ExcelWorksheet = wb.Worksheets.ActiveWorksheet
-        Dim TemplatePath As String = Server.MapPath("~/Images/Pictures/")
         Dim Filename As String = ""
 
         Dim oConn As New SqlConnection
@@ -747,7 +746,6 @@ Public Class WebForm1
         Dim DC_MTTR As New SqlCommand(Sql_MTTR, oConn)
         Dim DR_MTTR = (DC_MTTR.ExecuteReader)
 
-        Dim pathToResources As String = TemplatePath
 
         Do While DR_MTTR.Read
             ws.Cells("E79").Value = isNullChangeToZero(DR_MTTR("LSI1_2F_APR").ToString)

@@ -8017,7 +8017,6 @@ skip:
         Dim manualFields As ExcelWorksheet = If(updatedTemplate, wb.Worksheets(4), ws)
         If updatedTemplate Then manualFields.Cells("B2").Value = bmID
 
-        Dim TemplatePath As String = Server.MapPath("~/Images/Pictures/")
         Dim Filename As String = ""
 
         Dim oConn As New SqlConnection
@@ -8028,7 +8027,6 @@ skip:
         Dim DC As New SqlCommand(Sql, oConn)
         Dim DR = (DC.ExecuteReader)
 
-        Dim pathToResources As String = TemplatePath
 
         'nath 2022
         If Me.txtReqProc.Text = "EDS" Or Me.txtReqProc.Text = "CSP" Then
