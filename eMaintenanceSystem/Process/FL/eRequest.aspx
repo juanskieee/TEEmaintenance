@@ -739,9 +739,9 @@
 
     </script>
 
-    <link href="../../Content/css/select2.min.css" rel="stylesheet" />
+    <link href="../../Assets/CSS/css/select2.min.css" rel="stylesheet" />
 
-    <script src="../../Scripts/select2.min.js"></script>
+    <script src="../../Assets/JS/select2.min.js"></script>
 
     <script type="text/javascript">
 

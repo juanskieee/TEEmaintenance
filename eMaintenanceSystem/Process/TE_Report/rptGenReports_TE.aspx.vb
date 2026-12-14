@@ -13077,28 +13077,29 @@ ORDER BY dt.[DATE]"
     Protected Sub btnDownload_Click(sender As Object, e As EventArgs) Handles btnDownload.Click
         'Make a code procedure that will save the image chart to excel 7/29/2021
 
-        Dim charttype As String
-        Dim Filename As String
-        Dim pathchart As String
+        Dim charttype As String = String.Empty
         Dim strFolder As String = Server.MapPath("~/Upload/GraphReport/TE/")
 
-
-        If ddlReportType.SelectedValue <> "0" Then
-            If ddlReportType.SelectedValue = "PER BM POINT" Then
+        Select Case ddlReportType.SelectedValue
+            Case "PER BM POINT"
                 charttype = "chartPerBMPoint"
-            ElseIf ddlReportType.SelectedValue = "LONG BM (10H over) CONDITION" Then
+            Case "LONG BM (10H over) CONDITION"
                 charttype = "chartLongBM"
-            ElseIf ddlReportType.SelectedValue = "OCC/ MACHINE CONDITION" Then
+            Case "OCC/ MACHINE CONDITION"
                 charttype = "chartOCCMC"
-            ElseIf ddlReportType.SelectedValue = "STOPTIME CONDITION" Then
+            Case "STOPTIME CONDITION"
                 charttype = "chartSTOPTIMECON"
-            ElseIf ddlReportType.SelectedValue = "BM CONDITION" Then
+            Case "BM CONDITION"
                 charttype = "chartBMCon"
-            End If
-            Filename = ddlProc.SelectedItem.ToString() + ddlLocID.SelectedItem.ToString() + "_" + charttype + ddlCMonth.SelectedItem.ToString() + ddlYear.SelectedValue.ToString()
-            pathchart = imgReportPath(ddlProc.SelectedItem.ToString(), ddlLocID.SelectedItem.ToString(), charttype, ddlCMonth.SelectedItem.ToString(), ddlYear.SelectedValue.ToString())
+        End Select
 
+        If String.IsNullOrEmpty(charttype) Then
+            ScriptManager.RegisterStartupScript(Me, Me.GetType(), "DownloadReportValidation", "alert('Please select a supported report type.');", True)
+            Return
         End If
+
+        Dim Filename As String = ddlProc.SelectedItem.ToString() + ddlLocID.SelectedItem.ToString() + "_" + charttype + ddlCMonth.SelectedItem.ToString() + ddlYear.SelectedValue.ToString()
+        Dim pathchart As String = imgReportPath(ddlProc.SelectedItem.ToString(), ddlLocID.SelectedItem.ToString(), charttype, ddlCMonth.SelectedItem.ToString(), ddlYear.SelectedValue.ToString())
 
         SpreadsheetInfo.SetLicense("FREE-LIMITED-KEY")
         Dim targetTemplate As String = "GraphTemplate.xlsx"

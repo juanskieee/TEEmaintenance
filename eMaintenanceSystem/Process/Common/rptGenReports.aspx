@@ -21,9 +21,9 @@
 
 <div>
     <div class="loading">
-        <img src="../../images/loading.gif" alt="" />
+        <img src="../../Assets/Images/loading.gif" alt="" />
     </div>
-    <script type="text/javascript" src="/Scripts/jquery.min.js"></script>
+    <script type="text/javascript" src="../../Assets/JS/jquery.min.js"></script>
     <script type="text/javascript">
         function ShowProgress() {
             setTimeout(function () {
@@ -229,7 +229,7 @@
             <td><asp:Button runat="server" ID="btnExportData" Text="EXPORT DATA" Width="130px" OnClick="btnExportData_Click"  BackColor="SkyBlue"/></td>
         </tr>
     </table><br/>
-   <table><tr><td><strong>GRAPH LEGEND:</strong> &nbsp;</td><td><asp:Image runat="server" ID="imglgegend" ImageUrl="../../images/legend.png" /></td></tr></table><br>
+   <table><tr><td><strong>GRAPH LEGEND:</strong> &nbsp;</td><td><asp:Image runat="server" ID="imglgegend" ImageUrl="../../Assets/Images/legend.png" /></td></tr></table><br>
     <table>
         <%If ddlProcID.SelectedValue <> "0" And ddlReportType.SelectedValue = "MTTR" Or ddlReportType.SelectedValue = "0" Then %>
         <tr>

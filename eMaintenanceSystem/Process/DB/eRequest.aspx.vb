@@ -4369,35 +4369,35 @@ Public Class eRequest_DB
     Private Function RetPFImg(valPF As String) As String
         Select Case valPF.Trim
             Case "Passed"
-                Return "~/images/PBox2.png"
+                Return "~/Assets/Images/PBox2.png"
             Case "Failed"
-                Return "~/images/FBox2.png"
+                Return "~/Assets/Images/FBox2.png"
             Case Else
-                Return "~/images/PFNBox2.png"
+                Return "~/Assets/Images/PFNBox2.png"
         End Select
     End Function
 
     Private Function RetABCImg(valABC As String) As String
         Select Case valABC.Trim
             Case "A"
-                Return "~/images/ABox.png"
+                Return "~/Assets/Images/ABox.png"
             Case "B"
-                Return "~/images/BBox.png"
+                Return "~/Assets/Images/BBox.png"
             Case "C"
-                Return "~/images/CBox.png"
+                Return "~/Assets/Images/CBox.png"
             Case Else
-                Return "~/images/NBox.png"
+                Return "~/Assets/Images/NBox.png"
         End Select
     End Function
 
     Private Function RetABCImg2(valABC As String) As String
         Select Case valABC.Trim
             Case "A"
-                Return "~/images/ABox2_.png"
+                Return "~/Assets/Images/ABox2_.png"
             Case "C"
-                Return "~/images/CBox2_.png"
+                Return "~/Assets/Images/CBox2_.png"
             Case Else
-                Return "~/images/AC2_.png"
+                Return "~/Assets/Images/AC2_.png"
         End Select
     End Function
 
@@ -5240,7 +5240,7 @@ Public Class eRequest_DB
         SpreadsheetInfo.SetLicense("FREE-LIMITED-KEY")
         Dim wb As ExcelFile = ExcelFile.Load(Server.MapPath("~/Templates/EvidenceMaking.xlsx"))
         Dim ws As ExcelWorksheet = wb.Worksheets.ActiveWorksheet
-        Dim noImage As String = "~/images/noimage.png"
+        Dim noImage As String = "~/Assets/Images/noimage.png"
         Dim Filename As String = ""
 
         Dim oConn As New SqlConnection

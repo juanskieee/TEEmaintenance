@@ -52,9 +52,9 @@ Public Class eRequest_TE
             Dim mp As MasterPage = Page.Master
             Dim f As Object = mp.FindControl("frm").FindControl("lv1").Controls(0)
             If (HttpContext.Current.Request.Url.AbsolutePath.Contains("TE")) Then
-                CType(f.FindControl("imgBtnSwitch"), ImageButton).ImageUrl = "~/images/TE.png"
+                CType(f.FindControl("imgBtnSwitch"), ImageButton).ImageUrl = "~/Assets/Images/TE.png"
             Else
-                CType(f.FindControl("imgBtnSwitch"), ImageButton).ImageUrl = "~/images/PM.png"
+                CType(f.FindControl("imgBtnSwitch"), ImageButton).ImageUrl = "~/Assets/Images/PM.png"
             End If
 
         End If
@@ -4809,41 +4809,29 @@ Public Class eRequest_TE
     End Sub
 
     Private Function GetDate(WDDate As String) As String
-        Dim LoC As Integer = 1
+        If String.IsNullOrEmpty(WDDate) Then
+            Return String.Empty
+        End If
 
-        Dim retDate As String
-        Dim scount As Int32 = WDDate.Count
+        Dim separatorIndex As Integer = WDDate.IndexOf(" "c)
+        If separatorIndex < 0 Then
+            Return WDDate
+        End If
 
-        For i = 0 To scount
-
-            Dim ActualString As String = WDDate.Substring(i, LoC)
-            If ActualString = " " Then
-                retDate = WDDate.Substring(0, i)
-                GoTo p
-            End If
-        Next
-p:
-        Return retDate
+        Return WDDate.Substring(0, separatorIndex)
     End Function
 
     Private Function GetTime(WDTime As String) As String
+        If String.IsNullOrEmpty(WDTime) Then
+            Return String.Empty
+        End If
 
-        Dim LoC As Integer = 1
+        Dim separatorIndex As Integer = WDTime.IndexOf(" "c)
+        If separatorIndex < 0 Then
+            Return String.Empty
+        End If
 
-        Dim retTime As String
-        Dim scount As Int32 = WDTime.Count
-
-        For i = 0 To scount
-
-            Dim ActualString As String = WDTime.Substring(i, LoC)
-            If ActualString = " " Then
-                Dim last = scount - i
-                retTime = WDTime.Substring(i, last)
-                GoTo p
-            End If
-        Next
-p:
-        Return retTime
+        Return WDTime.Substring(separatorIndex)
     End Function
 
 
@@ -8140,100 +8128,100 @@ skip:
 
                 If DR("Setup").ToString = "Newly Set-up" Then
                     ws.Cells("S13").Value = ""
-                    ws.Pictures.Add(Server.MapPath("~/images/one.png"), "S13", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/one.png"), "S13", 14, 14, LengthUnit.Pixel)
                 ElseIf DR("Setup").ToString = "Lot Change only" Then
                     ws.Cells("S14").Value = ""
-                    ws.Pictures.Add(Server.MapPath("~/images/two.png"), "S14", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/two.png"), "S14", 14, 14, LengthUnit.Pixel)
                 ElseIf DR("Setup").ToString = "Device changed only" Then
                     ws.Cells("AA13").Value = ""
-                    ws.Pictures.Add(Server.MapPath("~/images/three.png"), "AA13", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/three.png"), "AA13", 14, 14, LengthUnit.Pixel)
                 ElseIf DR("Setup").ToString = "Others" Then
                     ws.Cells("AA14").Value = ""
-                    ws.Pictures.Add(Server.MapPath("~/images/four.png"), "AA14", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/four.png"), "AA14", 14, 14, LengthUnit.Pixel)
                 End If '
 
                 'Temporary remove due to wrong print out of the 4M circle 6-29-2020
                 'If txt4M_PM.Text = "Machine" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/MC.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/MC.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
                 'ElseIf txt4M_PM.Text = "MAN" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/Man.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Man.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
                 'Else
-                '    ws.Pictures.Add(Server.MapPath("~/images/Others.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Others.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
                 'End If
 
                 '4M BM Print out Circle Selection update 6-29-2020
                 'If ddl4m.SelectedValue = "1" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/Man.png"), "AP37", 2.17, 0.19, LengthUnit.Inch)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Man.png"), "AP37", 2.17, 0.19, LengthUnit.Inch)
                 'ElseIf ddl4m.SelectedValue = "2" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/MC.png"), "AP37", 2.17, 0.19, LengthUnit.Inch)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/MC.png"), "AP37", 2.17, 0.19, LengthUnit.Inch)
                 'Else
-                '    ws.Pictures.Add(Server.MapPath("~/images/Others.png"), "AP37", 2.17, 0.19, LengthUnit.Inch)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Others.png"), "AP37", 2.17, 0.19, LengthUnit.Inch)
                 'End If
 
 
 
                 'Updated due for the Lot selection of the  BMPrint 7/27/2020
                 If DR("OPPosition").ToString = "Start of Lot" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/Check.png"), "Y16", 14, 14, LengthUnit.Pixel)
-                    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "AD16", 14, 14, LengthUnit.Pixel)
-                    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "AI16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "Y16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "AD16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "AI16", 14, 14, LengthUnit.Pixel)
                 ElseIf DR("OPPosition").ToString = "Middle of Lot" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "Y16", 14, 14, LengthUnit.Pixel)
-                    ws.Pictures.Add(Server.MapPath("~/images/Check.png"), "AD16", 14, 14, LengthUnit.Pixel)
-                    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "AI16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "Y16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "AD16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "AI16", 14, 14, LengthUnit.Pixel)
                 ElseIf DR("OPPosition").ToString = "End of Lot" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "Y16", 14, 14, LengthUnit.Pixel)
-                    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "AD16", 14, 14, LengthUnit.Pixel)
-                    ws.Pictures.Add(Server.MapPath("~/images/Check.png"), "AI16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "Y16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "AD16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "AI16", 14, 14, LengthUnit.Pixel)
                 End If
 
 
                 'If DR("OPRemarks").ToString = "Stable NG" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/Check.png"), "G17", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "G18", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "G19", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "G17", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G18", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G19", 14, 14, LengthUnit.Pixel)
                 'ElseIf DR("OPRemarks").ToString = "Unstable Testing" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "G17", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/images/Check.png"), "G18", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "G19", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G17", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "G18", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G19", 14, 14, LengthUnit.Pixel)
                 'ElseIf DR("OPRemarks").ToString = "Re-occurrence" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "G17", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "G18", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/images/Check.png"), "G19", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G17", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G18", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "G19", 14, 14, LengthUnit.Pixel)
                 'End If
 
                 ws.Cells("G17").Value = DR("OPRemarks").ToString
 
                 'If DR("Designation").ToString = "Urgent" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/one.png"), "I22", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/one.png"), "I22", 14, 14, LengthUnit.Pixel)
                 'ElseIf DR("Designation").ToString = "Delay" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/two.png"), "N22", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/two.png"), "N22", 14, 14, LengthUnit.Pixel)
                 'ElseIf DR("Designation").ToString = "Normal" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/three.png"), "S22", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/three.png"), "S22", 14, 14, LengthUnit.Pixel)
                 'End If
 
                 ws.Cells("I22").Value = DR("Designation").ToString
 
                 If DR("MCStatus").ToString = "On-Stop" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/Check.png"), "AK17", 14, 14, LengthUnit.Pixel)
-                    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "AK22", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "AK17", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "AK22", 14, 14, LengthUnit.Pixel)
                 ElseIf DR("MCStatus").ToString = "Operational" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "AK17", 14, 14, LengthUnit.Pixel)
-                    ws.Pictures.Add(Server.MapPath("~/images/Check.png"), "AK22", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "AK17", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "AK22", 14, 14, LengthUnit.Pixel)
                 End If
 
                 If DR("TestFlow").ToString = "OS" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/OS.png"), "X17", 178.16, 19, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/OS.png"), "X17", 178.16, 19, LengthUnit.Pixel)
                 ElseIf DR("TestFlow").ToString = "A1" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/A1.png"), "X17", 178.16, 19, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/A1.png"), "X17", 178.16, 19, LengthUnit.Pixel)
                 ElseIf DR("TestFlow").ToString = "A2" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/A2.png"), "X17", 178.16, 19, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/A2.png"), "X17", 178.16, 19, LengthUnit.Pixel)
                 ElseIf DR("TestFlow").ToString = "A3" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/A3.png"), "X17", 178.16, 19, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/A3.png"), "X17", 178.16, 19, LengthUnit.Pixel)
                 ElseIf DR("TestFlow").ToString = "A4" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/A4.png"), "X17", 178.16, 19, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/A4.png"), "X17", 178.16, 19, LengthUnit.Pixel)
                 ElseIf DR("TestFlow").ToString = "A8" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/A8.png"), "X17", 178.16, 19, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/A8.png"), "X17", 178.16, 19, LengthUnit.Pixel)
                 End If
 
                 ws.Cells("BC17").Value = DR("ShipmentDate").ToString()
@@ -9271,22 +9259,22 @@ skip:
                 manualFields.Cells(If(updatedTemplate, "B7", "O63")).Value = DR("FTADisk").ToString
                 'If ((tbxExternalAccessories_B.Text.Contains("N/A")) Or (tbxExternalAccessories_B.Text = "")) And (tbxExternalAccessories.Text <> "") Then
                 '    ws.Cells("S65").Value = ""
-                '    ws.Pictures.Add(Server.MapPath("~/images/A.png"), "S65", 12, 13.5, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/A.png"), "S65", 12, 13.5, LengthUnit.Pixel)
                 '    ' ws.Cells("T65").Value = DR("ExternalAccessories").ToString
                 'Else
                 '    ws.Cells("X65").Value = ""
-                '    ws.Pictures.Add(Server.MapPath("~/images/B.png"), "X65", 12, 13.5, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/B.png"), "X65", 12, 13.5, LengthUnit.Pixel)
                 '    ' ws.Cells("AA65").Value = DR("ExternalAccessories_B").ToString
                 'End If
 
 
                 If ((tbxExternalAccessories_B.Text.Contains("N/A")) Or (tbxExternalAccessories_B.Text = "")) And (tbxExternalAccessories.Text <> "") Then
                     manualFields.Cells(If(updatedTemplate, "B8", "S65")).Value = ""
-                    ' ws.Pictures.Add(Server.MapPath("~/images/A.png"), "Z64", 12, 13.5, LengthUnit.Pixel)
+                    ' ws.Pictures.Add(Server.MapPath("~/Assets/Images/A.png"), "Z64", 12, 13.5, LengthUnit.Pixel)
                     manualFields.Cells(If(updatedTemplate, "B8", "S65")).Value = DR("ExternalAccessories").ToString
                 Else
                     manualFields.Cells(If(updatedTemplate, "B9", "X65")).Value = ""
-                    'ws.Pictures.Add(Server.MapPath("~/images/B.png"), "AA64", 12, 13.5, LengthUnit.Pixel)
+                    'ws.Pictures.Add(Server.MapPath("~/Assets/Images/B.png"), "AA64", 12, 13.5, LengthUnit.Pixel)
                     manualFields.Cells(If(updatedTemplate, "B9", "X65")).Value = DR("ExternalAccessories_B").ToString
                 End If
 
@@ -9726,99 +9714,99 @@ skip:
 
                 If DR("Setup").ToString = "Newly Set-up" Then
                     ws.Cells("S13").Value = ""
-                    ws.Pictures.Add(Server.MapPath("~/images/one.png"), "S13", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/one.png"), "S13", 14, 14, LengthUnit.Pixel)
                 ElseIf DR("Setup").ToString = "Lot Change only" Then
                     ws.Cells("S14").Value = ""
-                    ws.Pictures.Add(Server.MapPath("~/images/two.png"), "S14", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/two.png"), "S14", 14, 14, LengthUnit.Pixel)
                 ElseIf DR("Setup").ToString = "Device changed only" Then
                     ws.Cells("AA13").Value = ""
-                    ws.Pictures.Add(Server.MapPath("~/images/three.png"), "AA13", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/three.png"), "AA13", 14, 14, LengthUnit.Pixel)
                 ElseIf DR("Setup").ToString = "Others" Then
                     ws.Cells("AA14").Value = ""
-                    ws.Pictures.Add(Server.MapPath("~/images/four.png"), "AA14", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/four.png"), "AA14", 14, 14, LengthUnit.Pixel)
                 End If '
 
                 'Temporary remove due to wrong print out of the 4M circle 6-29-2020
                 'If txt4M_PM.Text = "Machine" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/MC.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/MC.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
                 'ElseIf txt4M_PM.Text = "MAN" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/Man.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Man.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
                 'Else
-                '    ws.Pictures.Add(Server.MapPath("~/images/Others.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Others.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
                 'End If
 
                 '4M BM Print out Circle Selection update 6-29-2020
                 'If ddl4m.SelectedValue = "1" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/Man.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Man.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
                 'ElseIf ddl4m.SelectedValue = "2" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/MC.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/MC.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
                 'Else
-                '    ws.Pictures.Add(Server.MapPath("~/images/Others.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Others.png"), "AP36", 2.17, 0.19, LengthUnit.Inch)
                 'End If
 
 
 
                 'Updated due for the Lot selection of the  BMPrint 7/27/2020
                 If DR("OPPosition").ToString = "Start of Lot" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/Check.png"), "X16", 14, 14, LengthUnit.Pixel)
-                    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "AD16", 14, 14, LengthUnit.Pixel)
-                    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "AI16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "X16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "AD16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "AI16", 14, 14, LengthUnit.Pixel)
                 ElseIf DR("OPPosition").ToString = "Middle of Lot" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "X16", 14, 14, LengthUnit.Pixel)
-                    ws.Pictures.Add(Server.MapPath("~/images/Check.png"), "AD16", 14, 14, LengthUnit.Pixel)
-                    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "AI16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "X16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "AD16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "AI16", 14, 14, LengthUnit.Pixel)
                 ElseIf DR("OPPosition").ToString = "End of Lot" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "X16", 14, 14, LengthUnit.Pixel)
-                    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "AD16", 14, 14, LengthUnit.Pixel)
-                    ws.Pictures.Add(Server.MapPath("~/images/Check.png"), "AI16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "X16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "AD16", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "AI16", 14, 14, LengthUnit.Pixel)
                 End If
 
                 'If DR("OPRemarks").ToString = "Stable NG" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/Check.png"), "G17", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "G18", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "G19", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "G17", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G18", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G19", 14, 14, LengthUnit.Pixel)
                 'ElseIf DR("OPRemarks").ToString = "Unstable Testing" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "G17", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/images/Check.png"), "G18", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "G19", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G17", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "G18", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G19", 14, 14, LengthUnit.Pixel)
                 'ElseIf DR("OPRemarks").ToString = "Re-occurrence" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "G17", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "G18", 14, 14, LengthUnit.Pixel)
-                '    ws.Pictures.Add(Server.MapPath("~/images/Check.png"), "G19", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G17", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "G18", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "G19", 14, 14, LengthUnit.Pixel)
                 'End If
 
                 ws.Cells("G17").Value = DR("OPRemarks").ToString
 
                 'If DR("Designation").ToString = "Urgent" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/one.png"), "I22", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/one.png"), "I22", 14, 14, LengthUnit.Pixel)
                 'ElseIf DR("Designation").ToString = "Delay" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/two.png"), "N22", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/two.png"), "N22", 14, 14, LengthUnit.Pixel)
                 'ElseIf DR("Designation").ToString = "Normal" Then
-                '    ws.Pictures.Add(Server.MapPath("~/images/three.png"), "S22", 14, 14, LengthUnit.Pixel)
+                '    ws.Pictures.Add(Server.MapPath("~/Assets/Images/three.png"), "S22", 14, 14, LengthUnit.Pixel)
                 'End If
 
                 ws.Cells("I22").Value = DR("Designation").ToString
 
                 If DR("MCStatus").ToString = "On-Stop" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/Check.png"), "AK17", 14, 14, LengthUnit.Pixel)
-                    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "AK22", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "AK17", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "AK22", 14, 14, LengthUnit.Pixel)
                 ElseIf DR("MCStatus").ToString = "Operational" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/Square.png"), "AK17", 14, 14, LengthUnit.Pixel)
-                    ws.Pictures.Add(Server.MapPath("~/images/Check.png"), "AK22", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Square.png"), "AK17", 14, 14, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/Check.png"), "AK22", 14, 14, LengthUnit.Pixel)
                 End If
 
                 If DR("TestFlow").ToString = "OS" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/OS.png"), "X17", 178.16, 19, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/OS.png"), "X17", 178.16, 19, LengthUnit.Pixel)
                 ElseIf DR("TestFlow").ToString = "A1" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/A1.png"), "X17", 178.16, 19, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/A1.png"), "X17", 178.16, 19, LengthUnit.Pixel)
                 ElseIf DR("TestFlow").ToString = "A2" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/A2.png"), "X17", 178.16, 19, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/A2.png"), "X17", 178.16, 19, LengthUnit.Pixel)
                 ElseIf DR("TestFlow").ToString = "A3" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/A3.png"), "X17", 178.16, 19, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/A3.png"), "X17", 178.16, 19, LengthUnit.Pixel)
                 ElseIf DR("TestFlow").ToString = "A4" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/A4.png"), "X17", 178.16, 19, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/A4.png"), "X17", 178.16, 19, LengthUnit.Pixel)
                 ElseIf DR("TestFlow").ToString = "A8" Then
-                    ws.Pictures.Add(Server.MapPath("~/images/A8.png"), "X17", 178.16, 19, LengthUnit.Pixel)
+                    ws.Pictures.Add(Server.MapPath("~/Assets/Images/A8.png"), "X17", 178.16, 19, LengthUnit.Pixel)
                 End If
 
                 ws.Cells("BC17").Value = DR("ShipmentDate").ToString()
@@ -10774,11 +10762,11 @@ skip:
                 manualFields.Cells(If(updatedTemplate, "B7", "O62")).Value = DR("FTADisk").ToString
                 If ((tbxExternalAccessories_B.Text.Contains("N/A")) Or (tbxExternalAccessories_B.Text = "")) And (tbxExternalAccessories.Text <> "") Then
                     manualFields.Cells(If(updatedTemplate, "B8", "V64")).Value = ""
-                    ' ws.Pictures.Add(Server.MapPath("~/images/A.png"), "Z64", 12, 13.5, LengthUnit.Pixel)
+                    ' ws.Pictures.Add(Server.MapPath("~/Assets/Images/A.png"), "Z64", 12, 13.5, LengthUnit.Pixel)
                     manualFields.Cells(If(updatedTemplate, "B8", "V64")).Value = DR("ExternalAccessories").ToString
                 Else
                     manualFields.Cells(If(updatedTemplate, "B9", "Z64")).Value = ""
-                    'ws.Pictures.Add(Server.MapPath("~/images/B.png"), "AA64", 12, 13.5, LengthUnit.Pixel)
+                    'ws.Pictures.Add(Server.MapPath("~/Assets/Images/B.png"), "AA64", 12, 13.5, LengthUnit.Pixel)
                     manualFields.Cells(If(updatedTemplate, "B9", "Z64")).Value = DR("ExternalAccessories_B").ToString
                 End If
 
@@ -11113,35 +11101,35 @@ skip:
     Private Function RetPFImg(valPF As String) As String
         Select Case valPF.Trim
             Case "Passed"
-                Return "~/images/PBox2.png"
+                Return "~/Assets/Images/PBox2.png"
             Case "Failed"
-                Return "~/images/FBox2.png"
+                Return "~/Assets/Images/FBox2.png"
             Case Else
-                Return "~/images/PFNBox2.png"
+                Return "~/Assets/Images/PFNBox2.png"
         End Select
     End Function
 
     Private Function RetABCImg(valABC As String) As String
         Select Case valABC.Trim
             Case "A"
-                Return "~/images/ABox.png"
+                Return "~/Assets/Images/ABox.png"
             Case "B"
-                Return "~/images/BBox.png"
+                Return "~/Assets/Images/BBox.png"
             Case "C"
-                Return "~/images/CBox.png"
+                Return "~/Assets/Images/CBox.png"
             Case Else
-                Return "~/images/NBox.png"
+                Return "~/Assets/Images/NBox.png"
         End Select
     End Function
 
     Private Function RetABCImg2(valABC As String) As String
         Select Case valABC.Trim
             Case "A"
-                Return "~/images/ABox2_.png"
+                Return "~/Assets/Images/ABox2_.png"
             Case "C"
-                Return "~/images/CBox2_.png"
+                Return "~/Assets/Images/CBox2_.png"
             Case Else
-                Return "~/images/AC2_.png"
+                Return "~/Assets/Images/AC2_.png"
         End Select
     End Function
 
@@ -12477,7 +12465,7 @@ skip:
         Dim ws As ExcelWorksheet = wb.Worksheets(0)
         Dim ws_2 As ExcelWorksheet = wb.Worksheets(1)
         Dim ws_3 As ExcelWorksheet = wb.Worksheets(2)
-        Dim noImage As String = "~/images/noimage.png"
+        Dim noImage As String = "~/Assets/Images/noimage.png"
         Dim Filename As String = ""
         Dim strFolder As String = "//172.26.220.161/TEeMaintenanceSystem"
         Dim oConn As New SqlConnection
@@ -14939,20 +14927,20 @@ skip:
     Private Sub Datetimeload(ByRef DateText As TextBox, ByRef TimeText As TextBox, WDate1 As String)
 
         If WDate1 <> "" Then
-            Dim Startdt1 As Date = GetDate(WDate1)
-            Dim Starttm1 As DateTime = GetTime(WDate1)
+            Dim Startdt1 As DateTime
+            Dim Starttm1 As DateTime
 
-            If Startdt1.ToString() <> "1/1/1900 12:00:00 AM" Then
+            If DateTime.TryParse(GetDate(WDate1), Startdt1) AndAlso Startdt1 <> New DateTime(1900, 1, 1) Then
                 DateText.Text = Startdt1.ToString("yyyy-MM-dd")
             Else
                 DateText.Text = ""
             End If
 
-            'If Starttm1.ToString() <> "1/1/0001 12:00:00 AM" Then
-            TimeText.Text = Starttm1.ToString("HH:mm")
-            'Else
-            'TimeText.Text = ""
-            'End If
+            If DateTime.TryParse(GetTime(WDate1), Starttm1) Then
+                TimeText.Text = Starttm1.ToString("HH:mm")
+            Else
+                TimeText.Text = ""
+            End If
 
         Else
         End If

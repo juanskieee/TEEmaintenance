@@ -32,7 +32,7 @@ Public Class DashBoard
 
             Dim mp As MasterPage = Page.Master
             Dim f As Object = mp.FindControl("frm").FindControl("lv1").Controls(0)
-            CType(f.FindControl("imgBtnSwitch"), ImageButton).ImageUrl = "~/images/TE.png" 'change from PM.png to TE.png 6/19/2018
+            CType(f.FindControl("imgBtnSwitch"), ImageButton).ImageUrl = "~/Assets/Images/TE.png" 'change from PM.png to TE.png 6/19/2018
 
             Dim _ID As FormsIdentity = User.Identity
             Dim _Ticket As FormsAuthenticationTicket = _ID.Ticket

@@ -77,9 +77,9 @@ Public Class SiteMaster
             'imgB = CType(Master.FindControl("imgBtnSwitch"), ImageButton)
             'If (HttpContext.Current.Request.Url.AbsolutePath.Contains("TEDashBoard")) Then
 
-            '    imgB.ImageUrl = "~/images/PM.jpg"
+            '    imgB.ImageUrl = "~/Assets/Images/PM.jpg"
             'Else
-            '    imgB.ImageUrl = "~/images/TE.jpg"
+            '    imgB.ImageUrl = "~/Assets/Images/TE.jpg"
             'End If
 
 

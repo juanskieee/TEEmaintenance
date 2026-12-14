@@ -1831,9 +1831,9 @@ function validateEMakingUpdate() {
 
     </script>
 
-    <link href="../../Content/css/select2.min.css" rel="stylesheet" />
+    <link href="../../Assets/CSS/css/select2.min.css" rel="stylesheet" />
 
-    <script src="../../Scripts/select2.min.js"></script>
+    <script src="../../Assets/JS/select2.min.js"></script>
 
     <script type="text/javascript">
 
@@ -3300,7 +3300,7 @@ function validateEMakingUpdate() {
                                     <table class="css-tablewBorder" style="padding: 0px; width: 25%; float: left; margin-left: 70px">
                                         <tr id="Tabletest5" runat="server">
                                             <td runat="server">
-                                                <asp:Image ID="Image2" runat="server" ImageUrl="~/images/wafermap.JPG" /></td>
+                                                <asp:Image ID="Image2" runat="server" ImageUrl="~/Assets/Images/wafermap.JPG" /></td>
                                         </tr>
                                         <tr id="Tabletest6" runat="server">
                                             <td class="auto-style11" colspan="2" runat="server">
@@ -4844,7 +4844,7 @@ function validateEMakingUpdate() {
 
                                                     <tr>
                                                         <td style="border-style: solid; border-color: inherit; border-width: 1px; align-items: center; text-align: center" rowspan="3" class="auto-style41">
-                                                            <asp:Image ID="Image3" runat="server" Height="84px" ImageUrl="~/images/stamp.png" Width="103px" />
+                                                            <asp:Image ID="Image3" runat="server" Height="84px" ImageUrl="~/Assets/Images/stamp.png" Width="103px" />
                                                         </td>
                                                         <td style="width: 20%; border-style: solid; border-color: inherit; border-width: 1px">Request To:
                                                     <%If (userData_Position.Text = "TE" And lblBMStatusID.Text = "3") And (lblPriority.Text = "QUALITY BM") Then  %>

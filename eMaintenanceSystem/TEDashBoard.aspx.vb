@@ -53,13 +53,13 @@ Public Class TEDashBoard
 
             Dim mp As MasterPage = Page.Master
             Dim f As Object = mp.FindControl("frm").FindControl("lv1").Controls(0)
-            CType(f.FindControl("imgBtnSwitch"), ImageButton).ImageUrl = "~/images/PM.png" 'Change from  TE.png to PM.png 6/19/2020
+            CType(f.FindControl("imgBtnSwitch"), ImageButton).ImageUrl = "~/Assets/Images/PM.png" 'Change from  TE.png to PM.png 6/19/2020
 
-            'CType(Master.Master.FindControl("MainContent").FindControl("imgBtnSwitch"), ImageButton).ImageUrl = "~/images/TE.jpg"
-            'Master.ImgButtonURL = "~/images/TE.jpg"
+            'CType(Master.Master.FindControl("MainContent").FindControl("imgBtnSwitch"), ImageButton).ImageUrl = "~/Assets/Images/TE.jpg"
+            'Master.ImgButtonURL = "~/Assets/Images/TE.jpg"
             'For Each ib As Control In Master.Controls
             '    If (TypeOf ib Is ImageButton) Then
-            '        CType(ib, ImageButton).ImageUrl = "~/images/TE.jpg"
+            '        CType(ib, ImageButton).ImageUrl = "~/Assets/Images/TE.jpg"
             '    End If
             'Next
 

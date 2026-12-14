@@ -21,9 +21,9 @@
 
 <div>
     <div class="loading">
-        <img src="../../images/loading.gif" alt="" />
+        <img src="../../Assets/Images/loading.gif" alt="" />
     </div>
-    <script type="text/javascript" src="/Scripts/jquery.min.js"></script>
+    <script type="text/javascript" src="/Assets/JS/jquery.min.js"></script>
     <script type="text/javascript">
         function ShowProgress() {
             setTimeout(function () {
@@ -183,7 +183,7 @@
                 <asp:Button runat="server" ID="btnUpdate" Text="UPDATE" OnClick="btnUpdate_Click" Width="130px" CssClass="btn btn-primary"/>               
                 <asp:Button runat="server" ID="btnDownload" Text="DOWNLOAD" Width="130px" CssClass="btn btn-default"/>
                 <asp:Button runat="server" ID="btnExportData" Text="EXPORT DATA" Width="130px" OnClick="btnExportData_Click" CssClass="btn btn-default"/></div>
-   <table style="visibility: hidden"><tr><td><strong>GRAPH LEGEND:</strong> &nbsp;</td><td><asp:Image runat="server" ID="imglgegend" ImageUrl="../../images/legend.png" /></td></tr></table><br>
+   <table style="visibility: hidden"><tr><td><strong>GRAPH LEGEND:</strong> &nbsp;</td><td><asp:Image runat="server" ID="imglgegend" ImageUrl="../../Assets/Images/legend.png" /></td></tr></table><br>
     <table>
         <%If ddlReportType.SelectedValue = "BM CONDITION" Then %>
         <tr>    
