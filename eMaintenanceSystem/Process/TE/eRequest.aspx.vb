@@ -7165,21 +7165,25 @@ skip:
         Response.Redirect("~/TEDashBoard.aspx")
     End Sub
 
-    Private Sub LoadBMList(TENo As String)
-        Dim SqlDataSource1_BMList As New SqlDataSource()
-        Dim _BMStatusID As String = "1"
+    Private Function GetMaintenanceHistory(machineNo As String) As DataTable
+        Dim history As New DataTable()
+        If String.IsNullOrWhiteSpace(machineNo) Then Return history
 
-        SqlDataSource1_BMList.ID = "SqlDataSource1_BMList"
-        Me.Page.Controls.Add(SqlDataSource1_BMList)
-        SqlDataSource1_BMList.ConnectionString = Me.connStr
+        Using connection As New SqlConnection(connStr)
+            Using command As New SqlCommand("SELECT bmID, PMCategory, TesterNo, DeviceName, LOTNo, BoxNo, RequestedBy, TimeOfRequest, RepairedByEnd, ReqTestNoNG, QAction, BMCase, BMTEUnit, BMPoint, BMWorkContent, BMCause, PREVMeasure FROM dbo.gridTEMachineHistory_ver2 WHERE MCNo = @MCNo ORDER BY TimeOfRequest DESC, bmID DESC", connection)
+                command.Parameters.Add("@MCNo", SqlDbType.VarChar, 20).Value = machineNo
+                Using adapter As New SqlDataAdapter(command)
+                    adapter.Fill(history)
+                End Using
+            End Using
+        End Using
+        Return history
+    End Function
 
-
-        SqlDataSource1_BMList.SelectCommand = "SELECT * FROM gridTEMachineHistory_Ver2 WHERE Mcno='" + TENo + "'  ORDER BY TimeofRequest DESC"
-
-
-        GridView1.DataSource = SqlDataSource1_BMList
+    Private Sub LoadBMList(machineNo As String)
+        ViewState("MaintenanceHistoryMachine") = machineNo
+        GridView1.DataSource = GetMaintenanceHistory(machineNo)
         GridView1.DataBind()
-
     End Sub
 
     Private Sub LoadEvidenceData(bmID As String)
@@ -12218,77 +12222,47 @@ skip:
     End Sub
 
 
-    Protected Sub btnExportMHExcel_Click(sender As Object, e As EventArgs) Handles btnExportMHExcel.Click
-        If GridView1.Rows.Count > 0 Then
-            Try
-                'GridView1.Columns(0).Visible = False
-                'Response.ClearContent()
-                'Response.Buffer = True
-                'Response.AddHeader("content-disposition", String.Format("attachment; filename={0}", "MachineHistory.xls"))
-                'Response.ContentEncoding = Encoding.UTF8
-                'Response.ContentType = "application/ms-excel"
-                'Dim sw As New StringWriter()
-                'Dim htw As New HtmlTextWriter(sw)
-                'GridView1.RenderControl(htw)
-                'Response.Write(sw.ToString())
-                'Response.[End]()
-                Dim dt = New DataTable()
-                Using oConn As New SqlConnection(connStr)
-                    Using oCmd As New SqlCommand("SELECT * FROM gridTEMachineHistory_ver2 WHERE MCNo='" + ddlMCNo.SelectedItem.Text + "'  ORDER BY TimeofRequest DESC", oConn)
-                        Using sda As New SqlDataAdapter()
-                            sda.SelectCommand = oCmd
-                            sda.Fill(dt)
-                        End Using
-                    End Using
-                    oConn.Close()
-                End Using
-                '
-
-                Dim csv As String = String.Empty
-                Dim notIncludedCOl As Integer = 4
-                Dim iCtr As Integer = 0
-                For Each column As DataColumn In dt.Columns
-                    'Add the Header row for CSV file.
-                    If iCtr < (dt.Columns.Count - notIncludedCOl) Then
-                        csv += column.ColumnName + ","c
-                    End If
-
-                    iCtr += 1
-                Next
-
-                'Add new line.
-                csv += vbCr & vbLf
-
-                For Each row As DataRow In dt.Rows
-                    Dim aCtr As Integer = 0
-                    For Each column As DataColumn In dt.Columns
-                        'Add the Data rows.
-                        If aCtr < (dt.Columns.Count - notIncludedCOl) Then
-                            csv += row(column.ColumnName).ToString().Replace(",", ";").Replace(Environment.NewLine, " ") + ","c
-                        End If
-                        aCtr += 1
-                    Next
-
-                    'Add new line.
-                    csv += vbCr & vbLf
-
-                Next
-
-                'Download the CSV file.
-                Response.Clear()
-                Response.Buffer = True
-                Response.AddHeader("content-disposition", "attachment;filename=" & ddlMCNo.SelectedItem.Text & "_History.csv")
-                Response.Charset = ""
-                Response.ContentType = "application/text"
-                Response.Output.Write(csv)
-                Response.Flush()
-                Response.End()
-
-            Catch ex As Exception
-            Finally
-                GridView1.Columns(0).Visible = True
-            End Try
+    Private Function MaintenanceHistoryCsvValue(value As Object) As String
+        Dim cellText As String
+        If TypeOf value Is DateTime Then
+            cellText = DirectCast(value, DateTime).ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture)
+        Else
+            cellText = Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture)
         End If
+
+        Dim quote As String = ChrW(34).ToString()
+        Return quote & cellText.Replace(quote, quote & quote) & quote
+    End Function
+
+    Protected Sub btnExportMHExcel_Click(sender As Object, e As EventArgs) Handles btnExportMHExcel.Click
+        If GridView1.Rows.Count = 0 Then Return
+
+        Dim machineNo As String = Convert.ToString(ViewState("MaintenanceHistoryMachine"))
+        Dim history As DataTable = GetMaintenanceHistory(machineNo)
+        If history.Rows.Count = 0 Then Return
+
+        Dim csv As New System.Text.StringBuilder()
+        Dim headers As New System.Collections.Generic.List(Of String)()
+        For Each field As BoundField In GridView1.Columns
+            headers.Add(MaintenanceHistoryCsvValue(field.HeaderText))
+        Next
+        csv.AppendLine(String.Join(",", headers))
+
+        For Each row As DataRow In history.Rows
+            Dim values As New System.Collections.Generic.List(Of String)()
+            For Each field As BoundField In GridView1.Columns
+                values.Add(MaintenanceHistoryCsvValue(row(field.DataField)))
+            Next
+            csv.AppendLine(String.Join(",", values))
+        Next
+
+        Response.Clear()
+        Response.Buffer = True
+        Response.ContentEncoding = System.Text.Encoding.UTF8
+        Response.ContentType = "text/csv"
+        Response.AddHeader("content-disposition", "attachment;filename=" & machineNo & "_History.csv")
+        Response.Output.Write(csv.ToString())
+        Response.End()
     End Sub
 
 
@@ -13689,7 +13663,7 @@ skip:
 
     Protected Sub GridView1_PageIndexChanging(sender As Object, e As GridViewPageEventArgs) Handles GridView1.PageIndexChanging
         GridView1.PageIndex = e.NewPageIndex
-        Me.LoadBMList(Me.tbxTesterNo.Text)
+        Me.LoadBMList(Convert.ToString(ViewState("MaintenanceHistoryMachine")))
     End Sub
 
     Protected Sub btnChangeCurrentPE_Click(sender As Object, e As EventArgs)
