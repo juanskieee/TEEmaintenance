@@ -28,7 +28,7 @@ Partial Public Class RegisterExternalLogin
     End Property
 
     Private Sub RedirectOnFail()
-        Response.Redirect(If((User.Identity.IsAuthenticated), "~/Account/Manage", "~/Account/Login"))
+        Response.Redirect(If((User.Identity.IsAuthenticated), "~/Process/Account/Manage", "~/Process/Account/Login"))
     End Sub
 
     Protected Sub Page_Load() Handles Me.Load
@@ -99,9 +99,7 @@ Partial Public Class RegisterExternalLogin
         End If
         signInManager.SignIn(user, isPersistent := False, rememberBrowser := False)
 
-        ' For more information on how to enable account confirmation and password reset please visit https://go.microsoft.com/fwlink/?LinkID=320771
-        ' Dim code = manager.GenerateEmailConfirmationToken(user.Id)
-        ' Send this link via email: IdentityHelper.GetUserConfirmationRedirectUrl(code, user.Id)
+        ' Email delivery and confirmation remain disabled until configured.
 
         IdentityHelper.RedirectToReturnUrl(Request.QueryString("ReturnUrl"), Response)
         Return

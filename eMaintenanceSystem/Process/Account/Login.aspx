@@ -1,15 +1,7 @@
 ﻿<%@ Page Title="Log in" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Login.aspx.vb" Inherits="eMaintenanceSystem.Login" Async="true" %>
 
-<%@ Register Src="~/Account/OpenAuthProviders.ascx" TagPrefix="uc" TagName="OpenAuthProviders" %>
-
 <asp:Content runat="server" ID="BodyContent" ContentPlaceHolderID="MainContent">
-    <h2><%--
-        <div class="col-md-4">
-            <section id="socialLoginForm">
-                <uc:OpenAuthProviders runat="server" ID="OpenAuthLogin" />
-            </section>
-        </div>
-        --%>.</h2>
+    <h2>.</h2>
     <asp:Login ID="LoginUser" runat="server" EnableViewState="true" RenderOuterTable="false" OnAuthenticate="LogIn">
         <LayoutTemplate>
         <div class="row">
@@ -56,19 +48,10 @@
                         <asp:HyperLink runat="server" ID="RegisterHyperLink" ViewStateMode="Disabled">Register as a new user</asp:HyperLink>
                     </p>
                     <p>
-                        <%-- Enable this once you have account confirmation enabled for password reset functionality
-                        <asp:HyperLink runat="server" ID="ForgotPasswordHyperLink" ViewStateMode="Disabled">Forgot your password?</asp:HyperLink>
-                        --%>
                     </p>
                 </section>
             </div>
-        <%--
-        <div class="col-md-4">
-            <section id="socialLoginForm">
-                <uc:OpenAuthProviders runat="server" ID="OpenAuthLogin" />
-            </section>
-        </div>
-        --%>
+        
         </div>
     </LayoutTemplate>
     </asp:Login>

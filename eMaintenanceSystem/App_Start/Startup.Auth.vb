@@ -24,7 +24,7 @@ Partial Public Class Startup
                 .OnValidateIdentity = SecurityStampValidator.OnValidateIdentity(Of ApplicationUserManager, ApplicationUser)(
                     validateInterval:=TimeSpan.FromMinutes(30),
                     regenerateIdentity:=Function(manager, user) user.GenerateUserIdentityAsync(manager))},
-            .LoginPath = New PathString("/Account/Login")})
+            .LoginPath = New PathString("/Process/Account/Login")})
         ' Use a cookie to temporarily store information about a user logging in with a third party login provider
         app.UseExternalSignInCookie(DefaultAuthenticationTypes.ExternalCookie)
 

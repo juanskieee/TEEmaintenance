@@ -15,24 +15,24 @@ Partial Public Class TwoFactorAuthenticationSignIn
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         Dim userId = signinManager.GetVerifiedUserId()
         If userId Is Nothing Then
-            Response.Redirect("/Account/Error", True)
+            Response.Redirect("~/Process/Account/Login", True)
         End If
         Dim userFactors = manager.GetValidTwoFactorProviders(userId)
-        Providers.DataSource = userFactors.Select(Function(x) x).ToList()
+        Providers.DataSource = userFactors.ToList()
         Providers.DataBind()
     End Sub
 
     Protected Sub CodeSubmit_Click(sender As Object, e As EventArgs)
         Dim rememberMeValue As Boolean
         Boolean.TryParse(Request.QueryString("RememberMe"), rememberMeValue)
-        
+
         Dim result = signinManager.TwoFactorSignIn(SelectedProvider.Value, Code.Text, isPersistent := rememberMeValue, rememberBrowser := RememberBrowser.Checked)
         Select Case result
           Case SignInStatus.Success
               IdentityHelper.RedirectToReturnUrl(Request.QueryString("ReturnUrl"), Response)
               Exit Select
           Case SignInStatus.LockedOut
-              Response.Redirect("/Account/Lockout")
+              Response.Redirect("~/Process/Account/Lockout")
               Exit Select
           Case Else
               FailureText.Text = "Invalid code"
@@ -43,7 +43,7 @@ Partial Public Class TwoFactorAuthenticationSignIn
 
     Protected Sub ProviderSubmit_Click(sender As Object, e As EventArgs)
       If Not signinManager.SendTwoFactorCode(Providers.SelectedValue) Then
-            Response.Redirect("/Account/Error")
+            Response.Redirect("~/Process/Account/Login")
         End If
 
         Dim user = manager.FindById(signinManager.GetVerifiedUserId())

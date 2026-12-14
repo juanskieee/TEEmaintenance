@@ -60,14 +60,9 @@ Partial Public Class Manage
 
         HasPhoneNumber = String.IsNullOrEmpty(manager.GetPhoneNumber(User.Identity.GetUserId()))
 
-        ' Enable this after setting up two-factor authentientication
-        'PhoneNumber.Text = If(manager.GetPhoneNumber(User.Identity.GetUserId()), String.Empty)
-
         TwoFactorEnabled = manager.GetTwoFactorEnabled(User.Identity.GetUserId())
 
         LoginsCount = manager.GetLogins(User.Identity.GetUserId()).Count
-
-        Dim authenticationManager = HttpContext.Current.GetOwinContext().Authentication
 
         If Not IsPostBack Then
             ' Determine the sections to render
@@ -82,22 +77,16 @@ Partial Public Class Manage
             Dim message = Request.QueryString("m")
             If message IsNot Nothing Then
                 ' Strip the query string from action
-                Form.Action = ResolveUrl("~/Account/Manage")
+                Form.Action = ResolveUrl("~/Process/Account/Manage")
 
-                SuccessMessage = If(message = "ChangePwdSuccess", "Your password has been changed.", 
-                    If(message = "SetPwdSuccess", "Your password has been set.", 
-                    If(message = "RemoveLoginSuccess", "The account was removed.", 
-                    If(message = "AddPhoneNumberSuccess", "Phone number has been added", 
+                SuccessMessage = If(message = "ChangePwdSuccess", "Your password has been changed.",
+                    If(message = "SetPwdSuccess", "Your password has been set.",
+                    If(message = "RemoveLoginSuccess", "The account was removed.",
+                    If(message = "AddPhoneNumberSuccess", "Phone number has been added",
                     If(message = "RemovePhoneNumberSuccess", "Phone number was removed", String.Empty)))))
                 SuccessMessagePlaceHolder.Visible = Not String.IsNullOrEmpty(SuccessMessage)
             End If
         End If
-    End Sub
-
-    Private Sub AddErrors(result As IdentityResult)
-        For Each [error] As String In result.Errors
-            ModelState.AddModelError("", [error])
-        Next
     End Sub
 
     ' Remove phonenumber from user
@@ -111,7 +100,7 @@ Partial Public Class Manage
         Dim userInfo = manager.FindById(User.Identity.GetUserId())
         If userInfo IsNot Nothing Then
             signInManager.SignIn(userInfo, isPersistent := False, rememberBrowser := False)
-            Response.Redirect("/Account/Manage?m=RemovePhoneNumberSuccess")
+            Response.Redirect("~/Process/Account/Manage?m=RemovePhoneNumberSuccess")
         End If
     End Sub
 
@@ -120,14 +109,14 @@ Partial Public Class Manage
         Dim manager = Context.GetOwinContext().GetUserManager(Of ApplicationUserManager)()
         manager.SetTwoFactorEnabled(User.Identity.GetUserId(), False)
 
-        Response.Redirect("/Account/Manage")
+        Response.Redirect("~/Process/Account/Manage")
     End Sub
 
-    'EnableTwoFactorAuthentication 
+    'EnableTwoFactorAuthentication
     Protected Sub TwoFactorEnable_Click(sender As Object, e As EventArgs)
         Dim manager = Context.GetOwinContext().GetUserManager(Of ApplicationUserManager)()
         manager.SetTwoFactorEnabled(User.Identity.GetUserId(), True)
 
-        Response.Redirect("/Account/Manage")
+        Response.Redirect("~/Process/Account/Manage")
     End Sub
 End Class

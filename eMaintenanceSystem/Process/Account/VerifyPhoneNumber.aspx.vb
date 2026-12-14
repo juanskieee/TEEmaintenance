@@ -26,7 +26,7 @@ Partial Public Class VerifyPhoneNumber
 
             If userInfo IsNot Nothing Then
                 signInManager.SignIn(userInfo, isPersistent := False, rememberBrowser := False)
-                Response.Redirect("/Account/Manage?m=AddPhoneNumberSuccess")
+                Response.Redirect("~/Process/Account/Manage?m=AddPhoneNumberSuccess")
             End If
         End If
 

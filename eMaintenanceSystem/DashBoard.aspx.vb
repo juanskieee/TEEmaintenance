@@ -27,7 +27,7 @@ Public Class DashBoard
         Response.Redirect("~/TEDashBoard.aspx")
 
         If Me.Page.User.Identity.IsAuthenticated = False Then
-            Response.Redirect("~/Account/Login.aspx")
+            Response.Redirect("~/Process/Account/Login.aspx")
         End If
 
         If Me.Page.User.Identity.IsAuthenticated Then
