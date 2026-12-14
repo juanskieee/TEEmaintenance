@@ -370,7 +370,6 @@
     <Content Include="SkillMap.aspx" />
     <Content Include="TEDashBoard.aspx" />
     <Content Include="TEHome\Default_TE.aspx" />
-    <Content Include="Viewer\TPM_Board.exe" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>
     </Content>
