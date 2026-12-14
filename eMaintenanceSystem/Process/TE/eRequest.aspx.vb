@@ -8024,6 +8024,30 @@ skip:
         Dim wb As ExcelFile = ExcelFile.Load(Server.MapPath("~/Templates/" & targetTemplate))
         Dim ws As ExcelWorksheet = wb.Worksheets(0)
 
+        ' Keep the legacy data and judgment cells intact; both Excel and PDF use these labels.
+        If Me.txtReqProc.Text = "EDS" Then
+            ws.Cells("C61").Value = "Device: E-lotslip vs. wafer display (evidence)"
+            ws.Cells("C62").Value = "Program: E-lotslip vs. tester flow (A?) (evidence)"
+            ws.Cells("C63").Value = "A-Disk / system version check (evidence)"
+            ws.Cells("C65").Value = "External equipment address/settings (evidence)"
+            ws.Cells("C66").Value = "Last test no. check (evidence); Test no."
+            ws.Cells("C74").Value = "CPU change / repair / virus scan? Picture if yes."
+            ws.Cells("C76").Value = "Overdrive check (before/after pictures)"
+            ws.Cells("C78").Value = "BOX change (before/after pictures); from:"
+            ws.Cells("C79").Value = "TESTER change (before/after pictures); from:"
+            ws.Cells("C84").Value = "No IC check FAIL? (1x), picture; Test No. NG"
+        ElseIf Me.txtReqProc.Text = "FT" Then
+            ws.Cells("C60").Value = "Device: lot slip vs. OIS (evidence)"
+            ws.Cells("C61").Value = "Program / test flow (A?) vs. OIS (evidence)"
+            ws.Cells("C62").Value = "A-Disk / system version check (evidence)"
+            ws.Cells("C64").Value = "External equipment address/settings (evidence)"
+            ws.Cells("C65").Value = "Last test no. check (evidence); Test no."
+            ws.Cells("C73").Value = "CPU change / repair / virus scan? Picture if yes."
+            ws.Cells("C77").Value = "BOX change (before/after pictures); from:"
+            ws.Cells("C78").Value = "TESTER change (before/after pictures); from:"
+            ws.Cells("C83").Value = "No IC check FAIL? (1x), picture; Test No. NG"
+        End If
+
 
         Dim TemplatePath As String = Server.MapPath("~/Images/Pictures/")
         Dim Filename As String = ""
@@ -12913,7 +12937,16 @@ skip:
             ws.Cells("M6").Value = DR("DeviceName").ToString 'Device Name
             ws.Cells("M8").Value = DR("LOTNo").ToString 'Lot No
             ws.Cells("B5").Value = tbxTestNoNG.Text
-            ws.Cells("Q10").Value = Decimal.Parse(DR("WaitingTime1").ToString) + Decimal.Parse(DR("RepairTime1").ToString) & " Mins."
+            ' Match the BM report's total machine stop time (waiting + repair).
+            ' Do not treat unavailable historical values as zero or fail the export.
+            Dim waitingMinutes As Decimal
+            Dim repairMinutes As Decimal
+            If Decimal.TryParse(DR("WaitingTime1").ToString, waitingMinutes) AndAlso
+               Decimal.TryParse(DR("RepairTime1").ToString, repairMinutes) Then
+                ws.Cells("Q10").Value = (waitingMinutes + repairMinutes).ToString() & " Mins."
+            Else
+                ws.Cells("Q10").Value = "N/A"
+            End If
             ws.Cells("M14").Value = DR("OPRemarks").ToString
 
             If (DR("StartOfRepair").ToString <> "") Then
