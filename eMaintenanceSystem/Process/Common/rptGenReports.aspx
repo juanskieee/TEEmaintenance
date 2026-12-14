@@ -3,18 +3,12 @@
 <%@ Register Assembly="System.Web.DataVisualization, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" Namespace="System.Web.UI.DataVisualization.Charting" TagPrefix="asp" %>
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="ajaxToolkit" %>
 
+<asp:Content ID="PageStylesContent" ContentPlaceHolderID="PageStyles" runat="server">
+    <link runat="server" rel="stylesheet" href="~/Assets/CSS/pages/reports.css" />
+</asp:Content>
+
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    <style type="text/css">
-        .loading
-            {
-                width: 64px;
-                height: 64px;
-                display: none;
-                position: fixed;
-                background-color: lightgray;
-                z-index: 999;
-            }
-    </style>
+    
     <h2>&nbsp;<asp:Label id="userData_Position" runat="server" />Generate Reports</h2>
     <p>Your are under <asp:Label id="userData_Location" runat="server" /> <asp:Label id="userData_Process" runat="server" /> Process.</p>
 <br/>
