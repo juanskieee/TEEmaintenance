@@ -10,3 +10,7 @@
 ## Local regression
 
 Test Quality checked/unchecked across process, location, date, ordinary/composite status, classification, search and page size. Verify exact BM ID search with matching and conflicting filters, no results, page links, count, page-size selection, statistic shortcuts, role defaults, BM selection/settings and raw export. No database changes required. Windows build and runtime verification remain pending.
+
+## Detached pager layout
+
+The empty state is centered outside the horizontally scrollable GridView, while its headers remain visible. The separate pager below the table contains entries per page, matching-entry range, and First/Previous, up to five numeric page links, Next/Last. GridView paging remains enabled; only its embedded pager is hidden. The bar remains visible with zero results, and navigation is disabled. Filter, query and export behavior are unchanged. Verify narrow viewport wrapping, horizontal scroll independence, empty state, and all page controls after rebuild.

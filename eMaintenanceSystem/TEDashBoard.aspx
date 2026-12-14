@@ -479,18 +479,27 @@
         .auto-style7 {
             margin-bottom: 0;
         }
-        .bm-grid-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 12px; color: #444; }
+        .bm-grid-table { margin-top: 12px; }
+        .bm-grid-table .table { margin-bottom: 0; }
+        .bm-grid-empty { padding: 40px 16px; text-align: center; color: #555; border: 1px solid #ddd; border-top: 0; background: #fafafa; }
+        .bm-grid-empty .glyphicon { display: block; font-size: 24px; color: #666; margin-bottom: 12px; }
+        .bm-grid-empty strong { display: block; font-size: 14px; color: #222; }
+        .bm-grid-empty .bm-grid-empty-message { display: block; margin-top: 6px; }
+        .bm-grid-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 20px; padding: 10px 12px; border: 1px solid #ddd; border-radius: 4px; background: #fff; color: #444; }
         .bm-grid-page-size { display: flex; align-items: center; gap: 8px; }
         .bm-grid-page-size label { margin: 0; font-weight: normal; }
         .bm-grid-page-size select { width: auto; min-width: 72px; }
-        .bm-grid-empty { padding: 24px 16px; text-align: left; color: #555; }
-        .bm-grid-empty .glyphicon { margin-right: 8px; color: #666; }
-        .bm-grid-empty strong { color: #222; }
-        .bm-grid-empty > span:last-child { display: block; margin-top: 6px; }
-        .bm-grid-pager table { margin: 4px 0; }
-        .bm-grid-pager table td { padding: 3px; border: none; }
-        .bm-grid-pager a, .bm-grid-pager table td > span { display: inline-block; min-width: 28px; padding: 5px 9px; border: 1px solid #ccc; border-radius: 3px; text-align: center; }
-        .bm-grid-pager table td > span { background: #222; color: white; border-color: #222; }
+        .bm-grid-count { flex: 1; text-align: center; }
+        .bm-grid-navigation { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; }
+        .bm-page-link { display: inline-block; min-width: 30px; padding: 5px 9px; border: 1px solid #ccc; border-radius: 3px; color: #333; background: #fff; text-align: center; text-decoration: none; }
+        .bm-page-link:hover, .bm-page-link:focus { background: #f2f2f2; color: #222; text-decoration: none; }
+        .bm-page-link.is-current { background: #222; color: #fff; border-color: #222; }
+        .bm-page-link.aspNetDisabled, .bm-page-link[disabled] { opacity: .45; cursor: default; pointer-events: none; }
+        .bm-page-link.is-current.aspNetDisabled, .bm-page-link.is-current[disabled] { opacity: 1; }
+        @media (max-width: 767px) {
+            .bm-grid-count { flex: 0 0 100%; order: 3; }
+            .bm-grid-navigation { justify-content: flex-start; }
+        }
     </style>
 
     <div>
@@ -566,31 +575,13 @@
         </tbody>
     </table>
 
-    <div class="bm-grid-toolbar">
-        <div class="bm-grid-page-size">
-            <asp:Label runat="server" AssociatedControlID="ddlPageSize" Text="Entries per page" />
-            <asp:DropDownList ID="ddlPageSize" runat="server" CssClass="form-control input-sm" AutoPostBack="True" CausesValidation="False">
-                <asp:ListItem Value="10" Selected="True">10</asp:ListItem>
-                <asp:ListItem Value="50">50</asp:ListItem>
-                <asp:ListItem Value="100">100</asp:ListItem>
-            </asp:DropDownList>
-        </div>
-        <span role="status" aria-live="polite"><asp:Label ID="lblGridResults" runat="server" /></span>
-    </div>
-    <asp:Panel ID="Panel1" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center" DefaultButton="HiddenButton">
+    <asp:Panel ID="Panel1" runat="server" CssClass="bm-grid-table" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center" DefaultButton="HiddenButton">
 
 
 
 
         <div style="text-align: left">
-            <asp:GridView ID="GridView1" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="bmID" OnPageIndexChanging="GridView1_PageIndexChanging" OnRowDataBound="GridView1_RowDataBound" PageSize="10" ShowHeaderWhenEmpty="True" BorderStyle="Solid" BorderWidth="1" BorderColor="Black">
-                <EmptyDataTemplate>
-                    <div class="bm-grid-empty" role="status">
-                        <span class="glyphicon glyphicon-search" aria-hidden="true"></span>
-                        <strong>No matching BM requests</strong>
-                        <span>Try a different search term, date range or filter.</span>
-                    </div>
-                </EmptyDataTemplate>
+            <asp:GridView ID="GridView1" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="bmID" OnRowDataBound="GridView1_RowDataBound" PageSize="10" ShowHeaderWhenEmpty="True" BorderStyle="Solid" BorderWidth="1" BorderColor="Black">
                 <AlternatingRowStyle BackColor="#E9E9E9" />
                 <Columns>
                     <asp:TemplateField HeaderText="ACTION" ItemStyle-HorizontalAlign="Center">
@@ -736,8 +727,7 @@
                 </Columns>
                 <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
                 <HeaderStyle Font-Names="Segoe UI" Font-Size="12px" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="false" BackColor="#222222" BorderColor="#666666" BorderStyle="Solid" BorderWidth="2px" ForeColor="White" Font-Bold="True" Height="20px" Width="150px" />
-                <PagerSettings Mode="NumericFirstLast" FirstPageText="First" LastPageText="Last" PageButtonCount="5" />
-                 <PagerStyle CssClass="bm-grid-pager" HorizontalAlign="Left" VerticalAlign="Middle" />
+                <PagerSettings Visible="False" />
                 <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="12px" BorderColor="#666666" BorderStyle="Solid" BorderWidth="2px" />
             </asp:GridView>
         </div>
@@ -750,6 +740,36 @@
   <div class='circle small shade5'></div>
 </div>--%>
     </asp:Panel>
+    <asp:Panel ID="pnlGridEmpty" runat="server" CssClass="bm-grid-empty" role="status" Visible="False">
+        <span class="glyphicon glyphicon-search" aria-hidden="true"></span>
+        <strong>No matching BM requests</strong>
+        <span class="bm-grid-empty-message">Try a different search term, date range or filter.</span>
+    </asp:Panel>
+    <div class="bm-grid-pager">
+        <div class="bm-grid-page-size">
+            <asp:Label runat="server" AssociatedControlID="ddlPageSize" Text="Entries per page" />
+            <asp:DropDownList ID="ddlPageSize" runat="server" CssClass="form-control input-sm" AutoPostBack="True" CausesValidation="False">
+                <asp:ListItem Value="10" Selected="True">10</asp:ListItem>
+                <asp:ListItem Value="50">50</asp:ListItem>
+                <asp:ListItem Value="100">100</asp:ListItem>
+            </asp:DropDownList>
+        </div>
+        <div class="bm-grid-count" role="status" aria-live="polite"><asp:Label ID="lblGridResults" runat="server" /></div>
+        <div class="bm-grid-navigation" role="navigation" aria-label="BM table pagination">
+            <asp:LinkButton ID="btnGridFirst" runat="server" CssClass="bm-page-link" CommandArgument="First" CausesValidation="False">First</asp:LinkButton>
+            <asp:LinkButton ID="btnGridPrevious" runat="server" CssClass="bm-page-link" CommandArgument="Previous" CausesValidation="False">Previous</asp:LinkButton>
+            <asp:Repeater ID="rptGridPages" runat="server">
+                <ItemTemplate>
+                    <asp:LinkButton ID="btnGridPage" runat="server" Text='<%# Convert.ToString(Container.DataItem) %>'
+                        CommandArgument='<%# Convert.ToString(Container.DataItem) %>' CommandName="Page" CausesValidation="False"
+                        CssClass='<%# If(CInt(Container.DataItem) = GridView1.PageIndex + 1, "bm-page-link is-current", "bm-page-link") %>'
+                        Enabled='<%# CInt(Container.DataItem) <> GridView1.PageIndex + 1 %>' />
+                </ItemTemplate>
+            </asp:Repeater>
+            <asp:LinkButton ID="btnGridNext" runat="server" CssClass="bm-page-link" CommandArgument="Next" CausesValidation="False">Next</asp:LinkButton>
+            <asp:LinkButton ID="btnGridLast" runat="server" CssClass="bm-page-link" CommandArgument="Last" CausesValidation="False">Last</asp:LinkButton>
+        </div>
+    </div>
 
     <asp:Button ID="Button1" runat="server" Text="Button" Style="display: none" />
     <ajaxToolkit:ModalPopupExtender ID="modalPriority" runat="server" PopupControlID="Panel2" BackgroundCssClass="modalBackground" TargetControlID="Button1" CancelControlID="btnDummyClose" />

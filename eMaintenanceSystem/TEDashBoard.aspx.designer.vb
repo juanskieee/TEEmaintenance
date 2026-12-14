@@ -366,6 +366,12 @@ Partial Public Class TEDashBoard
 
     Protected WithEvents ddlPageSize As Global.System.Web.UI.WebControls.DropDownList
     Protected WithEvents lblGridResults As Global.System.Web.UI.WebControls.Label
+    Protected WithEvents pnlGridEmpty As Global.System.Web.UI.WebControls.Panel
+    Protected WithEvents btnGridFirst As Global.System.Web.UI.WebControls.LinkButton
+    Protected WithEvents btnGridPrevious As Global.System.Web.UI.WebControls.LinkButton
+    Protected WithEvents rptGridPages As Global.System.Web.UI.WebControls.Repeater
+    Protected WithEvents btnGridNext As Global.System.Web.UI.WebControls.LinkButton
+    Protected WithEvents btnGridLast As Global.System.Web.UI.WebControls.LinkButton
     
     '''<summary>
     '''GridView1 control.
