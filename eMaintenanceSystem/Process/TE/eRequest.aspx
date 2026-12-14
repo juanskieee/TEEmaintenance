@@ -6,6 +6,10 @@
 
 <%--Sir Migz updated Source Code 2/8/2021 Based Copy--%>
 
+<asp:Content ID="PageStylesContent" ContentPlaceHolderID="PageStyles" runat="server">
+    <link runat="server" rel="stylesheet" href="~/Assets/CSS/pages/te-request.css" />
+</asp:Content>
+
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <h2>&nbsp;<asp:Label ID="userData_Position" runat="server" />
         <asp:Label ID="lblPriority" runat="server" Visible="False" />
@@ -29,506 +33,7 @@
     </table>
 
     <asp:ValidationSummary runat="server" ShowMessageBox="true" ShowSummary="false" />
-    <style type="text/css">
-        input[type=”text”] {
-            max-width: 1000px;
-        }
-
-
-        /*.ajax__tab_header :nth-child(11) {
-            float: right !important;
-        }*/
-
-        .css-input10 {
-            padding: 1px;
-            border: thin solid #ccc;
-            width: 10%;
-        }
-
-        .css-input20 {
-            padding: 1px;
-            border: thin solid #ccc;
-            width: 20%;
-        }
-
-        .css-input20_ {
-            padding-bottom: 5px;
-            margin-bottom: 8px;
-            border: thin solid #ccc;
-            width: 155px;
-        }
-
-        css-input20_1 {
-            border: thin solid #ccc;
-            width: 155px;
-        }
-
-        .css-input_B_50 {
-            padding: 1px;
-            border: medium solid #ccc;
-            width: 50%;
-        }
-
-        .css-input50 {
-            padding: 1px;
-            border: thin solid #ccc;
-            width: 50%;
-        }
-
-        .css-input501 {
-            padding: 1px;
-            border: thin solid #ccc;
-            width: 5%;
-        }
-
-        .css-input50px {
-            padding: 1px;
-            border: thin solid #ccc;
-            width: 35px;
-            text-align: center;
-        }
-
-        .Text-Center {
-            text-align: center;
-            width: 30px;
-        }
-
-        .css-input60 {
-            padding: 1px;
-            border: thin solid #ccc;
-            width: 60%;
-        }
-
-        .css-input70 {
-            padding: 1px;
-            border: thin solid #ccc;
-            width: 70%;
-        }
-
-        .css-input80 {
-            padding: 1px;
-            border: thin solid #ccc;
-            width: 80%;
-            min-width: 80%;
-        }
-           .css-input801 {
-            padding: 1px;
-            border: thin solid #ccc;
-            width: 30%;
-            min-width: 30%;
-        }
-
-        .css-input90 {
-            padding: 1px;
-            border: thin solid #ccc;
-            min-width: 90%;
-            max-width: none;
-            width: 90%;
-        }
-
-        .css-input95 {
-            padding: 1px;
-            border: thin solid #ccc;
-            min-width: 90%;
-            max-width: none;
-            width: 95%;
-        }
-
-        .css-input90_cn {
-            padding: 1px;
-            border: thin solid #ccc;
-            min-width: 90%;
-            max-width: none;
-            width: 90%;
-        }
-
-        .css-input100 {
-            padding: 1px;
-            border: thin solid #ccc;
-            max-width: none;
-            width: 100%;
-        }
-
-        .btnRoundRad {
-            border-radius: 10px 10px;
-            box-shadow: none;
-            border-color: none;
-        }
-
-        .css-combobox40 {
-            padding: 1px;
-            border: thin solid #ccc;
-            width: 40%;
-        }
-
-        .css-combobox50 {
-            padding: 1px;
-            border: thin solid #ccc;
-            width: 50%;
-        }
-
-        .css-combobox80 {
-            padding: 1px;
-            border: thin solid #ccc;
-            width: 80%;
-            min-width: 80%;
-        }
-
-        .css-combobox100 {
-            padding: 1px;
-            border: thin solid #ccc;
-            width: 80%;
-        }
-
-        .css-combobox27 {
-            padding: 1px;
-            border: thin solid #ccc;
-            width: 37%;
-        }
-
-        .css-combobox35 {
-            padding: 1px;
-            border: thin solid #ccc;
-            width: 48%;
-        }
-
-        .css-textarea100 {
-            padding: 1px;
-            border: thin solid #ccc;
-            width: 100%;
-        }
-
-        .css-td5percent {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 5%;
-            height: 30px;
-        }
-
-        .css-td10percent {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 10%;
-            height: 30px;
-        }
-
-        .css-td20percent {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 20%;
-            height: 30px;
-        }
-
-        .css-td30percent {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 20%;
-            height: 30px;
-        }
-
-        .css-td40percent {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 40%;
-            height: 30px;
-        }
-
-        .css-td50percent {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 50%;
-            height: 30px;
-        }
-
-        .css-td60percent {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 20%;
-            height: 30px;
-        }
-
-        .css-td70percent {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 20%;
-            height: 20px;
-        }
-
-        .css-td80percent {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 80%;
-            height: 30px;
-        }
-
-        .css-td90percent {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 90%;
-            height: 30px;
-        }
-
-        .css-td100percent {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 100%;
-            height: 30px;
-        }
-
-        .css-header {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: medium;
-            text-decoration: underline;
-            height: 27px;
-        }
-
-        .css-midheader {
-            text-align: center;
-        }
-
-        .auto-style1 {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 40%;
-            height: 30px;
-        }
-
-        .css-table {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 100%;
-        }
-
-        .css-tablewBorder {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 100%;
-            border: 1px solid #DDD;
-        }
-
-        .css-tablewBorder60 {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 60%;
-            border: 1px solid #DDD;
-            height: 38px;
-        }
-
-        .css-tablewBorder td {
-            padding: 2px;
-        }
-
-        .css-table td {
-            height: 30px;
-        }
-
-        .css-table80 {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 80%;
-        }
-
-            .css-table80 td {
-                height: 30px;
-            }
-
-        .css-normalfont {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            font-weight: normal;
-        }
-
-        .css-space label {
-            margin-left: 2px;
-            margin-right: 10px;
-        }
-
-        .css-table-01 {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 100%;
-        }
-
-            .css-table-01 td {
-                height: 30px;
-                border: 1px solid lightgray;
-                padding: 5px;
-            }
-
-        .css-nocolor {
-            border: none;
-            color: #ffffff;
-            font-size: 0;
-            line-height: 0;
-        }
-
-        .modalBackground {
-            height: 100%;
-            background-color: #EBEBEB;
-            filter: alpha(opacity=70);
-            opacity: 0.7;
-        }
-
-        .auto-style2 {
-            height: 193px;
-        }
-
-        .auto-style4 {
-            width: 33%;
-        }
-
-        .auto-style5 {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 33%;
-            height: 30px;
-        }
-
-        .auto-style8 {
-            height: 33px;
-        }
-
-        .auto-style9 {
-            text-align: center;
-            height: 32px;
-        }
-
-        .auto-style10 {
-            height: 30px;
-            text-align: center;
-        }
-
-        .auto-style11 {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 20%;
-            height: 31px;
-        }
-
-        .auto-style12 {
-            height: 31px;
-        }
-
-        .auto-style13 {
-            height: 30px;
-            text-align: left;
-        }
-
-        .auto-style14 {
-            height: 30px;
-            text-align: left;
-            font-size: x-small;
-            color: #CC0000;
-        }
-
-        .auto-style16 {
-            font-size: x-small;
-            color: #CC0000;
-        }
-
-        .auto-style17 {
-            height: 30px;
-            text-align: left;
-            font-size: xx-small;
-        }
-
-        .auto-style19 {
-            height: 30px;
-        }
-
-        .auto-style20 {
-            font-size: xx-small;
-        }
-
-        .auto-style22 {
-            font-size: x-small;
-            color: #FF0000;
-        }
-
-        .auto-style23 {
-            width: 65%;
-            height: 31px;
-        }
-
-        .auto-style24 {
-            text-align: center;
-            width: 15%;
-            height: 31px;
-        }
-
-        .auto-style25 {
-            color: #FF0000;
-        }
-
-        .auto-style26 {
-            text-align: center;
-            height: 31px;
-        }
-
-        .auto-style27 {
-            width: 17%;
-        }
-
-        .auto-style28 {
-            width: 8%;
-        }
-
-        .auto-style29 {
-            width: 9%;
-            height: 23px;
-        }
-
-        .auto-style30 {
-            width: 18%;
-            height: 23px;
-        }
-
-        .auto-style31 {
-            width: 60%;
-        }
-
-        .auto-style33 {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-size: small;
-            width: 20%;
-            height: 32px;
-        }
-
-        .auto-style34 {
-            text-align: center;
-            height: 32px;
-            width: 150px;
-        }
-
-        .auto-style35 {
-            height: 29px;
-        }
-
-        .auto-style36 {
-            height: 28px;
-        }
-
-        .auto-style37 {
-            text-align: center;
-            height: 28px;
-        }
-
-        .auto-style39 {
-            width: 50%;
-        }
-
-        .auto-style40 {
-            width: 30%;
-        }
-
-        .auto-style41 {
-            width: 20%;
-        }
-
-        .auto-style42 {
-            margin-bottom: 1;
-        }
-    </style>
+    
 
     <script type="text/javascript">
         var launch = false;
@@ -3531,11 +3036,11 @@ function validateEMakingUpdate() {
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleNG1" runat="server" CssClass="css-input100" onchange="ComputeLotSampleUse('1');"></asp:TextBox>
-                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender18" runat="server" TargetControlID="tbxLotSampleNG1" FilterType="Numbers" BehaviorID="_content_FilteredTextBoxExtender8" />
+                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender18" runat="server" TargetControlID="tbxLotSampleNG1" FilterType="Numbers" BehaviorID="filter_tbxLotSampleNG1" />
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleUntested1" runat="server" CssClass="css-input100" onchange="ComputeLotSampleUse('1');"></asp:TextBox>
-                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender19" runat="server" TargetControlID="tbxLotSampleUntested1" FilterType="Numbers" BehaviorID="_content_FilteredTextBoxExtender8" />
+                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender19" runat="server" TargetControlID="tbxLotSampleUntested1" FilterType="Numbers" BehaviorID="filter_tbxLotSampleUntested1" />
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleTTL1" runat="server" onkeydown="return false;" CssClass="css-input100" BackColor="#F9F9F9"></asp:TextBox></td>
@@ -3552,11 +3057,11 @@ function validateEMakingUpdate() {
                                             <td style="text-align: center">TE 2&nbsp</td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleNG2" runat="server" CssClass="css-input100" onchange="ComputeLotSampleUse('2');"></asp:TextBox>
-                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender6" runat="server" TargetControlID="tbxLotSampleNG1" FilterType="Numbers" BehaviorID="_content_FilteredTextBoxExtender8" />
+                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender6" runat="server" TargetControlID="tbxLotSampleNG2" FilterType="Numbers" BehaviorID="filter_tbxLotSampleNG2" />
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleUntested2" runat="server" CssClass="css-input100" onchange="ComputeLotSampleUse('2');"></asp:TextBox>
-                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender7" runat="server" TargetControlID="tbxLotSampleUntested1" FilterType="Numbers" BehaviorID="_content_FilteredTextBoxExtender8" />
+                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender7" runat="server" TargetControlID="tbxLotSampleUntested2" FilterType="Numbers" BehaviorID="filter_tbxLotSampleUntested2" />
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleTTL2" runat="server" onkeydown="return false;" CssClass="css-input100" BackColor="#F9F9F9"></asp:TextBox></td>
@@ -3571,11 +3076,11 @@ function validateEMakingUpdate() {
                                             <td style="text-align: center">TE 3&nbsp</td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleNG3" runat="server" CssClass="css-input100" onchange="ComputeLotSampleUse('3');"></asp:TextBox>
-                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender22" runat="server" TargetControlID="tbxLotSampleNG1" FilterType="Numbers" BehaviorID="_content_FilteredTextBoxExtender8" />
+                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender22" runat="server" TargetControlID="tbxLotSampleNG3" FilterType="Numbers" BehaviorID="filter_tbxLotSampleNG3" />
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleUntested3" runat="server" CssClass="css-input100" onchange="ComputeLotSampleUse('3');"></asp:TextBox>
-                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender23" runat="server" TargetControlID="tbxLotSampleUntested1" FilterType="Numbers" BehaviorID="_content_FilteredTextBoxExtender8" />
+                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender23" runat="server" TargetControlID="tbxLotSampleUntested3" FilterType="Numbers" BehaviorID="filter_tbxLotSampleUntested3" />
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleTTL3" runat="server" onkeydown="return false;" CssClass="css-input100" BackColor="#F9F9F9"></asp:TextBox></td>
@@ -3590,11 +3095,11 @@ function validateEMakingUpdate() {
                                             <td style="text-align: center">TE 4&nbsp</td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleNG4" runat="server" CssClass="css-input100" onchange="ComputeLotSampleUse('4');"></asp:TextBox>
-                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender24" runat="server" TargetControlID="tbxLotSampleNG1" FilterType="Numbers" BehaviorID="_content_FilteredTextBoxExtender8" />
+                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender24" runat="server" TargetControlID="tbxLotSampleNG4" FilterType="Numbers" BehaviorID="filter_tbxLotSampleNG4" />
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleUntested4" runat="server" CssClass="css-input100" onchange="ComputeLotSampleUse('4');"></asp:TextBox>
-                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender25" runat="server" TargetControlID="tbxLotSampleUntested1" FilterType="Numbers" BehaviorID="_content_FilteredTextBoxExtender8" />
+                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender25" runat="server" TargetControlID="tbxLotSampleUntested4" FilterType="Numbers" BehaviorID="filter_tbxLotSampleUntested4" />
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleTTL4" runat="server" onkeydown="return false;" CssClass="css-input100" BackColor="#F9F9F9"></asp:TextBox></td>
@@ -3609,11 +3114,11 @@ function validateEMakingUpdate() {
                                             <td style="text-align: center">TE 5&nbsp</td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleNG5" runat="server" CssClass="css-input100" onchange="ComputeLotSampleUse('5');"></asp:TextBox>
-                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender26" runat="server" TargetControlID="tbxLotSampleNG1" FilterType="Numbers" BehaviorID="_content_FilteredTextBoxExtender8" />
+                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender26" runat="server" TargetControlID="tbxLotSampleNG5" FilterType="Numbers" BehaviorID="filter_tbxLotSampleNG5" />
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleUntested5" runat="server" CssClass="css-input100" onchange="ComputeLotSampleUse('5');"></asp:TextBox>
-                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender27" runat="server" TargetControlID="tbxLotSampleUntested1" FilterType="Numbers" BehaviorID="_content_FilteredTextBoxExtender8" />
+                                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender27" runat="server" TargetControlID="tbxLotSampleUntested5" FilterType="Numbers" BehaviorID="filter_tbxLotSampleUntested5" />
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleTTL5" runat="server" onkeydown="return false;" CssClass="css-input100" BackColor="#F9F9F9"></asp:TextBox></td>
@@ -3972,7 +3477,7 @@ function validateEMakingUpdate() {
                         <tr>
                             <td style="vertical-align: top">Item 1: </td>
                             <td style="vertical-align: top; padding: 1px 1px 1px 1px" colspan="4">
-                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender8" runat="server" TargetControlID="tbxTreatment1" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="_content_ftbe1" />
+                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender8" runat="server" TargetControlID="tbxTreatment1" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="filter_tbxTreatment1" />
                                 <asp:TextBox ID="tbxWD1" runat="server" CssClass="css-input90" ValidationGroup="vgFormMain" Columns="40" Rows="3" TextMode="MultiLine" onchange="WDVal('1');"></asp:TextBox>
                                 <asp:RequiredFieldValidator ID="RequiredFieldValidator10" runat="server" ControlToValidate="tbxWD1" ErrorMessage="[[WORK DETAILS]] - No Work Details" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
                             </td>
@@ -3994,7 +3499,7 @@ function validateEMakingUpdate() {
                         <tr>
                             <td style="vertical-align: top">Item 2: </td>
                             <td style="vertical-align: top; padding: 1px 1px 1px 1px" colspan="4">
-                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender9" runat="server" TargetControlID="tbxTreatment1" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="_content_ftbe1" />
+                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender9" runat="server" TargetControlID="tbxTreatment2" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="filter_tbxTreatment2" />
                                 <asp:TextBox ID="tbxWD2" runat="server" CssClass="css-input90" ValidationGroup="vgFormMain" Columns="40" Rows="3" TextMode="MultiLine" onchange="WDVal('2');"></asp:TextBox>
                             </td>
                             <td style="vertical-align: top" class="auto-style28">
@@ -4014,7 +3519,7 @@ function validateEMakingUpdate() {
                         <tr>
                             <td style="vertical-align: top">Item 3: </td>
                             <td style="vertical-align: top; padding: 1px 1px 1px 1px" colspan="4">
-                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender10" runat="server" TargetControlID="tbxTreatment1" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="_content_ftbe1" />
+                                <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender10" runat="server" TargetControlID="tbxTreatment3" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="filter_tbxTreatment3" />
                                 <asp:TextBox ID="tbxWD3" runat="server" CssClass="css-input90" ValidationGroup="vgFormMain" Columns="40" Rows="3" TextMode="MultiLine" onchange="WDVal('3');"></asp:TextBox>
                             </td>
                             <td style="vertical-align: top" class="auto-style28">
@@ -4172,7 +3677,7 @@ function validateEMakingUpdate() {
                         <tr>
                             <td style="vertical-align: top">&nbsp;</td>
                             <td style="vertical-align: top; padding: 1px 1px 1px 1px" colspan="6">
-                                <ajaxToolkit:FilteredTextBoxExtender ID="ftbe10" runat="server" TargetControlID="tbxTreatment10" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="_content_ftbe10" />
+                                <ajaxToolkit:FilteredTextBoxExtender ID="ftbe10" runat="server" TargetControlID="tbxTreatment10" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="filter_legacyTreatment10" />
                                 <asp:TextBox ID="tbxTreatment10" runat="server" Columns="40" Rows="3" onchange="ActionTaken('10');" Visible="False" Width="10px"></asp:TextBox>
                                 <asp:TextBox ID="tbxTreatment9" runat="server" Columns="40" Visible="False" Width="10px"></asp:TextBox>
                                 <asp:TextBox ID="tbxTreatment8" runat="server" Columns="40" Visible="False" Width="10px"></asp:TextBox>
