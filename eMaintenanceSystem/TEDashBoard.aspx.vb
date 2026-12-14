@@ -304,6 +304,7 @@ Public Class TEDashBoard
             resetPage = True
         End If
         If resetPage Then GridView1.PageIndex = 0
+        SyncCompositeSelectors()
         Dim searchCriteria As String = BuildGridCriteria()
         If Me.inProc = "TE" Or Me.inProc = "TEI" Then
             Me.lblPMAndonCount.Text = getPMAndonCount(Me.inProc, Me.inLoc)
@@ -822,7 +823,6 @@ Public Class TEDashBoard
 
     Protected Sub ddlStatus_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlStatus.SelectedIndexChanged, ddlBmClass.SelectedIndexChanged
         ViewState.Remove(DashboardScopeKey)
-        SyncCompositeSelectors()
         LoadBMList(resetPage:=True)
     End Sub
 
