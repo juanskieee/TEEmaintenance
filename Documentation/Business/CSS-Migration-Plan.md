@@ -24,9 +24,14 @@
 - Preserve native table border and SkillMap CellPadding/CellSpacing for Web Forms table-rendering compatibility, plus Panel ScrollBars, runtime row/cell status colors, JavaScript blinking and chart/validator behavior. Uncompiled root home and backups remain unchanged. OpenAuthProviders.ascx already contains no inline presentation.
 - Verify TE/PM filters, search, 10/50/100 entries, paging, empty state, exports, modal triggers, home refresh, navigation and all four SkillMap level colors in IIS. Build and browser checks remain pending.
 
+## Phase 3: TE request and stylesheet URL resolution
+
+- Migrate 1206 active static style and Web Forms presentation attributes across all 14 functional tabs and surrounding request controls. Reuse shared classes and add request-specific declarations at the end of te-request.css. Preserve inline role/state updates, five legacy hidden/collapsed rows and AjaxControlToolkit control IDs and bindings. Consolidate repeated ItemStyle declarations in the three affected TSC fields without changing column width, wrapping or alignment.
+- Explicitly resolve first-party stylesheet HtmlLink URLs to application-absolute paths in Site.Master.vb, including nested pages and FriendlyUrls. This addresses the reported te-dashboard.css 404 when caused by relative URL resolution; the physical file and VB project content entries already exist. If 404 persists, capture the complete Network Request URL and IIS status/substatus and verify the deployed file exists.
+- No database, export, report template or request code-behind changes. Build and visual/role regression checks remain pending.
+
 ## Remaining phases
 
-3. TE request page: migrate static inline styles and presentation attributes by functional tab, retain dynamic state and AjaxControlToolkit behavior, regression-test all role workflows, validators and evidence.
 4. Common configuration and reporting pages: migrate remaining inline/embedded presentation; distinguish browser CSS from ASP.NET chart properties, which are server-rendered image settings. Consolidate proven identical rules into shared component/utilities styles only after visual testing. Remove unused first-party CSS only after reference verification.
 
 ## Verification

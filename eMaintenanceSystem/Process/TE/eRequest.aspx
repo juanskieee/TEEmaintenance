@@ -21,13 +21,13 @@
         Process.
     </p>
     <asp:HiddenField ID="hfLocation" runat="server" />
-    <table style="width: 100%">
+    <table class="ems-width-100-pct">
         <tr>
-            <td style="width: 30%">
-                <asp:Label runat="server" ID="iSpecialDevice" Visible="false" Text="[SPECIAL DEVICE]" ForeColor="Blue" Font-Bold="true" Font-Size="X-Large" />
+            <td class="req-w-30-pct">
+                <asp:Label runat="server" ID="iSpecialDevice" Visible="false" Text="[SPECIAL DEVICE]" CssClass="req-color-blue ems-weight-bold ems-size-legacy-xl" />
             </td>
-            <td style="text-align: center">
-                <asp:Label ID="lblSkill" runat="server" ForeColor="Blue" Font-Bold="True" Font-Size="X-Large" />
+            <td class="ems-align-center">
+                <asp:Label ID="lblSkill" runat="server" CssClass="req-color-blue ems-weight-bold ems-size-legacy-xl" />
             </td>
         </tr>
     </table>
@@ -1382,10 +1382,10 @@ function validateEMakingUpdate() {
             <ContentTemplate>
                 <asp:Panel ID="pnlDetailOfReq" runat="server" DefaultButton="HiddenButton">
                     <div>
-                        <table style="width: 100%">
+                        <table class="ems-width-100-pct">
                             <tr>
                                 <td class="css-header">DETAILS OF REQUEST
-                                    <asp:Button ID="HiddenButton" Style="display: none;" OnClientClick="return false;" runat="server" Text="Button"></asp:Button></td>
+                                    <asp:Button ID="HiddenButton" OnClientClick="return false;" runat="server" Text="Button" CssClass="ems-initially-hidden"></asp:Button></td>
                             </tr>
                             <tr>
                                 <td>
@@ -1397,13 +1397,13 @@ function validateEMakingUpdate() {
                                 </td>
                             </tr>
                         </table>
-                        <table style="width: 100%">
+                        <table class="ems-width-100-pct">
                             <tr>
-                                <td colspan="2" style="vertical-align: top">
+                                <td colspan="2" class="req-valign-top">
                                     <asp:Panel ID="Tb1" runat="server">
                                         <table class="nav-justified">
                                             <tr>
-                                                <td class="auto-style1">TESTER NO:<asp:RequiredFieldValidator ID="RequiredFieldValidator7" runat="server" ControlToValidate="tbxTesterNo" ErrorMessage="[DOR] - NoTester No" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <td class="auto-style1">TESTER NO:<asp:RequiredFieldValidator ID="RequiredFieldValidator7" runat="server" ControlToValidate="tbxTesterNo" ErrorMessage="[DOR] - NoTester No" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                 </td>
                                                 <td>
                                                     <asp:TextBox ID="tbxTesterNo" runat="server" AutoPostBack="True" CssClass="css-input50"></asp:TextBox>
@@ -1411,14 +1411,14 @@ function validateEMakingUpdate() {
                                                     <span class="auto-style20">(Please scan Tester QR Code)</span></td>
                                             </tr>
                                             <tr>
-                                                <td class="auto-style1">CELL LINE:<asp:RequiredFieldValidator ID="RequiredFieldValidator12" runat="server" ControlToValidate="tbxCellLine" ErrorMessage="[DOR] - No Cell Line" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <td class="auto-style1">CELL LINE:<asp:RequiredFieldValidator ID="RequiredFieldValidator12" runat="server" ControlToValidate="tbxCellLine" ErrorMessage="[DOR] - No Cell Line" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                 </td>
                                                 <td>
                                                     <asp:TextBox ID="tbxCellLine" runat="server" CssClass="css-input50"></asp:TextBox>
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td class="auto-style1">MACHINE NO:<asp:RequiredFieldValidator ID="rfvddlMCNo" runat="server" ControlToValidate="ddlMCNo" ErrorMessage="[DOR] - No Selected Machine" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <td class="auto-style1">MACHINE NO:<asp:RequiredFieldValidator ID="rfvddlMCNo" runat="server" ControlToValidate="ddlMCNo" ErrorMessage="[DOR] - No Selected Machine" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                 </td>
                                                 <td>
                                                     <asp:DropDownList ID="ddlMCNo" runat="server" AutoPostBack="True" CssClass="form-control input-sm css-combobox50" ValidationGroup="vgFormMain" OnSelectedIndexChanged="ddlMCNo_SelectedIndexChanged1">
@@ -1426,12 +1426,12 @@ function validateEMakingUpdate() {
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td class="auto-style1">CLASSIFICATION:<asp:RequiredFieldValidator ID="rfvPMCategory" runat="server" ControlToValidate="ddlOPClassification" ErrorMessage="[DOR] - No Selected PM Category" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                                <td class="auto-style1">CLASSIFICATION:<asp:RequiredFieldValidator ID="rfvPMCategory" runat="server" ControlToValidate="ddlOPClassification" ErrorMessage="[DOR] - No Selected PM Category" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                                 <td>
                                                     <asp:DropDownList ID="ddlOPClassification" runat="server" CssClass="css-combobox50" ValidationGroup="vgFormMain"></asp:DropDownList></td>
                                             </tr>
                                             <tr>
-                                                <td class="auto-style1">CONDITION:<asp:RequiredFieldValidator ID="rfvddlMCStatus" runat="server" ControlToValidate="ddlMCStatus" ErrorMessage="[DOR] - No Selected Machine Status" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                                <td class="auto-style1">CONDITION:<asp:RequiredFieldValidator ID="rfvddlMCStatus" runat="server" ControlToValidate="ddlMCStatus" ErrorMessage="[DOR] - No Selected Machine Status" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                                 <td>
                                                     <asp:DropDownList ID="ddlMCStatus" runat="server" CssClass="css-combobox50" ValidationGroup="vgFormMain">
                                                         <asp:ListItem Value="0">Select</asp:ListItem>
@@ -1441,7 +1441,7 @@ function validateEMakingUpdate() {
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td class="auto-style1">TESTER TYPE:<asp:RequiredFieldValidator ID="rfvtestertype" runat="server" ControlToValidate="tbxTesterType" ErrorMessage="[DOR] - No Machine Type input" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                                <td class="auto-style1">TESTER TYPE:<asp:RequiredFieldValidator ID="rfvtestertype" runat="server" ControlToValidate="tbxTesterType" ErrorMessage="[DOR] - No Machine Type input" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                                 <td>
                                                     <asp:TextBox ID="tbxTesterType" runat="server" CssClass="css-input50" Enabled="False"></asp:TextBox>
                                                 </td>
@@ -1461,7 +1461,7 @@ function validateEMakingUpdate() {
                                             </tr>
                                             <tr>
                                                 <td class="auto-style1">
-                                                    <asp:Label runat="server" ID="lblFTProgram">FT PROGRAM</asp:Label><asp:RequiredFieldValidator ID="rfvFTProgram" runat="server" ControlToValidate="tbxFTProgram" ErrorMessage="[DOR] - No FTProgram input" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                                    <asp:Label runat="server" ID="lblFTProgram">FT PROGRAM</asp:Label><asp:RequiredFieldValidator ID="rfvFTProgram" runat="server" ControlToValidate="tbxFTProgram" ErrorMessage="[DOR] - No FTProgram input" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                                 <td>
                                                     <asp:TextBox ID="tbxFTProgram" runat="server" CssClass="css-input50" AutoPostBack="True"></asp:TextBox>
                                                     <span class="auto-style20">(Please scan FTOIS)</span>
@@ -1474,18 +1474,18 @@ function validateEMakingUpdate() {
                                         </table>
                                     </asp:Panel>
                                 </td>
-                                <td style="width: 4%">&nbsp;</td>
-                                <td colspan="2" style="width: 48%; vertical-align: top">
+                                <td class="req-w-4-pct">&nbsp;</td>
+                                <td colspan="2" class="req-w-48-pct req-valign-top">
                                     <table class="nav-justified">
                                         <tr>
-                                            <td class="auto-style1">LOT NO:<asp:RequiredFieldValidator ID="rfvLOTNo" runat="server" ControlToValidate="tbxLOTNo" ErrorMessage="[DOR] - LOT Number Field is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                            <td class="auto-style1">LOT NO:<asp:RequiredFieldValidator ID="rfvLOTNo" runat="server" ControlToValidate="tbxLOTNo" ErrorMessage="[DOR] - LOT Number Field is Empty" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxLOTNo" runat="server" AutoPostBack="True" CssClass="css-input50" ValidationGroup="vgFormMain" ReadOnly="True"></asp:TextBox>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td class="auto-style1">DEVICE NAME:<asp:RequiredFieldValidator ID="rfvDeviceName" runat="server" ControlToValidate="tbxDeviceName" ErrorMessage="[DOR] - Device Name Field is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                            <td class="auto-style1">DEVICE NAME:<asp:RequiredFieldValidator ID="rfvDeviceName" runat="server" ControlToValidate="tbxDeviceName" ErrorMessage="[DOR] - Device Name Field is Empty" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxDeviceName" runat="server" CssClass="css-input50" ValidationGroup="vgFormMain" ReadOnly="True"></asp:TextBox>
@@ -1497,7 +1497,7 @@ function validateEMakingUpdate() {
                                                 <% If (Me.txtReqProc.Text <> "EDS") Then %>
                                               PACKAGE:
                                                       <% If Me.lblBMStatusID.Text = "0" Then %>
-                                                <asp:RequiredFieldValidator ID="rfvPKGName" runat="server" ErrorMessage="[DOR] - Package Name Field is Empty" ForeColor="Red" SetFocusOnError="True" ControlToValidate="tbxPKGName" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="rfvPKGName" runat="server" ErrorMessage="[DOR] - Package Name Field is Empty" SetFocusOnError="True" ControlToValidate="tbxPKGName" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                 <% End if %>
                                                 <% End if %>
                                             </td>
@@ -1514,7 +1514,7 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td class="auto-style1">SHIPMENT DATE:<asp:RequiredFieldValidator ID="rfvShpDate" runat="server" ErrorMessage="[DOR] - Shipment Date Field is Empty" ForeColor="Red" SetFocusOnError="True" ControlToValidate="tbxShipmentDate" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                            <td class="auto-style1">SHIPMENT DATE:<asp:RequiredFieldValidator ID="rfvShpDate" runat="server" ErrorMessage="[DOR] - Shipment Date Field is Empty" SetFocusOnError="True" ControlToValidate="tbxShipmentDate" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
                                             <td>
 
@@ -1525,7 +1525,7 @@ function validateEMakingUpdate() {
                                         <tr>
                                             <td class="auto-style1">&nbsp;</td>
                                             <td>
-                                                <asp:TextBox ID="tbxAcceptQRCode" runat="server" CssClass="css-input_B_50" AutoPostBack="True" ForeColor="Black"></asp:TextBox>
+                                                <asp:TextBox ID="tbxAcceptQRCode" runat="server" CssClass="css-input_B_50 ems-text-black" AutoPostBack="True"></asp:TextBox>
                                                 &nbsp;<asp:Button ID="btnNoQR" runat="server" Text="No QR" OnClick="btnNoQR_Click" CausesValidation="False" />
                                             </td>
                                         </tr>
@@ -1533,7 +1533,7 @@ function validateEMakingUpdate() {
                                         <tr>
                                             <td class="auto-style1">WAFER NO:
                                                 <% If Me.lblBMStatusID.Text = "0" Then %>
-                                                <asp:RequiredFieldValidator ID="rfvWaferNo" runat="server" ErrorMessage="[DOR] - Wafer No Field is Empty" ForeColor="Red" SetFocusOnError="True" ControlToValidate="tbxWafer" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="rfvWaferNo" runat="server" ErrorMessage="[DOR] - Wafer No Field is Empty" SetFocusOnError="True" ControlToValidate="tbxWafer" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                 <%End If%>
                                             </td>
                                             <td>
@@ -1554,12 +1554,12 @@ function validateEMakingUpdate() {
                                                 <table>
                                                     <tr class="auto-style1">
                                                         <td class="auto-style30">
-                                                            <asp:Label runat="server" ID="lblProbeRngBefore">BEFORE</asp:Label><asp:RequiredFieldValidator ID="rfvProbeRngBefore" runat="server" ControlToValidate="txtProbeRngBefore" ErrorMessage="[DOR] - No Value in Probe Ring Before" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
-                                                        <td style="width: 35%">
-                                                            <asp:TextBox ID="txtProbeRngBefore" runat="server" CssClass="auto-style29" Width="140px"></asp:TextBox></td>
-                                                        <td class="auto-style31">&nbsp<asp:Label runat="server" ID="lblProbeRngAfter">AFTER</asp:Label><asp:RequiredFieldValidator ID="rfvProbeRngAfter" runat="server" ControlToValidate="txtProbeRngAfter" ErrorMessage="[DOR] - No Value in Probe Ring After" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
-                                                        <td style="width: 35%">
-                                                            <asp:TextBox ID="txtProbeRngAfter" runat="server" CssClass="auto-style29" Width="140px"></asp:TextBox></td>
+                                                            <asp:Label runat="server" ID="lblProbeRngBefore">BEFORE</asp:Label><asp:RequiredFieldValidator ID="rfvProbeRngBefore" runat="server" ControlToValidate="txtProbeRngBefore" ErrorMessage="[DOR] - No Value in Probe Ring Before" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
+                                                        <td class="req-w-35-pct">
+                                                            <asp:TextBox ID="txtProbeRngBefore" runat="server" CssClass="auto-style29 req-w-140px"></asp:TextBox></td>
+                                                        <td class="auto-style31">&nbsp<asp:Label runat="server" ID="lblProbeRngAfter">AFTER</asp:Label><asp:RequiredFieldValidator ID="rfvProbeRngAfter" runat="server" ControlToValidate="txtProbeRngAfter" ErrorMessage="[DOR] - No Value in Probe Ring After" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
+                                                        <td class="req-w-35-pct">
+                                                            <asp:TextBox ID="txtProbeRngAfter" runat="server" CssClass="auto-style29 req-w-140px"></asp:TextBox></td>
                                                     </tr>
                                                 </table>
                                             </td>
@@ -1577,13 +1577,13 @@ function validateEMakingUpdate() {
                                             <% If hfLocation.Value.ToString() = "LSI3-4F" Then %>
                                             <tr class="auto-style1">
                                                 <td class="auto-style30">
-                                                    <asp:Label runat="server" ID="lblIronPlateBefore">BEFORE</asp:Label><asp:RequiredFieldValidator ID="rfvIronPlateBefore" runat="server" ControlToValidate="txtIronPlateBefore" ErrorMessage="[DOR] - No Value in Iron Plate Before" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
-                                                <td style="width: 35%">
-                                                    <asp:TextBox ID="txtIronPlateBefore" runat="server" CssClass="auto-style29" Width="140px"></asp:TextBox></td>
+                                                    <asp:Label runat="server" ID="lblIronPlateBefore">BEFORE</asp:Label><asp:RequiredFieldValidator ID="rfvIronPlateBefore" runat="server" ControlToValidate="txtIronPlateBefore" ErrorMessage="[DOR] - No Value in Iron Plate Before" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
+                                                <td class="req-w-35-pct">
+                                                    <asp:TextBox ID="txtIronPlateBefore" runat="server" CssClass="auto-style29 req-w-140px"></asp:TextBox></td>
                                                 <td class="auto-style31">&nbsp<asp:Label runat="server" ID="lblIronPlateAfter">AFTER</asp:Label>
-                                                    <asp:RequiredFieldValidator ID="rfvIronPlateAfter" runat="server" ControlToValidate="txtIronPlateAfter" ErrorMessage="[DOR] - No Value in Iron Plate After" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
-                                                <td style="width: 35%">
-                                                    <asp:TextBox ID="txtIronPlateAfter" runat="server" CssClass="auto-style29" Width="140px"></asp:TextBox></td>
+                                                    <asp:RequiredFieldValidator ID="rfvIronPlateAfter" runat="server" ControlToValidate="txtIronPlateAfter" ErrorMessage="[DOR] - No Value in Iron Plate After" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
+                                                <td class="req-w-35-pct">
+                                                    <asp:TextBox ID="txtIronPlateAfter" runat="server" CssClass="auto-style29 req-w-140px"></asp:TextBox></td>
                                             </tr>
                                             <%End If%>
                                         </table>
@@ -1606,16 +1606,16 @@ function validateEMakingUpdate() {
                             <td>&nbsp;</td>
                         </tr>
                         <tr>
-                            <td style="width: 48%" class="css-header" colspan="2">STATE THE SITUATION AND PHENOMENOM IN DETAIL</td>
-                            <td style="width: 4%"></td>
-                            <td style="width: 48%" class="css-header" colspan="2">ANDON
+                            <td class="css-header req-w-48-pct" colspan="2">STATE THE SITUATION AND PHENOMENOM IN DETAIL</td>
+                            <td class="req-w-4-pct"></td>
+                            <td class="css-header req-w-48-pct" colspan="2">ANDON
 
                             </td>
                         </tr>
                         <tr>
-                            <td colspan="2" style="vertical-align: top">
+                            <td colspan="2" class="req-valign-top">
                                 <asp:Panel ID="Tb2" runat="server">
-                                    <table style="width: 100%">
+                                    <table class="ems-width-100-pct">
                                         <tr>
                                             <td class="auto-style1">OP REQUEST DATE/ TIME:</td>
                                             <td>
@@ -1630,14 +1630,14 @@ function validateEMakingUpdate() {
                                         </tr>
                                         <tr>
                                             <td class="auto-style1">
-                                                <asp:Label runat="server" ID="lblTestNoNg">TEST NO. NG/ OTHERS:</asp:Label><asp:RequiredFieldValidator ID="rfvddlRequestItem0" runat="server" ControlToValidate="tbxTestNoNG" ErrorMessage="[DOR] - No Test No. NG" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:Label runat="server" ID="lblTestNoNg">TEST NO. NG/ OTHERS:</asp:Label><asp:RequiredFieldValidator ID="rfvddlRequestItem0" runat="server" ControlToValidate="tbxTestNoNG" ErrorMessage="[DOR] - No Test No. NG" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxTestNoNG" runat="server" CssClass="css-input50"></asp:TextBox>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td class="auto-style1">LOT NG SAMPLE DATA :<asp:RequiredFieldValidator ID="rfvddlRequestItem1" runat="server" ControlToValidate="tbxLotNG" ErrorMessage="[DOR] - No Lot Sample Data Check" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                            <td class="auto-style1">LOT NG SAMPLE DATA :<asp:RequiredFieldValidator ID="rfvddlRequestItem1" runat="server" ControlToValidate="tbxLotNG" ErrorMessage="[DOR] - No Lot Sample Data Check" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotNG" runat="server" CssClass="css-input50"></asp:TextBox>
@@ -1645,14 +1645,14 @@ function validateEMakingUpdate() {
                                         </tr>
                                         <tr>
                                             <td class="auto-style1">
-                                                <asp:Label runat="server" ID="lblKSampleData">GOLDEN SAMPLE DATA :</asp:Label><asp:RequiredFieldValidator ID="rfvddlRequestItem2" runat="server" ControlToValidate="tbxKeepSample" ErrorMessage="[DOR] - No Keep Sample Data Check" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:Label runat="server" ID="lblKSampleData">GOLDEN SAMPLE DATA :</asp:Label><asp:RequiredFieldValidator ID="rfvddlRequestItem2" runat="server" ControlToValidate="tbxKeepSample" ErrorMessage="[DOR] - No Keep Sample Data Check" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxKeepSample" runat="server" CssClass="css-input50"></asp:TextBox>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td class="auto-style1">BIN CATEGORY:<asp:RequiredFieldValidator ID="rfvddlRequestItem3" runat="server" ControlToValidate="tbxreqBinCat" ErrorMessage="[DOR] - No BIN Category" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><asp:TextBox ID="tbxreqBinCat" runat="server" CssClass="css-nocolor" Width="16px"></asp:TextBox>
+                                            <td class="auto-style1">BIN CATEGORY:<asp:RequiredFieldValidator ID="rfvddlRequestItem3" runat="server" ControlToValidate="tbxreqBinCat" ErrorMessage="[DOR] - No BIN Category" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><asp:TextBox ID="tbxreqBinCat" runat="server" CssClass="css-nocolor req-w-16px"></asp:TextBox>
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxBinCat" runat="server" CssClass="css-input50"></asp:TextBox>
@@ -1662,30 +1662,30 @@ function validateEMakingUpdate() {
                                         <tr>
                                             <td></td>
                                             <td>
-                                                <asp:Label ID="Label12" runat="server" CssClass="Text-Center" Text="6" Width="24px"></asp:Label>
-                                                <asp:Label ID="Label13" runat="server" CssClass="Text-Center" Text="7" Width="24px"></asp:Label>
-                                                <asp:Label ID="Label14" runat="server" CssClass="Text-Center" Text="8" Width="24px"></asp:Label>
-                                                <asp:Label ID="Label25" runat="server" CssClass="Text-Center" Text="9" Width="24px"></asp:Label>
-                                                <asp:Label ID="Label26" runat="server" CssClass="Text-Center" Text="10" Width="24px"></asp:Label>
-                                                <asp:Label ID="Label27" runat="server" CssClass="Text-Center" Text="11" Width="24px"></asp:Label>
-                                                <asp:Label ID="Label28" runat="server" CssClass="Text-Center" Text="12" Width="24px"></asp:Label>
-                                                <asp:Label ID="Label29" runat="server" CssClass="Text-Center" Text="13" Width="24px"></asp:Label>
-                                                <asp:Label ID="Label30" runat="server" CssClass="Text-Center" Text="14" Width="24px"></asp:Label>
+                                                <asp:Label ID="Label12" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="6"></asp:Label>
+                                                <asp:Label ID="Label13" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="7"></asp:Label>
+                                                <asp:Label ID="Label14" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="8"></asp:Label>
+                                                <asp:Label ID="Label25" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="9"></asp:Label>
+                                                <asp:Label ID="Label26" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="10"></asp:Label>
+                                                <asp:Label ID="Label27" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="11"></asp:Label>
+                                                <asp:Label ID="Label28" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="12"></asp:Label>
+                                                <asp:Label ID="Label29" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="13"></asp:Label>
+                                                <asp:Label ID="Label30" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="14"></asp:Label>
                                             </td>
                                         </tr>
 
                                         <tr>
                                             <td></td>
                                             <td>
-                                                <asp:CheckBox runat="server" ID="chkbin6" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
-                                                <asp:CheckBox runat="server" ID="chkbin7" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
-                                                <asp:CheckBox runat="server" ID="chkbin8" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
-                                                <asp:CheckBox runat="server" ID="chkbin9" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
-                                                <asp:CheckBox runat="server" ID="chkbin10" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
-                                                <asp:CheckBox runat="server" ID="chkbin11" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
-                                                <asp:CheckBox runat="server" ID="chkbin12" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
-                                                <asp:CheckBox runat="server" ID="chkbin13" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
-                                                <asp:CheckBox runat="server" ID="chkbin14" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin6" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin7" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin8" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin9" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin10" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin11" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin12" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin13" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin14" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
                                             </td>
                                         </tr>
 
@@ -1696,42 +1696,42 @@ function validateEMakingUpdate() {
                                         <tr>
                                             <td></td>
                                             <td>
-                                                <asp:Label ID="Label31" runat="server" CssClass="Text-Center" Text="15" Width="24px"></asp:Label>
-                                                <asp:Label ID="Label32" runat="server" CssClass="Text-Center" Text="16" Width="24px"></asp:Label>
-                                                <asp:Label ID="Label33" runat="server" CssClass="Text-Center" Text="17" Width="24px"></asp:Label>
-                                                <asp:Label ID="Label34" runat="server" CssClass="Text-Center" Text="18" Width="24px"></asp:Label>
-                                                <asp:Label ID="Label35" runat="server" CssClass="Text-Center" Text="19" Width="24px"></asp:Label>
-                                                <asp:Label ID="Label36" runat="server" CssClass="Text-Center" Text="29" Width="24px"></asp:Label>
-                                                <asp:Label ID="Label37" runat="server" CssClass="Text-Center" Text="30" Width="24px"></asp:Label>
-                                                <asp:Label ID="Label38" runat="server" CssClass="Text-Center" Text="31" Width="24px"></asp:Label>
-                                                <asp:Label ID="Label4" runat="server" CssClass="Text-Center" Text="N/A" Width="24px"></asp:Label>
+                                                <asp:Label ID="Label31" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="15"></asp:Label>
+                                                <asp:Label ID="Label32" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="16"></asp:Label>
+                                                <asp:Label ID="Label33" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="17"></asp:Label>
+                                                <asp:Label ID="Label34" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="18"></asp:Label>
+                                                <asp:Label ID="Label35" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="19"></asp:Label>
+                                                <asp:Label ID="Label36" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="29"></asp:Label>
+                                                <asp:Label ID="Label37" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="30"></asp:Label>
+                                                <asp:Label ID="Label38" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="31"></asp:Label>
+                                                <asp:Label ID="Label4" runat="server" CssClass="Text-Center req-display-inline-block req-w-24px" Text="N/A"></asp:Label>
                                             </td>
                                         </tr>
                                         <tr>
                                             <td></td>
                                             <td>
-                                                <asp:CheckBox runat="server" ID="chkbin15" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
-                                                <asp:CheckBox runat="server" ID="chkbin16" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
-                                                <asp:CheckBox runat="server" ID="chkbin17" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
-                                                <asp:CheckBox runat="server" ID="chkbin18" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
-                                                <asp:CheckBox runat="server" ID="chkbin19" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
-                                                <asp:CheckBox runat="server" ID="chkbin29" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
-                                                <asp:CheckBox runat="server" ID="chkbin30" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
-                                                <asp:CheckBox runat="server" ID="chkbin31" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
-                                                <asp:CheckBox runat="server" ID="chkbin32" CssClass="Text-Center" Width="24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin15" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin16" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin17" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin18" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin19" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin29" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin30" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin31" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
+                                                <asp:CheckBox runat="server" ID="chkbin32" CssClass="Text-Center req-display-inline-block req-w-24px" onchange="CheckBinCat();" />
                                             </td>
                                         </tr>
 
                                         <tr>
                                             <td></td>
                                             <td>
-                                                <asp:Label ID="Label39" ForeColor="Red" runat="server" Text="(Please Select which category is NG?)"></asp:Label>
+                                                <asp:Label ID="Label39" runat="server" Text="(Please Select which category is NG?)" CssClass="ems-text-danger"></asp:Label>
                                             </td>
                                         </tr>
 
                                         <tr>
                                             <td>
-                                                <asp:TextBox ID="txtReqProc" runat="server" Columns="40" ValidationGroup="vgFormMain" Visible="False" Width="10px"></asp:TextBox></td>
+                                                <asp:TextBox ID="txtReqProc" runat="server" Columns="40" ValidationGroup="vgFormMain" Visible="False" CssClass="req-w-10px"></asp:TextBox></td>
                                         </tr>
 
                                         <tr>
@@ -1739,7 +1739,7 @@ function validateEMakingUpdate() {
                                         </tr>
                                         <tr>
                                             <td class="auto-style1">
-                                                <asp:Label runat="server" ID="lblFpCheck">FPC CHECK</asp:Label><asp:RequiredFieldValidator ID="rfvfpcheck" runat="server" ControlToValidate="ddlFPCheck" ErrorMessage="[DOR] - No Value Seleceted FPC Check" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                                <asp:Label runat="server" ID="lblFpCheck">FPC CHECK</asp:Label><asp:RequiredFieldValidator ID="rfvfpcheck" runat="server" ControlToValidate="ddlFPCheck" ErrorMessage="[DOR] - No Value Seleceted FPC Check" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td>
                                                 <asp:DropDownList ID="ddlFPCheck" runat="server" CssClass="css-combobox50" ValidationGroup="vgFormMain">
                                                     <asp:ListItem Value="0">Select</asp:ListItem>
@@ -1751,7 +1751,7 @@ function validateEMakingUpdate() {
                                         </tr>
 
                                         <tr>
-                                            <td class="auto-style1">REMARKS:<asp:RequiredFieldValidator ID="rfvddlNGDetectionCircumtances" runat="server" ControlToValidate="ddlOPRemarks" ErrorMessage="[DOR] - No Selected Remarks" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                            <td class="auto-style1">REMARKS:<asp:RequiredFieldValidator ID="rfvddlNGDetectionCircumtances" runat="server" ControlToValidate="ddlOPRemarks" ErrorMessage="[DOR] - No Selected Remarks" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td>
                                                 <asp:DropDownList ID="ddlOPRemarks" runat="server" CssClass="css-combobox50" ValidationGroup="vgFormMain">
                                                     <asp:ListItem Value="0">Select</asp:ListItem>
@@ -1766,7 +1766,7 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td class="auto-style1">DESIGNATION:<asp:RequiredFieldValidator ID="RequiredFieldValidator6" runat="server" ControlToValidate="ddlDesignation" ErrorMessage="[DOR] - No Selected Designation" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                            <td class="auto-style1">DESIGNATION:<asp:RequiredFieldValidator ID="RequiredFieldValidator6" runat="server" ControlToValidate="ddlDesignation" ErrorMessage="[DOR] - No Selected Designation" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td>
                                                 <asp:DropDownList ID="ddlDesignation" runat="server" CssClass="css-combobox50" ValidationGroup="vgFormMain">
                                                     <asp:ListItem Value="0">Select</asp:ListItem>
@@ -1780,7 +1780,7 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td style="vertical-align: top" class="auto-style1">MACHINE CONDITION:<asp:RequiredFieldValidator ID="rfvddlNGDetectionCircumtances0" runat="server" ControlToValidate="ddlSetup" ErrorMessage="[DOR] - No Selected Setup" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                            <td class="auto-style1 req-valign-top">MACHINE CONDITION:<asp:RequiredFieldValidator ID="rfvddlNGDetectionCircumtances0" runat="server" ControlToValidate="ddlSetup" ErrorMessage="[DOR] - No Selected Setup" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
                                             <td>
                                                 <asp:DropDownList ID="ddlSetup" runat="server" CssClass="css-combobox50" ValidationGroup="vgFormMain" onchange="cSetup();">
@@ -1795,7 +1795,7 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td class="auto-style1">LOT CONDITION:<asp:RequiredFieldValidator ID="rfvOccurrenceFreq" runat="server" ControlToValidate="ddlOPPosition" ErrorMessage="[DOR] - No Selected Lot Position" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                            <td class="auto-style1">LOT CONDITION:<asp:RequiredFieldValidator ID="rfvOccurrenceFreq" runat="server" ControlToValidate="ddlOPPosition" ErrorMessage="[DOR] - No Selected Lot Position" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td>
                                                 <asp:DropDownList ID="ddlOPPosition" runat="server" CssClass="css-combobox50">
                                                     <asp:ListItem Value="0">Select</asp:ListItem>
@@ -1806,7 +1806,7 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td class="auto-style1">TEST FLOW<asp:RequiredFieldValidator ID="rfvddlRequestItem4" runat="server" ControlToValidate="ddlTestFlow" ErrorMessage="[DOR] - No Selected Test Flow" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                            <td class="auto-style1">TEST FLOW<asp:RequiredFieldValidator ID="rfvddlRequestItem4" runat="server" ControlToValidate="ddlTestFlow" ErrorMessage="[DOR] - No Selected Test Flow" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
                                             <td>
                                                 <asp:DropDownList ID="ddlTestFlow" runat="server" CssClass="css-combobox50">
@@ -1823,22 +1823,22 @@ function validateEMakingUpdate() {
                                         </tr>
                                         <tr>
                                             <% If (Me.txtReqProc.Text <> "EDS") Then %>
-                                            <td style="vertical-align: top" class="auto-style1">DUT CH./ Or DUT No. NG:
+                                            <td class="auto-style1 req-valign-top">DUT CH./ Or DUT No. NG:
                                                 <% If Me.lblBMStatusID.Text = "0" Then %>
-                                                <asp:RequiredFieldValidator ID="rfvddlRequestItem5" runat="server" ControlToValidate="txtCT13" ErrorMessage="[DOR] - No DUT CH data" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="rfvddlRequestItem5" runat="server" ControlToValidate="txtCT13" ErrorMessage="[DOR] - No DUT CH data" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                 <%End If%>
-                                                <asp:TextBox ID="txtCT13" runat="server" CssClass="css-nocolor" Width="16px"></asp:TextBox>
+                                                <asp:TextBox ID="txtCT13" runat="server" CssClass="css-nocolor req-w-16px"></asp:TextBox>
                                             </td>
                                             <td>
-                                                <asp:Label ID="Label17" runat="server" Text="A/1" Width="40px" CssClass="Text-Center"></asp:Label>
-                                                <asp:Label ID="Label18" runat="server" CssClass="Text-Center" Text="B/2" Width="34px"></asp:Label>
-                                                <asp:Label ID="Label19" runat="server" CssClass="Text-Center" Text="C/3" Width="34px"></asp:Label>
-                                                <asp:Label ID="Label20" runat="server" CssClass="Text-Center" Text="D/4" Width="34px"></asp:Label>
-                                                <asp:Label ID="Label21" runat="server" CssClass="Text-Center" Text="E/5" Width="34px"></asp:Label>
-                                                <asp:Label ID="Label22" runat="server" CssClass="Text-Center" Text="F/6" Width="34px"></asp:Label>
-                                                <asp:Label ID="Label23" runat="server" CssClass="Text-Center" Text="G/7" Width="34px"></asp:Label>
-                                                <asp:Label ID="Label24" runat="server" CssClass="Text-Center" Text="H/8" Width="34px"></asp:Label>
-                                                <asp:Label ID="Label40" runat="server" CssClass="Text-Center" Text="Greater_8Ch" Width="34px"></asp:Label>
+                                                <asp:Label ID="Label17" runat="server" Text="A/1" CssClass="Text-Center req-display-inline-block req-w-40px"></asp:Label>
+                                                <asp:Label ID="Label18" runat="server" CssClass="Text-Center req-display-inline-block req-w-34px" Text="B/2"></asp:Label>
+                                                <asp:Label ID="Label19" runat="server" CssClass="Text-Center req-display-inline-block req-w-34px" Text="C/3"></asp:Label>
+                                                <asp:Label ID="Label20" runat="server" CssClass="Text-Center req-display-inline-block req-w-34px" Text="D/4"></asp:Label>
+                                                <asp:Label ID="Label21" runat="server" CssClass="Text-Center req-display-inline-block req-w-34px" Text="E/5"></asp:Label>
+                                                <asp:Label ID="Label22" runat="server" CssClass="Text-Center req-display-inline-block req-w-34px" Text="F/6"></asp:Label>
+                                                <asp:Label ID="Label23" runat="server" CssClass="Text-Center req-display-inline-block req-w-34px" Text="G/7"></asp:Label>
+                                                <asp:Label ID="Label24" runat="server" CssClass="Text-Center req-display-inline-block req-w-34px" Text="H/8"></asp:Label>
+                                                <asp:Label ID="Label40" runat="server" CssClass="Text-Center req-display-inline-block req-w-34px" Text="Greater_8Ch"></asp:Label>
                                             </td>
                                             <%End If%>
                                         </tr>
@@ -1847,29 +1847,29 @@ function validateEMakingUpdate() {
                                             <td>
                                                 <% If (Me.txtReqProc.Text <> "EDS") Then %>
 
-                                                <asp:CheckBox runat="server" ID="chkboxDUT1" CssClass="Text-Center" Width="34px" onchange="CheckDURVal();" />
-                                                <asp:CheckBox runat="server" ID="chkboxDUT2" CssClass="Text-Center" Width="34px" onchange="CheckDURVal();" />
-                                                <asp:CheckBox runat="server" ID="chkboxDUT3" CssClass="Text-Center" Width="34px" onchange="CheckDURVal();" />
-                                                <asp:CheckBox runat="server" ID="chkboxDUT4" CssClass="Text-Center" Width="34px" onchange="CheckDURVal();" />
-                                                <asp:CheckBox runat="server" ID="chkboxDUT5" CssClass="Text-Center" Width="34px" onchange="CheckDURVal();" />
-                                                <asp:CheckBox runat="server" ID="chkboxDUT6" CssClass="Text-Center" Width="34px" onchange="CheckDURVal();" />
-                                                <asp:CheckBox runat="server" ID="chkboxDUT7" CssClass="Text-Center" Width="34px" onchange="CheckDURVal();" />
-                                                <asp:CheckBox runat="server" ID="chkboxDUT8" CssClass="Text-Center" Width="34px" onchange="CheckDURVal();" />
-                                                <asp:CheckBox runat="server" ID="chkboxDUT9" CssClass="Text-Center" Width="34px" onchange="CheckDURVal();" />
+                                                <asp:CheckBox runat="server" ID="chkboxDUT1" CssClass="Text-Center req-display-inline-block req-w-34px" onchange="CheckDURVal();" />
+                                                <asp:CheckBox runat="server" ID="chkboxDUT2" CssClass="Text-Center req-display-inline-block req-w-34px" onchange="CheckDURVal();" />
+                                                <asp:CheckBox runat="server" ID="chkboxDUT3" CssClass="Text-Center req-display-inline-block req-w-34px" onchange="CheckDURVal();" />
+                                                <asp:CheckBox runat="server" ID="chkboxDUT4" CssClass="Text-Center req-display-inline-block req-w-34px" onchange="CheckDURVal();" />
+                                                <asp:CheckBox runat="server" ID="chkboxDUT5" CssClass="Text-Center req-display-inline-block req-w-34px" onchange="CheckDURVal();" />
+                                                <asp:CheckBox runat="server" ID="chkboxDUT6" CssClass="Text-Center req-display-inline-block req-w-34px" onchange="CheckDURVal();" />
+                                                <asp:CheckBox runat="server" ID="chkboxDUT7" CssClass="Text-Center req-display-inline-block req-w-34px" onchange="CheckDURVal();" />
+                                                <asp:CheckBox runat="server" ID="chkboxDUT8" CssClass="Text-Center req-display-inline-block req-w-34px" onchange="CheckDURVal();" />
+                                                <asp:CheckBox runat="server" ID="chkboxDUT9" CssClass="Text-Center req-display-inline-block req-w-34px" onchange="CheckDURVal();" />
                                                 <br />
-                                                <asp:Label ID="Label41" ForeColor="Red" runat="server" Text="(Please select what channel/DUT are NG)"></asp:Label>
+                                                <asp:Label ID="Label41" runat="server" Text="(Please select what channel/DUT are NG)" CssClass="ems-text-danger"></asp:Label>
                                                 <br />
                                                 <br />
                                                 <%End If%>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td class="auto-style1" style="vertical-align: text-top">TESTBOARD/TESTBOX No. NG:<asp:RequiredFieldValidator ID="rfvddlRequestItem6" runat="server" ControlToValidate="tbxBoardBox" ErrorMessage="[DOR] - No Box No Data" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><asp:TextBox ID="txtCT14" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
+                                            <td class="auto-style1 req-valign-text-top">TESTBOARD/TESTBOX No. NG:<asp:RequiredFieldValidator ID="rfvddlRequestItem6" runat="server" ControlToValidate="tbxBoardBox" ErrorMessage="[DOR] - No Box No Data" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><asp:TextBox ID="txtCT14" runat="server" CssClass="css-nocolor req-w-5px"></asp:TextBox>
                                             </td>
                                             <td>
-                                                <asp:TextBox ID="tbxBoardBox" MaxLength="50" runat="server" Width="250px" CssClass="css-input50"></asp:TextBox>
+                                                <asp:TextBox ID="tbxBoardBox" MaxLength="50" runat="server" CssClass="css-input50 req-w-250px"></asp:TextBox>
                                                 <br />
-                                                <asp:Label ID="Label42" ForeColor="Red" runat="server" Text="(Please input TESTBOARD/TESTBOX number NG?)"></asp:Label>
+                                                <asp:Label ID="Label42" runat="server" Text="(Please input TESTBOARD/TESTBOX number NG?)" CssClass="ems-text-danger"></asp:Label>
                                             </td>
                                         </tr>
                                         <tr>
@@ -1877,14 +1877,14 @@ function validateEMakingUpdate() {
                                         </tr>
                                         <tr>
                                             <td class="auto-style1">
-                                                <asp:Label runat="server" ID="lblSubDutNo">SUB-DUT NO. NG:</asp:Label><asp:RequiredFieldValidator ID="rfvddlRequestItem7" runat="server" ControlToValidate="tbxTestNoNG" ErrorMessage="[DOR] - No Test No. NG" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:Label runat="server" ID="lblSubDutNo">SUB-DUT NO. NG:</asp:Label><asp:RequiredFieldValidator ID="rfvddlRequestItem7" runat="server" ControlToValidate="tbxTestNoNG" ErrorMessage="[DOR] - No Test No. NG" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxSubDUT" runat="server" CssClass="css-input50"></asp:TextBox>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td class="auto-style1">FREQUENCY:<asp:RequiredFieldValidator ID="rfvddlRequestItem8" runat="server" ControlToValidate="tbxFreq" ErrorMessage="[DOR] - No Frequency" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                            <td class="auto-style1">FREQUENCY:<asp:RequiredFieldValidator ID="rfvddlRequestItem8" runat="server" ControlToValidate="tbxFreq" ErrorMessage="[DOR] - No Frequency" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxFreq" runat="server" CssClass="css-input50"></asp:TextBox>
@@ -1893,7 +1893,7 @@ function validateEMakingUpdate() {
                                         <tr>
                                             <td class="auto-style1">
                                                 <asp:Label ID="lblGLTesterQRScan" runat="server">GL SCAN TESTER QR:</asp:Label>
-                                                <%If (Me.lblBMStatusID.Text = "4" Or Me.userData_Position.Text = "GL") Then %><asp:RequiredFieldValidator ID="RFVGLTesterQRScan" runat="server" ControlToValidate="txtGLtoTEIQRValid" ErrorMessage="[DOR] -Scan tester QR Code to confirmed TE BM Done " ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %></td>
+                                                <%If (Me.lblBMStatusID.Text = "4" Or Me.userData_Position.Text = "GL") Then %><asp:RequiredFieldValidator ID="RFVGLTesterQRScan" runat="server" ControlToValidate="txtGLtoTEIQRValid" ErrorMessage="[DOR] -Scan tester QR Code to confirmed TE BM Done " SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %></td>
                                             <td>
                                                 <asp:TextBox ID="txtGLtoTEIQRValid" runat="server" AutoPostBack="True" CssClass="css-input50"></asp:TextBox><span class="auto-style20">&nbsp;<asp:Label ID="lblGLTesterQR" runat="server">
                                                     <asp:Label runat="server" ID="lblPleasescanQR">(Please scan Tester QR Code)</asp:Label>
@@ -1918,23 +1918,23 @@ function validateEMakingUpdate() {
                                             <td colspan="2">
                                                 <table id="tblTotalQty" runat="server" class="css-tablewBorder" border="1">
                                                     <tr runat="server">
-                                                        <td style="text-align: center; width: 12%" runat="server">ITEM</td>
-                                                        <td style="text-align: center; width: 17%" runat="server">CHECKED BY</td>
-                                                        <td style="text-align: center; width: 11%" runat="server">PASS</td>
-                                                        <td style="text-align: center; width: 11%" runat="server">FAIL</td>
-                                                        <td style="text-align: center; width: 11%" runat="server">TTL</td>
-                                                        <td style="text-align: center; width: 12%" runat="server">TE VISUAL</td>
-                                                        <td style="text-align: center; width: 12%" runat="server">CONFIRMATION</td>
-                                                        <td style="text-align: center; width: 10%" runat="server"></td>
+                                                        <td runat="server" class="ems-align-center req-w-12-pct">ITEM</td>
+                                                        <td runat="server" class="ems-align-center req-w-17-pct">CHECKED BY</td>
+                                                        <td runat="server" class="ems-align-center req-w-11-pct">PASS</td>
+                                                        <td runat="server" class="ems-align-center req-w-11-pct">FAIL</td>
+                                                        <td runat="server" class="ems-align-center req-w-11-pct">TTL</td>
+                                                        <td runat="server" class="ems-align-center req-w-12-pct">TE VISUAL</td>
+                                                        <td runat="server" class="ems-align-center req-w-12-pct">CONFIRMATION</td>
+                                                        <td runat="server" class="ems-align-center req-w-10-pct"></td>
                                                     </tr>
                                                     <tr runat="server">
-                                                        <td style="text-align: center" rowspan="2" runat="server">BEFORE
+                                                        <td rowspan="2" runat="server" class="ems-align-center">BEFORE
                                                         </td>
                                                         <td rowspan="2" runat="server">
                                                             <asp:TextBox ID="tbxCheckedBy1" runat="server" CssClass="css-input100" onkeydown="return false"></asp:TextBox></td>
                                                         <td colspan="4" rowspan="2" runat="server">
 
-                                                            <asp:TextBox ID="TextBox1" runat="server" BorderStyle="Solid" CssClass="css-input100" ReadOnly="True" ForeColor="Red" Text="See attach Picture Evidence" Style="text-align: center; width: 100%"></asp:TextBox>
+                                                            <asp:TextBox ID="TextBox1" runat="server" CssClass="css-input100 ems-border-style-solid ems-text-danger ems-align-center ems-width-100-pct" ReadOnly="True" Text="See attach Picture Evidence"></asp:TextBox>
 
                                                             <asp:TextBox ID="tbxPass1" runat="server" CssClass="css-input100" Text="0" Visible="False"></asp:TextBox>
 
@@ -1944,21 +1944,21 @@ function validateEMakingUpdate() {
 
                                                             <asp:TextBox ID="tbxVisual1" runat="server" Text="0" Visible="False" CssClass="css-input100" Enabled="False"></asp:TextBox></td>
                                                         <td runat="server">
-                                                            <asp:TextBox ID="tbxTESign" runat="server" CssClass="css-input100" ReadOnly="True" BackColor="#F9F9F9"></asp:TextBox></td>
+                                                            <asp:TextBox ID="tbxTESign" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" ReadOnly="True"></asp:TextBox></td>
                                                         <td runat="server">TE Sign</td>
                                                     </tr>
                                                     <tr runat="server">
                                                         <td runat="server">
-                                                            <asp:TextBox ID="tbxPDSign1" runat="server" CssClass="css-input100" ReadOnly="True" BackColor="#F9F9F9"></asp:TextBox></td>
+                                                            <asp:TextBox ID="tbxPDSign1" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" ReadOnly="True"></asp:TextBox></td>
                                                         <td runat="server">PD Sign</td>
                                                     </tr>
                                                     <tr runat="server">
-                                                        <td style="text-align: center" runat="server">AFTER <% If lblBMStatusID.Text = "3" Then %> <%End If%>
+                                                        <td runat="server" class="ems-align-center">AFTER <% If lblBMStatusID.Text = "3" Then %> <%End If%>
                                                         </td>
                                                         <td runat="server">
                                                             <asp:TextBox ID="tbxCheckedBy2" runat="server" CssClass="css-input100" onkeydown="return false"></asp:TextBox></td>
                                                         <td rowspan="2" colspan="4" runat="server">
-                                                            <asp:TextBox ID="TextBox2" runat="server" BorderStyle="Solid" CssClass="css-input100" ReadOnly="True" ForeColor="Red" Text="See attach Picture Evidence" Style="text-align: center; width: 100%"></asp:TextBox>
+                                                            <asp:TextBox ID="TextBox2" runat="server" CssClass="css-input100 ems-border-style-solid ems-text-danger ems-align-center ems-width-100-pct" ReadOnly="True" Text="See attach Picture Evidence"></asp:TextBox>
 
 
                                                             <asp:TextBox ID="tbxPass2" runat="server" CssClass="css-input100" Text="0" Visible="False"></asp:TextBox>
@@ -1970,7 +1970,7 @@ function validateEMakingUpdate() {
                                                             <asp:TextBox ID="tbxVisual2" runat="server" CssClass="css-input100" Text="0" Visible="False"></asp:TextBox>
                                                         </td>
                                                         <td runat="server">
-                                                            <asp:TextBox ID="tbxPDSign2" runat="server" CssClass="css-input100" ReadOnly="True" BackColor="#F9F9F9"></asp:TextBox></td>
+                                                            <asp:TextBox ID="tbxPDSign2" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" ReadOnly="True"></asp:TextBox></td>
                                                         <td runat="server">PD Sign</td>
                                                     </tr>
                                                 </table>
@@ -1997,7 +1997,7 @@ function validateEMakingUpdate() {
 
                                         <% If lblTurnover.Text = "CC" Or lblTurnover.Text = "VIS" Then %>
                                         <tr>
-                                            <td style="color: red; font-weight: 500"><strong>Status:</strong></td>
+                                            <td class="ems-text-danger req-weight-500"><strong>Status:</strong></td>
                                             <td><strong>ONGOING PES REPAIR</strong> </td>
 
                                         </tr>
@@ -2005,21 +2005,21 @@ function validateEMakingUpdate() {
 
                                         <% If lblBMStatusID.Text = "30" Then %>
                                         <tr>
-                                            <td style="color: red; font-weight: 500">VALIDATED BY:</td>
+                                            <td class="ems-text-danger req-weight-500">VALIDATED BY:</td>
                                             <td>
-                                                <asp:Label runat="server" ID="lblInvalidValidatedBy" Style="color: red;"></asp:Label></asp></td>
+                                                <asp:Label runat="server" ID="lblInvalidValidatedBy" CssClass="ems-text-danger"></asp:Label></asp></td>
 
                                         </tr>
                                         <tr>
-                                            <td style="color: red; font-weight: 500">INVALID REQUEST REMARKS:</td>
+                                            <td class="ems-text-danger req-weight-500">INVALID REQUEST REMARKS:</td>
                                             <td>
-                                                <asp:Label runat="server" ID="lblInvalidRemarks" Style="color: red;"></asp:Label></asp></td>
+                                                <asp:Label runat="server" ID="lblInvalidRemarks" CssClass="ems-text-danger"></asp:Label></asp></td>
 
                                         </tr>
                                         <tr>
-                                            <td style="color: red; font-weight: 500">DATE/TIME:</td>
+                                            <td class="ems-text-danger req-weight-500">DATE/TIME:</td>
                                             <td>
-                                                <asp:Label runat="server" ID="lblInvalidDate" Style="color: red;"></asp:Label></asp></td>
+                                                <asp:Label runat="server" ID="lblInvalidDate" CssClass="ems-text-danger"></asp:Label></asp></td>
 
                                         </tr>
 
@@ -2033,11 +2033,11 @@ function validateEMakingUpdate() {
                                     </table>
                                 </asp:Panel>
                             </td>
-                            <td style="vertical-align: top">&nbsp;</td>
-                            <td colspan="2" style="vertical-align: top">
-                                <table style="width: 100%">
+                            <td class="req-valign-top">&nbsp;</td>
+                            <td colspan="2" class="req-valign-top">
+                                <table class="ems-width-100-pct">
                                     <tr>
-                                        <td class="auto-style1">Issuer<%If ((userData_Position.Text = "OP" And lblBMStatusID.Text = "0") Or (userData_Position.Text = "GL" And lblBMStatusID.Text = "0")) Then %><asp:RequiredFieldValidator ID="RequiredFieldValidator98" runat="server" ControlToValidate="rdbAQI" ErrorMessage="[DOR] -No Selected AQI" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %></td>
+                                        <td class="auto-style1">Issuer<%If ((userData_Position.Text = "OP" And lblBMStatusID.Text = "0") Or (userData_Position.Text = "GL" And lblBMStatusID.Text = "0")) Then %><asp:RequiredFieldValidator ID="RequiredFieldValidator98" runat="server" ControlToValidate="rdbAQI" ErrorMessage="[DOR] -No Selected AQI" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %></td>
                                         <td>
                                             <asp:RadioButtonList ID="rdbAQI" runat="server" RepeatDirection="Horizontal">
                                                 <asp:ListItem>YES</asp:ListItem>
@@ -2046,7 +2046,7 @@ function validateEMakingUpdate() {
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td>GL<%If (userData_Position.Text = "GL" And (lblBMStatusID.Text = "3" Or lblBMStatusID.Text = "0")) Then %><asp:RequiredFieldValidator ID="RequiredFieldValidator4" runat="server" ControlToValidate="rdbAndon" ErrorMessage="[DOR] - No OP Andon selected" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %></td>
+                                        <td>GL<%If (userData_Position.Text = "GL" And (lblBMStatusID.Text = "3" Or lblBMStatusID.Text = "0")) Then %><asp:RequiredFieldValidator ID="RequiredFieldValidator4" runat="server" ControlToValidate="rdbAndon" ErrorMessage="[DOR] - No OP Andon selected" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %></td>
                                         <td>
                                             <asp:RadioButtonList ID="rdbAndon" runat="server" RepeatDirection="Horizontal">
                                                 <asp:ListItem>YES</asp:ListItem>
@@ -2055,7 +2055,7 @@ function validateEMakingUpdate() {
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td>Person In-Charge of Re-operation<%If userData_Position.Text = "GL" And lblBMStatusID.Text = "4" Then %><asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ControlToValidate="rdbGLAndon2" ErrorMessage="[DOR] - No Andon Re-Operation Selected" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %></td>
+                                        <td>Person In-Charge of Re-operation<%If userData_Position.Text = "GL" And lblBMStatusID.Text = "4" Then %><asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ControlToValidate="rdbGLAndon2" ErrorMessage="[DOR] - No Andon Re-Operation Selected" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %></td>
                                         <td>
                                             <asp:RadioButtonList ID="rdbGLAndon2" runat="server" RepeatDirection="Horizontal" Enabled="False">
                                                 <asp:ListItem>YES</asp:ListItem>
@@ -2068,7 +2068,7 @@ function validateEMakingUpdate() {
                                         <td>&nbsp;</td>
                                     </tr>
                                      <tr>
-                                    <td class="css-td40percent" style="vertical-align:top">Request Evidence :</td>
+                                    <td class="css-td40percent req-valign-top">Request Evidence :</td>
                                      <td class="auto-style6">
                                      <asp:FileUpload ID="drawingphenomenon" runat="server" />
                                       <asp:Button ID="UploadButton" runat="server" Text="Upload" OnClick="UploadButton_Click" />
@@ -2077,7 +2077,7 @@ function validateEMakingUpdate() {
                                          </tr>
                                     <tr>
                                         <td colspan="2">
-                                            <asp:Image ID="phenomenonImage" runat="server" Height="377px" Width="638px" />
+                                            <asp:Image ID="phenomenonImage" runat="server" CssClass="req-h-377px req-w-638px" />
                                        </td>
                                     </tr>
                                     <tr>
@@ -2086,17 +2086,17 @@ function validateEMakingUpdate() {
                                             <tr>
                                                 <td class="auto-style25">RETURN BY:</td>
                                                 <td>
-                                                    <asp:Label ID="lblTEtoGLReturnBy" runat="server" Style="color: red;"></asp:Label>&nbsp;</td>
+                                                    <asp:Label ID="lblTEtoGLReturnBy" runat="server" CssClass="ems-text-danger"></asp:Label>&nbsp;</td>
                                             </tr>
                                             <tr>
                                                 <td class="auto-style25">TE RETURN DATE:</td>
                                                 <td>
-                                                    <asp:Label ID="lblTEtoGLDate" runat="server" Style="color: red;"></asp:Label>&nbsp;</td>
+                                                    <asp:Label ID="lblTEtoGLDate" runat="server" CssClass="ems-text-danger"></asp:Label>&nbsp;</td>
                                             </tr>
                                             <tr>
                                                 <td class="auto-style25">TE REMARKS:</td>
                                                 <td>
-                                                    <asp:Label ID="lblReturntoPDRemarks" runat="server" Style="color: red;"></asp:Label>&nbsp;</td>
+                                                    <asp:Label ID="lblReturntoPDRemarks" runat="server" CssClass="ems-text-danger"></asp:Label>&nbsp;</td>
                                             </tr>
                                             <% End If %>
                                         </table>
@@ -2120,13 +2120,13 @@ function validateEMakingUpdate() {
                                             <table>
                                                 <tr class="auto-style1">
                                                     <td class="auto-style35">
-                                                        <asp:Label runat="server" ID="lblDutNg">DUT NG:</asp:Label><asp:RequiredFieldValidator ID="rfvEDSDutNG" runat="server" ControlToValidate="txtEDSDutNg" ErrorMessage="[DOR] - No Value in EDS Total DUT NG" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                                        <asp:Label runat="server" ID="lblDutNg">DUT NG:</asp:Label><asp:RequiredFieldValidator ID="rfvEDSDutNG" runat="server" ControlToValidate="txtEDSDutNg" ErrorMessage="[DOR] - No Value in EDS Total DUT NG" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                                     <td class="auto-style34">
-                                                        <asp:TextBox ID="txtEDSDutNg" runat="server" CssClass="auto-style29" Width="130px"></asp:TextBox></td>
-                                                    <td class="auto-style33">&nbsp<asp:Label runat="server" ID="lblDutCount">DUT COUNT:</asp:Label><asp:RequiredFieldValidator ID="rfvEDSDUTCount" runat="server" ControlToValidate="txtEDSDutCount" ErrorMessage="[DOR] - No Value in EDS DUT Count" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                        <asp:TextBox ID="txtEDSDutNg" runat="server" CssClass="auto-style29 req-w-130px"></asp:TextBox></td>
+                                                    <td class="auto-style33">&nbsp<asp:Label runat="server" ID="lblDutCount">DUT COUNT:</asp:Label><asp:RequiredFieldValidator ID="rfvEDSDUTCount" runat="server" ControlToValidate="txtEDSDutCount" ErrorMessage="[DOR] - No Value in EDS DUT Count" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                     </td>
-                                                    <td style="width: 35%">
-                                                        <asp:TextBox ID="txtEDSDutCount" runat="server" CssClass="auto-style29" Width="130px"></asp:TextBox></td>
+                                                    <td class="req-w-35-pct">
+                                                        <asp:TextBox ID="txtEDSDutCount" runat="server" CssClass="auto-style29 req-w-130px"></asp:TextBox></td>
                                                 </tr>
                                             </table>
                                         </td>
@@ -2142,13 +2142,13 @@ function validateEMakingUpdate() {
                                         <td colspan="2">
                                             <table>
                                                 <tr class="auto-style1">
-                                                    <td style="text-align: center;" class="auto-style39">
-                                                        <asp:Label runat="server" ID="lblStopAddX">X</asp:Label><asp:RequiredFieldValidator ID="RfvStopAddX" runat="server" ControlToValidate="txtStopAddX" ErrorMessage="[DOR] - No Value in STOP ADDRESS X" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                                    <td class="auto-style39 ems-align-center">
+                                                        <asp:Label runat="server" ID="lblStopAddX">X</asp:Label><asp:RequiredFieldValidator ID="RfvStopAddX" runat="server" ControlToValidate="txtStopAddX" ErrorMessage="[DOR] - No Value in STOP ADDRESS X" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                                     <td>
-                                                        <asp:TextBox ID="txtStopAddX" runat="server" CssClass="auto-style29" Width="130px"></asp:TextBox></td>
-                                                    <td style="text-align: center;" class="auto-style40">&nbsp<asp:Label runat="server" ID="lblStopAddY">Y</asp:Label><asp:RequiredFieldValidator ID="RfvStopAddY" runat="server" ControlToValidate="txtStopAddY" ErrorMessage="[DOR] - No Value in STOP ADDRESS Y" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                                        <asp:TextBox ID="txtStopAddX" runat="server" CssClass="auto-style29 req-w-130px"></asp:TextBox></td>
+                                                    <td class="auto-style40 ems-align-center">&nbsp<asp:Label runat="server" ID="lblStopAddY">Y</asp:Label><asp:RequiredFieldValidator ID="RfvStopAddY" runat="server" ControlToValidate="txtStopAddY" ErrorMessage="[DOR] - No Value in STOP ADDRESS Y" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                                     <td>
-                                                        <asp:TextBox ID="txtStopAddY" runat="server" CssClass="auto-style29" Width="130px"></asp:TextBox></td>
+                                                        <asp:TextBox ID="txtStopAddY" runat="server" CssClass="auto-style29 req-w-130px"></asp:TextBox></td>
                                                 </tr>
                                             </table>
                                         </td>
@@ -2166,22 +2166,22 @@ function validateEMakingUpdate() {
                                         <td colspan="2">
                                             <table>
                                                 <tr class="auto-style1">
-                                                    <td style="text-align: center;" class="auto-style39">
+                                                    <td class="auto-style39 ems-align-center">
                                                         <asp:Label runat="server" ID="lblStartAddX">X</asp:Label>
                                                         <%If (Me.lblBMStatusID.Text = "4" Or Me.userData_Position.Text = "GL")  %>
-                                                        <asp:RequiredFieldValidator ID="RfvStartAddX" runat="server" ControlToValidate="txtStartAddX" ErrorMessage="[DOR] - No Value in START ADDRESS X" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                        <asp:RequiredFieldValidator ID="RfvStartAddX" runat="server" ControlToValidate="txtStartAddX" ErrorMessage="[DOR] - No Value in START ADDRESS X" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                         <% End If %>
 
                                                     </td>
                                                     <td>
-                                                        <asp:TextBox ID="txtStartAddX" runat="server" CssClass="auto-style29" Width="130px"></asp:TextBox></td>
-                                                    <td style="text-align: center;" class="auto-style40">&nbsp<asp:Label runat="server" ID="lblStartAddY">Y</asp:Label>
+                                                        <asp:TextBox ID="txtStartAddX" runat="server" CssClass="auto-style29 req-w-130px"></asp:TextBox></td>
+                                                    <td class="auto-style40 ems-align-center">&nbsp<asp:Label runat="server" ID="lblStartAddY">Y</asp:Label>
                                                         <%If (Me.lblBMStatusID.Text = "4" Or Me.userData_Position.Text = "GL")  %>
-                                                        <asp:RequiredFieldValidator ID="RfvStartAddY" runat="server" ControlToValidate="txtStartAddY" ErrorMessage="[DOR] - No Value in START ADDRESS Y" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                        <asp:RequiredFieldValidator ID="RfvStartAddY" runat="server" ControlToValidate="txtStartAddY" ErrorMessage="[DOR] - No Value in START ADDRESS Y" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                         <% End If %>
                                                     </td>
                                                     <td>
-                                                        <asp:TextBox ID="txtStartAddY" runat="server" CssClass="auto-style29" Width="130px"></asp:TextBox></td>
+                                                        <asp:TextBox ID="txtStartAddY" runat="server" CssClass="auto-style29 req-w-130px"></asp:TextBox></td>
                                                 </tr>
                                             </table>
                                         </td>
@@ -2208,13 +2208,13 @@ function validateEMakingUpdate() {
                             </tr>
                             <table>
                                 <tr>
-                                    <td style="width: 3%; text-align: left"><span>SET-UP QTY <%if (userData_Position.Text = "GL") Then%>
-                                        <asp:RequiredFieldValidator ID="RequiredFieldValidator54" runat="server" ControlToValidate="txtWDSetupQty" ErrorMessage="[OCAP] - No OCAP Setup Quantity" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If%><br />
-                                        <asp:TextBox ID="txtWDSetupQty" runat="server" CssClass="css-input50" ForeColor="Black" Width="60px"></asp:TextBox></span></td>
-                                    <td style="width: 3%; text-align: left"><span>WIP QTY<%if (userData_Position.Text = "GL") Then%><asp:RequiredFieldValidator ID="RequiredFieldValidator55" runat="server" ControlToValidate="txtWDWIPQty" ErrorMessage="[OCAP] - No OCAP WIP Quantity" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If%><br />
-                                        <asp:TextBox ID="txtWDWIPQty" runat="server" CssClass="css-input50" ForeColor="Black" Width="60px"></asp:TextBox></span></td>
-                                    <td style="width: 10%; text-align: left"><span>BOX/BOARD QTY<%if (userData_Position.Text = "GL") Then%><asp:RequiredFieldValidator ID="RequiredFieldValidator56" runat="server" ControlToValidate="txtWDBoxBoardQty" ErrorMessage="[OCAP] - No OCAP Box/Board Quantity" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If%><br />
-                                        <asp:TextBox ID="txtWDBoxBoardQty" runat="server" CssClass="css-input50" ForeColor="Black" Width="80px"></asp:TextBox></span></td>
+                                    <td class="req-w-3-pct req-text-left"><span>SET-UP QTY <%if (userData_Position.Text = "GL") Then%>
+                                        <asp:RequiredFieldValidator ID="RequiredFieldValidator54" runat="server" ControlToValidate="txtWDSetupQty" ErrorMessage="[OCAP] - No OCAP Setup Quantity" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If%><br />
+                                        <asp:TextBox ID="txtWDSetupQty" runat="server" CssClass="css-input50 ems-text-black req-w-60px"></asp:TextBox></span></td>
+                                    <td class="req-w-3-pct req-text-left"><span>WIP QTY<%if (userData_Position.Text = "GL") Then%><asp:RequiredFieldValidator ID="RequiredFieldValidator55" runat="server" ControlToValidate="txtWDWIPQty" ErrorMessage="[OCAP] - No OCAP WIP Quantity" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If%><br />
+                                        <asp:TextBox ID="txtWDWIPQty" runat="server" CssClass="css-input50 ems-text-black req-w-60px"></asp:TextBox></span></td>
+                                    <td class="req-w-10-pct req-text-left"><span>BOX/BOARD QTY<%if (userData_Position.Text = "GL") Then%><asp:RequiredFieldValidator ID="RequiredFieldValidator56" runat="server" ControlToValidate="txtWDBoxBoardQty" ErrorMessage="[OCAP] - No OCAP Box/Board Quantity" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If%><br />
+                                        <asp:TextBox ID="txtWDBoxBoardQty" runat="server" CssClass="css-input50 ems-text-black req-w-80px"></asp:TextBox></span></td>
                                 </tr>
                             </table>
                             <tr>
@@ -2222,26 +2222,26 @@ function validateEMakingUpdate() {
                             </tr>
                             <tr>
                                 <td>
-                                    <div style="text-align: left">
-                                        <asp:Panel ID="Panel7" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center">
-                                            <div style="text-align: left">
-                                                <asp:GridView ID="GridView4" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" Style="margin-right: 0px" PageSize="100">
+                                    <div class="req-text-left">
+                                        <asp:Panel ID="Panel7" runat="server" ScrollBars="Horizontal" CssClass="ems-width-100-pct ems-align-center">
+                                            <div class="req-text-left">
+                                                <asp:GridView ID="GridView4" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover ems-grid ems-grid-no-right-margin" PageSize="100">
                                                     <Columns>
                                                         <asp:BoundField DataField="BMOCAPName" HeaderText="CHECK ITEMS">
-                                                            <HeaderStyle Wrap="False" />
-                                                            <ItemStyle Wrap="True" HorizontalAlign="Left" />
+                                                            <HeaderStyle CssClass="ems-nowrap" />
+                                                            <ItemStyle CssClass="ems-wrap req-text-left" />
                                                         </asp:BoundField>
                                                         <asp:BoundField DataField="BMOCAPCheckingMethod" HeaderText="CHECKING METHOD">
-                                                            <HeaderStyle Wrap="False" />
-                                                            <ItemStyle Wrap="True" HorizontalAlign="Left" />
+                                                            <HeaderStyle CssClass="ems-nowrap" />
+                                                            <ItemStyle CssClass="ems-wrap req-text-left" />
                                                         </asp:BoundField>
                                                         <asp:BoundField DataField="BMOCAPTreatmentAction" HeaderText="TREATMENT / ACTION">
-                                                            <HeaderStyle Wrap="False" />
-                                                            <ItemStyle Wrap="True" HorizontalAlign="Left" />
+                                                            <HeaderStyle CssClass="ems-nowrap" />
+                                                            <ItemStyle CssClass="ems-wrap req-text-left" />
                                                         </asp:BoundField>
 
                                                         <asp:TemplateField HeaderText="JUDGEMENT">
-                                                            <ItemStyle Wrap="False" />
+                                                            <ItemStyle CssClass="ems-nowrap" />
                                                             <ItemTemplate>
                                                                 <asp:DropDownList ID="ddlOCAPResult" runat="server" AutoPostBack="False" ValidationGroup="vgFormMain">
                                                                     <asp:ListItem Value="0">Select</asp:ListItem>
@@ -2251,13 +2251,13 @@ function validateEMakingUpdate() {
                                                                     <asp:ListItem Value="N/A">N/A</asp:ListItem>
                                                                 </asp:DropDownList>
                                                                 <%if (userData_Position.Text = "OP") Then%>
-                                                                <asp:RequiredFieldValidator ID="rfvOCAPResult" runat="server" ControlToValidate="ddlOCAPResult" ErrorMessage="[OCAP] - No Selected Judgement" ForeColor="Red" InitialValue="0" SetFocusOnError="True">*</asp:RequiredFieldValidator>
+                                                                <asp:RequiredFieldValidator ID="rfvOCAPResult" runat="server" ControlToValidate="ddlOCAPResult" ErrorMessage="[OCAP] - No Selected Judgement" InitialValue="0" SetFocusOnError="True" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                                 <%End If%>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
 
                                                         <asp:TemplateField HeaderText="GL REMARKS">
-                                                            <ItemStyle Wrap="False" />
+                                                            <ItemStyle CssClass="ems-nowrap" />
                                                             <ItemTemplate>
                                                                 <%if (Me.userData_Process.Text = "EDS" Or Me.userData_Process.Text = "CSP" Or Me.userData_Process.Text = "FL" Or Me.userData_Process.Text = "FT" Or Me.userData_Process.Text = "TE") Or (Me.txtReqProc.Text = "EDS" Or Me.txtReqProc.Text = "CSP" Or Me.txtReqProc.Text = "FL" Or Me.txtReqProc.Text = "FT" Or Me.txtReqProc.Text = "TE") Then%>
                                                                 <asp:DropDownList ID="ddlOCAPRemarks" runat="server" AutoPostBack="False" ValidationGroup="vgFormMain">
@@ -2268,23 +2268,23 @@ function validateEMakingUpdate() {
                                                                     <asp:ListItem Value="N/A">N/A</asp:ListItem>
                                                                 </asp:DropDownList>
                                                                 <%if (userData_Position.Text = "GL") Then%>
-                                                                <asp:RequiredFieldValidator ID="rfvOCAPRemarks" runat="server" ControlToValidate="ddlOCAPRemarks" ErrorMessage="[OCAP] - No Selected GL Remarks" ForeColor="Red" InitialValue="0" SetFocusOnError="True">*</asp:RequiredFieldValidator>
+                                                                <asp:RequiredFieldValidator ID="rfvOCAPRemarks" runat="server" ControlToValidate="ddlOCAPRemarks" ErrorMessage="[OCAP] - No Selected GL Remarks" InitialValue="0" SetFocusOnError="True" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
 
                                                                 <%End If%>
                                                                 <%Else%>
-                                                                <asp:TextBox ID="tbxOCAPRemarks" Width="500" runat="server" CssClass="css-input100" />
+                                                                <asp:TextBox ID="tbxOCAPRemarks" runat="server" CssClass="css-input100 req-w-500px" />
                                                                 <%if (userData_Position.Text = "GL") Then%>
-                                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator53" runat="server" ControlToValidate="tbxOCAPRemarks" ErrorMessage="[OCAP] - No Remarks" ForeColor="Red" InitialValue="" SetFocusOnError="True">*</asp:RequiredFieldValidator>
+                                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator53" runat="server" ControlToValidate="tbxOCAPRemarks" ErrorMessage="[OCAP] - No Remarks" InitialValue="" SetFocusOnError="True" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                                 <%End If%>
                                                                 <%End If%>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
 
                                                     </Columns>
-                                                    <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
-                                                    <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
-                                                    <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
-                                                    <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="Small" />
+                                                    <EditRowStyle CssClass="ems-align-center ems-align-middle" />
+                                                    <HeaderStyle CssClass="headerClass ems-font-ui ems-size-legacy-xs ems-align-center ems-align-middle ems-nowrap" />
+                                                    <PagerStyle CssClass="ems-font-pager ems-size-legacy-lg ems-align-middle" />
+                                                    <RowStyle CssClass="ems-align-center ems-align-middle ems-font-ui ems-size-legacy-sm" />
                                                 </asp:GridView>
                                             </div>
                                         </asp:Panel>
@@ -2307,11 +2307,11 @@ function validateEMakingUpdate() {
             <HeaderTemplate>(BEFORE)EVIDENCE MAKING</HeaderTemplate>
             <ContentTemplate>
                 <asp:Panel ID="pnlEvidenceMaking" runat="server">
-                    <div style="width: 100%">
+                    <div class="ems-width-100-pct">
                         <table class="css-table">
                             <tr>
                                 <td class="css-header">(BEFORE) Evidence Making <% If lblEvidenc_AfterRef.Text = "1" Then %>
-                                    <asp:RequiredFieldValidator ID="RequiredFieldValidator283" runat="server" ControlToValidate="BMEvidence_RCount" ErrorMessage="[EM] Incomplete Evidence Making" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain" InitialValue="0">*</asp:RequiredFieldValidator><% End If %>
+                                    <asp:RequiredFieldValidator ID="RequiredFieldValidator283" runat="server" ControlToValidate="BMEvidence_RCount" ErrorMessage="[EM] Incomplete Evidence Making" SetFocusOnError="True" ValidationGroup="vgFormMain" InitialValue="0" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><% End If %>
                                 </td>
                             </tr>
                             <tr>
@@ -2405,9 +2405,9 @@ function validateEMakingUpdate() {
                                         </tr>
                                         <tr>
                                             <td colspan="2">
-                                                <asp:Button runat="server" Text="Upload" ID="btnUpload" OnClientClick="return validateEMaking();" Style="height: 26px" />
+                                                <asp:Button runat="server" Text="Upload" ID="btnUpload" OnClientClick="return validateEMaking();" CssClass="req-h-26px" />
                                                 <asp:Button runat="server" Text="Update" ID="btnUpdateEMaking" Enabled="False" OnClientClick="return validateEMakingUpdate();" />
-                                                <asp:Button ID="btnPreview" runat="server" Visible="False" Style="height: 26px" Text="Preview" />
+                                                <asp:Button ID="btnPreview" runat="server" Visible="False" Text="Preview" CssClass="req-h-26px" />
                                                 <asp:Button ID="btnEMPrintPDF" runat="server" Text="Print to PDF" />
                                                 <asp:Button ID="btnEMPrintExcell" runat="server" OnClick="btnEMPrintExcell_Click" Text="Print to Excel" />
                                             </td>
@@ -2417,7 +2417,7 @@ function validateEMakingUpdate() {
                                     <table class="css-table">
                                         <tr>
                                             <td>
-                                                <asp:Image ID="imgERequestContent" Width="200px" CssClass="form-control" Height="200px" runat="server" Visible="False" />
+                                                <asp:Image ID="imgERequestContent" CssClass="form-control req-w-200px req-h-200px" runat="server" Visible="False" />
                                             </td>
                                         </tr>
                                     </table>
@@ -2425,15 +2425,15 @@ function validateEMakingUpdate() {
                                     WAFER NO:&nbsp;<table class="css-table">
                                         <tr>
                                             <td>
-                                                <asp:TextBox ID="tbxWaferNo" runat="server" Width="20%" CssClass="css-input20"></asp:TextBox>
+                                                <asp:TextBox ID="tbxWaferNo" runat="server" CssClass="css-input20 req-w-20-pct"></asp:TextBox>
                                             </td>
                                         </tr>
                                     </table>
-                                    TELEKO CHECKING<table class="css-tablewBorder" border="1" style="width: 50%">
+                                    TELEKO CHECKING<table class="css-tablewBorder req-w-50-pct" border="1">
                                         <tr>
-                                            <td style="text-align: center; width: 43%" colspan="2">TEST CONDITION</td>
-                                            <td style="text-align: center;" colspan="2">
-                                                <asp:RadioButtonList ID="rdbDUT" runat="server" RepeatDirection="Horizontal" Width="100%">
+                                            <td colspan="2" class="ems-align-center req-w-43-pct">TEST CONDITION</td>
+                                            <td colspan="2" class="ems-align-center">
+                                                <asp:RadioButtonList ID="rdbDUT" runat="server" RepeatDirection="Horizontal" CssClass="ems-width-100-pct">
                                                     <asp:ListItem Value="SINGLE DUT">SINGLE DUT</asp:ListItem>
                                                     <asp:ListItem>MULTI DUT</asp:ListItem>
                                                 </asp:RadioButtonList>
@@ -2442,14 +2442,14 @@ function validateEMakingUpdate() {
                                         </tr>
                                         <tr>
                                             <td class="text-center">DUT #</td>
-                                            <td class="text-center" style="width: 30%">SAMPLE IC</td>
-                                            <td class="text-center" style="width: 30%">RESULT</td>
+                                            <td class="text-center req-w-30-pct">SAMPLE IC</td>
+                                            <td class="text-center req-w-30-pct">RESULT</td>
                                             <td class="text-center">JUDGEMENT</td>
                                         </tr>
                                         <tr>
                                             <td>
                                                 <asp:TextBox ID="txtDUTE_1" runat="server" CssClass="css-input100"></asp:TextBox></td>
-                                            <td style="text-align: center">
+                                            <td class="ems-align-center">
                                                 <asp:DropDownList ID="txtSampleIC1" runat="server" CssClass="css-input90">
                                                     <asp:ListItem Value="0">SELECT</asp:ListItem>
                                                     <asp:ListItem Value="GOOD">GOOD</asp:ListItem>
@@ -2458,13 +2458,13 @@ function validateEMakingUpdate() {
                                                 </asp:DropDownList>
                                             </td>
                                             <td>
-                                                <asp:RadioButtonList ID="tbxResult1" runat="server" RepeatDirection="Horizontal" Width="100%">
+                                                <asp:RadioButtonList ID="tbxResult1" runat="server" RepeatDirection="Horizontal" CssClass="ems-width-100-pct">
                                                     <asp:ListItem>PASS</asp:ListItem>
                                                     <asp:ListItem>FAIL</asp:ListItem>
                                                 </asp:RadioButtonList>
                                             </td>
                                             <td>
-                                                <asp:RadioButtonList ID="tbxJudment1" runat="server" RepeatDirection="Horizontal" Width="100%">
+                                                <asp:RadioButtonList ID="tbxJudment1" runat="server" RepeatDirection="Horizontal" CssClass="ems-width-100-pct">
                                                     <asp:ListItem>OK</asp:ListItem>
                                                     <asp:ListItem>NG</asp:ListItem>
                                                 </asp:RadioButtonList>
@@ -2474,7 +2474,7 @@ function validateEMakingUpdate() {
                                             <td>
                                                 <asp:TextBox ID="txtDUTE_2" runat="server" CssClass="css-input100"></asp:TextBox>
                                             </td>
-                                            <td style="text-align: center">
+                                            <td class="ems-align-center">
                                                 <asp:DropDownList ID="txtSampleIC2" runat="server" CssClass="css-input90">
                                                     <asp:ListItem Value="0">SELECT</asp:ListItem>
                                                     <asp:ListItem Value="GOOD">GOOD</asp:ListItem>
@@ -2483,13 +2483,13 @@ function validateEMakingUpdate() {
                                                 </asp:DropDownList>
                                             </td>
                                             <td>
-                                                <asp:RadioButtonList ID="tbxResult2" runat="server" RepeatDirection="Horizontal" Width="100%">
+                                                <asp:RadioButtonList ID="tbxResult2" runat="server" RepeatDirection="Horizontal" CssClass="ems-width-100-pct">
                                                     <asp:ListItem>PASS</asp:ListItem>
                                                     <asp:ListItem>FAIL</asp:ListItem>
                                                 </asp:RadioButtonList>
                                             </td>
                                             <td>
-                                                <asp:RadioButtonList ID="tbxJudment2" runat="server" RepeatDirection="Horizontal" Width="100%">
+                                                <asp:RadioButtonList ID="tbxJudment2" runat="server" RepeatDirection="Horizontal" CssClass="ems-width-100-pct">
                                                     <asp:ListItem>OK</asp:ListItem>
                                                     <asp:ListItem>NG</asp:ListItem>
                                                 </asp:RadioButtonList>
@@ -2499,7 +2499,7 @@ function validateEMakingUpdate() {
                                             <td>
                                                 <asp:TextBox ID="txtDUTE_3" runat="server" CssClass="css-input100"></asp:TextBox>
                                             </td>
-                                            <td style="text-align: center">
+                                            <td class="ems-align-center">
                                                 <asp:DropDownList ID="txtSampleIC3" runat="server" CssClass="css-input90">
                                                     <asp:ListItem Value="0">SELECT</asp:ListItem>
                                                     <asp:ListItem Value="GOOD">GOOD</asp:ListItem>
@@ -2508,13 +2508,13 @@ function validateEMakingUpdate() {
                                                 </asp:DropDownList>
                                             </td>
                                             <td>
-                                                <asp:RadioButtonList ID="tbxResult3" runat="server" RepeatDirection="Horizontal" Width="100%">
+                                                <asp:RadioButtonList ID="tbxResult3" runat="server" RepeatDirection="Horizontal" CssClass="ems-width-100-pct">
                                                     <asp:ListItem>PASS</asp:ListItem>
                                                     <asp:ListItem>FAIL</asp:ListItem>
                                                 </asp:RadioButtonList>
                                             </td>
                                             <td>
-                                                <asp:RadioButtonList ID="tbxJudment3" runat="server" RepeatDirection="Horizontal" Width="100%">
+                                                <asp:RadioButtonList ID="tbxJudment3" runat="server" RepeatDirection="Horizontal" CssClass="ems-width-100-pct">
                                                     <asp:ListItem>OK</asp:ListItem>
                                                     <asp:ListItem>NG</asp:ListItem>
                                                 </asp:RadioButtonList>
@@ -2524,7 +2524,7 @@ function validateEMakingUpdate() {
                                             <td>
                                                 <asp:TextBox ID="txtDUTE_4" runat="server" CssClass="css-input100"></asp:TextBox>
                                             </td>
-                                            <td style="text-align: center">
+                                            <td class="ems-align-center">
                                                 <asp:DropDownList ID="txtSampleIC4" runat="server" CssClass="css-input90">
                                                     <asp:ListItem Value="0">SELECT</asp:ListItem>
                                                     <asp:ListItem Value="GOOD">GOOD</asp:ListItem>
@@ -2533,13 +2533,13 @@ function validateEMakingUpdate() {
                                                 </asp:DropDownList>
                                             </td>
                                             <td>
-                                                <asp:RadioButtonList ID="tbxResult4" runat="server" RepeatDirection="Horizontal" Width="100%">
+                                                <asp:RadioButtonList ID="tbxResult4" runat="server" RepeatDirection="Horizontal" CssClass="ems-width-100-pct">
                                                     <asp:ListItem>PASS</asp:ListItem>
                                                     <asp:ListItem>FAIL</asp:ListItem>
                                                 </asp:RadioButtonList>
                                             </td>
                                             <td>
-                                                <asp:RadioButtonList ID="tbxJudment4" runat="server" RepeatDirection="Horizontal" Width="100%">
+                                                <asp:RadioButtonList ID="tbxJudment4" runat="server" RepeatDirection="Horizontal" CssClass="ems-width-100-pct">
                                                     <asp:ListItem>OK</asp:ListItem>
                                                     <asp:ListItem>NG</asp:ListItem>
                                                 </asp:RadioButtonList>
@@ -2549,7 +2549,7 @@ function validateEMakingUpdate() {
                                             <td>
                                                 <asp:TextBox ID="txtDUTE_5" runat="server" CssClass="css-input100"></asp:TextBox>
                                             </td>
-                                            <td style="text-align: center">
+                                            <td class="ems-align-center">
                                                 <asp:DropDownList ID="txtSampleIC5" runat="server" CssClass="css-input90">
                                                     <asp:ListItem Value="0">SELECT</asp:ListItem>
                                                     <asp:ListItem Value="GOOD">GOOD</asp:ListItem>
@@ -2558,13 +2558,13 @@ function validateEMakingUpdate() {
                                                 </asp:DropDownList>
                                             </td>
                                             <td>
-                                                <asp:RadioButtonList ID="tbxResult5" runat="server" RepeatDirection="Horizontal" Width="100%">
+                                                <asp:RadioButtonList ID="tbxResult5" runat="server" RepeatDirection="Horizontal" CssClass="ems-width-100-pct">
                                                     <asp:ListItem>PASS</asp:ListItem>
                                                     <asp:ListItem>FAIL</asp:ListItem>
                                                 </asp:RadioButtonList>
                                             </td>
                                             <td>
-                                                <asp:RadioButtonList ID="tbxJudment5" runat="server" RepeatDirection="Horizontal" Width="100%">
+                                                <asp:RadioButtonList ID="tbxJudment5" runat="server" RepeatDirection="Horizontal" CssClass="ems-width-100-pct">
                                                     <asp:ListItem>OK</asp:ListItem>
                                                     <asp:ListItem>NG</asp:ListItem>
                                                 </asp:RadioButtonList>
@@ -2573,10 +2573,10 @@ function validateEMakingUpdate() {
                                     </table>
 
                                     <br />
-                                    TELEKO Print-out or Manual TELEKO evidence<div style="text-align: left">
-                                        <asp:Panel ID="Panel1" runat="server" ScrollBars="Horizontal" Width="30%" HorizontalAlign="Center">
-                                            <div style="text-align: left">
-                                                <asp:GridView ID="GridView5" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" PageSize="30">
+                                    TELEKO Print-out or Manual TELEKO evidence<div class="req-text-left">
+                                        <asp:Panel ID="Panel1" runat="server" ScrollBars="Horizontal" CssClass="req-w-30-pct ems-align-center">
+                                            <div class="req-text-left">
+                                                <asp:GridView ID="GridView5" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover ems-grid ems-grid-no-right-margin" DataKeyNames="BMEvidenceID" PageSize="30">
                                                     <Columns>
                                                         <asp:TemplateField ShowHeader="False">
                                                             <ItemTemplate>
@@ -2586,17 +2586,17 @@ function validateEMakingUpdate() {
 
                                                         <asp:TemplateField HeaderText="IMAGE">
                                                             <ItemTemplate>
-                                                                <asp:ImageButton ID="TelkoImage1" runat="server" CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" CommandArgument='<%# Eval("TelekoEvidence") %>' ImageUrl='<%# Eval("TelekoEvidence") %>' />
+                                                                <asp:ImageButton ID="TelkoImage1" runat="server" CommandName="ZoomImage" CommandArgument='<%# Eval("TelekoEvidence") %>' ImageUrl='<%# Eval("TelekoEvidence") %>' CssClass="req-h-64px ems-border-width-1 ems-border-style-solid req-border-color-lightgray req-w-64px" />
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
                                                         <asp:BoundField DataField="Condition" HeaderText="CONDITION" />
 
                                                     </Columns>
 
-                                                    <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
-                                                    <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
-                                                    <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
-                                                    <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="Small" />
+                                                    <EditRowStyle CssClass="ems-align-center ems-align-middle" />
+                                                    <HeaderStyle CssClass="headerClass ems-font-ui ems-size-legacy-xs ems-align-center ems-align-middle ems-nowrap" />
+                                                    <PagerStyle CssClass="ems-font-pager ems-size-legacy-lg ems-align-middle" />
+                                                    <RowStyle CssClass="ems-align-center ems-align-middle ems-font-ui ems-size-legacy-sm" />
                                                 </asp:GridView>
                                             </div>
                                         </asp:Panel>
@@ -2606,7 +2606,7 @@ function validateEMakingUpdate() {
                                             <table class="css-table">
                                                 <tr>
                                                     <td>
-                                                        <asp:TextBox ID="tbxIdeas" runat="server" TextMode="MultiLine" Rows="5" Width="100%"></asp:TextBox>
+                                                        <asp:TextBox ID="tbxIdeas" runat="server" TextMode="MultiLine" Rows="5" CssClass="ems-width-100-pct"></asp:TextBox>
                                                     </td>
                                                 </tr>
                                                 <tr>
@@ -2615,9 +2615,9 @@ function validateEMakingUpdate() {
                                                 <tr>
                                                     <td>
                                                         <% If lblBMStatusID.Text = "3" Then %>
-                                                        <asp:RequiredFieldValidator ID="RequiredFieldValidator27" runat="server" ControlToValidate="tbxRemarks" ErrorMessage="[EM] - No Remarks" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                        <asp:RequiredFieldValidator ID="RequiredFieldValidator27" runat="server" ControlToValidate="tbxRemarks" ErrorMessage="[EM] - No Remarks" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                         <% End If %>
-                                                        <asp:TextBox ID="tbxRemarks" runat="server" Rows="5" TextMode="MultiLine" Width="100%"></asp:TextBox>
+                                                        <asp:TextBox ID="tbxRemarks" runat="server" Rows="5" TextMode="MultiLine" CssClass="ems-width-100-pct"></asp:TextBox>
                                                     </td>
                                                 </tr>
                                             </table>
@@ -2629,10 +2629,10 @@ function validateEMakingUpdate() {
                             </tr>
                             <tr>
                                 <td>
-                                    <div style="text-align: left">
-                                        <asp:Panel ID="Panel5" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center">
-                                            <div style="text-align: left">
-                                                <asp:GridView ID="GridView2" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview2_RowDeleting" OnRowCommand="GridView2_RowCommand" PageSize="30">
+                                    <div class="req-text-left">
+                                        <asp:Panel ID="Panel5" runat="server" ScrollBars="Horizontal" CssClass="ems-width-100-pct ems-align-center">
+                                            <div class="req-text-left">
+                                                <asp:GridView ID="GridView2" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover ems-grid ems-grid-no-right-margin" DataKeyNames="BMEvidenceID" OnRowDeleting="PendingRecordsGridview2_RowDeleting" OnRowCommand="GridView2_RowCommand" PageSize="30">
                                                     <Columns>
                                                         <asp:TemplateField ShowHeader="False">
                                                             <ItemTemplate>
@@ -2642,40 +2642,40 @@ function validateEMakingUpdate() {
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
                                                         <asp:BoundField DataField="BMEvidence_Title" HeaderText="ITEM">
-                                                            <HeaderStyle Wrap="True" />
-                                                            <ItemStyle Wrap="True" />
+                                                            <HeaderStyle CssClass="ems-wrap" />
+                                                            <ItemStyle CssClass="ems-wrap" />
                                                         </asp:BoundField>
                                                         <asp:BoundField DataField="BMEvidence_Desc" HeaderText="REMARKS">
-                                                            <HeaderStyle HorizontalAlign="Center" Wrap="True" />
-                                                            <ItemStyle HorizontalAlign="Center" Wrap="True" />
+                                                            <HeaderStyle CssClass="ems-align-center ems-wrap" />
+                                                            <ItemStyle CssClass="ems-align-center ems-wrap" />
                                                         </asp:BoundField>
                                                         <asp:BoundField DataField="BMEvidence_Category" HeaderText="CATEGORY">
-                                                            <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                                            <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                                            <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                                            <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                                         </asp:BoundField>
                                                         <asp:BoundField DataField="Condition" HeaderText="CONDITION" />
                                                         <asp:BoundField DataField="CN" HeaderText="CN" Visible="False" />
                                                         <asp:BoundField DataField="BMEvidence_DateTime" HeaderText="DATE/TIME">
-                                                            <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                                            <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                                            <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                                            <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                                         </asp:BoundField>
                                                         <asp:BoundField DataField="BMEvidence_UploadedBy" HeaderText="UPLOADED BY">
-                                                            <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                                            <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                                            <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                                            <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                                         </asp:BoundField>
 
                                                         <asp:TemplateField HeaderText="IMAGE">
                                                             <ItemTemplate>
-                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" CommandArgument='<%# Eval("BMEvidence_ImgFile") %>' ImageUrl='<%# Eval("BMEvidence_ImgFile") %>' />
+                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" CommandArgument='<%# Eval("BMEvidence_ImgFile") %>' ImageUrl='<%# Eval("BMEvidence_ImgFile") %>' CssClass="req-h-64px ems-border-width-1 ems-border-style-solid req-border-color-lightgray req-w-64px" />
 
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
 
                                                     </Columns>
-                                                    <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
-                                                    <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
-                                                    <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
-                                                    <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="Small" />
+                                                    <EditRowStyle CssClass="ems-align-center ems-align-middle" />
+                                                    <HeaderStyle CssClass="headerClass ems-font-ui ems-size-legacy-xs ems-align-center ems-align-middle ems-nowrap" />
+                                                    <PagerStyle CssClass="ems-font-pager ems-size-legacy-lg ems-align-middle" />
+                                                    <RowStyle CssClass="ems-align-center ems-align-middle ems-font-ui ems-size-legacy-sm" />
                                                 </asp:GridView>
                                             </div>
                                         </asp:Panel>
@@ -2703,13 +2703,13 @@ function validateEMakingUpdate() {
             <ContentTemplate>
                 <asp:Panel ID="pnlDetailsofPM" runat="server">
                     <div>
-                        <table style="width: 100%">
+                        <table class="ems-width-100-pct">
                             <tr>
                                 <td class="css-header">MAINTENANCE CONTENT</td>
                             </tr>
                             <tr>
-                                <td style="width: 100%">
-                                    <table style="width: 100%">
+                                <td class="ems-width-100-pct">
+                                    <table class="ems-width-100-pct">
                                         <tr>
                                             <td class="css-td20percent">TE RECEIVED: </td>
                                             <td>
@@ -2718,17 +2718,17 @@ function validateEMakingUpdate() {
                                         <tr>
                                             <td class="css-td20percent">
                                                 <asp:Label runat="server" ID="lblDropIC">DROP IC CHECK BEFORE WORK:</asp:Label>
-                                                <asp:RequiredFieldValidator ID="rfvPMCategory1" runat="server" ControlToValidate="tbxDropICCheck" ErrorMessage="[DETAILS OF T.E] - No Drop IC Check Before Work" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="rfvPMCategory1" runat="server" ControlToValidate="tbxDropICCheck" ErrorMessage="[DETAILS OF T.E] - No Drop IC Check Before Work" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxDropICCheck" runat="server" CssClass="css-input50" onchange="DropIC();"></asp:TextBox>
                                                 &nbsp;<asp:Label runat="server" ID="lblDropICpcs">pcs.</asp:Label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                                                 <asp:Label runat="server" ID="lblDropICifyes">IF YES, TREATED BY:</asp:Label>
-                                                <asp:TextBox ID="tbxDropICTreatedBy" runat="server" CssClass="css-input10" onkeydown="return false" BackColor="#F9F9F9"></asp:TextBox>
+                                                <asp:TextBox ID="tbxDropICTreatedBy" runat="server" CssClass="css-input10 req-bg-hex-f9f9f9" onkeydown="return false"></asp:TextBox>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td class="auto-style11">REQUESTED TEST NO. NG<asp:RequiredFieldValidator ID="rfvPMCategory0" runat="server" ControlToValidate="tbxReqTestNoNG" ErrorMessage="[DETAILS OF T.E] - No Reuqest Test No NG" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                            <td class="auto-style11">REQUESTED TEST NO. NG<asp:RequiredFieldValidator ID="rfvPMCategory0" runat="server" ControlToValidate="tbxReqTestNoNG" ErrorMessage="[DETAILS OF T.E] - No Reuqest Test No NG" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
                                             <td class="auto-style12">
                                                 <asp:TextBox ID="tbxReqTestNoNG" runat="server" CssClass="css-input50"></asp:TextBox>
@@ -2745,28 +2745,28 @@ function validateEMakingUpdate() {
 
 
 
-                                    <table class="css-tablewBorder" border="1" style="padding: 1px; width: 40%; float: left; margin-right: 70px">
+                                    <table class="css-tablewBorder req-pad-1px req-w-40-pct req-float-left req-mr-70px" border="1">
                                         <tr id="Tabletest1" runat="server">
                                             <td class="auto-style34" runat="server"><strong>ADDRESS</strong>&nbsp;</td>
-                                            <td class="auto-style9" style="width: 150px" runat="server"><strong>X</strong></td>
-                                            <td class="auto-style9" style="width: 150px" runat="server"><strong>Y</strong></td>
+                                            <td class="auto-style9 ems-width-150" runat="server"><strong>X</strong></td>
+                                            <td class="auto-style9 ems-width-150" runat="server"><strong>Y</strong></td>
                                         </tr>
                                         <tr id="Tabletest2" runat="server">
-                                            <td class="auto-style11" style="width: 32%;" runat="server">STOP Address 
+                                            <td class="auto-style11 req-w-32-pct" runat="server">STOP Address 
 
                                                 <%If (Me.lblBMStatusID.Text = "3") Then %>
 
-                                                <asp:RequiredFieldValidator ID="rfvStoAdX" ControlToValidate="tbxStoAdY" runat="server" ErrorMessage="[DETAILS OF T.E] - No STOP Address X" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
-                                                <asp:RequiredFieldValidator ID="rfvStoAdY" ControlToValidate="tbxStoAdY" runat="server" ErrorMessage="[DETAILS OF T.E] - No STOP Address Y" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="rfvStoAdX" ControlToValidate="tbxStoAdY" runat="server" ErrorMessage="[DETAILS OF T.E] - No STOP Address X" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="rfvStoAdY" ControlToValidate="tbxStoAdY" runat="server" ErrorMessage="[DETAILS OF T.E] - No STOP Address Y" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
 
                                                 <%End If %>
 
                                             </td>
-                                            <td class="auto-style9" style="vertical-align: middle" runat="server">
-                                                <asp:TextBox ID="tbxStoAdX" runat="server" CssClass="css-input20" Style="width: 150px"></asp:TextBox>
+                                            <td class="auto-style9 ems-align-middle" runat="server">
+                                                <asp:TextBox ID="tbxStoAdX" runat="server" CssClass="css-input20 ems-width-150"></asp:TextBox>
                                             </td>
-                                            <td class="auto-style9" style="vertical-align: middle" runat="server">
-                                                <asp:TextBox ID="tbxStoAdY" runat="server" CssClass="css-input20" Style="width: 150px"></asp:TextBox>
+                                            <td class="auto-style9 ems-align-middle" runat="server">
+                                                <asp:TextBox ID="tbxStoAdY" runat="server" CssClass="css-input20 ems-width-150"></asp:TextBox>
                                             </td>
                                         </tr>
                                         <tr id="Tabletest3" runat="server">
@@ -2774,57 +2774,57 @@ function validateEMakingUpdate() {
 
                                                   <%If (Me.lblBMStatusID.Text = "3") Then %>
 
-                                                <asp:RequiredFieldValidator ID="rfvTEX" ControlToValidate="tbxTEX" runat="server" ErrorMessage="[DETAILS OF T.E] - No TE Confirm Before Work X" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
-                                                <asp:RequiredFieldValidator ID="rfvTEY" ControlToValidate="tbxTEY" runat="server" ErrorMessage="[DETAILS OF T.E] - No TE Confirm Before Work Y" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="rfvTEX" ControlToValidate="tbxTEX" runat="server" ErrorMessage="[DETAILS OF T.E] - No TE Confirm Before Work X" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="rfvTEY" ControlToValidate="tbxTEY" runat="server" ErrorMessage="[DETAILS OF T.E] - No TE Confirm Before Work Y" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
 
                                                 <%End If %>
                                             </td>
-                                            <td class="auto-style9" style="vertical-align: middle" runat="server">
-                                                <asp:TextBox ID="tbxTEX" runat="server" CssClass="css-input20" Style="width: 150px"></asp:TextBox>
+                                            <td class="auto-style9 ems-align-middle" runat="server">
+                                                <asp:TextBox ID="tbxTEX" runat="server" CssClass="css-input20 ems-width-150"></asp:TextBox>
                                             </td>
-                                            <td class="auto-style9" style="vertical-align: middle" runat="server">
-                                                <asp:TextBox ID="tbxTEY" runat="server" CssClass="css-input20" Style="width: 150px"></asp:TextBox>
+                                            <td class="auto-style9 ems-align-middle" runat="server">
+                                                <asp:TextBox ID="tbxTEY" runat="server" CssClass="css-input20 ems-width-150"></asp:TextBox>
                                             </td>
                                         </tr>
                                         <tr id="Tabletest4" runat="server">
                                             <td class="auto-style11" runat="server">PD GL Confirm After TE
                                                 <%If (Me.lblBMStatusID.Text = "4") Then %>
-                                                <asp:RequiredFieldValidator ID="rfvPDGLX" ControlToValidate="tbxPDGLX" runat="server" ErrorMessage="[DETAILS OF T.E] - No PD GL Confirm After TE X" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
-                                                <asp:RequiredFieldValidator ID="rfvPDGLY" ControlToValidate="tbxPDGLY" runat="server" ErrorMessage="[DETAILS OF T.E] - No PD GL Confirm After TE Y" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="rfvPDGLX" ControlToValidate="tbxPDGLX" runat="server" ErrorMessage="[DETAILS OF T.E] - No PD GL Confirm After TE X" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="rfvPDGLY" ControlToValidate="tbxPDGLY" runat="server" ErrorMessage="[DETAILS OF T.E] - No PD GL Confirm After TE Y" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                 <% End If %>
                                             </td>
-                                            <td class="auto-style9" style="vertical-align: middle" runat="server">
-                                                <asp:TextBox ID="tbxPDGLX" runat="server" CssClass="css-input20" Style="width: 150px"></asp:TextBox>
+                                            <td class="auto-style9 ems-align-middle" runat="server">
+                                                <asp:TextBox ID="tbxPDGLX" runat="server" CssClass="css-input20 ems-width-150"></asp:TextBox>
                                             </td>
-                                            <td class="auto-style9" style="vertical-align: middle" runat="server">
-                                                <asp:TextBox ID="tbxPDGLY" runat="server" CssClass="css-input20" Style="width: 150px"></asp:TextBox>
+                                            <td class="auto-style9 ems-align-middle" runat="server">
+                                                <asp:TextBox ID="tbxPDGLY" runat="server" CssClass="css-input20 ems-width-150"></asp:TextBox>
                                             </td>
                                         </tr>
 
                                     </table>
-                                    <table class="css-tablewBorder" style="padding: 0px; width: 25%; float: left; margin-left: 70px">
+                                    <table class="css-tablewBorder req-pad-0 req-w-25-pct req-float-left req-ml-70px">
                                         <tr id="Tabletest5" runat="server">
                                             <td runat="server">
                                                 <asp:Image ID="Image2" runat="server" ImageUrl="~/Assets/Images/wafermap.JPG" /></td>
                                         </tr>
                                         <tr id="Tabletest6" runat="server">
                                             <td class="auto-style11" colspan="2" runat="server">
-                                                <span class="auto-style11" style="vertical-align: middle">
-                                                    <asp:Label ID="lblAnswer" runat="server" Font-Bold="True">Answer:&nbsp;</asp:Label>
+                                                <span class="auto-style11 ems-align-middle">
+                                                    <asp:Label ID="lblAnswer" runat="server" CssClass="ems-weight-bold">Answer:&nbsp;</asp:Label>
 
                                                     <%If (Me.lblBMStatusID.Text = "3") Then %>
 
 
-                                                    <asp:RequiredFieldValidator ID="rfvWaferMapA" ControlToValidate="tbxWaferMapA" runat="server" ErrorMessage="[DETAILS OF T.E] - No Answer On Wafer Map" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                    <asp:RequiredFieldValidator ID="rfvWaferMapA" ControlToValidate="tbxWaferMapA" runat="server" ErrorMessage="[DETAILS OF T.E] - No Answer On Wafer Map" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                     <% End If %>
-                                                    <asp:TextBox ID="tbxWaferMapA" runat="server" CssClass="css-input20" Style="width: 70px"></asp:TextBox>&emsp;&emsp;&emsp;&emsp;
+                                                    <asp:TextBox ID="tbxWaferMapA" runat="server" CssClass="css-input20 ems-width-70"></asp:TextBox>&emsp;&emsp;&emsp;&emsp;
                                                 </span>
-                                                <span class="auto-style11" style="vertical-align: middle">
-                                                    <asp:Label ID="lblNumberOfDut" runat="server" Font-Bold="True">Number Of Dut:&nbsp;</asp:Label>
+                                                <span class="auto-style11 ems-align-middle">
+                                                    <asp:Label ID="lblNumberOfDut" runat="server" CssClass="ems-weight-bold">Number Of Dut:&nbsp;</asp:Label>
                                                     <%If (Me.lblBMStatusID.Text = "3") Then %>
-                                                    <asp:RequiredFieldValidator ID="rfvWaferMapNOD" ControlToValidate="tbxWaferMapNOD" runat="server" ErrorMessage="[DETAILS OF T.E] - No Number of DUT On Wafer Map" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                    <asp:RequiredFieldValidator ID="rfvWaferMapNOD" ControlToValidate="tbxWaferMapNOD" runat="server" ErrorMessage="[DETAILS OF T.E] - No Number of DUT On Wafer Map" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                     <% End If %>
-                                                    <asp:TextBox ID="tbxWaferMapNOD" runat="server" CssClass="css-input20" Style="width: 70px"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxWaferMapNOD" runat="server" CssClass="css-input20 ems-width-70"></asp:TextBox>
                                                 </span>
                                             </td>
                                         </tr>
@@ -2834,7 +2834,7 @@ function validateEMakingUpdate() {
                                     <br />
                                 </td>
                             </tr>
-                            <tr style="height: 10px">
+                            <tr class="req-h-10px">
                                 <td></td>
                             </tr>
                             <tr>
@@ -2843,11 +2843,11 @@ function validateEMakingUpdate() {
                             </tr>
                             <tr>
                                 <td>
-                                    <table style="padding: 1px; width: 30%">
+                                    <table class="req-pad-1px req-w-30-pct">
                                         <tr>
                                             <td>Person In-Charge of Repair
                                                 <%If userData_Position.Text = "TE" And lblBMStatusID.Text = "3" Then %>
-                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator236" runat="server" ControlToValidate="rdbGLAndon" ErrorMessage="[DETAISL OF T.E] - No Selected Person In-Charge of Repair" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator236" runat="server" ControlToValidate="rdbGLAndon" ErrorMessage="[DETAISL OF T.E] - No Selected Person In-Charge of Repair" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                 <%End If %></td>
                                             <td>
 
@@ -2863,7 +2863,7 @@ function validateEMakingUpdate() {
                                     </table>
                                 </td>
                             </tr>
-                            <tr style="height: 10px">
+                            <tr class="req-h-10px">
                                 <td></td>
                             </tr>
                             <tr>
@@ -2876,122 +2876,122 @@ function validateEMakingUpdate() {
                                                         <tr>
                                                             <td colspan="7" class="css-header">DATA HANDLER COUNT AFTER WORK</td>
                                                         </tr>
-                                                        <tr style="padding: 1px">
-                                                            <td style="text-align: center; width: 5%">#</td>
-                                                            <td style="text-align: center; width: 12%">CREATED BY</td>
-                                                            <td style="text-align: center; width: 10%">PASS</td>
-                                                            <td style="text-align: center; width: 10%">FAIL</td>
-                                                            <td style="text-align: center; width: 10%">TOTAL</td>
-                                                            <td style="text-align: center; width: 10%">TE VISUAL</td>
-                                                            <td style="text-align: center; width: 13%">CONFIRMED BY 
+                                                        <tr class="req-pad-1px">
+                                                            <td class="ems-align-center req-w-5-pct">#</td>
+                                                            <td class="ems-align-center req-w-12-pct">CREATED BY</td>
+                                                            <td class="ems-align-center req-w-10-pct">PASS</td>
+                                                            <td class="ems-align-center req-w-10-pct">FAIL</td>
+                                                            <td class="ems-align-center req-w-10-pct">TOTAL</td>
+                                                            <td class="ems-align-center req-w-10-pct">TE VISUAL</td>
+                                                            <td class="ems-align-center req-w-13-pct">CONFIRMED BY 
                                                                 <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then %>
-                                                                <asp:RequiredFieldValidator ID="QualityReqFLV01" runat="server" ControlToValidate="tbxE1" ErrorMessage="[Details of T.E] - Total Quantity GL Confirmed is Empty 1" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                                <asp:RequiredFieldValidator ID="QualityReqFLV01" runat="server" ControlToValidate="tbxE1" ErrorMessage="[Details of T.E] - Total Quantity GL Confirmed is Empty 1" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
                                                                 <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4" And tbxD2.Text <> "0") Then %>
-                                                                <asp:RequiredFieldValidator ID="QualityReqFLV02" runat="server" ControlToValidate="tbxE2" ErrorMessage="[Details of T.E] - Total Quantity GL Confirmed is Empty 2" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                                <asp:RequiredFieldValidator ID="QualityReqFLV02" runat="server" ControlToValidate="tbxE2" ErrorMessage="[Details of T.E] - Total Quantity GL Confirmed is Empty 2" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
                                                                 <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4" And tbxD3.Text <> "0") Then %>
-                                                                <asp:RequiredFieldValidator ID="QualityReqFLV03" runat="server" ControlToValidate="tbxE3" ErrorMessage="[Details of T.E] - Total Quantity GL Confirmed is Empty 3" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                                <asp:RequiredFieldValidator ID="QualityReqFLV03" runat="server" ControlToValidate="tbxE3" ErrorMessage="[Details of T.E] - Total Quantity GL Confirmed is Empty 3" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
                                                                 <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4" And tbxD4.Text <> "0") Then %>
-                                                                <asp:RequiredFieldValidator ID="QualityReqFLV04" runat="server" ControlToValidate="tbxE4" ErrorMessage="[Details of T.E] - Total Quantity GL Confirmed is Empty 4" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                                <asp:RequiredFieldValidator ID="QualityReqFLV04" runat="server" ControlToValidate="tbxE4" ErrorMessage="[Details of T.E] - Total Quantity GL Confirmed is Empty 4" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
                                                                 <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4" And tbxD5.Text <> "0") Then %>
-                                                                <asp:RequiredFieldValidator ID="QualityReqFLV05" runat="server" ControlToValidate="tbxE5" ErrorMessage="[Details of T.E] - Total Quantity GL Confirmed is Empty 5" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                                <asp:RequiredFieldValidator ID="QualityReqFLV05" runat="server" ControlToValidate="tbxE5" ErrorMessage="[Details of T.E] - Total Quantity GL Confirmed is Empty 5" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
                                                             </td>
                                                         </tr>
-                                                        <tr style="padding: 1px">
-                                                            <td style="text-align: center">AFTER
+                                                        <tr class="req-pad-1px">
+                                                            <td class="ems-align-center">AFTER
                                                             </td>
                                                             <td>
-                                                                <asp:TextBox ID="tbxA1" runat="server" CssClass="css-input100" onkeydown="return false" BackColor="#F9F9F9"></asp:TextBox>
+                                                                <asp:TextBox ID="tbxA1" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" onkeydown="return false"></asp:TextBox>
                                                             </td>
-                                                            <td colspan="4" style="align-items: center; text-align: center">
+                                                            <td colspan="4" class="req-items-center ems-align-center">
 
-                                                                <asp:TextBox ID="TextBox3" runat="server" BorderStyle="Solid" CssClass="css-input100" ReadOnly="True" ForeColor="Red" Text="See attach Picture Evidence" Style="text-align: center; width: 100%"></asp:TextBox>
-                                                                <asp:TextBox ID="tbxB1" runat="server" CssClass="css-input100" Text="0" Visible="False" onchange="ComputeTotalQty_DH('1');" BackColor="#F9F9F9" ReadOnly="True"></asp:TextBox>
+                                                                <asp:TextBox ID="TextBox3" runat="server" CssClass="css-input100 ems-border-style-solid ems-text-danger ems-align-center ems-width-100-pct" ReadOnly="True" Text="See attach Picture Evidence"></asp:TextBox>
+                                                                <asp:TextBox ID="tbxB1" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" onchange="ComputeTotalQty_DH('1');" ReadOnly="True"></asp:TextBox>
 
 
-                                                                <asp:TextBox ID="tbxC1" runat="server" CssClass="css-input100" Text="0" Visible="False" onchange="ComputeTotalQty_DH('1');" BackColor="#F9F9F9" ReadOnly="True"></asp:TextBox>
+                                                                <asp:TextBox ID="tbxC1" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" onchange="ComputeTotalQty_DH('1');" ReadOnly="True"></asp:TextBox>
 
-                                                                <asp:TextBox ID="tbxD1" runat="server" CssClass="css-input100" Text="0" Visible="False" BackColor="#F9F9F9" onkeypress="return false"></asp:TextBox>
+                                                                <asp:TextBox ID="tbxD1" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" onkeypress="return false"></asp:TextBox>
 
-                                                                <asp:TextBox ID="tbxV1" runat="server" CssClass="css-input100" Text="0" Visible="False" BackColor="#F9F9F9" ReadOnly="True"></asp:TextBox>
+                                                                <asp:TextBox ID="tbxV1" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" ReadOnly="True"></asp:TextBox>
                                                             </td>
                                                             <td>
-                                                                <asp:TextBox ID="tbxE1" runat="server" CssClass="css-input50" BackColor="#F9F9F9"></asp:TextBox>
-                                                                <asp:Button ID="btnOKTE1" runat="server" Text="OK" Width="53px" CssClass="btnRoundRad" BorderColor="White" ForeColor="#666666" Enabled="False" EnableTheming="True" />
+                                                                <asp:TextBox ID="tbxE1" runat="server" CssClass="css-input50 req-bg-hex-f9f9f9"></asp:TextBox>
+                                                                <asp:Button ID="btnOKTE1" runat="server" Text="OK" CssClass="btnRoundRad req-w-53px req-border-color-white req-color-hex-666666" Enabled="False" EnableTheming="True" />
                                                             </td>
                                                         </tr>
                                                         <tr style="visibility: collapse">
-                                                            <td style="text-align: center">TE 2</td>
+                                                            <td class="ems-align-center">TE 2</td>
                                                             <td>
-                                                                <asp:TextBox ID="tbxA2" runat="server" CssClass="css-input100" onkeydown="return false" BackColor="#F9F9F9"></asp:TextBox></td>
+                                                                <asp:TextBox ID="tbxA2" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" onkeydown="return false"></asp:TextBox></td>
                                                 </td>
-                                                <td colspan="4" style="align-items: center; text-align: center" runat="server">
-                                                    <asp:TextBox ID="TextBox4" runat="server" BorderStyle="Solid" CssClass="css-input100" ReadOnly="True" ForeColor="Red" Text="See attach Picture Evidence" Style="text-align: center; width: 100%"></asp:TextBox>
-                                                    <asp:TextBox ID="tbxB2" runat="server" CssClass="css-input100" Text="0" Visible="False" onchange="ComputeTotalQty_DH('2');" BackColor="#F9F9F9" ReadOnly="True"></asp:TextBox>
+                                                <td colspan="4" runat="server" class="req-items-center ems-align-center">
+                                                    <asp:TextBox ID="TextBox4" runat="server" CssClass="css-input100 ems-border-style-solid ems-text-danger ems-align-center ems-width-100-pct" ReadOnly="True" Text="See attach Picture Evidence"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxB2" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" onchange="ComputeTotalQty_DH('2');" ReadOnly="True"></asp:TextBox>
 
-                                                    <asp:TextBox ID="tbxC2" runat="server" CssClass="css-input100" Text="0" Visible="False" onchange="ComputeTotalQty_DH('2');" BackColor="#F9F9F9" ReadOnly="True"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxC2" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" onchange="ComputeTotalQty_DH('2');" ReadOnly="True"></asp:TextBox>
 
-                                                    <asp:TextBox ID="tbxD2" runat="server" CssClass="css-input100" Text="0" Visible="False" BackColor="#F9F9F9" onkeypress="return false"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxD2" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" onkeypress="return false"></asp:TextBox>
 
-                                                    <asp:TextBox ID="tbxV2" runat="server" CssClass="css-input100" Text="0" Visible="False" BackColor="#F9F9F9" ReadOnly="True"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxV2" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" ReadOnly="True"></asp:TextBox>
                                                 </td>
                                                 <td runat="server">
-                                                    <asp:TextBox ID="tbxE2" runat="server" CssClass="css-input50" BackColor="#F9F9F9"></asp:TextBox>
-                                                    <asp:Button ID="btnOKTE2" runat="server" Text="OK" Width="53px" CssClass="btnRoundRad" BorderColor="White" ForeColor="#666666" Enabled="False" EnableTheming="True" />
+                                                    <asp:TextBox ID="tbxE2" runat="server" CssClass="css-input50 req-bg-hex-f9f9f9"></asp:TextBox>
+                                                    <asp:Button ID="btnOKTE2" runat="server" Text="OK" CssClass="btnRoundRad req-w-53px req-border-color-white req-color-hex-666666" Enabled="False" EnableTheming="True" />
                                                 </td>
                                             </tr>
                                             <tr style="visibility: collapse" runat="server">
-                                                <td style="text-align: center" runat="server">TE 3</td>
+                                                <td runat="server" class="ems-align-center">TE 3</td>
                                                 <td runat="server">
-                                                    <asp:TextBox ID="tbxA3" runat="server" CssClass="css-input100" onkeydown="return false" BackColor="#F9F9F9"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxA3" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" onkeydown="return false"></asp:TextBox>
 
                                                 </td>
-                                                <td colspan="4" style="align-items: center; text-align: center" runat="server">
-                                                    <asp:TextBox ID="TextBox5" runat="server" BorderStyle="Solid" CssClass="css-input100" ReadOnly="True" ForeColor="Red" Text="See attach Picture Evidence" Style="text-align: center; width: 100%"></asp:TextBox>
+                                                <td colspan="4" runat="server" class="req-items-center ems-align-center">
+                                                    <asp:TextBox ID="TextBox5" runat="server" CssClass="css-input100 ems-border-style-solid ems-text-danger ems-align-center ems-width-100-pct" ReadOnly="True" Text="See attach Picture Evidence"></asp:TextBox>
 
-                                                    <asp:TextBox ID="tbxB3" runat="server" CssClass="css-input100" Text="0" Visible="False" onchange="ComputeTotalQty_DH('3');" BackColor="#F9F9F9" ReadOnly="True"></asp:TextBox>
-                                                    <asp:TextBox ID="tbxC3" runat="server" CssClass="css-input100" Text="0" Visible="False" onchange="ComputeTotalQty_DH('3');" BackColor="#F9F9F9" ReadOnly="True"></asp:TextBox>
-                                                    <asp:TextBox ID="tbxD3" runat="server" CssClass="css-input100" Text="0" Visible="False" BackColor="#F9F9F9" onkeypress="return false"></asp:TextBox>
-                                                    <asp:TextBox ID="tbxV3" runat="server" CssClass="css-input100" Text="0" Visible="False" BackColor="#F9F9F9" ReadOnly="True"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxB3" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" onchange="ComputeTotalQty_DH('3');" ReadOnly="True"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxC3" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" onchange="ComputeTotalQty_DH('3');" ReadOnly="True"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxD3" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" onkeypress="return false"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxV3" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" ReadOnly="True"></asp:TextBox>
 
                                                 </td>
                                                 <td runat="server">
-                                                    <asp:TextBox ID="tbxE3" runat="server" CssClass="css-input50" BackColor="#F9F9F9"></asp:TextBox>
-                                                    <asp:Button ID="btnOKTE3" runat="server" Text="OK" Width="53px" CssClass="btnRoundRad" BorderColor="White" ForeColor="#666666" Enabled="False" EnableTheming="True" />
+                                                    <asp:TextBox ID="tbxE3" runat="server" CssClass="css-input50 req-bg-hex-f9f9f9"></asp:TextBox>
+                                                    <asp:Button ID="btnOKTE3" runat="server" Text="OK" CssClass="btnRoundRad req-w-53px req-border-color-white req-color-hex-666666" Enabled="False" EnableTheming="True" />
                                                 </td>
                                             </tr>
                                             <tr style="visibility: collapse" runat="server">
-                                                <td style="text-align: center" runat="server">TE 4</td>
+                                                <td runat="server" class="ems-align-center">TE 4</td>
                                                 <td runat="server">
-                                                    <asp:TextBox ID="tbxA4" runat="server" CssClass="css-input100" onkeydown="return false" BackColor="#F9F9F9"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxA4" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" onkeydown="return false"></asp:TextBox>
 
                                                 </td>
-                                                <td colspan="4" style="align-items: center; text-align: center" runat="server">
-                                                    <asp:TextBox ID="TextBox6" runat="server" BorderStyle="Solid" CssClass="css-input100" ReadOnly="True" ForeColor="Red" Text="See attach Picture Evidence" Style="text-align: center; width: 100%"></asp:TextBox>
+                                                <td colspan="4" runat="server" class="req-items-center ems-align-center">
+                                                    <asp:TextBox ID="TextBox6" runat="server" CssClass="css-input100 ems-border-style-solid ems-text-danger ems-align-center ems-width-100-pct" ReadOnly="True" Text="See attach Picture Evidence"></asp:TextBox>
 
-                                                    <asp:TextBox ID="tbxB4" runat="server" CssClass="css-input100" Text="0" Visible="False" onchange="ComputeTotalQty_DH('4');" BackColor="#F9F9F9" ReadOnly="True"></asp:TextBox>
-                                                    <asp:TextBox ID="tbxC4" runat="server" CssClass="css-input100" Text="0" Visible="False" onchange="ComputeTotalQty_DH('4');" BackColor="#F9F9F9" ReadOnly="True"></asp:TextBox>
-                                                    <asp:TextBox ID="tbxD4" runat="server" CssClass="css-input100" Text="0" Visible="False" BackColor="#F9F9F9" onkeypress="return false"></asp:TextBox>
-                                                    <asp:TextBox ID="tbxV4" runat="server" CssClass="css-input100" Text="0" Visible="False" BackColor="#F9F9F9" ReadOnly="True"></asp:TextBox></td>
+                                                    <asp:TextBox ID="tbxB4" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" onchange="ComputeTotalQty_DH('4');" ReadOnly="True"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxC4" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" onchange="ComputeTotalQty_DH('4');" ReadOnly="True"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxD4" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" onkeypress="return false"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxV4" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" ReadOnly="True"></asp:TextBox></td>
                                                 <td runat="server">
-                                                    <asp:TextBox ID="tbxE4" runat="server" CssClass="css-input50" BackColor="#F9F9F9"></asp:TextBox>
-                                                    <asp:Button ID="btnOKTE4" runat="server" BorderColor="White" CssClass="btnRoundRad" ForeColor="#666666" Text="OK" Width="53px" Enabled="False" EnableTheming="True" />
+                                                    <asp:TextBox ID="tbxE4" runat="server" CssClass="css-input50 req-bg-hex-f9f9f9"></asp:TextBox>
+                                                    <asp:Button ID="btnOKTE4" runat="server" CssClass="btnRoundRad req-border-color-white req-color-hex-666666 req-w-53px" Text="OK" Enabled="False" EnableTheming="True" />
                                                 </td>
                                             </tr>
                                             <tr style="visibility: collapse" runat="server">
-                                                <td style="text-align: center" runat="server">TE 5</td>
+                                                <td runat="server" class="ems-align-center">TE 5</td>
                                                 <td runat="server">
-                                                    <asp:TextBox ID="tbxA5" runat="server" BackColor="#F9F9F9" CssClass="css-input100" onkeydown="return false"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxA5" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" onkeydown="return false"></asp:TextBox>
                                                 </td>
-                                                <td colspan="4" style="align-items: center; text-align: center" runat="server">
-                                                    <asp:TextBox ID="TextBox7" runat="server" BorderStyle="Solid" CssClass="css-input100" ReadOnly="True" ForeColor="Red" Text="See attach Picture Evidence" Style="text-align: center; width: 100%"></asp:TextBox>
-                                                    <asp:TextBox ID="tbxB5" runat="server" CssClass="css-input100" Text="0" Visible="False" onchange="ComputeTotalQty_DH('5');" BackColor="#F9F9F9" ReadOnly="True"></asp:TextBox>
-                                                    <asp:TextBox ID="tbxC5" runat="server" CssClass="css-input100" Text="0" Visible="False" onchange="ComputeTotalQty_DH('5');" BackColor="#F9F9F9" ReadOnly="True"></asp:TextBox>
-                                                    <asp:TextBox ID="tbxD5" runat="server" CssClass="css-input100" Text="0" Visible="False" BackColor="#F9F9F9" onkeypress="return false"></asp:TextBox>
-                                                    <asp:TextBox ID="tbxV5" runat="server" CssClass="css-input100" Text="0" Visible="False" BackColor="#F9F9F9" ReadOnly="True"></asp:TextBox>
+                                                <td colspan="4" runat="server" class="req-items-center ems-align-center">
+                                                    <asp:TextBox ID="TextBox7" runat="server" CssClass="css-input100 ems-border-style-solid ems-text-danger ems-align-center ems-width-100-pct" ReadOnly="True" Text="See attach Picture Evidence"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxB5" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" onchange="ComputeTotalQty_DH('5');" ReadOnly="True"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxC5" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" onchange="ComputeTotalQty_DH('5');" ReadOnly="True"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxD5" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" onkeypress="return false"></asp:TextBox>
+                                                    <asp:TextBox ID="tbxV5" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9" Text="0" Visible="False" ReadOnly="True"></asp:TextBox>
                                                 </td>
                                                 <td runat="server">
-                                                    <asp:TextBox ID="tbxE5" runat="server" BackColor="#F9F9F9" CssClass="css-input50"></asp:TextBox>
-                                                    <asp:Button ID="btnOKTE5" runat="server" BorderColor="White" CssClass="btnRoundRad" ForeColor="#666666" Text="OK" Width="53px" Enabled="False" EnableTheming="True" />
+                                                    <asp:TextBox ID="tbxE5" runat="server" CssClass="css-input50 req-bg-hex-f9f9f9"></asp:TextBox>
+                                                    <asp:Button ID="btnOKTE5" runat="server" CssClass="btnRoundRad req-border-color-white req-color-hex-666666 req-w-53px" Text="OK" Enabled="False" EnableTheming="True" />
                                                 </td>
                                             </tr>
                                         </table>
@@ -3010,29 +3010,29 @@ function validateEMakingUpdate() {
                                 <td colspan="2" runat="server">
                                     <table class="css-tablewBorder" border="1">
                                         <tr>
-                                            <td style="text-align: center; width: 5%">#</td>
-                                            <td style="text-align: center; width: 12%">ITEM</td>
-                                            <td style="text-align: center; width: 10%">NG</td>
-                                            <td style="text-align: center; width: 10%">UNTESTED</td>
-                                            <td style="text-align: center; width: 10%">TTL TE VISUAL</td>
-                                            <td style="text-align: center; width: 10%">TE INCHARGE</td>
-                                            <td style="text-align: center; width: 13%">CONFIRMED BY
+                                            <td class="ems-align-center req-w-5-pct">#</td>
+                                            <td class="ems-align-center req-w-12-pct">ITEM</td>
+                                            <td class="ems-align-center req-w-10-pct">NG</td>
+                                            <td class="ems-align-center req-w-10-pct">UNTESTED</td>
+                                            <td class="ems-align-center req-w-10-pct">TTL TE VISUAL</td>
+                                            <td class="ems-align-center req-w-10-pct">TE INCHARGE</td>
+                                            <td class="ems-align-center req-w-13-pct">CONFIRMED BY
                                                         <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4" And tbxLotSampleConfirmation1.Text <> "") Then %>
-                                                <asp:RequiredFieldValidator ID="RFieldValidator52" runat="server" ControlToValidate="tbxNGU1" ErrorMessage="[Details of T.E] - Total NG & Untested Sample GL Confirmed is Empty 1" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <asp:RequiredFieldValidator ID="RFieldValidator52" runat="server" ControlToValidate="tbxNGU1" ErrorMessage="[Details of T.E] - Total NG & Untested Sample GL Confirmed is Empty 1" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
                                                 <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4" And tbxLotSampleConfirmation2.Text <> "") Then %>
-                                                <asp:RequiredFieldValidator ID="RFieldValidator53" runat="server" ControlToValidate="tbxNGU2" ErrorMessage="[Details of T.E] - Total NG & Untested Sample GL Confirmed is Empty 2" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <asp:RequiredFieldValidator ID="RFieldValidator53" runat="server" ControlToValidate="tbxNGU2" ErrorMessage="[Details of T.E] - Total NG & Untested Sample GL Confirmed is Empty 2" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
                                                 <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4" And tbxLotSampleConfirmation3.Text <> "") Then %>
-                                                <asp:RequiredFieldValidator ID="RFieldValidator57" runat="server" ControlToValidate="tbxNGU3" ErrorMessage="[Details of T.E] - Total NG & Untested Sample GL Confirmed is Empty 3" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <asp:RequiredFieldValidator ID="RFieldValidator57" runat="server" ControlToValidate="tbxNGU3" ErrorMessage="[Details of T.E] - Total NG & Untested Sample GL Confirmed is Empty 3" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
                                                 <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4" And tbxLotSampleConfirmation4.Text <> "") Then %>
-                                                <asp:RequiredFieldValidator ID="RFieldValidator63" runat="server" ControlToValidate="tbxNGU4" ErrorMessage="[Details of T.E] - Total NG & Untested Sample GL Confirmed is Empty 4" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <asp:RequiredFieldValidator ID="RFieldValidator63" runat="server" ControlToValidate="tbxNGU4" ErrorMessage="[Details of T.E] - Total NG & Untested Sample GL Confirmed is Empty 4" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
                                                 <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4" And tbxLotSampleConfirmation5.Text <> "") Then %>
-                                                <asp:RequiredFieldValidator ID="RFieldValidator65" runat="server" ControlToValidate="tbxNGU5" ErrorMessage="[Details of T.E] - Total NG & Untested Sample GL Confirmed is Empty 5" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <asp:RequiredFieldValidator ID="RFieldValidator65" runat="server" ControlToValidate="tbxNGU5" ErrorMessage="[Details of T.E] - Total NG & Untested Sample GL Confirmed is Empty 5" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td style="text-align: center">TE 1<asp:RequiredFieldValidator ID="RequiredFieldValidator13" runat="server" ControlToValidate="tbxLotSampleTTL1" ErrorMessage="[Details of T.E] - No Total Quantity - TE Used Quantity " ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                            <td class="ems-align-center">TE 1<asp:RequiredFieldValidator ID="RequiredFieldValidator13" runat="server" ControlToValidate="tbxLotSampleTTL1" ErrorMessage="[Details of T.E] - No Total Quantity - TE Used Quantity " SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
-                                            <td style="text-align: center" rowspan="5">LOT SAMPLE USE QTY<asp:TextBox ID="txtCT12" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
+                                            <td rowspan="5" class="ems-align-center">LOT SAMPLE USE QTY<asp:TextBox ID="txtCT12" runat="server" CssClass="css-nocolor req-w-5px"></asp:TextBox>
                                             </td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleNG1" runat="server" CssClass="css-input100" onchange="ComputeLotSampleUse('1');"></asp:TextBox>
@@ -3043,18 +3043,18 @@ function validateEMakingUpdate() {
                                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender19" runat="server" TargetControlID="tbxLotSampleUntested1" FilterType="Numbers" BehaviorID="filter_tbxLotSampleUntested1" />
                                             </td>
                                             <td>
-                                                <asp:TextBox ID="tbxLotSampleTTL1" runat="server" onkeydown="return false;" CssClass="css-input100" BackColor="#F9F9F9"></asp:TextBox></td>
+                                                <asp:TextBox ID="tbxLotSampleTTL1" runat="server" onkeydown="return false;" CssClass="css-input100 req-bg-hex-f9f9f9"></asp:TextBox></td>
 
                                             <td>
-                                                <asp:TextBox ID="tbxLotSampleConfirmation1" runat="server" CssClass="css-input100" BackColor="#F9F9F9"></asp:TextBox></td>
+                                                <asp:TextBox ID="tbxLotSampleConfirmation1" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9"></asp:TextBox></td>
 
                                             <td>
-                                                <asp:TextBox ID="tbxNGU1" runat="server" CssClass="css-input50" BackColor="#F9F9F9"></asp:TextBox>
-                                                <asp:Button ID="btnConOK1" runat="server" Text="OK" Width="53px" CssClass="btnRoundRad" BorderColor="White" ForeColor="#666666" Enabled="False" EnableTheming="True" />
+                                                <asp:TextBox ID="tbxNGU1" runat="server" CssClass="css-input50 req-bg-hex-f9f9f9"></asp:TextBox>
+                                                <asp:Button ID="btnConOK1" runat="server" Text="OK" CssClass="btnRoundRad req-w-53px req-border-color-white req-color-hex-666666" Enabled="False" EnableTheming="True" />
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td style="text-align: center">TE 2&nbsp</td>
+                                            <td class="ems-align-center">TE 2&nbsp</td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleNG2" runat="server" CssClass="css-input100" onchange="ComputeLotSampleUse('2');"></asp:TextBox>
                                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender6" runat="server" TargetControlID="tbxLotSampleNG2" FilterType="Numbers" BehaviorID="filter_tbxLotSampleNG2" />
@@ -3064,16 +3064,16 @@ function validateEMakingUpdate() {
                                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender7" runat="server" TargetControlID="tbxLotSampleUntested2" FilterType="Numbers" BehaviorID="filter_tbxLotSampleUntested2" />
                                             </td>
                                             <td>
-                                                <asp:TextBox ID="tbxLotSampleTTL2" runat="server" onkeydown="return false;" CssClass="css-input100" BackColor="#F9F9F9"></asp:TextBox></td>
+                                                <asp:TextBox ID="tbxLotSampleTTL2" runat="server" onkeydown="return false;" CssClass="css-input100 req-bg-hex-f9f9f9"></asp:TextBox></td>
                                             <td>
-                                                <asp:TextBox ID="tbxLotSampleConfirmation2" runat="server" CssClass="css-input100" BackColor="#F9F9F9"></asp:TextBox></td>
+                                                <asp:TextBox ID="tbxLotSampleConfirmation2" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9"></asp:TextBox></td>
                                             <td>
-                                                <asp:TextBox ID="tbxNGU2" runat="server" CssClass="css-input50" BackColor="#F9F9F9"></asp:TextBox>
-                                                <asp:Button ID="btnConOK2" runat="server" Text="OK" Width="53px" CssClass="btnRoundRad" BorderColor="White" ForeColor="#666666" Enabled="False" EnableTheming="True" />
+                                                <asp:TextBox ID="tbxNGU2" runat="server" CssClass="css-input50 req-bg-hex-f9f9f9"></asp:TextBox>
+                                                <asp:Button ID="btnConOK2" runat="server" Text="OK" CssClass="btnRoundRad req-w-53px req-border-color-white req-color-hex-666666" Enabled="False" EnableTheming="True" />
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td style="text-align: center">TE 3&nbsp</td>
+                                            <td class="ems-align-center">TE 3&nbsp</td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleNG3" runat="server" CssClass="css-input100" onchange="ComputeLotSampleUse('3');"></asp:TextBox>
                                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender22" runat="server" TargetControlID="tbxLotSampleNG3" FilterType="Numbers" BehaviorID="filter_tbxLotSampleNG3" />
@@ -3083,16 +3083,16 @@ function validateEMakingUpdate() {
                                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender23" runat="server" TargetControlID="tbxLotSampleUntested3" FilterType="Numbers" BehaviorID="filter_tbxLotSampleUntested3" />
                                             </td>
                                             <td>
-                                                <asp:TextBox ID="tbxLotSampleTTL3" runat="server" onkeydown="return false;" CssClass="css-input100" BackColor="#F9F9F9"></asp:TextBox></td>
+                                                <asp:TextBox ID="tbxLotSampleTTL3" runat="server" onkeydown="return false;" CssClass="css-input100 req-bg-hex-f9f9f9"></asp:TextBox></td>
                                             <td>
-                                                <asp:TextBox ID="tbxLotSampleConfirmation3" runat="server" CssClass="css-input100" BackColor="#F9F9F9"></asp:TextBox></td>
+                                                <asp:TextBox ID="tbxLotSampleConfirmation3" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9"></asp:TextBox></td>
                                             <td>
-                                                <asp:TextBox ID="tbxNGU3" runat="server" CssClass="css-input50" BackColor="#F9F9F9"></asp:TextBox>
-                                                <asp:Button ID="btnConOK3" runat="server" Text="OK" Width="53px" CssClass="btnRoundRad" BorderColor="White" ForeColor="#666666" Enabled="False" EnableTheming="True" />
+                                                <asp:TextBox ID="tbxNGU3" runat="server" CssClass="css-input50 req-bg-hex-f9f9f9"></asp:TextBox>
+                                                <asp:Button ID="btnConOK3" runat="server" Text="OK" CssClass="btnRoundRad req-w-53px req-border-color-white req-color-hex-666666" Enabled="False" EnableTheming="True" />
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td style="text-align: center">TE 4&nbsp</td>
+                                            <td class="ems-align-center">TE 4&nbsp</td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleNG4" runat="server" CssClass="css-input100" onchange="ComputeLotSampleUse('4');"></asp:TextBox>
                                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender24" runat="server" TargetControlID="tbxLotSampleNG4" FilterType="Numbers" BehaviorID="filter_tbxLotSampleNG4" />
@@ -3102,16 +3102,16 @@ function validateEMakingUpdate() {
                                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender25" runat="server" TargetControlID="tbxLotSampleUntested4" FilterType="Numbers" BehaviorID="filter_tbxLotSampleUntested4" />
                                             </td>
                                             <td>
-                                                <asp:TextBox ID="tbxLotSampleTTL4" runat="server" onkeydown="return false;" CssClass="css-input100" BackColor="#F9F9F9"></asp:TextBox></td>
+                                                <asp:TextBox ID="tbxLotSampleTTL4" runat="server" onkeydown="return false;" CssClass="css-input100 req-bg-hex-f9f9f9"></asp:TextBox></td>
                                             <td>
-                                                <asp:TextBox ID="tbxLotSampleConfirmation4" runat="server" CssClass="css-input100" BackColor="#F9F9F9"></asp:TextBox></td>
+                                                <asp:TextBox ID="tbxLotSampleConfirmation4" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9"></asp:TextBox></td>
                                             <td>
-                                                <asp:TextBox ID="tbxNGU4" runat="server" CssClass="css-input50" BackColor="#F9F9F9"></asp:TextBox>
-                                                <asp:Button ID="btnConOK4" runat="server" Text="OK" Width="53px" CssClass="btnRoundRad" BorderColor="White" ForeColor="#666666" Enabled="False" EnableTheming="True" />
+                                                <asp:TextBox ID="tbxNGU4" runat="server" CssClass="css-input50 req-bg-hex-f9f9f9"></asp:TextBox>
+                                                <asp:Button ID="btnConOK4" runat="server" Text="OK" CssClass="btnRoundRad req-w-53px req-border-color-white req-color-hex-666666" Enabled="False" EnableTheming="True" />
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td style="text-align: center">TE 5&nbsp</td>
+                                            <td class="ems-align-center">TE 5&nbsp</td>
                                             <td>
                                                 <asp:TextBox ID="tbxLotSampleNG5" runat="server" CssClass="css-input100" onchange="ComputeLotSampleUse('5');"></asp:TextBox>
                                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender26" runat="server" TargetControlID="tbxLotSampleNG5" FilterType="Numbers" BehaviorID="filter_tbxLotSampleNG5" />
@@ -3121,12 +3121,12 @@ function validateEMakingUpdate() {
                                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender27" runat="server" TargetControlID="tbxLotSampleUntested5" FilterType="Numbers" BehaviorID="filter_tbxLotSampleUntested5" />
                                             </td>
                                             <td>
-                                                <asp:TextBox ID="tbxLotSampleTTL5" runat="server" onkeydown="return false;" CssClass="css-input100" BackColor="#F9F9F9"></asp:TextBox></td>
+                                                <asp:TextBox ID="tbxLotSampleTTL5" runat="server" onkeydown="return false;" CssClass="css-input100 req-bg-hex-f9f9f9"></asp:TextBox></td>
                                             <td>
-                                                <asp:TextBox ID="tbxLotSampleConfirmation5" runat="server" CssClass="css-input100" BackColor="#F9F9F9"></asp:TextBox></td>
+                                                <asp:TextBox ID="tbxLotSampleConfirmation5" runat="server" CssClass="css-input100 req-bg-hex-f9f9f9"></asp:TextBox></td>
                                             <td>
-                                                <asp:TextBox ID="tbxNGU5" runat="server" CssClass="css-input50" BackColor="#F9F9F9"></asp:TextBox>
-                                                <asp:Button ID="btnConOK5" runat="server" Text="OK" Width="53px" CssClass="btnRoundRad" BorderColor="White" ForeColor="#666666" Enabled="False" EnableTheming="True" />
+                                                <asp:TextBox ID="tbxNGU5" runat="server" CssClass="css-input50 req-bg-hex-f9f9f9"></asp:TextBox>
+                                                <asp:Button ID="btnConOK5" runat="server" Text="OK" CssClass="btnRoundRad req-w-53px req-border-color-white req-color-hex-666666" Enabled="False" EnableTheming="True" />
                                             </td>
                                         </tr>
                                     </table>
@@ -3146,37 +3146,37 @@ function validateEMakingUpdate() {
                             </tr>
                         <tr>
                             <td>
-                                <table class="css-tablewBorder" border="1" style="padding: 1px; width: 80%">
+                                <table class="css-tablewBorder req-pad-1px req-w-80-pct" border="1">
                                     <tr>
                                         <td class="auto-style8" colspan="3"><strong>ITEMS</strong></td>
                                         <td class="auto-style9"><strong>DATA</strong></td>
                                         <td class="auto-style9"><strong>IN-CHARGE</strong></td>
                                     </tr>
                                     <tr>
-                                        <td style="height: 30px; width: 25%">LOT (UNTESTED or NG) SAMPLE
-                                            <asp:RequiredFieldValidator ID="rfvPMCategory15" runat="server" ControlToValidate="txtCT1" ErrorMessage="[Details of T.E] - No Lot NG Sample" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
-                                            <asp:TextBox ID="txtCT1" runat="server" CssClass="css-nocolor" onchange="getTENo('1');" Width="5px"></asp:TextBox>
+                                        <td class="ems-height-30 req-w-25-pct">LOT (UNTESTED or NG) SAMPLE
+                                            <asp:RequiredFieldValidator ID="rfvPMCategory15" runat="server" ControlToValidate="txtCT1" ErrorMessage="[Details of T.E] - No Lot NG Sample" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
+                                            <asp:TextBox ID="txtCT1" runat="server" CssClass="css-nocolor req-w-5px" onchange="getTENo('1');"></asp:TextBox>
                                         </td>
-                                        <td style="width: 20%" class="text-center">HI -</td>
-                                        <td style="width: 20%" class="text-center">
+                                        <td class="text-center req-w-20-pct">HI -</td>
+                                        <td class="text-center req-w-20-pct">
 
                                             <asp:TextBox ID="tbxCI_B1" runat="server" MaxLength="22" CssClass="css-combobox80" onchange="getTENo('1');"></asp:TextBox>
 
                                         </td>
-                                        <td style="width: 20%" class="text-center">
+                                        <td class="text-center req-w-20-pct">
 
                                             <asp:TextBox ID="tbxCI_C1" runat="server" MaxLength="22" CssClass="css-combobox80" onchange="getTENo('1');"></asp:TextBox>
                                         </td>
-                                        <td style="width: 20%" class="text-center">
+                                        <td class="text-center req-w-20-pct">
 
-                                            <asp:TextBox ID="tbxCI_D1" runat="server" CssClass="css-combobox80" onkeydown="return false" BackColor="#F9F9F9"></asp:TextBox>
+                                            <asp:TextBox ID="tbxCI_D1" runat="server" CssClass="css-combobox80 req-bg-hex-f9f9f9" onkeydown="return false"></asp:TextBox>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td style="height: 30px">
-                                            <asp:Label runat="server" ID="lblKeepSample">GOLDEN SAMPLE</asp:Label><asp:RequiredFieldValidator ID="rfvPMCategory2" runat="server" ControlToValidate="txtCT2" ErrorMessage="[Details of T.E] - No Keep Sample" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                        <td class="ems-height-30">
+                                            <asp:Label runat="server" ID="lblKeepSample">GOLDEN SAMPLE</asp:Label><asp:RequiredFieldValidator ID="rfvPMCategory2" runat="server" ControlToValidate="txtCT2" ErrorMessage="[Details of T.E] - No Keep Sample" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
 
-                                            <asp:TextBox ID="txtCT2" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
+                                            <asp:TextBox ID="txtCT2" runat="server" CssClass="css-nocolor req-w-5px"></asp:TextBox>
                                         </td>
                                         <td class="text-center">LO -</td>
                                         <td class="text-center">
@@ -3186,7 +3186,7 @@ function validateEMakingUpdate() {
                                             <asp:TextBox ID="tbxCI_C2" runat="server" MaxLength="22" CssClass="css-combobox80" onchange="getTENo('2');"></asp:TextBox>
                                         </td>
                                         <td class="text-center">
-                                            <asp:TextBox ID="tbxCI_D2" runat="server" CssClass="css-combobox80" onkeydown="return false" BackColor="#F9F9F9"></asp:TextBox>
+                                            <asp:TextBox ID="tbxCI_D2" runat="server" CssClass="css-combobox80 req-bg-hex-f9f9f9" onkeydown="return false"></asp:TextBox>
                                         </td>
                                     </tr>
                                     <tr>
@@ -3198,7 +3198,7 @@ function validateEMakingUpdate() {
                                     </tr>
                                     <% If hfLocation.Value.ToString() = "LSI3-2F" Then %>
                                     <tr>
-                                        <td style="height: 30px">MACHINE ALIGNMENT ADJ<asp:TextBox ID="txtCT19" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
+                                        <td class="ems-height-30">MACHINE ALIGNMENT ADJ<asp:TextBox ID="txtCT19" runat="server" CssClass="css-nocolor req-w-5px"></asp:TextBox>
                                         </td>
                                         <td class="text-center">
                                             <asp:TextBox ID="tbxCI_A19" runat="server" CssClass="css-combobox80" onchange="getTENo('19');"></asp:TextBox>
@@ -3210,13 +3210,13 @@ function validateEMakingUpdate() {
                                             <asp:TextBox ID="tbxCI_C19" runat="server" CssClass="css-combobox80" onchange="getTENo('19');"></asp:TextBox>
                                         </td>
                                         <td class="text-center">
-                                            <asp:TextBox ID="tbxCI_D19" runat="server" CssClass="css-combobox80" onkeydown="return false" BackColor="#F9F9F9"></asp:TextBox>
+                                            <asp:TextBox ID="tbxCI_D19" runat="server" CssClass="css-combobox80 req-bg-hex-f9f9f9" onkeydown="return false"></asp:TextBox>
                                         </td>
                                     </tr>
                                     <%End If%>
                                     <tr>
-                                        <td style="height: 30px">TESTER CHANNEL CHANGE(For Checking)<asp:RequiredFieldValidator ID="rfvPMCategory4" runat="server" ControlToValidate="txtCT3" ErrorMessage="[Details of T.E]  - Tester Channel Change" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
-                                            <asp:TextBox ID="txtCT3" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
+                                        <td class="ems-height-30">TESTER CHANNEL CHANGE(For Checking)<asp:RequiredFieldValidator ID="rfvPMCategory4" runat="server" ControlToValidate="txtCT3" ErrorMessage="[Details of T.E]  - Tester Channel Change" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
+                                            <asp:TextBox ID="txtCT3" runat="server" CssClass="css-nocolor req-w-5px"></asp:TextBox>
                                         </td>
                                         <td class="text-center">
                                             <asp:TextBox ID="tbxCI_A3" runat="server" MaxLength="22" CssClass="css-combobox80" onchange="getTENo('3');"></asp:TextBox>
@@ -3228,12 +3228,12 @@ function validateEMakingUpdate() {
                                             <asp:TextBox ID="tbxCI_C3" runat="server" MaxLength="22" CssClass="css-combobox80" onchange="getTENo('3');"></asp:TextBox>
                                         </td>
                                         <td class="text-center">
-                                            <asp:TextBox ID="tbxCI_D3" runat="server" CssClass="css-combobox80" onkeydown="return false" BackColor="#F9F9F9"></asp:TextBox>
+                                            <asp:TextBox ID="tbxCI_D3" runat="server" CssClass="css-combobox80 req-bg-hex-f9f9f9" onkeydown="return false"></asp:TextBox>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td style="height: 30px">TEST BOARD/BOX CHANGE(For Checking)<asp:RequiredFieldValidator ID="rfvPMCategory5" runat="server" ControlToValidate="txtCT4" ErrorMessage="[Details of T.E] - No Box Change" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
-                                            <asp:TextBox ID="txtCT4" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
+                                        <td class="ems-height-30">TEST BOARD/BOX CHANGE(For Checking)<asp:RequiredFieldValidator ID="rfvPMCategory5" runat="server" ControlToValidate="txtCT4" ErrorMessage="[Details of T.E] - No Box Change" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
+                                            <asp:TextBox ID="txtCT4" runat="server" CssClass="css-nocolor req-w-5px"></asp:TextBox>
                                         </td>
                                         <td class="text-center">
                                             <asp:TextBox ID="tbxCI_A4" runat="server" MaxLength="22" CssClass="css-combobox80" onchange="getTENo('4');"></asp:TextBox>
@@ -3245,12 +3245,12 @@ function validateEMakingUpdate() {
                                             <asp:TextBox ID="tbxCI_C4" runat="server" MaxLength="22" CssClass="css-combobox80" onchange="getTENo('4');"></asp:TextBox>
                                         </td>
                                         <td class="text-center">
-                                            <asp:TextBox ID="tbxCI_D4" runat="server" CssClass="css-combobox80" onkeydown="return false" BackColor="#F9F9F9"></asp:TextBox>
+                                            <asp:TextBox ID="tbxCI_D4" runat="server" CssClass="css-combobox80 req-bg-hex-f9f9f9" onkeydown="return false"></asp:TextBox>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td style="height: 30px">OPTION CHANGE(For Checking)<asp:RequiredFieldValidator ID="rfvPMCategory6" runat="server" ControlToValidate="txtCT5" ErrorMessage="[Details of T.E] - Option Change" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
-                                            <asp:TextBox ID="txtCT5" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
+                                        <td class="ems-height-30">OPTION CHANGE(For Checking)<asp:RequiredFieldValidator ID="rfvPMCategory6" runat="server" ControlToValidate="txtCT5" ErrorMessage="[Details of T.E] - Option Change" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
+                                            <asp:TextBox ID="txtCT5" runat="server" CssClass="css-nocolor req-w-5px"></asp:TextBox>
                                         </td>
                                         <td class="text-center">
                                             <asp:TextBox ID="tbxCI_A5" runat="server" MaxLength="22" CssClass="css-combobox80" onchange="getTENo('5');"></asp:TextBox>
@@ -3262,12 +3262,12 @@ function validateEMakingUpdate() {
                                             <asp:TextBox ID="tbxCI_C5" runat="server" MaxLength="22" CssClass="css-combobox80" onchange="getTENo('5');"></asp:TextBox>
                                         </td>
                                         <td class="text-center">
-                                            <asp:TextBox ID="tbxCI_D5" runat="server" CssClass="css-combobox80" onkeydown="return false" BackColor="#F9F9F9"></asp:TextBox>
+                                            <asp:TextBox ID="tbxCI_D5" runat="server" CssClass="css-combobox80 req-bg-hex-f9f9f9" onkeydown="return false"></asp:TextBox>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td style="height: 30px">TESTER CHANGE(For Checking)<asp:RequiredFieldValidator ID="rfvPMCategory7" runat="server" ControlToValidate="txtCT6" ErrorMessage="[Details of T.E] - No Tester Change" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
-                                            <asp:TextBox ID="txtCT6" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
+                                        <td class="ems-height-30">TESTER CHANGE(For Checking)<asp:RequiredFieldValidator ID="rfvPMCategory7" runat="server" ControlToValidate="txtCT6" ErrorMessage="[Details of T.E] - No Tester Change" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
+                                            <asp:TextBox ID="txtCT6" runat="server" CssClass="css-nocolor req-w-5px"></asp:TextBox>
                                         </td>
                                         <td class="text-center">
                                             <asp:TextBox ID="tbxCI_A6" runat="server" MaxLength="22" CssClass="css-combobox80" onchange="getTENo('6');"></asp:TextBox>
@@ -3279,13 +3279,13 @@ function validateEMakingUpdate() {
                                             <asp:TextBox ID="tbxCI_C6" runat="server" MaxLength="22" CssClass="css-combobox80" onchange="getTENo('6');"></asp:TextBox>
                                         </td>
                                         <td class="text-center">
-                                            <asp:TextBox ID="tbxCI_D6" runat="server" CssClass="css-combobox80" onkeydown="return false" BackColor="#F9F9F9"></asp:TextBox>
+                                            <asp:TextBox ID="tbxCI_D6" runat="server" CssClass="css-combobox80 req-bg-hex-f9f9f9" onkeydown="return false"></asp:TextBox>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td style="height: 30px">
-                                            <asp:Label runat="server" ID="lblFinalData">FINAL DATA: GOLDEN SAMPLE</asp:Label><asp:RequiredFieldValidator ID="rfvPMCategory8" runat="server" ControlToValidate="txtCT7" ErrorMessage="[Details of T.E] - No Final Data Keep Sample" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
-                                            <asp:TextBox ID="txtCT7" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
+                                        <td class="ems-height-30">
+                                            <asp:Label runat="server" ID="lblFinalData">FINAL DATA: GOLDEN SAMPLE</asp:Label><asp:RequiredFieldValidator ID="rfvPMCategory8" runat="server" ControlToValidate="txtCT7" ErrorMessage="[Details of T.E] - No Final Data Keep Sample" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
+                                            <asp:TextBox ID="txtCT7" runat="server" CssClass="css-nocolor req-w-5px"></asp:TextBox>
                                         </td>
                                         <td class="text-center" colspan="2">
                                             <asp:TextBox ID="tbxCI_A7" Visible="False" runat="server" MaxLength="22" CssClass="css-combobox80" onchange="getTENo('7');"></asp:TextBox>
@@ -3296,20 +3296,20 @@ function validateEMakingUpdate() {
                                             <asp:TextBox ID="tbxCI_C7" runat="server" MaxLength="22" CssClass="css-combobox80" onchange="getTENo('7');"></asp:TextBox>
                                         </td>
                                         <td class="text-center">
-                                            <asp:TextBox ID="tbxCI_D7" runat="server" CssClass="css-combobox80" onkeydown="return false" BackColor="#F9F9F9"></asp:TextBox>
+                                            <asp:TextBox ID="tbxCI_D7" runat="server" CssClass="css-combobox80 req-bg-hex-f9f9f9" onkeydown="return false"></asp:TextBox>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td class="auto-style13" colspan="3">
                                             <span class="auto-style20">
                                                 <asp:Label runat="server" ID="lblLotGood">LOT (UNTESTED or NG) SAMPLE</asp:Label><br />
-                                            </span><span class="auto-style17" style="color: #CC0000">* NEVER use lot sample from GOOD tray/tube (MITTOMONAI claim)<asp:RequiredFieldValidator ID="rfvPMCategory14" runat="server" ControlToValidate="txtCT8" ErrorMessage="[Details of T.E] - No Lot Good" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
-                                                <asp:TextBox ID="txtCT8" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox></span></td>
+                                            </span><span class="auto-style17 req-color-hex-cc0000">* NEVER use lot sample from GOOD tray/tube (MITTOMONAI claim)<asp:RequiredFieldValidator ID="rfvPMCategory14" runat="server" ControlToValidate="txtCT8" ErrorMessage="[Details of T.E] - No Lot Good" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
+                                                <asp:TextBox ID="txtCT8" runat="server" CssClass="css-nocolor req-w-5px"></asp:TextBox></span></td>
                                         <td class="text-center">
                                             <asp:TextBox ID="tbxCI_C8" runat="server" MaxLength="22" CssClass="css-combobox80" onchange="getTENo('8');"></asp:TextBox>
                                         </td>
                                         <td class="text-center">
-                                            <asp:TextBox ID="tbxCI_D8" runat="server" CssClass="css-combobox80" onkeydown="return false" BackColor="#F9F9F9"></asp:TextBox>
+                                            <asp:TextBox ID="tbxCI_D8" runat="server" CssClass="css-combobox80 req-bg-hex-f9f9f9" onkeydown="return false"></asp:TextBox>
                                         </td>
                                     </tr>
                                 </table>
@@ -3322,7 +3322,7 @@ function validateEMakingUpdate() {
                             <td class="css-header" colspan="5">ADJUSTMENT RECORD</td>
                             <tr>
                                 <td>
-                                    <table border="1" class="css-tablewBorder" style="width: 80%">
+                                    <table border="1" class="css-tablewBorder req-w-80-pct">
                                         <tr>
                                             <td class="auto-style10">&nbsp;</td>
                                             <td class="auto-style10">N/A</td>
@@ -3334,9 +3334,9 @@ function validateEMakingUpdate() {
                                         <tr>
                                             <td class="auto-style10">VR CHECK:</td>
                                             <td class="auto-style10">&nbsp;</td>
-                                            <td class="text-center">VR<asp:TextBox ID="VR_Number1" runat="server" CssClass="vrStyle" MaxLength="2" onchange="CheckIfValidVRNumber('<%=VR_Number1.ClientID%>', '<%=txtCT9.ClientID%>')" Width="25px"></asp:TextBox>
-                                                <asp:RequiredFieldValidator ID="rfvPMCategory9" runat="server" ControlToValidate="txtCT9" ErrorMessage="[Details of T.E] - Incomplete VR1" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
-                                                <asp:TextBox ID="txtCT9" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
+                                            <td class="text-center">VR<asp:TextBox ID="VR_Number1" runat="server" CssClass="vrStyle req-w-25px" MaxLength="2" onchange="CheckIfValidVRNumber('<%=VR_Number1.ClientID%>', '<%=txtCT9.ClientID%>')"></asp:TextBox>
+                                                <asp:RequiredFieldValidator ID="rfvPMCategory9" runat="server" ControlToValidate="txtCT9" ErrorMessage="[Details of T.E] - Incomplete VR1" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
+                                                <asp:TextBox ID="txtCT9" runat="server" CssClass="css-nocolor req-w-5px"></asp:TextBox>
                                             </td>
                                             <td class="text-center">
                                                 <asp:TextBox ID="tbxSpecs1" runat="server" MaxLength="4" CssClass="css-combobox80" onchange="CheckInput_AR('1');"></asp:TextBox>
@@ -3351,9 +3351,9 @@ function validateEMakingUpdate() {
                                         <tr>
                                             <td class="auto-style10"></td>
 											 <td class="auto-style10"><asp:CheckBox ID="CheckBox2" runat="server" AutoPostBack="True" /></td>
-                                            <td class="text-center">VR<asp:TextBox ID="VR_Number2" runat="server" CssClass="vrStyle" MaxLength="2" onchange="CheckIfValidVRNumber('<%=VR_Number2.ClientID%>', '<%=txtCT10.ClientID%>')" Width="25px"></asp:TextBox>
-                                                <asp:RequiredFieldValidator ID="rfvPMCategory10" runat="server" ControlToValidate="txtCT10" ErrorMessage="[Details of T.E] - Incomplete VR 2" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
-                                                <asp:TextBox ID="txtCT10" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
+                                            <td class="text-center">VR<asp:TextBox ID="VR_Number2" runat="server" CssClass="vrStyle req-w-25px" MaxLength="2" onchange="CheckIfValidVRNumber('<%=VR_Number2.ClientID%>', '<%=txtCT10.ClientID%>')"></asp:TextBox>
+                                                <asp:RequiredFieldValidator ID="rfvPMCategory10" runat="server" ControlToValidate="txtCT10" ErrorMessage="[Details of T.E] - Incomplete VR 2" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
+                                                <asp:TextBox ID="txtCT10" runat="server" CssClass="css-nocolor req-w-5px"></asp:TextBox>
                                             </td>
                                             <td class="text-center">
                                                 <asp:TextBox ID="tbxSpecs2" runat="server" MaxLength="4" CssClass="css-combobox80" onchange="CheckInput_AR('2');"></asp:TextBox>
@@ -3368,9 +3368,9 @@ function validateEMakingUpdate() {
                                         <tr>
                                             <td class="auto-style10"></td>
   											<td class="auto-style10"><asp:CheckBox ID="CheckBox3" runat="server" AutoPostBack="True" /></td>
-                                            <td class="text-center">VR<asp:TextBox ID="VR_Number3" runat="server" CssClass="vrStyle" MaxLength="2" onchange="CheckIfValidVRNumber('<%=VR_Number3.ClientID%>', '<%=txtCT11.ClientID%>')" Width="25px"></asp:TextBox>
-                                                <asp:RequiredFieldValidator ID="rfvPMCategory11" runat="server" ControlToValidate="txtCT11" ErrorMessage="[Details of T.E] - Incomplete VR 3" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
-                                                <asp:TextBox ID="txtCT11" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
+                                            <td class="text-center">VR<asp:TextBox ID="VR_Number3" runat="server" CssClass="vrStyle req-w-25px" MaxLength="2" onchange="CheckIfValidVRNumber('<%=VR_Number3.ClientID%>', '<%=txtCT11.ClientID%>')"></asp:TextBox>
+                                                <asp:RequiredFieldValidator ID="rfvPMCategory11" runat="server" ControlToValidate="txtCT11" ErrorMessage="[Details of T.E] - Incomplete VR 3" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
+                                                <asp:TextBox ID="txtCT11" runat="server" CssClass="css-nocolor req-w-5px"></asp:TextBox>
                                             </td>
                                             <td class="text-center">
                                                 <asp:TextBox ID="tbxSpecs3" runat="server" MaxLength="4" CssClass="css-combobox80" onchange="CheckInput_AR('3');"></asp:TextBox>
@@ -3410,22 +3410,22 @@ function validateEMakingUpdate() {
             <ContentTemplate>
 
 
-                <asp:GridView ID="GridView7" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" PageSize="20">
+                <asp:GridView ID="GridView7" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover ems-grid" PageSize="20">
                     <Columns>
 
                         <asp:BoundField DataField="ID" HeaderText="ID" Visible="False">
-                            <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                            <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                            <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                            <ItemStyle CssClass="ems-align-center ems-nowrap" />
                         </asp:BoundField>
 
                         <asp:BoundField DataField="Path" HeaderText="Path" Visible="False">
-                            <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                            <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                            <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                            <ItemStyle CssClass="ems-align-center ems-nowrap" />
                         </asp:BoundField>
 
-                        <asp:BoundField DataField="Filename" HeaderText="File" ItemStyle-ForeColor="blue">
-                            <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                            <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                        <asp:BoundField DataField="Filename" HeaderText="File">
+                            <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                            <ItemStyle CssClass="req-color-blue ems-align-center ems-nowrap" />
                         </asp:BoundField>
                         <asp:TemplateField
                             ShowHeader="False">
@@ -3433,16 +3433,16 @@ function validateEMakingUpdate() {
                                 <asp:Button ID="btnAddToCard" runat="server" Text="View" CausesValidation="false"
                                     CommandName="ViewSheet" CommandArgument='<%# Eval("Path") + "|" + Eval("Filename") %>' />
                             </ItemTemplate>
-                            <HeaderStyle Height="40px"></HeaderStyle>
-                            <ItemStyle HorizontalAlign="Center" VerticalAlign="Middle" Width="50px"></ItemStyle>
+                            <HeaderStyle CssClass="req-h-40px"></HeaderStyle>
+                            <ItemStyle CssClass="ems-align-center ems-align-middle req-w-50px"></ItemStyle>
                         </asp:TemplateField>
 
 
                     </Columns>
-                    <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
-                    <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
-                    <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
-                    <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="Small" />
+                    <EditRowStyle CssClass="ems-align-center ems-align-middle" />
+                    <HeaderStyle CssClass="headerClass ems-font-ui ems-size-legacy-xs ems-align-center ems-align-middle ems-nowrap" />
+                    <PagerStyle CssClass="ems-font-pager ems-size-legacy-lg ems-align-middle" />
+                    <RowStyle CssClass="ems-align-center ems-align-middle ems-font-ui ems-size-legacy-sm" />
 
                 </asp:GridView>
 
@@ -3458,289 +3458,289 @@ function validateEMakingUpdate() {
                             <td colspan="6" class="css-header">OTHER WORKS IN DETAILED</td>
                         </tr>
                         <tr>
-                            <td style="width: 7%"></td>
+                            <td class="req-w-7-pct"></td>
 
-                            <td style="width: 10%; text-align: center"><span>SET-UP QTY<br />
-                                <asp:TextBox ID="txtSetupQTY" ForeColor="Black" Width="60px" runat="server" CssClass="css-input50"></asp:TextBox>
+                            <td class="req-w-10-pct ems-align-center"><span>SET-UP QTY<br />
+                                <asp:TextBox ID="txtSetupQTY" runat="server" CssClass="css-input50 ems-text-black req-w-60px"></asp:TextBox>
                             </span></td>
-                            <td style="width: 10%; text-align: center"><span>WIP QTY<br />
-                                <asp:TextBox ID="txtWIPQTY" ForeColor="Black" Width="60px" runat="server" CssClass="css-input50"></asp:TextBox></span></td>
-                            <td style="width: 13%; text-align: center"><span>BOX/BOARD QTY<br />
-                                <asp:TextBox ID="txtBOXBOARDQTY" ForeColor="Black" Width="60px" runat="server" CssClass="css-input50"></asp:TextBox></span></td>
-                            <td style="width: 6%">&nbsp;</td>
-                            <td style="width: 10%">ACCOUNT NO&nbsp;</td>
-                            <td style="width: 16%">DATE/TIME STARTED</td>
-                            <td style="width: 16%">DATE/TIME ENDED</td>
+                            <td class="req-w-10-pct ems-align-center"><span>WIP QTY<br />
+                                <asp:TextBox ID="txtWIPQTY" runat="server" CssClass="css-input50 ems-text-black req-w-60px"></asp:TextBox></span></td>
+                            <td class="req-w-13-pct ems-align-center"><span>BOX/BOARD QTY<br />
+                                <asp:TextBox ID="txtBOXBOARDQTY" runat="server" CssClass="css-input50 ems-text-black req-w-60px"></asp:TextBox></span></td>
+                            <td class="req-w-6-pct">&nbsp;</td>
+                            <td class="req-w-10-pct">ACCOUNT NO&nbsp;</td>
+                            <td class="req-w-16-pct">DATE/TIME STARTED</td>
+                            <td class="req-w-16-pct">DATE/TIME ENDED</td>
                             <caption>
                                 &nbsp;</caption>
                         </tr>
                         <tr>
-                            <td style="vertical-align: top">Item 1: </td>
-                            <td style="vertical-align: top; padding: 1px 1px 1px 1px" colspan="4">
+                            <td class="req-valign-top">Item 1: </td>
+                            <td colspan="4" class="req-valign-top req-pad-1px">
                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender8" runat="server" TargetControlID="tbxTreatment1" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="filter_tbxTreatment1" />
                                 <asp:TextBox ID="tbxWD1" runat="server" CssClass="css-input90" ValidationGroup="vgFormMain" Columns="40" Rows="3" TextMode="MultiLine" onchange="WDVal('1');"></asp:TextBox>
-                                <asp:RequiredFieldValidator ID="RequiredFieldValidator10" runat="server" ControlToValidate="tbxWD1" ErrorMessage="[[WORK DETAILS]] - No Work Details" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:RequiredFieldValidator ID="RequiredFieldValidator10" runat="server" ControlToValidate="tbxWD1" ErrorMessage="[[WORK DETAILS]] - No Work Details" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
-                            <td style="vertical-align: top" class="auto-style28">
-                                <asp:TextBox ID="tbxWAcc1" runat="server" CssClass="css-input90" onkeydown="return false;" ValidationGroup="vgFormMain" BackColor="#F9F9F9"></asp:TextBox>
+                            <td class="auto-style28 req-valign-top">
+                                <asp:TextBox ID="tbxWAcc1" runat="server" CssClass="css-input90 req-bg-hex-f9f9f9" onkeydown="return false;" ValidationGroup="vgFormMain"></asp:TextBox>
                             </td>
-                            <td style="vertical-align: top">
-                                <asp:TextBox ID="tbxWDate1" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="rfvWDDate1" runat="server" ControlToValidate="tbx1DateStart" ErrorMessage="[Work Details] - Date Started 1 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="req-valign-top">
+                                <asp:TextBox ID="tbxWDate1" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="rfvWDDate1" runat="server" ControlToValidate="tbx1DateStart" ErrorMessage="[Work Details] - Date Started 1 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime1" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="rfvWDTime1" runat="server" ControlToValidate="tbx1TimeStart" ErrorMessage="[Work Details] - Time Started 1 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime1" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="rfvWDTime1" runat="server" ControlToValidate="tbx1TimeStart" ErrorMessage="[Work Details] - Time Started 1 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
-                            <td style="vertical-align: top" class="auto-style27">
-                                <asp:TextBox ID="tbxDate1End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="rfvWDDateEnd1" runat="server" ControlToValidate="tbx1DateEnd" ErrorMessage="[Work Details] - Date Ended 1 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="auto-style27 req-valign-top">
+                                <asp:TextBox ID="tbxDate1End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="rfvWDDateEnd1" runat="server" ControlToValidate="tbx1DateEnd" ErrorMessage="[Work Details] - Date Ended 1 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime1End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="rfvWDTimeEnd1" runat="server" ControlToValidate="tbx1TimeEnd" ErrorMessage="[Work Details] - Time Ended 1 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime1End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="rfvWDTimeEnd1" runat="server" ControlToValidate="tbx1TimeEnd" ErrorMessage="[Work Details] - Time Ended 1 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
 
                             </td>
                         </tr>
                         <tr>
-                            <td style="vertical-align: top">Item 2: </td>
-                            <td style="vertical-align: top; padding: 1px 1px 1px 1px" colspan="4">
+                            <td class="req-valign-top">Item 2: </td>
+                            <td colspan="4" class="req-valign-top req-pad-1px">
                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender9" runat="server" TargetControlID="tbxTreatment2" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="filter_tbxTreatment2" />
                                 <asp:TextBox ID="tbxWD2" runat="server" CssClass="css-input90" ValidationGroup="vgFormMain" Columns="40" Rows="3" TextMode="MultiLine" onchange="WDVal('2');"></asp:TextBox>
                             </td>
-                            <td style="vertical-align: top" class="auto-style28">
-                                <asp:TextBox ID="tbxWAcc2" runat="server" CssClass="css-input90" onkeydown="return false;" ValidationGroup="vgFormMain" BackColor="#F9F9F9"></asp:TextBox>
+                            <td class="auto-style28 req-valign-top">
+                                <asp:TextBox ID="tbxWAcc2" runat="server" CssClass="css-input90 req-bg-hex-f9f9f9" onkeydown="return false;" ValidationGroup="vgFormMain"></asp:TextBox>
                             </td>
-                            <td style="vertical-align: top">
-                                <asp:TextBox ID="tbxWDate2" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator14" runat="server" ControlToValidate="tbx2DateStart" ErrorMessage="[Work Details] - Date Started 2 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="req-valign-top">
+                                <asp:TextBox ID="tbxWDate2" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator14" runat="server" ControlToValidate="tbx2DateStart" ErrorMessage="[Work Details] - Date Started 2 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime2" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator24" runat="server" ControlToValidate="tbx2TimeStart" ErrorMessage="[Work Details] - Time Started 2 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime2" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator24" runat="server" ControlToValidate="tbx2TimeStart" ErrorMessage="[Work Details] - Time Started 2 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
-                            <td style="vertical-align: top" class="auto-style27">
-                                <asp:TextBox ID="tbxDate2End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator2" runat="server" ControlToValidate="tbx2DateEnd" ErrorMessage="[Work Details] - Date Ended 2 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="auto-style27 req-valign-top">
+                                <asp:TextBox ID="tbxDate2End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator2" runat="server" ControlToValidate="tbx2DateEnd" ErrorMessage="[Work Details] - Date Ended 2 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime2End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator23" runat="server" ControlToValidate="tbx2TimeEnd" ErrorMessage="[Work Details] - Time Ended 2 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime2End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator23" runat="server" ControlToValidate="tbx2TimeEnd" ErrorMessage="[Work Details] - Time Ended 2 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
                         </tr>
                         <tr>
-                            <td style="vertical-align: top">Item 3: </td>
-                            <td style="vertical-align: top; padding: 1px 1px 1px 1px" colspan="4">
+                            <td class="req-valign-top">Item 3: </td>
+                            <td colspan="4" class="req-valign-top req-pad-1px">
                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender10" runat="server" TargetControlID="tbxTreatment3" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="filter_tbxTreatment3" />
                                 <asp:TextBox ID="tbxWD3" runat="server" CssClass="css-input90" ValidationGroup="vgFormMain" Columns="40" Rows="3" TextMode="MultiLine" onchange="WDVal('3');"></asp:TextBox>
                             </td>
-                            <td style="vertical-align: top" class="auto-style28">
-                                <asp:TextBox ID="tbxWAcc3" runat="server" CssClass="css-input90" onkeydown="return false;" ValidationGroup="vgFormMain" BackColor="#F9F9F9"></asp:TextBox>
+                            <td class="auto-style28 req-valign-top">
+                                <asp:TextBox ID="tbxWAcc3" runat="server" CssClass="css-input90 req-bg-hex-f9f9f9" onkeydown="return false;" ValidationGroup="vgFormMain"></asp:TextBox>
                             </td>
-                            <td style="vertical-align: top">
-                                <asp:TextBox ID="tbxWDate3" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator25" runat="server" ControlToValidate="tbx3DateStart" ErrorMessage="[Work Details] - Date Started 3 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="req-valign-top">
+                                <asp:TextBox ID="tbxWDate3" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator25" runat="server" ControlToValidate="tbx3DateStart" ErrorMessage="[Work Details] - Date Started 3 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime3" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator26" runat="server" ControlToValidate="tbx3TimeStart" ErrorMessage="[Work Details] - Time Started 3 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime3" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator26" runat="server" ControlToValidate="tbx3TimeStart" ErrorMessage="[Work Details] - Time Started 3 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
-                            <td style="vertical-align: top" class="auto-style27">
-                                <asp:TextBox ID="tbxDate3End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator16" runat="server" ControlToValidate="tbx3DateEnd" ErrorMessage="[Work Details] - Date Ended 3 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="auto-style27 req-valign-top">
+                                <asp:TextBox ID="tbxDate3End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator16" runat="server" ControlToValidate="tbx3DateEnd" ErrorMessage="[Work Details] - Date Ended 3 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime3End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator17" runat="server" ControlToValidate="tbx3TimeEnd" ErrorMessage="[Work Details] - Time Ended 3 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime3End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator17" runat="server" ControlToValidate="tbx3TimeEnd" ErrorMessage="[Work Details] - Time Ended 3 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
                         </tr>
                         <tr>
-                            <td style="vertical-align: top">Item 4: </td>
-                            <td style="vertical-align: top; padding: 1px 1px 1px 1px" colspan="4">
+                            <td class="req-valign-top">Item 4: </td>
+                            <td colspan="4" class="req-valign-top req-pad-1px">
                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender11" runat="server" TargetControlID="tbxTreatment4" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="_content_ftbe4" />
                                 <asp:TextBox ID="tbxWD4" runat="server" CssClass="css-input90" Columns="40" Rows="3" TextMode="MultiLine" onchange="WDVal('4');"></asp:TextBox></td>
-                            <td style="vertical-align: top" class="auto-style28">
-                                <asp:TextBox ID="tbxWAcc4" runat="server" CssClass="css-input90" onkeydown="return false;" ValidationGroup="vgFormMain" BackColor="#F9F9F9"></asp:TextBox>
+                            <td class="auto-style28 req-valign-top">
+                                <asp:TextBox ID="tbxWAcc4" runat="server" CssClass="css-input90 req-bg-hex-f9f9f9" onkeydown="return false;" ValidationGroup="vgFormMain"></asp:TextBox>
                             </td>
-                            <td style="vertical-align: top">
-                                <asp:TextBox ID="tbxWDate4" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator18" runat="server" ControlToValidate="tbx4DateStart" ErrorMessage="[Work Details] - Date Started 4 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="req-valign-top">
+                                <asp:TextBox ID="tbxWDate4" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator18" runat="server" ControlToValidate="tbx4DateStart" ErrorMessage="[Work Details] - Date Started 4 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime4" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator29" runat="server" ControlToValidate="tbx4TimeStart" ErrorMessage="[Work Details] - Time Started 4 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime4" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator29" runat="server" ControlToValidate="tbx4TimeStart" ErrorMessage="[Work Details] - Time Started 4 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
-                            <td style="vertical-align: top" class="auto-style27">
-                                <asp:TextBox ID="tbxDate4End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator19" runat="server" ControlToValidate="tbx4DateEnd" ErrorMessage="[Work Details] - Date Ended 4 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="auto-style27 req-valign-top">
+                                <asp:TextBox ID="tbxDate4End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator19" runat="server" ControlToValidate="tbx4DateEnd" ErrorMessage="[Work Details] - Date Ended 4 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime4End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator30" runat="server" ControlToValidate="tbx4TimeEnd" ErrorMessage="[Work Details] - Time Ended 4 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime4End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator30" runat="server" ControlToValidate="tbx4TimeEnd" ErrorMessage="[Work Details] - Time Ended 4 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
                         </tr>
                         <tr>
-                            <td style="vertical-align: top">Item 5: </td>
-                            <td style="vertical-align: top; padding: 1px 1px 1px 1px" colspan="4">
+                            <td class="req-valign-top">Item 5: </td>
+                            <td colspan="4" class="req-valign-top req-pad-1px">
                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender12" runat="server" TargetControlID="tbxTreatment5" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="_content_ftbe5" />
                                 <asp:TextBox ID="tbxWD5" runat="server" CssClass="css-input90" Columns="40" Rows="3" TextMode="MultiLine" onchange="WDVal('5');"></asp:TextBox></td>
-                            <td style="vertical-align: top" class="auto-style28">
-                                <asp:TextBox ID="tbxWAcc5" runat="server" CssClass="css-input90" onkeydown="return false;" ValidationGroup="vgFormMain" BackColor="#F9F9F9"></asp:TextBox>
+                            <td class="auto-style28 req-valign-top">
+                                <asp:TextBox ID="tbxWAcc5" runat="server" CssClass="css-input90 req-bg-hex-f9f9f9" onkeydown="return false;" ValidationGroup="vgFormMain"></asp:TextBox>
                             </td>
-                            <td style="vertical-align: top">
-                                <asp:TextBox ID="tbxWDate5" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator31" runat="server" ControlToValidate="tbx5DateStart" ErrorMessage="[Work Details] - Date Ended 5 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="req-valign-top">
+                                <asp:TextBox ID="tbxWDate5" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator31" runat="server" ControlToValidate="tbx5DateStart" ErrorMessage="[Work Details] - Date Ended 5 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime5" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator32" runat="server" ControlToValidate="tbx5TimeStart" ErrorMessage="[Work Details] - Time Ended 5 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime5" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator32" runat="server" ControlToValidate="tbx5TimeStart" ErrorMessage="[Work Details] - Time Ended 5 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
 
                             </td>
-                            <td style="vertical-align: top" class="auto-style27">
-                                <asp:TextBox ID="tbxDate5End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator33" runat="server" ControlToValidate="tbx5DateEnd" ErrorMessage="[Work Details] - Date Ended 5 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="auto-style27 req-valign-top">
+                                <asp:TextBox ID="tbxDate5End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator33" runat="server" ControlToValidate="tbx5DateEnd" ErrorMessage="[Work Details] - Date Ended 5 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime5End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator34" runat="server" ControlToValidate="tbx5TimeEnd" ErrorMessage="[Work Details] - Time Ended 5 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime5End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator34" runat="server" ControlToValidate="tbx5TimeEnd" ErrorMessage="[Work Details] - Time Ended 5 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
 
                             </td>
                         </tr>
                         <tr>
-                            <td style="vertical-align: top;">Item 6: </td>
-                            <td style="vertical-align: top; padding: 1px 1px 1px 1px" colspan="4">
+                            <td class="req-valign-top">Item 6: </td>
+                            <td colspan="4" class="req-valign-top req-pad-1px">
                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender13" runat="server" TargetControlID="tbxTreatment6" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="_content_ftbe6" />
                                 <asp:TextBox ID="tbxWD6" runat="server" CssClass="css-input90" Columns="40" Rows="3" TextMode="MultiLine" onchange="WDVal('6');"></asp:TextBox></td>
-                            <td style="vertical-align: top" class="auto-style28">
-                                <asp:TextBox ID="tbxWAcc6" runat="server" CssClass="css-input90" onkeydown="return false;" ValidationGroup="vgFormMain" BackColor="#F9F9F9"></asp:TextBox>
+                            <td class="auto-style28 req-valign-top">
+                                <asp:TextBox ID="tbxWAcc6" runat="server" CssClass="css-input90 req-bg-hex-f9f9f9" onkeydown="return false;" ValidationGroup="vgFormMain"></asp:TextBox>
                             </td>
-                            <td style="vertical-align: top">
-                                <asp:TextBox ID="tbxWDate6" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator20" runat="server" ControlToValidate="tbx6DateStart" ErrorMessage="[Work Details] - Date Ended 6 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="req-valign-top">
+                                <asp:TextBox ID="tbxWDate6" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator20" runat="server" ControlToValidate="tbx6DateStart" ErrorMessage="[Work Details] - Date Ended 6 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime6" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator35" runat="server" ControlToValidate="tbx6TimeStart" ErrorMessage="[Work Details] - Time Ended 6 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime6" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator35" runat="server" ControlToValidate="tbx6TimeStart" ErrorMessage="[Work Details] - Time Ended 6 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
-                            <td style="vertical-align: top" class="auto-style27">
-                                <asp:TextBox ID="tbxDate6End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator36" runat="server" ControlToValidate="tbx6DateEnd" ErrorMessage="[Work Details] - Date Ended 6 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="auto-style27 req-valign-top">
+                                <asp:TextBox ID="tbxDate6End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator36" runat="server" ControlToValidate="tbx6DateEnd" ErrorMessage="[Work Details] - Date Ended 6 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime6End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator37" runat="server" ControlToValidate="tbx6TimeEnd" ErrorMessage="[Work Details] - Time Ended 6 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime6End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator37" runat="server" ControlToValidate="tbx6TimeEnd" ErrorMessage="[Work Details] - Time Ended 6 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
                         </tr>
                         <tr>
-                            <td style="vertical-align: top" class="auto-style2">Item 7: </td>
-                            <td style="vertical-align: top; padding: 1px 1px 1px 1px" colspan="4">
+                            <td class="auto-style2 req-valign-top">Item 7: </td>
+                            <td colspan="4" class="req-valign-top req-pad-1px">
                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender14" runat="server" TargetControlID="tbxTreatment7" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="_content_ftbe7" />
                                 <asp:TextBox ID="tbxWD7" runat="server" CssClass="css-input90" Columns="40" Rows="3" TextMode="MultiLine" onchange="WDVal('7');"></asp:TextBox></td>
-                            <td style="vertical-align: top" class="auto-style28">
-                                <asp:TextBox ID="tbxWAcc7" runat="server" CssClass="css-input90" onkeydown="return false;" ValidationGroup="vgFormMain" BackColor="#F9F9F9"></asp:TextBox>
+                            <td class="auto-style28 req-valign-top">
+                                <asp:TextBox ID="tbxWAcc7" runat="server" CssClass="css-input90 req-bg-hex-f9f9f9" onkeydown="return false;" ValidationGroup="vgFormMain"></asp:TextBox>
                             </td>
-                            <td style="vertical-align: top">
-                                <asp:TextBox ID="tbxWDate7" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator21" runat="server" ControlToValidate="tbx7DateStart" ErrorMessage="[Work Details] - Date Ended 7 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="req-valign-top">
+                                <asp:TextBox ID="tbxWDate7" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator21" runat="server" ControlToValidate="tbx7DateStart" ErrorMessage="[Work Details] - Date Ended 7 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime7" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator38" runat="server" ControlToValidate="tbx7TimeStart" ErrorMessage="[Work Details] - Time Ended 7 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime7" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator38" runat="server" ControlToValidate="tbx7TimeStart" ErrorMessage="[Work Details] - Time Ended 7 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
-                            <td style="vertical-align: top" class="auto-style27">
-                                <asp:TextBox ID="tbxDate7End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator39" runat="server" ControlToValidate="tbx7DateEnd" ErrorMessage="[Work Details] - Date Ended 7 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="auto-style27 req-valign-top">
+                                <asp:TextBox ID="tbxDate7End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator39" runat="server" ControlToValidate="tbx7DateEnd" ErrorMessage="[Work Details] - Date Ended 7 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime7End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator40" runat="server" ControlToValidate="tbx7TimeEnd" ErrorMessage="[Work Details] - Time Ended 7 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime7End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator40" runat="server" ControlToValidate="tbx7TimeEnd" ErrorMessage="[Work Details] - Time Ended 7 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
                         </tr>
                         <tr>
-                            <td style="vertical-align: top">Item 8: </td>
-                            <td style="vertical-align: top; padding: 1px 1px 1px 1px" colspan="4">
+                            <td class="req-valign-top">Item 8: </td>
+                            <td colspan="4" class="req-valign-top req-pad-1px">
                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender15" runat="server" TargetControlID="tbxTreatment8" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="_content_ftbe8" />
                                 <asp:TextBox ID="tbxWD8" runat="server" CssClass="css-input90" Columns="40" Rows="3" TextMode="MultiLine" onchange="WDVal('8');"></asp:TextBox></td>
-                            <td style="vertical-align: top" class="auto-style28">
-                                <asp:TextBox ID="tbxWAcc8" runat="server" CssClass="css-input90" onkeydown="return false;" ValidationGroup="vgFormMain" BackColor="#F9F9F9"></asp:TextBox>
+                            <td class="auto-style28 req-valign-top">
+                                <asp:TextBox ID="tbxWAcc8" runat="server" CssClass="css-input90 req-bg-hex-f9f9f9" onkeydown="return false;" ValidationGroup="vgFormMain"></asp:TextBox>
                             </td>
-                            <td style="vertical-align: top">
-                                <asp:TextBox ID="tbxWDate8" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator22" runat="server" ControlToValidate="tbx8DateStart" ErrorMessage="[Work Details] - Date Ended 8 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="req-valign-top">
+                                <asp:TextBox ID="tbxWDate8" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator22" runat="server" ControlToValidate="tbx8DateStart" ErrorMessage="[Work Details] - Date Ended 8 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime8" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator41" runat="server" ControlToValidate="tbx8TimeStart" ErrorMessage="[Work Details] - Time Ended 8 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime8" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator41" runat="server" ControlToValidate="tbx8TimeStart" ErrorMessage="[Work Details] - Time Ended 8 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
-                            <td style="vertical-align: top" class="auto-style27">
-                                <asp:TextBox ID="tbxDate8End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator42" runat="server" ControlToValidate="tbx8DateEnd" ErrorMessage="[Work Details] - Date Ended 8 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="auto-style27 req-valign-top">
+                                <asp:TextBox ID="tbxDate8End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator42" runat="server" ControlToValidate="tbx8DateEnd" ErrorMessage="[Work Details] - Date Ended 8 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime8End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator43" runat="server" ControlToValidate="tbx8TimeEnd" ErrorMessage="[Work Details] - Time Ended 8 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime8End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator43" runat="server" ControlToValidate="tbx8TimeEnd" ErrorMessage="[Work Details] - Time Ended 8 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
                         </tr>
                         <tr>
-                            <td style="vertical-align: top">Item 9: </td>
-                            <td style="vertical-align: top; padding: 1px 1px 1px 1px" colspan="4">
+                            <td class="req-valign-top">Item 9: </td>
+                            <td colspan="4" class="req-valign-top req-pad-1px">
                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender16" runat="server" TargetControlID="tbxTreatment9" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="_content_ftbe9" />
                                 <asp:TextBox ID="tbxWD9" runat="server" CssClass="css-input90" Columns="40" Rows="3" TextMode="MultiLine" onchange="WDVal('9');"></asp:TextBox></td>
-                            <td style="vertical-align: top" class="auto-style28">
-                                <asp:TextBox ID="tbxWAcc9" runat="server" CssClass="css-input90" onkeydown="return false;" ValidationGroup="vgFormMain" BackColor="#F9F9F9"></asp:TextBox>
+                            <td class="auto-style28 req-valign-top">
+                                <asp:TextBox ID="tbxWAcc9" runat="server" CssClass="css-input90 req-bg-hex-f9f9f9" onkeydown="return false;" ValidationGroup="vgFormMain"></asp:TextBox>
                             </td>
-                            <td style="vertical-align: top">
-                                <asp:TextBox ID="tbxWDate9" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator44" runat="server" ControlToValidate="tbx9DateStart" ErrorMessage="[Work Details] - Date Ended 9 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="req-valign-top">
+                                <asp:TextBox ID="tbxWDate9" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator44" runat="server" ControlToValidate="tbx9DateStart" ErrorMessage="[Work Details] - Date Ended 9 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime9" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator45" runat="server" ControlToValidate="tbx9TimeStart" ErrorMessage="[Work Details] - Time Ended 9 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime9" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator45" runat="server" ControlToValidate="tbx9TimeStart" ErrorMessage="[Work Details] - Time Ended 9 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
-                            <td style="vertical-align: top" class="auto-style27">
-                                <asp:TextBox ID="tbxDate9End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator46" runat="server" ControlToValidate="tbx9DateEnd" ErrorMessage="[Work Details] - Date Ended 9 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="auto-style27 req-valign-top">
+                                <asp:TextBox ID="tbxDate9End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator46" runat="server" ControlToValidate="tbx9DateEnd" ErrorMessage="[Work Details] - Date Ended 9 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime9End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator47" runat="server" ControlToValidate="tbx9TimeEnd" ErrorMessage="[Work Details] - Time Ended 9 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime9End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator47" runat="server" ControlToValidate="tbx9TimeEnd" ErrorMessage="[Work Details] - Time Ended 9 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
                         </tr>
                         <tr>
-                            <td style="vertical-align: top">Item 10: </td>
-                            <td style="vertical-align: top; padding: 1px 1px 1px 1px" colspan="4">
+                            <td class="req-valign-top">Item 10: </td>
+                            <td colspan="4" class="req-valign-top req-pad-1px">
                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender17" runat="server" TargetControlID="tbxTreatment10" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="_content_ftbe10" />
                                 <asp:TextBox ID="tbxWD10" runat="server" CssClass="css-input90" Columns="40" Rows="3" TextMode="MultiLine" onchange="WDVal('10');"></asp:TextBox></td>
-                            <td style="vertical-align: top" class="auto-style28">
-                                <asp:TextBox ID="tbxWAcc10" runat="server" CssClass="css-input90" onkeydown="return false;" ValidationGroup="vgFormMain" BackColor="#F9F9F9"></asp:TextBox>
+                            <td class="auto-style28 req-valign-top">
+                                <asp:TextBox ID="tbxWAcc10" runat="server" CssClass="css-input90 req-bg-hex-f9f9f9" onkeydown="return false;" ValidationGroup="vgFormMain"></asp:TextBox>
                             </td>
-                            <td style="vertical-align: top">
-                                <asp:TextBox ID="tbxWDate10" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator48" runat="server" ControlToValidate="tbx10DateStart" ErrorMessage="[Work Details] - Date Ended 10 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="req-valign-top">
+                                <asp:TextBox ID="tbxWDate10" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator48" runat="server" ControlToValidate="tbx10DateStart" ErrorMessage="[Work Details] - Date Ended 10 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime10" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator49" runat="server" ControlToValidate="tbx10TimeStart" ErrorMessage="[Work Details] - Time Ended 10 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime10" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator49" runat="server" ControlToValidate="tbx10TimeStart" ErrorMessage="[Work Details] - Time Ended 10 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
-                            <td style="vertical-align: top" class="auto-style27">
-                                <asp:TextBox ID="tbxDate10End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator50" runat="server" ControlToValidate="tbx10DateEnd" ErrorMessage="[Work Details] - Date Ended 10 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                            <td class="auto-style27 req-valign-top">
+                                <asp:TextBox ID="tbxDate10End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Date"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator50" runat="server" ControlToValidate="tbx10DateEnd" ErrorMessage="[Work Details] - Date Ended 10 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 <br />
-                                <asp:TextBox ID="tbxTime10End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator51" runat="server" ControlToValidate="tbx10TimeEnd" ErrorMessage="[Work Details] - Time Ended 10 is Empty Field" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <asp:TextBox ID="tbxTime10End" runat="server" AutoPostBack="True" CssClass="css-input90" TextMode="Time"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator51" runat="server" ControlToValidate="tbx10TimeEnd" ErrorMessage="[Work Details] - Time Ended 10 is Empty Field" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                             </td>
                         </tr>
                     </table>
                     <table class="css-table">
 
                         <tr>
-                            <td style="vertical-align: top">&nbsp;</td>
-                            <td style="vertical-align: top; padding: 1px 1px 1px 1px" colspan="6">
+                            <td class="req-valign-top">&nbsp;</td>
+                            <td colspan="6" class="req-valign-top req-pad-1px">
                                 <ajaxToolkit:FilteredTextBoxExtender ID="ftbe10" runat="server" TargetControlID="tbxTreatment10" ValidChars=" +-" FilterType="Custom, Numbers, UppercaseLetters, LowercaseLetters" BehaviorID="filter_legacyTreatment10" />
-                                <asp:TextBox ID="tbxTreatment10" runat="server" Columns="40" Rows="3" onchange="ActionTaken('10');" Visible="False" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbxTreatment9" runat="server" Columns="40" Visible="False" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbxTreatment8" runat="server" Columns="40" Visible="False" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbxTreatment7" runat="server" Columns="40" Visible="False" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbxTreatment6" runat="server" Columns="40" Visible="False" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbxTreatment5" runat="server" Columns="40" Visible="False" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbxTreatment4" runat="server" Columns="40" Visible="False" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbxTreatment3" runat="server" Columns="40" ValidationGroup="vgFormMain" Visible="False" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbxTreatment2" runat="server" Columns="40" ValidationGroup="vgFormMain" Visible="False" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbxTreatment1" runat="server" Columns="40" ValidationGroup="vgFormMain" Visible="False" Width="10px"></asp:TextBox>
+                                <asp:TextBox ID="tbxTreatment10" runat="server" Columns="40" Rows="3" onchange="ActionTaken('10');" Visible="False" CssClass="req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbxTreatment9" runat="server" Columns="40" Visible="False" CssClass="req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbxTreatment8" runat="server" Columns="40" Visible="False" CssClass="req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbxTreatment7" runat="server" Columns="40" Visible="False" CssClass="req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbxTreatment6" runat="server" Columns="40" Visible="False" CssClass="req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbxTreatment5" runat="server" Columns="40" Visible="False" CssClass="req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbxTreatment4" runat="server" Columns="40" Visible="False" CssClass="req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbxTreatment3" runat="server" Columns="40" ValidationGroup="vgFormMain" Visible="False" CssClass="req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbxTreatment2" runat="server" Columns="40" ValidationGroup="vgFormMain" Visible="False" CssClass="req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbxTreatment1" runat="server" Columns="40" ValidationGroup="vgFormMain" Visible="False" CssClass="req-w-10px"></asp:TextBox>
 
-                                <asp:TextBox ID="tbx1DateStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx2DateStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx3DateStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx4DateStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx5DateStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx6DateStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx7DateStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx8DateStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx9DateStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx10DateStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx1DateStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx2DateStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx3DateStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx4DateStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx5DateStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx6DateStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx7DateStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx8DateStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx9DateStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx10DateStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
 
-                                <asp:TextBox ID="tbx1TimeStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx2TimeStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx3TimeStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx4TimeStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx5TimeStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx6TimeStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx7TimeStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx8TimeStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx9TimeStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx10TimeStart" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx1TimeStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx2TimeStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx3TimeStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx4TimeStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx5TimeStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx6TimeStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx7TimeStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx8TimeStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx9TimeStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx10TimeStart" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
 
-                                <asp:TextBox ID="tbx1DateEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx2DateEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx3DateEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx4DateEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx5DateEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx6DateEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx7DateEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx8DateEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx9DateEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx10DateEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx1DateEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx2DateEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx3DateEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx4DateEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx5DateEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx6DateEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx7DateEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx8DateEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx9DateEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx10DateEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
 
-                                <asp:TextBox ID="tbx1TimeEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx2TimeEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx3TimeEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx4TimeEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx5TimeEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx6TimeEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx7TimeEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx8TimeEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx9TimeEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
-                                <asp:TextBox ID="tbx10TimeEnd" runat="server" CssClass="css-nocolor" Width="10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx1TimeEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx2TimeEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx3TimeEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx4TimeEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx5TimeEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx6TimeEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx7TimeEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx8TimeEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx9TimeEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
+                                <asp:TextBox ID="tbx10TimeEnd" runat="server" CssClass="css-nocolor req-w-10px"></asp:TextBox>
                             </td>
 
                         </tr>
                     </table>
                     <table class="css-table">
                         <tr>
-                            <td class="auto-style31" style="font-size: smaller">Did you power OFF the tester before changing or Re-Inserting the Tester Board/Test Board? (Mittomonai claim)
+                            <td class="auto-style31 ems-size-relative-sm">Did you power OFF the tester before changing or Re-Inserting the Tester Board/Test Board? (Mittomonai claim)
 
-                                    <asp:RequiredFieldValidator ID="rfvSituation1" runat="server" ControlToValidate="ddlMittomonaiClaim" ErrorMessage="[WORK DETAILS] - No Mittomonai Claim" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain" InitialValue="0">*</asp:RequiredFieldValidator>
+                                    <asp:RequiredFieldValidator ID="rfvSituation1" runat="server" ControlToValidate="ddlMittomonaiClaim" ErrorMessage="[WORK DETAILS] - No Mittomonai Claim" SetFocusOnError="True" ValidationGroup="vgFormMain" InitialValue="0" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
 
                             </td>
                             <td>
@@ -3755,7 +3755,7 @@ function validateEMakingUpdate() {
                             </td>
                         </tr>
                         <tr>
-                            <td style="width: 50%" class="auto-style22">* Do not change m/c situation if burned chip and teleco abnormality happened.<br />
+                            <td class="auto-style22 req-w-50-pct">* Do not change m/c situation if burned chip and teleco abnormality happened.<br />
                                 * Request QC analysis if any possibility of burned chip mode,except in the case of LIMIT online.</td>
                             <td>&nbsp;</td>
                         </tr>
@@ -3769,27 +3769,27 @@ function validateEMakingUpdate() {
             <ContentTemplate>
                 <asp:Panel ID="pnlAnalysis" runat="server">
                     <div>
-                        <table style="width: 100%">
+                        <table class="ems-width-100-pct">
                             <tr>
                                 <td class="css-header">CAUSE AND VALIDATION</td>
                             </tr>
                             <tr>
-                                <td style="width: 100%">
-                                    <table style="width: 100%">
+                                <td class="ems-width-100-pct">
+                                    <table class="ems-width-100-pct">
                                         <tr>
                                             <td class="css-td20percent">WHY 1:
-                                                <asp:RequiredFieldValidator ID="rfvWhy1" runat="server" ControlToValidate="tbxWhy1" ErrorMessage="[DOP] - Why 1 Field is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                                <asp:RequiredFieldValidator ID="rfvWhy1" runat="server" ControlToValidate="tbxWhy1" ErrorMessage="[DOP] - Why 1 Field is Empty" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td>
                                                 <asp:TextBox ID="tbxWhy1" runat="server" CssClass="css-input80" ValidationGroup="vgFormMain" MaxLength="255"></asp:TextBox></td>
                                         </tr>
                                         <tr>
                                             <td class="css-td20percent">WHY 2:
-                                                <asp:RequiredFieldValidator ID="rfvWhy2" runat="server" ControlToValidate="tbxWhy2" ErrorMessage="[DOP] - Why 2 Field is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                                <asp:RequiredFieldValidator ID="rfvWhy2" runat="server" ControlToValidate="tbxWhy2" ErrorMessage="[DOP] - Why 2 Field is Empty" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td>
                                                 <asp:TextBox ID="tbxWhy2" runat="server" CssClass="css-input80" ValidationGroup="vgFormMain" MaxLength="255"></asp:TextBox></td>
                                         </tr>
                                         <tr>
-                                            <td class="css-td20percent">WHY 3:&nbsp;<asp:RequiredFieldValidator ID="rfvWhy3" runat="server" ControlToValidate="tbxWhy3" ErrorMessage="[DOP] - Why 3 Field is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                            <td class="css-td20percent">WHY 3:&nbsp;<asp:RequiredFieldValidator ID="rfvWhy3" runat="server" ControlToValidate="tbxWhy3" ErrorMessage="[DOP] - Why 3 Field is Empty" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td>
                                                 <asp:TextBox ID="tbxWhy3" runat="server" CssClass="css-input80" ValidationGroup="vgFormMain" MaxLength="255"></asp:TextBox>
                                                 <asp:DropDownList ID="ddlWhy4" runat="server" AutoPostBack="True" OnSelectedIndexChanged="ddlWhy4_SelectedIndexChanged" Visible="False">
@@ -3799,7 +3799,7 @@ function validateEMakingUpdate() {
                                         </tr>
                                          <tr>
                                             <td class="css-td20percent">WHY 4:
-                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator635" runat="server" ControlToValidate="tbxWhy5" ErrorMessage="[DOP] - Why 4 Field is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator635" runat="server" ControlToValidate="tbxWhy5" ErrorMessage="[DOP] - Why 4 Field is Empty" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td>
                                                 <asp:TextBox ID="tbxWhy5" runat="server" CssClass="css-input80" ValidationGroup="vgFormMain" MaxLength="255"></asp:TextBox></td>
                                         </tr>
@@ -3828,26 +3828,26 @@ function validateEMakingUpdate() {
                             </tr>
                             <tr>
                                 <td colspan="2">
-                                    <table class="css-tablewBorder" border="1" style="width: 85%">
+                                    <table class="css-tablewBorder req-w-85-pct" border="1">
                                         <tr>
-                                            <td style="text-align: left;" class="auto-style29">ITEMS</td>
-                                            <td style="text-align: center;" class="auto-style30">CAUSE</td>
-                                            <td style="text-align: center;" class="auto-style30">PREVENTION</td>
+                                            <td class="auto-style29 req-text-left">ITEMS</td>
+                                            <td class="auto-style30 ems-align-center">CAUSE</td>
+                                            <td class="auto-style30 ems-align-center">PREVENTION</td>
                                         </tr>
                                         <tr>
                                             <td class="auto-style19"></td>
-                                            <td style="text-align: center" class="auto-style19">
-                                                <asp:DropDownList ID="ddCauseOptions" runat="server" Width="280px" AppendDataBoundItems="True" AutoPostBack="True">
+                                            <td class="auto-style19 ems-align-center">
+                                                <asp:DropDownList ID="ddCauseOptions" runat="server" AppendDataBoundItems="True" AutoPostBack="True" CssClass="req-w-280px">
                                                 </asp:DropDownList>
                                                 <% If lblBMStatusID.Text = "3" Then %>
-                                                <asp:RequiredFieldValidator ID="rfvWhy4" runat="server" ControlToValidate="tbx4MCause1" ErrorMessage="[DOP] - Cause is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="rfvWhy4" runat="server" ControlToValidate="tbx4MCause1" ErrorMessage="[DOP] - Cause is Empty" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
 
                                                 <% end if %>
                                             </td>
 
 
-                                            <td style="text-align: center" class="auto-style19">
-                                                <asp:DropDownList ID="ddPrevOptions" runat="server" Width="280px" AppendDataBoundItems="True" AutoPostBack="True">
+                                            <td class="auto-style19 ems-align-center">
+                                                <asp:DropDownList ID="ddPrevOptions" runat="server" AppendDataBoundItems="True" AutoPostBack="True" CssClass="req-w-280px">
                                                     <asp:ListItem Value="0">Select</asp:ListItem>
                                                     <asp:ListItem Value="PERIODIC INSPECTION">PERIODIC INSPECTION</asp:ListItem>
                                                     <asp:ListItem Value="OFFLINE BOX REPAIR">OFFLINE BOX REPAIR</asp:ListItem>
@@ -3856,15 +3856,15 @@ function validateEMakingUpdate() {
                                                     <asp:ListItem Value="OTHERS"></asp:ListItem>
                                                 </asp:DropDownList>
                                                 <% If lblBMStatusID.Text = "3" Then %>
-                                                <asp:RequiredFieldValidator ID="rfvWhy5" runat="server" ControlToValidate="tbx4MPrev1" ErrorMessage="[DOP] - Prevention is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="rfvWhy5" runat="server" ControlToValidate="tbx4MPrev1" ErrorMessage="[DOP] - Prevention is Empty" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                 <% end if %>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td style="text-align: left"></td>
-                                            <td style="text-align: center">
+                                            <td class="req-text-left"></td>
+                                            <td class="ems-align-center">
                                                 <asp:TextBox ID="tbx4MCause1" runat="server" CssClass="css-input100" Enabled="False"></asp:TextBox></td>
-                                            <td style="text-align: center">
+                                            <td class="ems-align-center">
                                                 <asp:TextBox ID="tbx4MPrev1" runat="server" CssClass="css-input100" Enabled="False"></asp:TextBox></td>
                                         </tr>
                                     </table>
@@ -3885,7 +3885,7 @@ function validateEMakingUpdate() {
                                 <td></td>
                             </tr>
                             <tr>
-                                <td class="css-header">ACTION TAKEN<asp:RequiredFieldValidator ID="RequiredFieldValidator279" runat="server" ControlToValidate="tbxQAction" ErrorMessage="[Analysis] - No Action Taken" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <td class="css-header">ACTION TAKEN<asp:RequiredFieldValidator ID="RequiredFieldValidator279" runat="server" ControlToValidate="tbxQAction" ErrorMessage="[Analysis] - No Action Taken" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 </td>
                             </tr>
                             <tr>
@@ -3904,30 +3904,30 @@ function validateEMakingUpdate() {
             <ContentTemplate>
                 <asp:Panel ID="pnlReplacedParts" runat="server">
                     <div>
-                        <table style="width: 100%">
+                        <table class="ems-width-100-pct">
                             <tr>
                                 <td class="css-header">CHANGED PARTS </td>
                             </tr>
                             <tr>
-                                <td style="width: 100%">
+                                <td class="ems-width-100-pct">
                                     <table class="css-table">
                                         <tr>
-                                            <td style="width: 25%">ITEM NAME</td>
-                                            <td style="width: 40%">TYPE</td>
-                                            <td style="width: 15%">QTY</td>
-                                            <td style="width: 5%">&nbsp;</td>
-                                            <td style="width: 5%">&nbsp;</td>
-                                            <td style="width: 5%">&nbsp;</td>
-                                            <td style="width: 5%">&nbsp;</td>
+                                            <td class="req-w-25-pct">ITEM NAME</td>
+                                            <td class="req-w-40-pct">TYPE</td>
+                                            <td class="req-w-15-pct">QTY</td>
+                                            <td class="req-w-5-pct">&nbsp;</td>
+                                            <td class="req-w-5-pct">&nbsp;</td>
+                                            <td class="req-w-5-pct">&nbsp;</td>
+                                            <td class="req-w-5-pct">&nbsp;</td>
                                         </tr>
                                         <tr>
                                             <td>
-                                                <asp:TextBox ID="tbxChangePartsName1" runat="server" CssClass="css-input90" ValidationGroup="vgFormMain"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator8" runat="server" ControlToValidate="tbxChangePartsName1" ErrorMessage="[Replaced Parts] - Required Change Parts Name # 1" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                                <asp:TextBox ID="tbxChangePartsName1" runat="server" CssClass="css-input90" ValidationGroup="vgFormMain"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator8" runat="server" ControlToValidate="tbxChangePartsName1" ErrorMessage="[Replaced Parts] - Required Change Parts Name # 1" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td>
-                                                <asp:TextBox ID="tbxChangePartsType1" runat="server" CssClass="css-input95" ValidationGroup="vgFormMain"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator9" runat="server" ControlToValidate="tbxChangePartsType1" ErrorMessage="[Replaced Parts] - Required Change Parts Type # 1" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                                <asp:TextBox ID="tbxChangePartsType1" runat="server" CssClass="css-input95" ValidationGroup="vgFormMain"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator9" runat="server" ControlToValidate="tbxChangePartsType1" ErrorMessage="[Replaced Parts] - Required Change Parts Type # 1" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td>
                                                 <ajaxToolkit:FilteredTextBoxExtender ID="FilteredTextBoxExtender1" runat="server" TargetControlID="tbxChangePartsQty1" ValidChars=" " FilterType="Numbers" BehaviorID="_content_FilteredTextBoxExtender1" />
-                                                <asp:TextBox ID="tbxChangePartsQty1" runat="server" CssClass="css-input90" ValidationGroup="vgFormMain"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator11" runat="server" ControlToValidate="tbxChangePartsQty1" ErrorMessage="[Replaced Parts] - Required Change Parts Qty # 1" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                                <asp:TextBox ID="tbxChangePartsQty1" runat="server" CssClass="css-input90" ValidationGroup="vgFormMain"></asp:TextBox><asp:RequiredFieldValidator ID="RequiredFieldValidator11" runat="server" ControlToValidate="tbxChangePartsQty1" ErrorMessage="[Replaced Parts] - Required Change Parts Qty # 1" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td>&nbsp;</td>
 
                                             <td>&nbsp;</td>
@@ -3995,27 +3995,27 @@ function validateEMakingUpdate() {
                             </tr>
                         </table>
                         <table>
-                            <tr style="width: 50%">
+                            <tr class="req-w-50-pct">
                                 <td>
 
-                                    <asp:RadioButtonList ID="rblChangePartsNewReworked1" runat="server" RepeatDirection="Horizontal" Style="width: 100%" Width="10px" Visible="False">
+                                    <asp:RadioButtonList ID="rblChangePartsNewReworked1" runat="server" RepeatDirection="Horizontal" Visible="False" CssClass="ems-width-100-pct">
                                         <asp:ListItem Value="NEW">N</asp:ListItem>
                                         <asp:ListItem Value="REWORKED">R</asp:ListItem>
                                     </asp:RadioButtonList>
 
-                                    <asp:RadioButtonList ID="rblChangePartsNewReworked2" runat="server" RepeatDirection="Horizontal" Style="width: 100%" Visible="False">
+                                    <asp:RadioButtonList ID="rblChangePartsNewReworked2" runat="server" RepeatDirection="Horizontal" Visible="False" CssClass="ems-width-100-pct">
                                         <asp:ListItem Value="NEW">N</asp:ListItem>
                                         <asp:ListItem Value="REWORKED">R</asp:ListItem>
                                     </asp:RadioButtonList>
-                                    <asp:RadioButtonList ID="rblChangePartsNewReworked3" runat="server" RepeatDirection="Horizontal" Style="width: 100%" Visible="False">
+                                    <asp:RadioButtonList ID="rblChangePartsNewReworked3" runat="server" RepeatDirection="Horizontal" Visible="False" CssClass="ems-width-100-pct">
                                         <asp:ListItem Value="NEW">N</asp:ListItem>
                                         <asp:ListItem Value="REWORKED">R</asp:ListItem>
                                     </asp:RadioButtonList>
-                                    <asp:RadioButtonList ID="rblChangePartsNewReworked4" runat="server" RepeatDirection="Horizontal" Style="width: 100%" Visible="False">
+                                    <asp:RadioButtonList ID="rblChangePartsNewReworked4" runat="server" RepeatDirection="Horizontal" Visible="False" CssClass="ems-width-100-pct">
                                         <asp:ListItem Value="NEW">N</asp:ListItem>
                                         <asp:ListItem Value="REWORKED">R</asp:ListItem>
                                     </asp:RadioButtonList>
-                                    <asp:RadioButtonList ID="rblChangePartsNewReworked5" runat="server" RepeatDirection="Horizontal" Style="width: 100%" Visible="False">
+                                    <asp:RadioButtonList ID="rblChangePartsNewReworked5" runat="server" RepeatDirection="Horizontal" Visible="False" CssClass="ems-width-100-pct">
                                         <asp:ListItem Value="NEW">N</asp:ListItem>
                                         <asp:ListItem Value="REWORKED">R</asp:ListItem>
                                     </asp:RadioButtonList>
@@ -4047,23 +4047,23 @@ function validateEMakingUpdate() {
 
                                 </td>
                                 <td>
-                                    <asp:RadioButtonList ID="rblChangePartsInsNewReworked1" runat="server" RepeatDirection="Horizontal" Style="width: 100%" Visible="False">
+                                    <asp:RadioButtonList ID="rblChangePartsInsNewReworked1" runat="server" RepeatDirection="Horizontal" Visible="False" CssClass="ems-width-100-pct">
                                         <asp:ListItem Value="NEW">N</asp:ListItem>
                                         <asp:ListItem Value="REWORKED">R</asp:ListItem>
                                     </asp:RadioButtonList>
-                                    <asp:RadioButtonList ID="rblChangePartsInsNewReworked2" runat="server" RepeatDirection="Horizontal" Style="width: 100%" Visible="False">
+                                    <asp:RadioButtonList ID="rblChangePartsInsNewReworked2" runat="server" RepeatDirection="Horizontal" Visible="False" CssClass="ems-width-100-pct">
                                         <asp:ListItem Value="NEW">N</asp:ListItem>
                                         <asp:ListItem Value="REWORKED">R</asp:ListItem>
                                     </asp:RadioButtonList>
-                                    <asp:RadioButtonList ID="rblChangePartsInsNewReworked3" runat="server" RepeatDirection="Horizontal" Style="width: 100%" Visible="False">
+                                    <asp:RadioButtonList ID="rblChangePartsInsNewReworked3" runat="server" RepeatDirection="Horizontal" Visible="False" CssClass="ems-width-100-pct">
                                         <asp:ListItem Value="NEW">N</asp:ListItem>
                                         <asp:ListItem Value="REWORKED">R</asp:ListItem>
                                     </asp:RadioButtonList>
-                                    <asp:RadioButtonList ID="rblChangePartsInsNewReworked4" runat="server" RepeatDirection="Horizontal" Style="width: 100%" Visible="False">
+                                    <asp:RadioButtonList ID="rblChangePartsInsNewReworked4" runat="server" RepeatDirection="Horizontal" Visible="False" CssClass="ems-width-100-pct">
                                         <asp:ListItem Value="NEW">N</asp:ListItem>
                                         <asp:ListItem Value="REWORKED">R</asp:ListItem>
                                     </asp:RadioButtonList>
-                                    <asp:RadioButtonList ID="rblChangePartsInsNewReworked5" runat="server" RepeatDirection="Horizontal" Style="width: 100%" Visible="False">
+                                    <asp:RadioButtonList ID="rblChangePartsInsNewReworked5" runat="server" RepeatDirection="Horizontal" Visible="False" CssClass="ems-width-100-pct">
                                         <asp:ListItem Value="NEW">N</asp:ListItem>
                                         <asp:ListItem Value="REWORKED">R</asp:ListItem>
                                     </asp:RadioButtonList>
@@ -4081,7 +4081,7 @@ function validateEMakingUpdate() {
             <ContentTemplate>
                 <asp:Panel ID="pnlQualityConfirmation" runat="server">
                     <div>
-                        <table class="tbfont" style="width: 100%">
+                        <table class="tbfont ems-width-100-pct">
                             <tr>
                                 <td class="css-header">QUALITY CHECK</td>
                             </tr>
@@ -4091,16 +4091,16 @@ function validateEMakingUpdate() {
                                         <tr>
                                             <td class="auto-style23"><strong>CHECK ITEMS</strong> (Confirmation After BM)<br /><small>Upload the corresponding pictures in Evidence Making using the QUALITY CHECK category. Use both BEFORE and AFTER for BOX, TESTER and EDS Overdrive. N/A requires the applicable selection or reason.</small></td>
                                             <td class="auto-style24"><strong>PRODUCTION </strong></td>
-                                            <td class="auto-style24"><strong>TE Confirmation<asp:RequiredFieldValidator ID="RequiredFieldValidator281" runat="server" ControlToValidate="txtJudge" ErrorMessage="[Quality] - Incomplete Judgement" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                            <td class="auto-style24"><strong>TE Confirmation<asp:RequiredFieldValidator ID="RequiredFieldValidator281" runat="server" ControlToValidate="txtJudge" ErrorMessage="[Quality] - Incomplete Judgement" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </strong></td>
                                         </tr>
                                         <tr>
                                             <td class="auto-style19">Is this occurred only in a certain channel in low yld investigation (MULTI-CHANNEL ONLY)?
-                                                 <asp:TextBox ID="txtProd" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
-                                                <asp:TextBox ID="txtJudge" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
+                                                 <asp:TextBox ID="txtProd" runat="server" CssClass="css-nocolor req-w-5px"></asp:TextBox>
+                                                <asp:TextBox ID="txtJudge" runat="server" CssClass="css-nocolor req-w-5px"></asp:TextBox>
                                             </td>
                                             <td class="auto-style10">
-                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator253" runat="server" ControlToValidate="tbxQProd1" ErrorMessage="[Quality] - No Production" ForeColor="Red" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator253" runat="server" ControlToValidate="tbxQProd1" ErrorMessage="[Quality] - No Production" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
                                                 <asp:DropDownList ID="tbxQProd1" runat="server" Visible="False" CssClass="css-combobox100">
                                                     <asp:ListItem Value="0" Selected="True">Select</asp:ListItem>
                                                     <asp:ListItem Value="Yes">Yes</asp:ListItem>
@@ -4123,7 +4123,7 @@ function validateEMakingUpdate() {
                                                  <asp:TextBox ID="tbxLotSlipvsOIS" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                             </td>
                                             <td class="text-center">
-                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator254" runat="server" ControlToValidate="tbxQProd2" ErrorMessage="[Quality] - No Production" ForeColor="Red" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator254" runat="server" ControlToValidate="tbxQProd2" ErrorMessage="[Quality] - No Production" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
                                                 <asp:DropDownList ID="tbxQProd2" runat="server" CssClass="css-combobox100" onchange="validateGLQuality('2');" ValidationGroup="vgFormMain">
                                                     <asp:ListItem Value="0" Selected="True">Select</asp:ListItem>
                                                     <asp:ListItem Value="N/A">N/A</asp:ListItem>
@@ -4148,7 +4148,7 @@ function validateEMakingUpdate() {
                                                 <asp:TextBox ID="tbxLoadTestFlow" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                             </td>
                                             <td class="auto-style10">
-                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator255" runat="server" ControlToValidate="tbxQProd3" ErrorMessage="[Quality] - No Production" ForeColor="Red" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator255" runat="server" ControlToValidate="tbxQProd3" ErrorMessage="[Quality] - No Production" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
 
                                                 <asp:DropDownList ID="tbxQProd3" runat="server" CssClass="css-combobox100" onchange="validateGLQuality('3');" ValidationGroup="vgFormMain">
                                                     <asp:ListItem Value="0" Selected="True">Select</asp:ListItem>
@@ -4174,7 +4174,7 @@ function validateEMakingUpdate() {
                                                 <asp:TextBox ID="tbxFTADisk" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                             </td>
                                             <td class="auto-style10">
-                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator256" runat="server" ControlToValidate="tbxQProd4" ErrorMessage="[Quality] - No Production" ForeColor="Red" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator256" runat="server" ControlToValidate="tbxQProd4" ErrorMessage="[Quality] - No Production" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
 
                                                 <asp:DropDownList ID="tbxQProd4" runat="server" CssClass="css-combobox100" onchange="validateGLQuality('4');" ValidationGroup="vgFormMain" Visible="False">
                                                     <asp:ListItem Value="0" Selected="True">Select</asp:ListItem>
@@ -4210,9 +4210,9 @@ function validateEMakingUpdate() {
                                             <td colspan="3" class="auto-style19">If yes, With picture evidence.
                                                     <asp:TextBox ID="tbxTestSN" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-input20" MaxLength="20" ValidationGroup="vgFormMain"></asp:TextBox>
 
-                                                <asp:Label ID="Label5" runat="server" Text="Take picture evidence: (ICT8000, ICT2000/2000HV/2011" ForeColor="Red"></asp:Label>
+                                                <asp:Label ID="Label5" runat="server" Text="Take picture evidence: (ICT8000, ICT2000/2000HV/2011" CssClass="ems-text-danger"></asp:Label>
                                                 <br />
-                                                &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<asp:Label ID="Label55" runat="server" ForeColor="Red" Text="1.Tester Serial   2.IP Address   3.Tester QR   4.Envi setting"></asp:Label>
+                                                &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<asp:Label ID="Label55" runat="server" Text="1.Tester Serial   2.IP Address   3.Tester QR   4.Envi setting" CssClass="ems-text-danger"></asp:Label>
                                                 <br />
                                             </td>
                                         </tr>
@@ -4224,7 +4224,7 @@ function validateEMakingUpdate() {
                                                 <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %>
 
                                                 <%If (Me.txtReqProc.Text <> "EDS") Then %>
-                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator257" runat="server" ControlToValidate="tbxQProd5" ErrorMessage="[Quality] - No Production" ForeColor="Red" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator257" runat="server" ControlToValidate="tbxQProd5" ErrorMessage="[Quality] - No Production" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
                                                 <%End If %>
                                                 <asp:DropDownList ID="tbxQProd5" runat="server" CssClass="css-combobox100" onchange="validateGLQuality('5');" ValidationGroup="vgFormMain">
                                                     <asp:ListItem Value="0" Selected="True">Select</asp:ListItem>
@@ -4248,7 +4248,7 @@ function validateEMakingUpdate() {
                                             <td runat="server">Lot Monitoring (Bunrui/ mix check) 10 pcs. min (OPERATIONAL REQUEST ONLY)&nbsp;
                                                  <%If ddlMCStatus.SelectedValue = "Operational" Then %>
                                                 <%If (Me.txtReqProc.Text <> "EDS") Then %>
-                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator282" runat="server" ControlToValidate="ddlQJudgement14" ErrorMessage="[Quality] - Lot Monitoring is Required" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator282" runat="server" ControlToValidate="ddlQJudgement14" ErrorMessage="[Quality] - Lot Monitoring is Required" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                 <% End If %>
                                                 <% End If %>
                                                  &nbsp;
@@ -4257,7 +4257,7 @@ function validateEMakingUpdate() {
 
                                                 <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %>
                                                 <%If (Me.txtReqProc.Text <> "EDS") Then %>
-                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator258" runat="server" ControlToValidate="tbxQProd6" ErrorMessage="[Quality] - No Production" ForeColor="Red" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator258" runat="server" ControlToValidate="tbxQProd6" ErrorMessage="[Quality] - No Production" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
                                                 <% End If %>
 
                                                 <asp:DropDownList ID="tbxQProd6" runat="server" CssClass="css-combobox100">
@@ -4279,7 +4279,7 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td style="border-bottom: 0 none white; border-bottom-width: thin; border-bottom-style: solid;">Confirm connected Option/External Equipment Address, setting value and with evidence?
+                                            <td class="req-border-bottom-0-none-white req-border-bottom-width-thin req-border-bottom-style-solid">Confirm connected Option/External Equipment Address, setting value and with evidence?
                                                 <asp:TextBox ID="tbxExternalAccessories" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                                  <asp:TextBox ID="tbxExternalAccessories_B" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                                 <asp:TextBox ID="tbxExternalAccessories0" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-input20_" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
@@ -4292,9 +4292,9 @@ function validateEMakingUpdate() {
                                                  <asp:TextBox ID="tbxExternalAccessories_B3" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-input20_" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                             </td>
 
-                                            <td class="text-center" style="vertical-align: top">
+                                            <td class="text-center req-valign-top">
                                                 <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %>
-                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator259" runat="server" ControlToValidate="tbxQProd7" ErrorMessage="[Quality] - No Production" ForeColor="Red" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator259" runat="server" ControlToValidate="tbxQProd7" ErrorMessage="[Quality] - No Production" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
 
                                                 <asp:DropDownList ID="tbxQProd7" runat="server" CssClass="css-combobox100" onchange="validateGLQuality('7');" ValidationGroup="vgFormMain">
                                                     <asp:ListItem Value="0" Selected="True">Select</asp:ListItem>
@@ -4304,7 +4304,7 @@ function validateEMakingUpdate() {
                                                     <asp:ListItem Value="Fail">Fail</asp:ListItem>
                                                 </asp:DropDownList>
                                             </td>
-                                            <td class="text-center" style="vertical-align: top">
+                                            <td class="text-center req-valign-top">
                                                 <asp:DropDownList ID="ddlQJudgement6" runat="server" CssClass="css-combobox100" onchange="validatePMQuality();" ValidationGroup="vgFormMain">
                                                     <asp:ListItem Value="0" Selected="True">Select</asp:ListItem>
                                                     <asp:ListItem Value="N/A">N/A</asp:ListItem>
@@ -4322,7 +4322,7 @@ function validateEMakingUpdate() {
                                                 <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %>
 
                                                     <%If (Me.txtReqProc.Text <> "EDS") Then %>
-                                                    <asp:RequiredFieldValidator ID="RequiredFieldValidator59" runat="server" ControlToValidate="ddlQc1" ErrorMessage="[Quality] - No Production" ForeColor="Red" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                    <asp:RequiredFieldValidator ID="RequiredFieldValidator59" runat="server" ControlToValidate="ddlQc1" ErrorMessage="[Quality] - No Production" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                     <%End If %>
                                                 <%End If %>
                                                 <asp:DropDownList ID="ddlQc1" runat="server" CssClass="css-combobox100" onchange="validateGLQuality('5');" ValidationGroup="vgFormMain">
@@ -4345,20 +4345,20 @@ function validateEMakingUpdate() {
                                         </tr>
                                         <tr>
                                             <td>
-                                                <table style="width: 100%; border-style: solid; border-color: inherit; border-width: 1px">
+                                                <table class="ems-width-100-pct ems-border-style-solid req-border-color-inherit ems-border-width-1">
 
                                                     <tr>
-                                                        <td style="border-style: solid; border-color: inherit; border-width: 1px; align-items: center; text-align: center" rowspan="3" class="auto-style41">
-                                                            <asp:Image ID="Image3" runat="server" Height="84px" ImageUrl="~/Assets/Images/stamp.png" Width="103px" />
+                                                        <td rowspan="3" class="auto-style41 ems-border-style-solid req-border-color-inherit ems-border-width-1 req-items-center ems-align-center">
+                                                            <asp:Image ID="Image3" runat="server" ImageUrl="~/Assets/Images/stamp.png" CssClass="req-h-84px req-w-103px" />
                                                         </td>
-                                                        <td style="width: 20%; border-style: solid; border-color: inherit; border-width: 1px">Request To:
+                                                        <td class="req-w-20-pct ems-border-style-solid req-border-color-inherit ems-border-width-1">Request To:
                                                     <%If (userData_Position.Text = "TE" And lblBMStatusID.Text = "3") And (lblPriority.Text = "QUALITY BM") Then  %>
-                                                            <asp:RequiredFieldValidator ID="RequiredFieldValidator466" runat="server" ControlToValidate="tbxRequestTo" ErrorMessage="[Quality] -Request To" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                            <asp:RequiredFieldValidator ID="RequiredFieldValidator466" runat="server" ControlToValidate="tbxRequestTo" ErrorMessage="[Quality] -Request To" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                             <% End if %>
                                                         </td>
-                                                        <td style="width: 60%; border-style: solid; border-color: inherit; border-width: 1px" colspan="2">
+                                                        <td colspan="2" class="ems-width-60-pct ems-border-style-solid req-border-color-inherit ems-border-width-1">
 
-                                                            <asp:TextBox ID="tbxRequestTo" runat="server" CssClass="css-input20" Width="100%" ValidationGroup="vgFormMain"></asp:TextBox>
+                                                            <asp:TextBox ID="tbxRequestTo" runat="server" CssClass="css-input20 ems-width-100-pct" ValidationGroup="vgFormMain"></asp:TextBox>
 
                                                         </td>
                                                     </tr>
@@ -4367,41 +4367,41 @@ function validateEMakingUpdate() {
                                                     <tr>
 
 
-                                                        <td style="width: 20%; border-style: solid; border-color: inherit; border-width: 1px">GL Confirmation :
+                                                        <td class="req-w-20-pct ems-border-style-solid req-border-color-inherit ems-border-width-1">GL Confirmation :
                                                    <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") And (lblPriority.Text = "QUALITY BM") Then  %>
-                                                            <asp:RequiredFieldValidator ID="RequiredFieldValidator467" runat="server" ControlToValidate="tbxGLConf" ErrorMessage="[Quality] - GL Confirmation" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                            <asp:RequiredFieldValidator ID="RequiredFieldValidator467" runat="server" ControlToValidate="tbxGLConf" ErrorMessage="[Quality] - GL Confirmation" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                             <% End if %>
                                                         </td>
-                                                        <td style="width: 60%; border-style: solid; border-color: inherit; border-width: 1px" colspan="2">
+                                                        <td colspan="2" class="ems-width-60-pct ems-border-style-solid req-border-color-inherit ems-border-width-1">
 
-                                                            <asp:TextBox ID="tbxGLConf" runat="server" CssClass="css-input20" ValidationGroup="vgFormMain" Width="100%"></asp:TextBox>
+                                                            <asp:TextBox ID="tbxGLConf" runat="server" CssClass="css-input20 ems-width-100-pct" ValidationGroup="vgFormMain"></asp:TextBox>
 
                                                         </td>
                                                     </tr>
                                                     <tr>
 
 
-                                                        <td style="width: 20%; border-style: solid; border-color: inherit; border-width: 1px">Remarks :
+                                                        <td class="req-w-20-pct ems-border-style-solid req-border-color-inherit ems-border-width-1">Remarks :
                                                  <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") And (lblPriority.Text = "QUALITY BM") Then  %>
-                                                            <asp:RequiredFieldValidator ID="RequiredFieldValidator468" runat="server" ControlToValidate="tbxRemarksGL" ErrorMessage="[Quality] - Remarks" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                            <asp:RequiredFieldValidator ID="RequiredFieldValidator468" runat="server" ControlToValidate="tbxRemarksGL" ErrorMessage="[Quality] - Remarks" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                             <% End if %>
                                                         </td>
-                                                        <td style="width: 60%; border-style: solid; border-color: inherit; border-width: 1px" colspan="2">
+                                                        <td colspan="2" class="ems-width-60-pct ems-border-style-solid req-border-color-inherit ems-border-width-1">
 
-                                                            <asp:TextBox ID="tbxRemarksGL" runat="server" CssClass="css-input20" ValidationGroup="vgFormMain" Width="100%"></asp:TextBox>
+                                                            <asp:TextBox ID="tbxRemarksGL" runat="server" CssClass="css-input20 ems-width-100-pct" ValidationGroup="vgFormMain"></asp:TextBox>
 
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td style="border-style: solid; border-color: inherit; border-width: 1px; width: 40%" colspan="2">Changing Point(When) ?
+                                                        <td colspan="2" class="ems-border-style-solid req-border-color-inherit ems-border-width-1 req-w-40-pct">Changing Point(When) ?
                                                   <%If (userData_Position.Text = "TE" And lblBMStatusID.Text = "3") And (lblPriority.Text = "QUALITY BM") Then  %>
-                                                            <asp:RequiredFieldValidator ID="RequiredFieldValidator469" runat="server" ControlToValidate="tbxChangePoint" ErrorMessage="[Quality] - Changing Point" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                            <asp:RequiredFieldValidator ID="RequiredFieldValidator469" runat="server" ControlToValidate="tbxChangePoint" ErrorMessage="[Quality] - Changing Point" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                             <% End if %>
                                                         </td>
 
-                                                        <td style="width: 60%; border-style: solid; border-color: inherit; border-width: 1px" colspan="2">
+                                                        <td colspan="2" class="ems-width-60-pct ems-border-style-solid req-border-color-inherit ems-border-width-1">
 
-                                                            <asp:TextBox ID="tbxChangePoint" runat="server" CssClass="css-input20" ValidationGroup="vgFormMain" Width="100%"></asp:TextBox>
+                                                            <asp:TextBox ID="tbxChangePoint" runat="server" CssClass="css-input20 ems-width-100-pct" ValidationGroup="vgFormMain"></asp:TextBox>
 
                                                         </td>
 
@@ -4417,7 +4417,7 @@ function validateEMakingUpdate() {
                                                  <asp:TextBox ID="txtOverDriveAFter" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                             </td>
                                             <td class="auto-style26" runat="server">
-                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator260" runat="server" ControlToValidate="tbxEDSCS1Pprod" ErrorMessage="[Quality] - No Production" ForeColor="Red" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator260" runat="server" ControlToValidate="tbxEDSCS1Pprod" ErrorMessage="[Quality] - No Production" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
 
                                                 <asp:DropDownList ID="tbxEDSCS1Pprod" runat="server" CssClass="css-combobox100">
                                                     <asp:ListItem Value="0" Selected="True">Select</asp:ListItem>
@@ -4443,7 +4443,7 @@ function validateEMakingUpdate() {
                                             </td>
 
                                             <td class="auto-style10">
-                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator261" runat="server" ControlToValidate="tbxQProd8" ErrorMessage="[Quality] - No Production" ForeColor="Red" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator261" runat="server" ControlToValidate="tbxQProd8" ErrorMessage="[Quality] - No Production" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
 
 
                                                 <asp:DropDownList ID="tbxQProd8" runat="server" Visible="False" CssClass="css-combobox100">
@@ -4469,7 +4469,7 @@ function validateEMakingUpdate() {
                                             </td>
 
                                             <td class="auto-style10">
-                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator262" runat="server" ControlToValidate="tbxQProd9" ErrorMessage="[Quality] - No Production" ForeColor="Red" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator262" runat="server" ControlToValidate="tbxQProd9" ErrorMessage="[Quality] - No Production" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
 
                                                 <asp:DropDownList ID="tbxQProd9" runat="server" CssClass="css-combobox100" onchange="validateGLQuality('9');" ValidationGroup="vgFormMain">
                                                     <asp:ListItem Value="0" Selected="True">Select</asp:ListItem>
@@ -4513,7 +4513,7 @@ function validateEMakingUpdate() {
                                             <td>Is Tester Boards History Up-dated? (if boards was changed)</td>
 
                                             <td class="text-center">
-                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator263" runat="server" ControlToValidate="tbxQProd10" ErrorMessage="[Quality] - No Production" ForeColor="Red" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator263" runat="server" ControlToValidate="tbxQProd10" ErrorMessage="[Quality] - No Production" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
 
                                                 <asp:DropDownList ID="tbxQProd10" runat="server" Visible="False" CssClass="css-combobox100">
                                                     <asp:ListItem Value="0" Selected="True">Select</asp:ListItem>
@@ -4535,7 +4535,7 @@ function validateEMakingUpdate() {
 
                                             <td class="auto-style19">Andon to PD GL Conduct affected lots retrieval?</td>
                                             <td class="auto-style10">
-                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator264" runat="server" ControlToValidate="tbxQProd11" ErrorMessage="[Quality] - No Production" ForeColor="Red" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator264" runat="server" ControlToValidate="tbxQProd11" ErrorMessage="[Quality] - No Production" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
 
                                                 <asp:DropDownList ID="tbxQProd11" runat="server" CssClass="css-combobox100" onchange="validateGLQuality('11');" ValidationGroup="vgFormMain">
                                                     <asp:ListItem Value="0" Selected="True">Select</asp:ListItem>
@@ -4558,7 +4558,7 @@ function validateEMakingUpdate() {
                                             <td class="text-center" runat="server">
                                                 <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %>
                                                 <%If (Me.txtReqProc.Text <> "EDS") Then %>
-                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator265" runat="server" ControlToValidate="tbxQProd12" ErrorMessage="[Quality] - No Production" ForeColor="Red" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator265" runat="server" ControlToValidate="tbxQProd12" ErrorMessage="[Quality] - No Production" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                 <%End If %>
                                                 <%End If %>
 
@@ -4579,10 +4579,10 @@ function validateEMakingUpdate() {
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td class="auto-style36">Tester Network Connection? (is it properly connect?)<asp:TextBox ID="txtQ11" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
+                                            <td class="auto-style36">Tester Network Connection? (is it properly connect?)<asp:TextBox ID="txtQ11" runat="server" CssClass="css-nocolor req-w-5px"></asp:TextBox>
                                             </td>
                                             <td class="auto-style37">
-                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator266" runat="server" ControlToValidate="tbxQProd13" ErrorMessage="[Quality] - No Production" ForeColor="Red" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator><%End If %>
+                                                <%If (userData_Position.Text = "GL" And lblBMStatusID.Text = "4") Then  %><asp:RequiredFieldValidator ID="RequiredFieldValidator266" runat="server" ControlToValidate="tbxQProd13" ErrorMessage="[Quality] - No Production" SetFocusOnError="True" InitialValue="0" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><%End If %>
 
                                                 <asp:DropDownList ID="tbxQProd13" runat="server" Visible="False" CssClass="css-combobox100">
                                                     <asp:ListItem Value="0" Selected="True">Select</asp:ListItem>
@@ -4607,10 +4607,10 @@ function validateEMakingUpdate() {
                                                 <asp:Label runat="server" ID="lblxDropICCheckBy">&nbsp; pcs. If yes: treated by:</asp:Label>
                                                 <asp:TextBox ID="tbxDropICCheckBy" runat="server" CssClass="css-input20_" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                                 <%If (Me.txtReqProc.Text <> "EDS") Then %>
-                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator244" runat="server" ControlToValidate="tbxDropICCheckAfterWork" ErrorMessage="[Quality] - Drop IC check after work" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator244" runat="server" ControlToValidate="tbxDropICCheckAfterWork" ErrorMessage="[Quality] - Drop IC check after work" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                 <%End If%>
-                                                <asp:TextBox ID="tbxQProd14" runat="server" Enabled="False" MaxLength="255" onchange="validateGLQuality('13')" ValidationGroup="vgFormMain" Width="10px" Visible="False"></asp:TextBox>
-                                                <asp:DropDownList ID="ddlQJudgement13" runat="server" onchange="validatePMQuality();" ValidationGroup="vgFormMain" Width="30px" Visible="False">
+                                                <asp:TextBox ID="tbxQProd14" runat="server" Enabled="False" MaxLength="255" onchange="validateGLQuality('13')" ValidationGroup="vgFormMain" Visible="False" CssClass="req-w-10px"></asp:TextBox>
+                                                <asp:DropDownList ID="ddlQJudgement13" runat="server" onchange="validatePMQuality();" ValidationGroup="vgFormMain" Visible="False" CssClass="req-w-30px">
                                                     <asp:ListItem Value="0" Selected="True">Select</asp:ListItem>
                                                     <asp:ListItem Value="N/A">N/A</asp:ListItem>
                                                     <asp:ListItem Value="Yes">Yes</asp:ListItem>
@@ -4643,13 +4643,13 @@ function validateEMakingUpdate() {
                                             <td>&nbsp;</td>
                                             <td class="text-center">
                                                 <%If userData_Position.Text = "GL" And lblBMStatusID.Text = "4" %>
-                                                <asp:RequiredFieldValidator ID="rfvQualityGLJudgement" runat="server" ControlToValidate="tbxGLJudgment" ErrorMessage="[Quality] - The GL Lot Judgement is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="rfvQualityGLJudgement" runat="server" ControlToValidate="tbxGLJudgment" ErrorMessage="[Quality] - The GL Lot Judgement is Empty" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                 <% End If %>
                                                 <asp:TextBox ID="tbxGLJudgment" runat="server" CssClass="css-input20_" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                             </td>
                                             <td class="text-center">
                                                 <%If userData_Position.Text = "TE" And lblBMStatusID.Text = "3" %>
-                                                <asp:RequiredFieldValidator ID="rfvQualityTEJudgement" runat="server" ControlToValidate="tbxTEJudgment" ErrorMessage="[Quality] - The TE Lot Judgement is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="rfvQualityTEJudgement" runat="server" ControlToValidate="tbxTEJudgment" ErrorMessage="[Quality] - The TE Lot Judgement is Empty" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                 <% End If %>
                                                 <asp:TextBox ID="tbxTEJudgment" runat="server" CssClass="css-input20_" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                             </td>
@@ -4658,16 +4658,16 @@ function validateEMakingUpdate() {
                                 </td>
                             </tr>
                             <tr>
-                                <td style="height: 10px"></td>
+                                <td class="req-h-10px"></td>
                             </tr>
                             <tr>
                                 <td>
-                                    <table style="width: 100%" class="css-table-01">
+                                    <table class="css-table-01 ems-width-100-pct">
                                         <tr>
                                             <td>If BOX was changed? With picture evidence (Before and After Box Change).<asp:Label ID="Label15" runat="server" Visible="False" CssClass="css-nocolor">0</asp:Label>
                                                 <asp:TextBox ID="tbxBoxChangedfrom" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                                 <asp:TextBox ID="tbxBoxChangedTo" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
-                                                <asp:TextBox ID="txtQ13" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-nocolor" Width="5px"></asp:TextBox>
+                                                <asp:TextBox ID="txtQ13" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-nocolor req-w-5px"></asp:TextBox>
 
                                             </td>
                                         </tr>
@@ -4675,24 +4675,24 @@ function validateEMakingUpdate() {
                                             <td>If TESTER was changed? With picture evidence (Before and After Tester Change).<asp:Label ID="Label16" runat="server" Visible="False" CssClass="css-nocolor">0</asp:Label>
                                                 <asp:TextBox ID="tbxTesterChangeFrom" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
                                                 <asp:TextBox ID="tbxTesterChangeTo" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-input20" MaxLength="255" ValidationGroup="vgFormMain"></asp:TextBox>
-                                                <asp:TextBox ID="txtQ14" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-nocolor" Width="5px"></asp:TextBox>
+                                                <asp:TextBox ID="txtQ14" runat="server" Visible="False" ReadOnly="True" EnableViewState="True" CssClass="css-nocolor req-w-5px"></asp:TextBox>
                                             </td>
                                         </tr>
                                     </table>
                                 </td>
                             </tr>
                             <tr>
-                                <td style="height: 10px"></td>
+                                <td class="req-h-10px"></td>
                             </tr>
                             <tr>
                                 <td><strong>QUALITY CHECK ITEMS</strong></td>
                             </tr>
                             <tr>
                                 <td>
-                                    <table style="width: 100%" class="css-table-01">
+                                    <table class="css-table-01 ems-width-100-pct">
 
                                         <tr>
-                                            <td style="width: 65%">Is Tester Auto PM check PASS?<asp:RequiredFieldValidator ID="RequiredFieldValidator52" runat="server" InitialValue="0" ControlToValidate="ddlQItemsYN1" ErrorMessage="[Quality] - Tester calibration check PASS" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                            <td class="req-w-65-pct">Is Tester Auto PM check PASS?<asp:RequiredFieldValidator ID="RequiredFieldValidator52" runat="server" InitialValue="0" ControlToValidate="ddlQItemsYN1" ErrorMessage="[Quality] - Tester calibration check PASS" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
                                             <td>
                                                 <asp:DropDownList ID="ddlQItemsYN1" runat="server" CssClass="css-combobox27" ValidationGroup="vgFormMain">
@@ -4712,7 +4712,7 @@ function validateEMakingUpdate() {
                                              <%End If%>
 
 
-                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator248" runat="server" InitialValue="0" ControlToValidate="ddlQItemsYN2" ErrorMessage="[Quality] - Keep Sample Check" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator248" runat="server" InitialValue="0" ControlToValidate="ddlQItemsYN2" ErrorMessage="[Quality] - Keep Sample Check" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
                                             <td class="auto-style19">
                                                 <asp:DropDownList ID="ddlQItemsYN2" runat="server" CssClass="css-combobox27" ValidationGroup="vgFormMain">
@@ -4724,7 +4724,7 @@ function validateEMakingUpdate() {
                                         </tr>
                                         <tr>
                                             <td class="auto-style12">Is the object lot and affected lots treated properly?&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator249" runat="server" InitialValue="0" ControlToValidate="ddlQItemsYN3" ErrorMessage="[Quality] - NG Sample Check" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator249" runat="server" InitialValue="0" ControlToValidate="ddlQItemsYN3" ErrorMessage="[Quality] - NG Sample Check" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
                                             <td class="auto-style12">
                                                 <asp:DropDownList ID="ddlQItemsYN3" runat="server" CssClass="css-combobox27" ValidationGroup="vgFormMain">
@@ -4745,11 +4745,11 @@ function validateEMakingUpdate() {
                                                     <asp:ListItem Value="N/A">N/A</asp:ListItem>
                                                     <asp:ListItem Value="Yes">Yes</asp:ListItem>
                                                 </asp:DropDownList>
-                                                <asp:TextBox ID="txtQ18" runat="server" CssClass="css-nocolor" Width="5px"></asp:TextBox>
+                                                <asp:TextBox ID="txtQ18" runat="server" CssClass="css-nocolor req-w-5px"></asp:TextBox>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td>Is Slot Board with PCB Cover (Super Hanyo Box)?<asp:RequiredFieldValidator ID="RequiredFieldValidator251" runat="server" InitialValue="0" ControlToValidate="ddlQItemsYN5" ErrorMessage="[Quality] - No Slot Board with PCB Cover (Super Hanyo Box)" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                            <td>Is Slot Board with PCB Cover (Super Hanyo Box)?<asp:RequiredFieldValidator ID="RequiredFieldValidator251" runat="server" InitialValue="0" ControlToValidate="ddlQItemsYN5" ErrorMessage="[Quality] - No Slot Board with PCB Cover (Super Hanyo Box)" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
                                             <td>
                                                 <asp:DropDownList ID="ddlQItemsYN5" runat="server" CssClass="css-combobox27" ValidationGroup="vgFormMain">
@@ -4765,7 +4765,7 @@ function validateEMakingUpdate() {
                                                  Checked by:
                                                  &nbsp;
                                                  <asp:TextBox ID="txtProbeCheckBy" runat="server" CssClass="css-input20" Enabled="False" MaxLength="255" ReadOnly="True"></asp:TextBox>
-                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator28" runat="server" InitialValue="0" ControlToValidate="ddlQItemsYN5" ErrorMessage="[Quality] - No Slot Board with PCB Cover (Super Hanyo Box)" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator28" runat="server" InitialValue="0" ControlToValidate="ddlQItemsYN5" ErrorMessage="[Quality] - No Slot Board with PCB Cover (Super Hanyo Box)" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                             </td>
                                             <td>
                                                 <asp:DropDownList ID="ddProbe" runat="server" CssClass="css-combobox27" ValidationGroup="vgFormMain" AutoPostBack="True">
@@ -4790,7 +4790,7 @@ function validateEMakingUpdate() {
             <ContentTemplate>
                 <asp:Panel ID="pnlSummary" runat="server">
                     <div>
-                        <table style="width: 100%">
+                        <table class="ems-width-100-pct">
                             <tr>
                                 <td class="css-header">Summary</td>
                             </tr>
@@ -4804,7 +4804,7 @@ function validateEMakingUpdate() {
                                 <td class="css-td50percent">&nbsp;</td>
                             </tr>
                             <tr>
-                                <td class="auto-style19">Classification:<asp:RequiredFieldValidator ID="RequiredFieldValidator58" runat="server" ControlToValidate="ddlPMCategory" ErrorMessage="[Summary] - PM Category Field is Empty" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <td class="auto-style19">Classification:<asp:RequiredFieldValidator ID="RequiredFieldValidator58" runat="server" ControlToValidate="ddlPMCategory" ErrorMessage="[Summary] - PM Category Field is Empty" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 </td>
                                 <td class="auto-style19">
                                     <asp:DropDownList ID="ddlPMCategory" runat="server" CssClass="css-combobox100" ValidationGroup="vgFormMain">
@@ -4815,7 +4815,7 @@ function validateEMakingUpdate() {
                             <tr>
                                 <td class="auto-style19">BM Case:</td>
                                 <td class="auto-style19">
-                                    <asp:TextBox ID="tbxBMCase" runat="server" Enabled="False" Visible="False" Height="22px"></asp:TextBox>
+                                    <asp:TextBox ID="tbxBMCase" runat="server" Enabled="False" Visible="False" CssClass="req-h-22px"></asp:TextBox>
                                     <asp:DropDownList ID="ddBMCase" runat="server" CssClass="css-combobox100" ValidationGroup="vgFormMain"></asp:DropDownList>
                                     <asp:DropDownList ID="ddlBMContentID" runat="server" CssClass="css-combobox100" ValidationGroup="vgFormMain" Visible="False"></asp:DropDownList>
 
@@ -4823,7 +4823,7 @@ function validateEMakingUpdate() {
                                 <td class="auto-style19"></td>
                             </tr>
                             <tr>
-                                <td>BM Unit:<asp:RequiredFieldValidator ID="RequiredFieldValidator60" runat="server" ControlToValidate="ddlBMUnitID" ErrorMessage="[SUMMARY] - No Selected BM Unit" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <td>BM Unit:<asp:RequiredFieldValidator ID="RequiredFieldValidator60" runat="server" ControlToValidate="ddlBMUnitID" ErrorMessage="[SUMMARY] - No Selected BM Unit" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 </td>
                                 <td>
                                     <asp:DropDownList ID="ddlBMUnitID" runat="server" CssClass="css-combobox100" ValidationGroup="vgFormMain" AutoPostBack="True"></asp:DropDownList>
@@ -4832,7 +4832,7 @@ function validateEMakingUpdate() {
                                 <td></td>
                             </tr>
                             <tr>
-                                <td class="auto-style19">BM Point:<asp:RequiredFieldValidator ID="RequiredFieldValidator61" runat="server" ControlToValidate="ddlBMPointID" ErrorMessage="[SUMMARY] - No Selected BM Point" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <td class="auto-style19">BM Point:<asp:RequiredFieldValidator ID="RequiredFieldValidator61" runat="server" ControlToValidate="ddlBMPointID" ErrorMessage="[SUMMARY] - No Selected BM Point" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 </td>
                                 <td class="auto-style19">
                                     <asp:DropDownList ID="ddlBMPointID" runat="server" CssClass="css-combobox100" ValidationGroup="vgFormMain"></asp:DropDownList>
@@ -4841,7 +4841,7 @@ function validateEMakingUpdate() {
                                 <td class="auto-style19"></td>
                             </tr>
                             <tr>
-                                <td>Work Content:<asp:RequiredFieldValidator ID="RequiredFieldValidator62" runat="server" ControlToValidate="ddlBMWorkContentID" ErrorMessage="[SUMMARY] - No Selected Work Content" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <td>Work Content:<asp:RequiredFieldValidator ID="RequiredFieldValidator62" runat="server" ControlToValidate="ddlBMWorkContentID" ErrorMessage="[SUMMARY] - No Selected Work Content" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 </td>
                                 <td>
                                     <asp:DropDownList ID="ddlBMWorkContentID" runat="server" CssClass="css-combobox100" ValidationGroup="vgFormMain"></asp:DropDownList></td>
@@ -4856,7 +4856,7 @@ function validateEMakingUpdate() {
                                 <td class="auto-style6"></td>
                             </tr>
                             <tr>
-                                <td>Prevention:<asp:RequiredFieldValidator ID="RequiredFieldValidator64" runat="server" ControlToValidate="ddlPrevMeasureID" ErrorMessage="[SUMMARY] - No Selected Preventive Measure" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                <td>Prevention:<asp:RequiredFieldValidator ID="RequiredFieldValidator64" runat="server" ControlToValidate="ddlPrevMeasureID" ErrorMessage="[SUMMARY] - No Selected Preventive Measure" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                 </td>
                                 <td>
                                     <asp:DropDownList ID="ddlPrevMeasureID" runat="server" CssClass="css-combobox100" ValidationGroup="vgFormMain"></asp:DropDownList></td>
@@ -4900,12 +4900,12 @@ function validateEMakingUpdate() {
             <HeaderTemplate>(AFTER)EVIDENCE MAKING</HeaderTemplate>
             <ContentTemplate>
                 <asp:Panel ID="pnlEvidenceMaking_After" runat="server">
-                    <div style="width: 100%">
+                    <div class="ems-width-100-pct">
                         <table class="css-table">
                             <tr>
                                 <td class="css-header">(AFTER) Evidence Making 
                                      <% If lblEvidenc_AfterRef.Text = "1" Then %>
-                                    <asp:RequiredFieldValidator ID="RequiredFieldValidator57" runat="server" ControlToValidate="BMEvidence_RCount_After" ErrorMessage="[EM] After Incomplete Evidence Making" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain" InitialValue="0">*</asp:RequiredFieldValidator><% End If %>
+                                    <asp:RequiredFieldValidator ID="RequiredFieldValidator57" runat="server" ControlToValidate="BMEvidence_RCount_After" ErrorMessage="[EM] After Incomplete Evidence Making" SetFocusOnError="True" ValidationGroup="vgFormMain" InitialValue="0" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><% End If %>
                                 </td>
                             </tr>
                             <tr>
@@ -5008,9 +5008,9 @@ function validateEMakingUpdate() {
                                         </tr>
                                         <tr>
                                             <td colspan="2">
-                                                <asp:Button runat="server" Text="Upload" ID="btnUpload_After" OnClientClick="return validateEMaking_After();" Style="height: 26px" />
+                                                <asp:Button runat="server" Text="Upload" ID="btnUpload_After" OnClientClick="return validateEMaking_After();" CssClass="req-h-26px" />
                                                 <asp:Button runat="server" Text="Update" ID="btnUpdateEMaking_After" Enabled="False" OnClientClick="return validateEMakingUpdate_After();" />
-                                                <asp:Button ID="btnPreview_After" runat="server" Visible="False" Style="height: 26px" Text="Preview" />
+                                                <asp:Button ID="btnPreview_After" runat="server" Visible="False" Text="Preview" CssClass="req-h-26px" />
                                                 <asp:Button ID="btnEMPrintPDF_After" runat="server" Text="Print to PDF" />
                                                 <asp:Button ID="btnEMPrintExcell_After" runat="server" OnClick="btnEMPrintExcell_Click" Text="Print to Excel" />
                                             </td>
@@ -5026,10 +5026,10 @@ function validateEMakingUpdate() {
                             </tr>
                             <tr>
                                 <td>
-                                    <div style="text-align: left">
-                                        <asp:Panel ID="Panel2" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center">
-                                            <div style="text-align: left">
-                                                <asp:GridView ID="GridView6" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview6_RowDeleting" OnRowCommand="GridView6_RowCommand" PageSize="30">
+                                    <div class="req-text-left">
+                                        <asp:Panel ID="Panel2" runat="server" ScrollBars="Horizontal" CssClass="ems-width-100-pct ems-align-center">
+                                            <div class="req-text-left">
+                                                <asp:GridView ID="GridView6" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover ems-grid ems-grid-no-right-margin" DataKeyNames="BMEvidenceID" OnRowDeleting="PendingRecordsGridview6_RowDeleting" OnRowCommand="GridView6_RowCommand" PageSize="30">
                                                     <Columns>
                                                         <asp:TemplateField ShowHeader="False">
                                                             <ItemTemplate>
@@ -5039,40 +5039,40 @@ function validateEMakingUpdate() {
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
                                                         <asp:BoundField DataField="BMEvidence_Title" HeaderText="ITEM">
-                                                            <HeaderStyle Wrap="True" />
-                                                            <ItemStyle Wrap="True" />
+                                                            <HeaderStyle CssClass="ems-wrap" />
+                                                            <ItemStyle CssClass="ems-wrap" />
                                                         </asp:BoundField>
                                                         <asp:BoundField DataField="BMEvidence_Desc" HeaderText="REMARKS">
-                                                            <HeaderStyle HorizontalAlign="Center" Wrap="True" />
-                                                            <ItemStyle HorizontalAlign="Center" Wrap="True" />
+                                                            <HeaderStyle CssClass="ems-align-center ems-wrap" />
+                                                            <ItemStyle CssClass="ems-align-center ems-wrap" />
                                                         </asp:BoundField>
                                                         <asp:BoundField DataField="BMEvidence_Category" HeaderText="CATEGORY">
-                                                            <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                                            <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                                            <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                                            <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                                         </asp:BoundField>
                                                         <asp:BoundField DataField="Condition" HeaderText="CONDITION" />
                                                         <asp:BoundField DataField="CN" HeaderText="CN" Visible="False" />
                                                         <asp:BoundField DataField="BMEvidence_DateTime" HeaderText="DATE/TIME">
-                                                            <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                                            <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                                            <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                                            <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                                         </asp:BoundField>
                                                         <asp:BoundField DataField="BMEvidence_UploadedBy" HeaderText="UPLOADED BY">
-                                                            <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                                            <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                                            <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                                            <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                                         </asp:BoundField>
 
                                                         <asp:TemplateField HeaderText="IMAGE">
                                                             <ItemTemplate>
-                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" CommandArgument='<%# Eval("BMEvidence_ImgFile") %>' ImageUrl='<%# Eval("BMEvidence_ImgFile") %>' />
+                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" CommandArgument='<%# Eval("BMEvidence_ImgFile") %>' ImageUrl='<%# Eval("BMEvidence_ImgFile") %>' CssClass="req-h-64px ems-border-width-1 ems-border-style-solid req-border-color-lightgray req-w-64px" />
 
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
 
                                                     </Columns>
-                                                    <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
-                                                    <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
-                                                    <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
-                                                    <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="Small" />
+                                                    <EditRowStyle CssClass="ems-align-center ems-align-middle" />
+                                                    <HeaderStyle CssClass="headerClass ems-font-ui ems-size-legacy-xs ems-align-center ems-align-middle ems-nowrap" />
+                                                    <PagerStyle CssClass="ems-font-pager ems-size-legacy-lg ems-align-middle" />
+                                                    <RowStyle CssClass="ems-align-center ems-align-middle ems-font-ui ems-size-legacy-sm" />
                                                 </asp:GridView>
                                             </div>
                                         </asp:Panel>
@@ -5104,67 +5104,67 @@ function validateEMakingUpdate() {
                             </tr>
                             <tr>
                                 <td>
-                                    <div style="text-align: left">
-                                        <asp:Panel ID="Panel6" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center">
-                                            <div style="text-align: left">
-                                                <asp:GridView ID="GridView3" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" Style="margin-right: 0px" PageSize="100">
+                                    <div class="req-text-left">
+                                        <asp:Panel ID="Panel6" runat="server" ScrollBars="Horizontal" CssClass="ems-width-100-pct ems-align-center">
+                                            <div class="req-text-left">
+                                                <asp:GridView ID="GridView3" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover ems-grid ems-grid-no-right-margin" PageSize="100">
                                                     <Columns>
-                                                        <asp:BoundField DataField="BMTscName" HeaderText="CHECK SHEET NAME" ItemStyle-HorizontalAlign="Left">
-                                                            <HeaderStyle Wrap="False" />
-                                                            <ItemStyle Wrap="True" />
-                                                            <ItemStyle Width="20%" />
+                                                        <asp:BoundField DataField="BMTscName" HeaderText="CHECK SHEET NAME">
+                                                            <HeaderStyle CssClass="ems-nowrap" />
+                                                            <ItemStyle CssClass="req-text-left ems-wrap req-w-20-pct" />
+                                                            
                                                         </asp:BoundField>
-                                                        <asp:BoundField DataField="BMTscStandard" HeaderText="STANDARD" ItemStyle-HorizontalAlign="Left">
-                                                            <HeaderStyle Wrap="False" />
-                                                            <ItemStyle Wrap="True" />
-                                                            <ItemStyle Width="10%" />
+                                                        <asp:BoundField DataField="BMTscStandard" HeaderText="STANDARD">
+                                                            <HeaderStyle CssClass="ems-nowrap" />
+                                                            <ItemStyle CssClass="req-text-left ems-wrap req-w-10-pct" />
+                                                            
                                                         </asp:BoundField>
-                                                        <asp:BoundField DataField="BMTscAdjustment" HeaderText="ADJUSTMENT" ItemStyle-HorizontalAlign="Left">
-                                                            <HeaderStyle Wrap="False" />
-                                                            <ItemStyle Wrap="True" />
-                                                            <ItemStyle Width="10%" />
+                                                        <asp:BoundField DataField="BMTscAdjustment" HeaderText="ADJUSTMENT">
+                                                            <HeaderStyle CssClass="ems-nowrap" />
+                                                            <ItemStyle CssClass="req-text-left ems-wrap req-w-10-pct" />
+                                                            
                                                         </asp:BoundField>
                                                         <asp:TemplateField HeaderText="RESULT">
-                                                            <ItemStyle Width="10%" />
+                                                            <ItemStyle CssClass="req-w-10-pct" />
                                                             <ItemTemplate>
-                                                                <% if userData_Position.Text = "PM" Then %><asp:RequiredFieldValidator ID="rfvTSCResult" runat="server" ControlToValidate="rblTSCResult" ErrorMessage="[TSC] - No Selected Result" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                                <% if userData_Position.Text = "PM" Then %><asp:RequiredFieldValidator ID="rfvTSCResult" runat="server" ControlToValidate="rblTSCResult" ErrorMessage="[TSC] - No Selected Result" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                                 <% End if %>
-                                                                <asp:RadioButtonList ID="rblTSCResult" runat="server" Style="width: 90%" RepeatDirection="Horizontal" ValidationGroup="vgFormMain">
+                                                                <asp:RadioButtonList ID="rblTSCResult" runat="server" RepeatDirection="Horizontal" ValidationGroup="vgFormMain" CssClass="req-w-90-pct">
                                                                     <asp:ListItem Value="N.G.">N.G.</asp:ListItem>
                                                                     <asp:ListItem Value="O.K.">O.K.</asp:ListItem>
                                                                 </asp:RadioButtonList>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
                                                         <asp:TemplateField HeaderText="Before">
-                                                            <ItemStyle Width="10%" />
+                                                            <ItemStyle CssClass="req-w-10-pct" />
                                                             <ItemTemplate>
                                                                 <asp:TextBox ID="tbxTSCActualValue" runat="server" CssClass="css-input100" />
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
                                                         <asp:TemplateField HeaderText="After">
-                                                            <ItemStyle Width="10%" />
+                                                            <ItemStyle CssClass="req-w-10-pct" />
                                                             <ItemTemplate>
                                                                 <asp:TextBox ID="tbxTSCAfterTreatment" runat="server" CssClass="css-input100" />
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
                                                         <asp:TemplateField HeaderText="Action">
-                                                            <ItemStyle Width="10%" />
+                                                            <ItemStyle CssClass="req-w-10-pct" />
                                                             <ItemTemplate>
                                                                 <asp:TextBox ID="tbxTSCAction" runat="server" CssClass="css-input100" />
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
                                                         <asp:TemplateField HeaderText="REMARKS">
-                                                            <ItemStyle Width="20%" />
+                                                            <ItemStyle CssClass="req-w-20-pct" />
                                                             <ItemTemplate>
                                                                 <asp:TextBox ID="tbxTSCRemarks" runat="server" CssClass="css-input100" />
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
 
                                                     </Columns>
-                                                    <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
-                                                    <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
-                                                    <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
-                                                    <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="Small" />
+                                                    <EditRowStyle CssClass="ems-align-center ems-align-middle" />
+                                                    <HeaderStyle CssClass="headerClass ems-font-ui ems-size-legacy-xs ems-align-center ems-align-middle ems-nowrap" />
+                                                    <PagerStyle CssClass="ems-font-pager ems-size-legacy-lg ems-align-middle" />
+                                                    <RowStyle CssClass="ems-align-center ems-align-middle ems-font-ui ems-size-legacy-sm" />
                                                 </asp:GridView>
                                             </div>
                                         </asp:Panel>
@@ -5183,85 +5183,85 @@ function validateEMakingUpdate() {
         <ajaxToolkit:TabPanel runat="server" HeaderText="TabPanel5" ID="tpMachineMaintenanceHistory" Visible="False">
             <HeaderTemplate>MAINTENANCE HISTORY</HeaderTemplate>
             <ContentTemplate>
-                <asp:Panel ID="pnlMMHistory" runat="server" Width="100%">
-                    <div style="margin-bottom: 12px;">Machine Maintenance History</div>
-                    <asp:Panel ID="Panel4" runat="server" Width="100%" Style="max-width: 100%; min-width: 0; overflow-x: auto;">
-                        <asp:GridView ID="GridView1" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="bmID" Width="100%" PageSize="20" AllowSorting="False" EmptyDataText="No maintenance history found." ShowHeaderWhenEmpty="True">
-                            <AlternatingRowStyle Wrap="False" />
+                <asp:Panel ID="pnlMMHistory" runat="server" CssClass="ems-width-100-pct">
+                    <div class="req-mb-12px">Machine Maintenance History</div>
+                    <asp:Panel ID="Panel4" runat="server" CssClass="ems-width-100-pct req-max-w-100-pct req-min-w-0 req-overflow-x-auto">
+                        <asp:GridView ID="GridView1" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover ems-grid ems-width-100-pct" DataKeyNames="bmID" PageSize="20" AllowSorting="False" EmptyDataText="No maintenance history found." ShowHeaderWhenEmpty="True">
+                            <AlternatingRowStyle CssClass="ems-nowrap" />
                             <Columns>
                                 <asp:BoundField DataField="PMCategory" HeaderText="PM Category">
-                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                    <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                 </asp:BoundField>
                                 <asp:BoundField DataField="TesterNo" HeaderText="Tester Number">
-                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                    <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                 </asp:BoundField>
                                 <asp:BoundField DataField="DeviceName" HeaderText="Device Name">
-                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                    <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                 </asp:BoundField>
                                 <asp:BoundField DataField="LOTNo" HeaderText="Lot Number">
-                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                    <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                 </asp:BoundField>
                                 <asp:BoundField DataField="BoxNo" HeaderText="BoxNo">
-                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                    <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                 </asp:BoundField>
                                 <asp:BoundField DataField="RequestedBy" HeaderText="Requested By">
-                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                    <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                 </asp:BoundField>
                                 <asp:BoundField DataField="TimeOfRequest" HeaderText="Date/Time" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
-                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                    <ItemStyle HorizontalAlign="Center" Wrap="True" />
+                                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                    <ItemStyle CssClass="ems-align-center ems-wrap" />
                                 </asp:BoundField>
                                 <asp:BoundField DataField="RepairedByEnd" HeaderText="Repaired By">
-                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                    <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                 </asp:BoundField>
                                 <asp:BoundField DataField="ReqTestNoNG" HeaderText="ReqTestNo NG">
-                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                    <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                 </asp:BoundField>
                                 <asp:BoundField DataField="QAction" HeaderText="QAction">
-                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                    <ItemStyle HorizontalAlign="Center" Wrap="True" />
+                                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                    <ItemStyle CssClass="ems-align-center ems-wrap" />
                                 </asp:BoundField>
                                 <asp:BoundField DataField="BMCase" HeaderText="BMCase">
-                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                    <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                 </asp:BoundField>
                                 <asp:BoundField DataField="BMTEUnit" HeaderText="BMTEUnit">
-                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                    <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                 </asp:BoundField>
                                 <asp:BoundField DataField="BMPoint" HeaderText="BMPoint">
-                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                    <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                 </asp:BoundField>
                                 <asp:BoundField DataField="BMWorkContent" HeaderText="BMWorkContent">
-                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                    <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                 </asp:BoundField>
                                 <asp:BoundField DataField="BMCause" HeaderText="BMCause">
-                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                    <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                 </asp:BoundField>
                                 <asp:BoundField DataField="PREVMeasure" HeaderText="PREVMeasure">
-                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                    <HeaderStyle CssClass="ems-align-center ems-nowrap" />
+                                    <ItemStyle CssClass="ems-align-center ems-nowrap" />
                                 </asp:BoundField>
                             </Columns>
-                            <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
-                            <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
-                            <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
-                            <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="Small" />
+                            <EditRowStyle CssClass="ems-align-center ems-align-middle" />
+                            <HeaderStyle CssClass="headerClass ems-font-ui ems-size-legacy-xs ems-align-center ems-align-middle ems-nowrap" />
+                            <PagerStyle CssClass="ems-font-pager ems-size-legacy-lg ems-align-middle" />
+                            <RowStyle CssClass="ems-align-center ems-align-middle ems-font-ui ems-size-legacy-sm" />
                         </asp:GridView>
                     </asp:Panel>
-                    <div style="margin: 12px 0;">
-                        <asp:Button ID="btnExportMHExcel" runat="server" CssClass="roundCorner" Text="Export to Excel" Width="132px" />
+                    <div class="req-margin-12px-0">
+                        <asp:Button ID="btnExportMHExcel" runat="server" CssClass="roundCorner req-w-132px" Text="Export to Excel" />
                     </div>
                 </asp:Panel>
             </ContentTemplate>
@@ -5325,11 +5325,11 @@ function validateEMakingUpdate() {
                             </tr>
                             <tr>
                                 <td>
-                                    <table style="width: 100%">
+                                    <table class="ems-width-100-pct">
 
                                         <tr>
-                                            <td style="width: 25%">4M Analysis:<!--<asp:RequiredFieldValidator ID="RequiredFieldValidator75" runat="server" ControlToValidate="ddlAccreditorI4MID"  ErrorMessage="[ACCREDITORS] - No Selected 4M Analysis" ForeColor="Red" InitialValue="0" SetFocusOnError="True"  ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>--></td>
-                                            <td style="width: 70%">
+                                            <td class="req-w-25-pct">4M Analysis:<!--<asp:RequiredFieldValidator ID="RequiredFieldValidator75" runat="server" ControlToValidate="ddlAccreditorI4MID"  ErrorMessage="[ACCREDITORS] - No Selected 4M Analysis" ForeColor="Red" InitialValue="0" SetFocusOnError="True"  ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>--></td>
+                                            <td class="req-w-70-pct">
                                                 <asp:TextBox runat="server" ID="tbxAccreditorI4MID" CssClass="css-input100" Enabled="False" Visible="False"></asp:TextBox>
                                                 <asp:DropDownList ID="ddlAccreditorI4MID" runat="server" ValidationGroup="vgFormMain">
                                                     <asp:ListItem Value="0">Select</asp:ListItem>
@@ -5339,80 +5339,80 @@ function validateEMakingUpdate() {
                                                     <asp:ListItem Value="4">METHOD</asp:ListItem>
                                                 </asp:DropDownList>
                                             </td>
-                                            <td style="width: 5%">
+                                            <td class="req-w-5-pct">
                                         </tr>
                                         <tr>
-                                            <td style="width: 25%">Accreditor Remarks:</td>
-                                            <td style="width: 70%">
-                                                <asp:TextBox ID="tbxAccreditorRemarks" runat="server" CssClass="css-textarea100" ForeColor="red" Columns="40" Rows="5" TextMode="MultiLine" ValidationGroup="vgFormMain"></asp:TextBox>
+                                            <td class="req-w-25-pct">Accreditor Remarks:</td>
+                                            <td class="req-w-70-pct">
+                                                <asp:TextBox ID="tbxAccreditorRemarks" runat="server" CssClass="css-textarea100 ems-text-danger" Columns="40" Rows="5" TextMode="MultiLine" ValidationGroup="vgFormMain"></asp:TextBox>
                                             </td>
-                                            <td style="width: 5%">
+                                            <td class="req-w-5-pct">
                                         </tr>
                                        <tr>
-                                            <td style="width: 25%"></td>
-                                            <td style="width: 70%; text-align: left">By:
+                                            <td class="req-w-25-pct"></td>
+                                            <td class="req-w-70-pct req-text-left">By:
                                                 <asp:TextBox runat="server" CssClass="css-input801" Enabled="False" ID="tbxAccBy"></asp:TextBox>
                                                 Date:
                                                 <asp:TextBox runat="server" CssClass="css-input801" Enabled="False" ID="tbxAccDate"></asp:TextBox>
                                             </td>
-                                            <td style="width: 5%">
+                                            <td class="req-w-5-pct">
                                                 
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td style="width: 25%">Sect. Manager Remarks:</td>
-                                            <td style="width: 70%">
-                                                <asp:TextBox ID="tbxSectRemarks" runat="server" CssClass="css-textarea100" Columns="40" ForeColor="Blue" Rows="5" TextMode="MultiLine" ValidationGroup="vgFormMain" Enabled="False"></asp:TextBox>
+                                            <td class="req-w-25-pct">Sect. Manager Remarks:</td>
+                                            <td class="req-w-70-pct">
+                                                <asp:TextBox ID="tbxSectRemarks" runat="server" CssClass="css-textarea100 req-color-blue" Columns="40" Rows="5" TextMode="MultiLine" ValidationGroup="vgFormMain" Enabled="False"></asp:TextBox>
                                             </td>
-                                            <td style="width: 5%">
+                                            <td class="req-w-5-pct">
                                         </tr>
                                         <tr>
-                                            <td style="width: 25%"></td>
-                                            <td style="width: 70%; text-align: left">By:
+                                            <td class="req-w-25-pct"></td>
+                                            <td class="req-w-70-pct req-text-left">By:
                                                 <asp:TextBox runat="server" CssClass="css-input801" Enabled="False" ID="tbxSectBy"></asp:TextBox>
                                                 Date:
                                                 <asp:TextBox runat="server" CssClass="css-input801" Enabled="False" ID="tbxSectDate"></asp:TextBox>
                                             </td>
-                                            <td style="width: 5%">
+                                            <td class="req-w-5-pct">
                                                 
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td style="width: 25%">Dept. Manager Remarks:</td>
-                                            <td style="width: 70%">
-                                                <asp:TextBox ID="tbxDeptManager" runat="server" CssClass="css-textarea100" ForeColor="Violet" Columns="40" Rows="5" TextMode="MultiLine" ValidationGroup="vgFormMain" Enabled="false"></asp:TextBox>
+                                            <td class="req-w-25-pct">Dept. Manager Remarks:</td>
+                                            <td class="req-w-70-pct">
+                                                <asp:TextBox ID="tbxDeptManager" runat="server" CssClass="css-textarea100 req-color-violet" Columns="40" Rows="5" TextMode="MultiLine" ValidationGroup="vgFormMain" Enabled="false"></asp:TextBox>
                                             </td>
-                                            <td style="width: 5%">
+                                            <td class="req-w-5-pct">
                                         </tr>
                                         <tr>
-                                            <td style="width: 25%"></td>
-                                            <td style="width: 70%; text-align: left">By:
+                                            <td class="req-w-25-pct"></td>
+                                            <td class="req-w-70-pct req-text-left">By:
                                                 <asp:TextBox runat="server" CssClass="css-input801" Enabled="False" ID="tbxDeptBy"></asp:TextBox>
                                                 Date:
                                                  <asp:TextBox runat="server" CssClass="css-input801" Enabled="False" ID="tbxDeptDate"></asp:TextBox>
                                             </td>
-                                            <td style="width: 5%">
+                                            <td class="req-w-5-pct">
                                                
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td style="width: 15%">T.E Reply:
+                                            <td class="req-w-15-pct">T.E Reply:
                                                 <% if (Me.lblBMStatusID.Text = "12" Or Me.userData_Position.Text = "TE") Then %>
-                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator77" runat="server" ControlToValidate="tbxAccreditorPMReply" ErrorMessage="[ACCREDITORS] - PM Remarks Field is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator>
+                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator77" runat="server" ControlToValidate="tbxAccreditorPMReply" ErrorMessage="[ACCREDITORS] - PM Remarks Field is Empty" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
                                                 <% End if %></td>
-                                            <td style="width: 70%">
+                                            <td class="req-w-70-pct">
                                                 <asp:TextBox ID="tbxAccreditorPMReply" runat="server" CssClass="css-textarea100" Columns="40" Rows="5" TextMode="MultiLine" Enabled="False" ValidationGroup="vgFormMain"></asp:TextBox>
                                             </td>
-                                            <td style="width: 15%">
+                                            <td class="req-w-15-pct">
                                         </tr>
                                          <tr>
-                                            <td style="width: 25%"></td>
-                                            <td style="width: 70%; text-align: left">By:
+                                            <td class="req-w-25-pct"></td>
+                                            <td class="req-w-70-pct req-text-left">By:
                                                 <asp:TextBox runat="server" CssClass="css-input801" Enabled="False" ID="tbxTEBy"></asp:TextBox>
                                                 Date:
                                                 <asp:TextBox runat="server" CssClass="css-input801" Enabled="False" ID="tbxTEDate"></asp:TextBox>
                                             </td>
-                                            <td style="width: 5%">
+                                            <td class="req-w-5-pct">
                                                 
                                             </td>
                                         </tr>
@@ -5432,7 +5432,7 @@ function validateEMakingUpdate() {
                                             <td class="css-td60percent">T.E</td>
                                         </tr>
                                         <tr>
-                                            <td>Classfication:<asp:RequiredFieldValidator ID="RequiredFieldValidator67" runat="server" ControlToValidate="ddlAcceditorBMCategory" ErrorMessage="[ACCREDITORS] - No Selected Category" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                            <td>Classfication:<asp:RequiredFieldValidator ID="RequiredFieldValidator67" runat="server" ControlToValidate="ddlAcceditorBMCategory" ErrorMessage="[ACCREDITORS] - No Selected Category" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td class="auto-style4">
                                                 <asp:DropDownList ID="ddlAcceditorBMCategory" runat="server" CssClass="css-combobox80" ValidationGroup="vgFormMain">
                                                 </asp:DropDownList>
@@ -5450,7 +5450,7 @@ function validateEMakingUpdate() {
                                                 <asp:TextBox ID="tbxAccBMContentID" runat="server" CssClass="css-input80" Enabled="False" /></td>
                                         </tr>--%>
                                         <tr>
-                                            <td>BM Case:<asp:RequiredFieldValidator ID="RequiredFieldValidator69" runat="server" ControlToValidate="ddlAccRequestItem" ErrorMessage="[ACCREDITORS] - No Selected Case" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                            <td>BM Case:<asp:RequiredFieldValidator ID="RequiredFieldValidator69" runat="server" ControlToValidate="ddlAccRequestItem" ErrorMessage="[ACCREDITORS] - No Selected Case" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td class="auto-style4">
                                                 <asp:DropDownList ID="ddlAccRequestItem" runat="server" CssClass="form-control input-sm css-input80" ValidationGroup="vgFormMain">
                                                 </asp:DropDownList>
@@ -5459,7 +5459,7 @@ function validateEMakingUpdate() {
                                                 <asp:TextBox ID="tbxAccRequestItem" runat="server" CssClass="css-input80" Enabled="False" /></td>
                                         </tr>
                                         <tr>
-                                            <td>BM Unit:<asp:RequiredFieldValidator ID="RequiredFieldValidator70" runat="server" ControlToValidate="ddlACCBMUnitID" ErrorMessage="[ACCREDITORS] - No Selected M/C Unit" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                            <td>BM Unit:<asp:RequiredFieldValidator ID="RequiredFieldValidator70" runat="server" ControlToValidate="ddlACCBMUnitID" ErrorMessage="[ACCREDITORS] - No Selected M/C Unit" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td class="auto-style4">
                                                 <asp:DropDownList ID="ddlACCBMUnitID" runat="server" CssClass="css-combobox80" ValidationGroup="vgFormMain" AutoPostBack="True">
                                                 </asp:DropDownList>
@@ -5478,7 +5478,7 @@ function validateEMakingUpdate() {
                                             <td><asp:TextBox ID="tbxBMUnitSpciID" runat="server" CssClass="css-input80" Enabled="False"/></td>
                                         </tr>-->
                                         <tr>
-                                            <td>BM Point:<asp:RequiredFieldValidator ID="RequiredFieldValidator71" runat="server" ControlToValidate="ddlBMACCPointID" ErrorMessage="[ACCREDITORS] - No Selected Position" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                            <td>BM Point:<asp:RequiredFieldValidator ID="RequiredFieldValidator71" runat="server" ControlToValidate="ddlBMACCPointID" ErrorMessage="[ACCREDITORS] - No Selected Position" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td class="auto-style4">
                                                 <asp:DropDownList ID="ddlBMACCPointID" runat="server" CssClass="css-combobox80" ValidationGroup="vgFormMain">
                                                 </asp:DropDownList>
@@ -5488,7 +5488,7 @@ function validateEMakingUpdate() {
                                                 <asp:TextBox ID="tbxBMACCPointID" runat="server" CssClass="css-input80" Enabled="False" /></td>
                                         </tr>
                                         <tr>
-                                            <td>Work Content:<asp:RequiredFieldValidator ID="RequiredFieldValidator72" runat="server" ControlToValidate="ddlBMACCWorkContentID" ErrorMessage="[ACCREDITORS] - No Selected Work Content" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                            <td>Work Content:<asp:RequiredFieldValidator ID="RequiredFieldValidator72" runat="server" ControlToValidate="ddlBMACCWorkContentID" ErrorMessage="[ACCREDITORS] - No Selected Work Content" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td class="auto-style4">
                                                 <asp:DropDownList ID="ddlBMACCWorkContentID" runat="server" CssClass="css-combobox80" ValidationGroup="vgFormMain">
                                                 </asp:DropDownList>
@@ -5497,7 +5497,7 @@ function validateEMakingUpdate() {
                                                 <asp:TextBox ID="tbxBMACCWorkContentID" runat="server" CssClass="css-input80" Enabled="False" /></td>
                                         </tr>
                                         <tr>
-                                            <td>BM Cause:<asp:RequiredFieldValidator ID="RequiredFieldValidator73" runat="server" ControlToValidate="ddlBMACCCauseID" ErrorMessage="[ACCREDITORS] - No Selected Cause" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                            <td>BM Cause:<asp:RequiredFieldValidator ID="RequiredFieldValidator73" runat="server" ControlToValidate="ddlBMACCCauseID" ErrorMessage="[ACCREDITORS] - No Selected Cause" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td class="auto-style4">
                                                 <asp:DropDownList ID="ddlBMACCCauseID" runat="server" CssClass="css-combobox80" ValidationGroup="vgFormMain" AutoPostBack="True" OnSelectedIndexChanged="ddlBMACCCauseID_SelectedIndexChanged">
                                                 </asp:DropDownList>
@@ -5515,7 +5515,7 @@ function validateEMakingUpdate() {
                                             <td><asp:TextBox ID="tbxBMACCCauseSpeciID" runat="server" CssClass="css-input80" Enabled="False"/></td>
                                         </tr>-->
                                         <tr>
-                                            <td>Preventive Meassure:<asp:RequiredFieldValidator ID="RequiredFieldValidator74" runat="server" ControlToValidate="ddlACCPrevMeasureID" ErrorMessage="[ACCREDITORS] - No Selected Re-Occur" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                            <td>Preventive Meassure:<asp:RequiredFieldValidator ID="RequiredFieldValidator74" runat="server" ControlToValidate="ddlACCPrevMeasureID" ErrorMessage="[ACCREDITORS] - No Selected Re-Occur" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td class="auto-style4">
                                                 <asp:DropDownList ID="ddlACCPrevMeasureID" runat="server" CssClass="css-combobox80" ValidationGroup="vgFormMain">
                                                 </asp:DropDownList>
@@ -5525,7 +5525,7 @@ function validateEMakingUpdate() {
                                         </tr>
                                         <tr>
                                             <td>BM Lot Judgement is clearly identified?:
-                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator5" runat="server" ControlToValidate="ddlAcredINSPN" ErrorMessage="[ACCREDITORS] - No Selected INSPN Related BM" ForeColor="Red" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain">*</asp:RequiredFieldValidator></td>
+                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator5" runat="server" ControlToValidate="ddlAcredINSPN" ErrorMessage="[ACCREDITORS] - No Selected INSPN Related BM" InitialValue="0" SetFocusOnError="True" ValidationGroup="vgFormMain" CssClass="ems-text-danger">*</asp:RequiredFieldValidator></td>
                                             <td class="auto-style4">
                                                 <asp:DropDownList ID="ddlAcredINSPN" runat="server" CssClass="css-combobox80">
                                                     <asp:ListItem Value="0">Select</asp:ListItem>
@@ -5558,11 +5558,11 @@ function validateEMakingUpdate() {
 
     <ajaxToolkit:ModalPopupExtender ID="mpeGLInvalidOPReq" runat="server" TargetControlID="btnGLInvalidOPReq" PopupControlID="ModalPanel_GLInvalidOPReeq" OkControlID="lblGLInvalidReason" CancelControlID="btnDummyClose" X="450" Y="200" DropShadow="true" BackgroundCssClass="modalBackground" />
     <asp:Panel ID="ModalPanel_GLInvalidOPReeq" runat="server">
-        <div style="width: 400px; height: 200px; padding: 2px 2px 2px 2px; background-color: lightgray">
-            <table style="width: 100%">
+        <div class="req-w-400px req-h-200px req-pad-2px req-bg-lightgray">
+            <table class="ems-width-100-pct">
                 <tr>
-                    <td style="height: 35px; background-color: black; padding: 1px 7px 1px 4px">
-                        <span class="glyphicon glyphicon-question-sign" style="color: white"></span>&nbsp;<strong style="color: white">INVALID REQUEST</strong>
+                    <td class="req-h-35px req-bg-black req-pad-1px-7px-1px-4px">
+                        <span class="glyphicon glyphicon-question-sign ems-text-inverse"></span>&nbsp;<strong class="ems-text-inverse">INVALID REQUEST</strong>
                     </td>
                 </tr>
                 <tr>
@@ -5572,19 +5572,19 @@ function validateEMakingUpdate() {
                     <td>&nbsp;</td>
                 </tr>
                 <tr>
-                    <td style="vertical-align: middle; padding: 1px 7px 1px 4px">
+                    <td class="ems-align-middle req-pad-1px-7px-1px-4px">
                         <asp:Label runat="server" ID="lblGLInvalidReason" Text="Reason: "></asp:Label>
                         <%--<asp:RequiredFieldValidator ID="RequiredFieldValidator78" runat="server" ControlToValidate="tbxGLInvalidReason" ErrorMessage="* Field is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgModalGLtoPM">*</asp:RequiredFieldValidator>--%>
-                        <asp:TextBox ID="tbxGLInvalidReason" runat="server" CssClass="tbxform" Width="250px" ValidationGroup="vgModalGLtoPM"></asp:TextBox>
+                        <asp:TextBox ID="tbxGLInvalidReason" runat="server" CssClass="tbxform req-w-250px" ValidationGroup="vgModalGLtoPM"></asp:TextBox>
                     </td>
                 </tr>
                 <tr>
                     <td>&nbsp;</td>
                 </tr>
                 <tr>
-                    <td style="text-align: center">
-                        <asp:Button ID="btnGLInvalidOPReqOK" runat="server" Text="CONFIRM" OnClientClick="return DoValidateForm('vgModalGLtoPM');" Width="100px" Height="40px" />
-                        <asp:Button ID="btnDummyClose" runat="server" Text="CANCEL" Width="100px" Height="40px" />
+                    <td class="ems-align-center">
+                        <asp:Button ID="btnGLInvalidOPReqOK" runat="server" Text="CONFIRM" OnClientClick="return DoValidateForm('vgModalGLtoPM');" CssClass="req-w-100px req-h-40px" />
+                        <asp:Button ID="btnDummyClose" runat="server" Text="CANCEL" CssClass="req-w-100px req-h-40px" />
                     </td>
                 </tr>
                 <tr>
@@ -5597,11 +5597,11 @@ function validateEMakingUpdate() {
 
     <ajaxToolkit:ModalPopupExtender ID="mpePMApproveGLOPReq" runat="server" TargetControlID="cbtnPMApproveGLOPReq_Invalid" PopupControlID="ModalPanel_cbtnPMApproveGLOPReq_Invalid" OkControlID="OKButton_cbtnPMApproveGLOPReq_Invalid" X="450" Y="200" DropShadow="true" BackgroundCssClass="modalBackground" />
     <asp:Panel ID="ModalPanel_cbtnPMApproveGLOPReq_Invalid" runat="server">
-        <div style="width: 400px; height: 200px; padding: 2px 2px 2px 2px; background-color: lightgray">
-            <table style="width: 100%">
+        <div class="req-w-400px req-h-200px req-pad-2px req-bg-lightgray">
+            <table class="ems-width-100-pct">
                 <tr>
-                    <td style="height: 35px; background-color: black; padding: 1px 7px 1px 4px">
-                        <span class="glyphicon glyphicon-question-sign" style="color: white"></span>&nbsp;<strong style="color: white">INVALID REQUEST</strong><br>
+                    <td class="req-h-35px req-bg-black req-pad-1px-7px-1px-4px">
+                        <span class="glyphicon glyphicon-question-sign ems-text-inverse"></span>&nbsp;<strong class="ems-text-inverse">INVALID REQUEST</strong><br>
                     </td>
                 </tr>
                 <tr>
@@ -5611,18 +5611,18 @@ function validateEMakingUpdate() {
                     <td>&nbsp;</td>
                 </tr>
                 <tr>
-                    <td style="vertical-align: middle; padding: 1px 7px 1px 4px">
-                        <asp:Label runat="server" ID="Label1" Text="Reason: "></asp:Label><asp:RequiredFieldValidator ID="RequiredFieldValidator79" runat="server" ControlToValidate="tbPMInvalidReason" ErrorMessage="* Field is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgModalPMtoGLOP">*</asp:RequiredFieldValidator>
-                        <asp:TextBox ID="tbPMInvalidReason" runat="server" CssClass="tbxform" Width="250px" ValidationGroup="vgModalPMtoGLOP"></asp:TextBox>
+                    <td class="ems-align-middle req-pad-1px-7px-1px-4px">
+                        <asp:Label runat="server" ID="Label1" Text="Reason: "></asp:Label><asp:RequiredFieldValidator ID="RequiredFieldValidator79" runat="server" ControlToValidate="tbPMInvalidReason" ErrorMessage="* Field is Empty" SetFocusOnError="True" ValidationGroup="vgModalPMtoGLOP" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
+                        <asp:TextBox ID="tbPMInvalidReason" runat="server" CssClass="tbxform req-w-250px" ValidationGroup="vgModalPMtoGLOP"></asp:TextBox>
                     </td>
                 </tr>
                 <tr>
                     <td>&nbsp;</td>
                 </tr>
                 <tr>
-                    <td style="text-align: center">
-                        <asp:Button ID="btnConfirmStartPM_Invalid" runat="server" CssClass="roundCorner" Text="Confirm" OnClientClick="return DoValidateForm('vgModalPMtoGLOP');" Width="100px" Height="40px" />
-                        <asp:Button ID="OKButton_cbtnPMApproveGLOPReq_Invalid" runat="server" Text="Close" Width="100px" Height="40px" />
+                    <td class="ems-align-center">
+                        <asp:Button ID="btnConfirmStartPM_Invalid" runat="server" CssClass="roundCorner req-w-100px req-h-40px" Text="Confirm" OnClientClick="return DoValidateForm('vgModalPMtoGLOP');" />
+                        <asp:Button ID="OKButton_cbtnPMApproveGLOPReq_Invalid" runat="server" Text="Close" CssClass="req-w-100px req-h-40px" />
                     </td>
                 </tr>
                 <tr>
@@ -5635,18 +5635,18 @@ function validateEMakingUpdate() {
 
     <ajaxToolkit:ModalPopupExtender ID="mpePEApprovePMTurnover" runat="server" TargetControlID="cbtnPEApprovePMTurnover" PopupControlID="ModalPanel_cbtnPEApprovePMTurnover" OkControlID="OKButton_cbtnPEApprovePMTurnover" X="450" Y="200" DropShadow="true" BackgroundCssClass="modalBackground" />
     <asp:Panel ID="ModalPanel_cbtnPEApprovePMTurnover" runat="server">
-        <div style="width: 500px; height: 200px; padding: 2px 2px 2px 2px; background-color: lightgray">
-            <table style="width: 100%">
+        <div class="req-w-500px req-h-200px req-pad-2px req-bg-lightgray">
+            <table class="ems-width-100-pct">
                 <tr>
-                    <td style="height: 35px; background-color: black; padding: 1px 7px 1px 4px">
-                        <span class="glyphicon glyphicon-question-sign" style="color: white"></span>&nbsp;<strong style="color: white">CONFIRM REQUEST</strong><br>
+                    <td class="req-h-35px req-bg-black req-pad-1px-7px-1px-4px">
+                        <span class="glyphicon glyphicon-question-sign ems-text-inverse"></span>&nbsp;<strong class="ems-text-inverse">CONFIRM REQUEST</strong><br>
                     </td>
                 </tr>
                 <tr>
                     <td>&nbsp;</td>
                 </tr>
                 <tr>
-                    <td style="vertical-align: middle; padding: 1px 7px 1px 4px">
+                    <td class="ems-align-middle req-pad-1px-7px-1px-4px">
                         <asp:RadioButtonList ID="rblisValidRequest" runat="server" AutoPostBack="True" RepeatDirection="Horizontal">
                             <asp:ListItem Selected="True" Value="Valid">Valid Request</asp:ListItem>
                             <asp:ListItem Value="Invalid">Invalid Request</asp:ListItem>
@@ -5654,20 +5654,20 @@ function validateEMakingUpdate() {
                     </td>
                 </tr>
                 <tr>
-                    <td style="vertical-align: middle; padding: 1px 7px 1px 4px">
-                        <asp:Label runat="server" ID="Label2" Text="Reason: "></asp:Label><%if (rblisValidRequest.SelectedValue = "Invalid") Then%><asp:RequiredFieldValidator ID="RequiredFieldValidator80" runat="server" ControlToValidate="tbxPEConfirmPMTurnoverReason" ErrorMessage="* Field is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgModalPETurnoverPM">*</asp:RequiredFieldValidator><% end If %>
-                        <asp:TextBox ID="tbxPEConfirmPMTurnoverReason" runat="server" CssClass="tbxform" Width="250px" Enabled="False" ValidationGroup="vgModalPETurnoverPM"></asp:TextBox>
+                    <td class="ems-align-middle req-pad-1px-7px-1px-4px">
+                        <asp:Label runat="server" ID="Label2" Text="Reason: "></asp:Label><%if (rblisValidRequest.SelectedValue = "Invalid") Then%><asp:RequiredFieldValidator ID="RequiredFieldValidator80" runat="server" ControlToValidate="tbxPEConfirmPMTurnoverReason" ErrorMessage="* Field is Empty" SetFocusOnError="True" ValidationGroup="vgModalPETurnoverPM" CssClass="ems-text-danger">*</asp:RequiredFieldValidator><% end If %>
+                        <asp:TextBox ID="tbxPEConfirmPMTurnoverReason" runat="server" CssClass="tbxform req-w-250px" Enabled="False" ValidationGroup="vgModalPETurnoverPM"></asp:TextBox>
                     </td>
                 </tr>
                 <tr>
                     <td>&nbsp;</td>
                 </tr>
                 <tr>
-                    <td style="text-align: center">
-                        <asp:Button ID="btnPEConfirmPMTurnover" runat="server" CssClass="roundCorner" Text="Confirm" OnClientClick="return DoValidateForm('vgModalPETurnoverPM');" Width="100px" Height="40px" ValidationGroup="vgModalPETurnoverPM" />
-                        <asp:Button ID="Button2" runat="server" CssClass="roundCorner" Text="Void" OnClientClick="return DoValidateForm('vgModalPETurnoverPM');" Width="100px" Height="40px" ValidationGroup="vgModalPETurnoverPM" Visible="False" />
-                        <asp:Button ID="btnPETurnoverToPM" runat="server" CssClass="roundCorner" Text="Turnover to PM" OnClientClick="return askConfirm('You are about to turnover this request, do you want to continue?')" Width="130px" Height="40px" />
-                        <asp:Button ID="OKButton_cbtnPEApprovePMTurnover" runat="server" Text="Close" Width="100px" Height="40px" />
+                    <td class="ems-align-center">
+                        <asp:Button ID="btnPEConfirmPMTurnover" runat="server" CssClass="roundCorner req-w-100px req-h-40px" Text="Confirm" OnClientClick="return DoValidateForm('vgModalPETurnoverPM');" ValidationGroup="vgModalPETurnoverPM" />
+                        <asp:Button ID="Button2" runat="server" CssClass="roundCorner req-w-100px req-h-40px" Text="Void" OnClientClick="return DoValidateForm('vgModalPETurnoverPM');" ValidationGroup="vgModalPETurnoverPM" Visible="False" />
+                        <asp:Button ID="btnPETurnoverToPM" runat="server" CssClass="roundCorner req-w-130px req-h-40px" Text="Turnover to PM" OnClientClick="return askConfirm('You are about to turnover this request, do you want to continue?')" />
+                        <asp:Button ID="OKButton_cbtnPEApprovePMTurnover" runat="server" Text="Close" CssClass="req-w-100px req-h-40px" />
                     </td>
                 </tr>
                 <tr>
@@ -5679,12 +5679,12 @@ function validateEMakingUpdate() {
     </asp:Panel>
 
     <ajaxToolkit:ModalPopupExtender ID="mpePMConfirmPEDone" runat="server" TargetControlID="cbtnPMConfirmPEDone" PopupControlID="ModalPanel_cbtnPMConfirmPEDone" OkControlID="OKButton_cbtnPMConfirmPEDone" X="500" Y="300" />
-    <asp:Panel ID="ModalPanel_cbtnPMConfirmPEDone" runat="server" Width="2500px">
+    <asp:Panel ID="ModalPanel_cbtnPMConfirmPEDone" runat="server" CssClass="req-w-2500px">
         ValidationGroup
         <div>
-            <table style="background-color: lightgray">
+            <table class="req-bg-lightgray">
                 <tr>
-                    <td style="height: 30px; background-color: skyblue"><strong>Confirm Request</strong><br>
+                    <td class="ems-height-30 req-bg-skyblue"><strong>Confirm Request</strong><br>
                     </td>
                 </tr>
                 <tr>
@@ -5696,9 +5696,9 @@ function validateEMakingUpdate() {
                     </td>
                 </tr>
                 <tr>
-                    <td style="vertical-align: middle">
+                    <td class="ems-align-middle">
                         <asp:Label runat="server" ID="Label3" Text="Reason: "></asp:Label>
-                        <asp:TextBox ID="TextBox61" runat="server" CssClass="tbxform" Width="250px"></asp:TextBox>
+                        <asp:TextBox ID="TextBox61" runat="server" CssClass="tbxform req-w-250px"></asp:TextBox>
                     </td>
                 </tr>
                 <tr>
@@ -5722,29 +5722,29 @@ function validateEMakingUpdate() {
 
     <ajaxToolkit:ModalPopupExtender ID="mpeGLResolvedOPReq" runat="server" TargetControlID="cbtnGLResolvedOPReq" PopupControlID="ModalPanel_GLResolved" OkControlID="btnCloseGLRes" X="450" Y="200" DropShadow="true" BackgroundCssClass="modalBackground" />
     <asp:Panel ID="ModalPanel_GLResolved" runat="server">
-        <div style="width: 400px; height: 250px; padding: 2px 2px 2px 2px; background-color: lightgray">
-            <table style="width: 100%">
+        <div class="req-w-400px req-h-250px req-pad-2px req-bg-lightgray">
+            <table class="ems-width-100-pct">
                 <tr>
-                    <td style="height: 35px; background-color: black; padding: 1px 7px 1px 4px">
-                        <span class="glyphicon glyphicon-question-sign" style="color: white"></span>&nbsp;<strong style="color: white">OCAP RESOLVED</strong><br>
+                    <td class="req-h-35px req-bg-black req-pad-1px-7px-1px-4px">
+                        <span class="glyphicon glyphicon-question-sign ems-text-inverse"></span>&nbsp;<strong class="ems-text-inverse">OCAP RESOLVED</strong><br>
                     </td>
                 </tr>
                 <tr>
                     <td>&nbsp;</td>
                 </tr>
                 <tr>
-                    <td style="vertical-align: top; padding: 1px 7px 1px 4px">GL Comment: 
+                    <td class="req-valign-top req-pad-1px-7px-1px-4px">GL Comment: 
                         <%--<asp:RequiredFieldValidator ID="RequiredFieldValidator2" runat="server" ControlToValidate="tbxGLComment" ErrorMessage="* Field is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgGLResolved">*</asp:RequiredFieldValidator>--%>
-                        <asp:TextBox ID="tbxGLComment" runat="server" CssClass="tbxform" Width="260px" ValidationGroup="vgGLResolved" Rows="4" TextMode="MultiLine"></asp:TextBox>
+                        <asp:TextBox ID="tbxGLComment" runat="server" CssClass="tbxform req-w-260px" ValidationGroup="vgGLResolved" Rows="4" TextMode="MultiLine"></asp:TextBox>
                     </td>
                 </tr>
                 <tr>
                     <td>&nbsp;</td>
                 </tr>
                 <tr>
-                    <td style="text-align: center">
-                        <asp:Button ID="btnConfGLResolved" runat="server" CssClass="roundCorner" Text="Confirm" OnClientClick="return DoValidateForm('vgGLResolved');" Width="100px" Height="40px" />
-                        <asp:Button ID="btnCloseGLRes" runat="server" Text="Close" Width="100px" Height="40px" />
+                    <td class="ems-align-center">
+                        <asp:Button ID="btnConfGLResolved" runat="server" CssClass="roundCorner req-w-100px req-h-40px" Text="Confirm" OnClientClick="return DoValidateForm('vgGLResolved');" />
+                        <asp:Button ID="btnCloseGLRes" runat="server" Text="Close" CssClass="req-w-100px req-h-40px" />
                     </td>
                 </tr>
             </table>
@@ -5754,109 +5754,109 @@ function validateEMakingUpdate() {
 
     <ajaxToolkit:ModalPopupExtender ID="mpeTEtoGL" runat="server" TargetControlID="cbtnReturnToPDGL" PopupControlID="ModalPanel_TEtoGL" OkControlID="btnCloseTEtoGL" X="450" Y="200" DropShadow="true" BackgroundCssClass="modalBackground" />
     <asp:Panel ID="ModalPanel_TEtoGL" runat="server" Visible="false">
-        <div style="width: 400px; height: 250px; padding: 2px 2px 2px 2px; background-color: lightgray">
-            <table style="width: 100%">
+        <div class="req-w-400px req-h-250px req-pad-2px req-bg-lightgray">
+            <table class="ems-width-100-pct">
                 <tr>
-                    <td style="height: 35px; background-color: black; padding: 1px 7px 1px 4px">
-                        <span class="glyphicon glyphicon-question-sign" style="color: white"></span>&nbsp;<strong style="color: white">RETURN TO PD GL REMARKS</strong><br>
+                    <td class="req-h-35px req-bg-black req-pad-1px-7px-1px-4px">
+                        <span class="glyphicon glyphicon-question-sign ems-text-inverse"></span>&nbsp;<strong class="ems-text-inverse">RETURN TO PD GL REMARKS</strong><br>
                     </td>
                 </tr>
                 <tr>
                     <td>&nbsp;</td>
                 </tr>
                 <tr>
-                    <td style="vertical-align: top; padding: 1px 7px 1px 4px">TE Comment:
-                        <asp:RequiredFieldValidator ID="RequiredFieldValidator3" runat="server" ControlToValidate="tbxTEtoGL" ErrorMessage="* Field is Empty" ForeColor="Red" SetFocusOnError="True" ValidationGroup="vgTEtoGL">*</asp:RequiredFieldValidator>
-                        <asp:TextBox ID="tbxTEtoGL" runat="server" CssClass="tbxform" Width="260px" ValidationGroup="vgTEtoGL" Rows="4" TextMode="MultiLine"></asp:TextBox>
+                    <td class="req-valign-top req-pad-1px-7px-1px-4px">TE Comment:
+                        <asp:RequiredFieldValidator ID="RequiredFieldValidator3" runat="server" ControlToValidate="tbxTEtoGL" ErrorMessage="* Field is Empty" SetFocusOnError="True" ValidationGroup="vgTEtoGL" CssClass="ems-text-danger">*</asp:RequiredFieldValidator>
+                        <asp:TextBox ID="tbxTEtoGL" runat="server" CssClass="tbxform req-w-260px" ValidationGroup="vgTEtoGL" Rows="4" TextMode="MultiLine"></asp:TextBox>
                     </td>
                 </tr>
                 <tr>
                     <td>&nbsp;</td>
                 </tr>
                 <tr>
-                    <td style="text-align: center">
-                        <asp:Button ID="btnProTEtoGL" runat="server" CssClass="roundCorner" Text="Confirm" OnClientClick="return DoValidateForm('vgTEtoGL');" Width="100px" Height="40px" />
-                        <asp:Button ID="btnCloseTEtoGL" runat="server" Text="Close" Width="100px" Height="40px" />
+                    <td class="ems-align-center">
+                        <asp:Button ID="btnProTEtoGL" runat="server" CssClass="roundCorner req-w-100px req-h-40px" Text="Confirm" OnClientClick="return DoValidateForm('vgTEtoGL');" />
+                        <asp:Button ID="btnCloseTEtoGL" runat="server" Text="Close" CssClass="req-w-100px req-h-40px" />
                     </td>
                 </tr>
             </table>
         </div>
     </asp:Panel>
     <br />
-    <div style="float: left;">
-        <asp:Button ID="btnPrevPage" runat="server" Text="Previous Page" Width="105" OnClientClick="PrevPage(); return false" />
+    <div class="req-float-left">
+        <asp:Button ID="btnPrevPage" runat="server" Text="Previous Page" OnClientClick="PrevPage(); return false" CssClass="req-w-105px" />
     </div>
-    <div style="float: right;">
-        <asp:Button ID="btnNextPage" runat="server" Text="Next Page" Width="105" OnClientClick="NextPage(); return false" UseSubmitBehavior="False" />
+    <div class="req-float-right">
+        <asp:Button ID="btnNextPage" runat="server" Text="Next Page" OnClientClick="NextPage(); return false" UseSubmitBehavior="False" CssClass="req-w-105px" />
     </div>
-    <div style="text-align: center">
-        <asp:Button ID="cbtnReturnToPDGL" runat="server" Text="Return To PD GL" Width="205" Visible="False" />
-        <asp:Button ID="cbtnPMConfirmPEDone" runat="server" Text="Approve" Width="205" Visible="False" />
-        <asp:Button ID="cbtnPEApprovePMTurnover" runat="server" Text="Approve" Width="205" Visible="False" />
-        <asp:Button ID="cbtnGLResolvedOPReq" runat="server" Text="RESOLVED" Width="205" OnClientClick="return askConfirm('You are about to confirm this request as Resolved, do you want to continue?');" Visible="False" ValidationGroup="vgFormMain" />
+    <div class="ems-align-center">
+        <asp:Button ID="cbtnReturnToPDGL" runat="server" Text="Return To PD GL" Visible="False" CssClass="req-w-205px" />
+        <asp:Button ID="cbtnPMConfirmPEDone" runat="server" Text="Approve" Visible="False" CssClass="req-w-205px" />
+        <asp:Button ID="cbtnPEApprovePMTurnover" runat="server" Text="Approve" Visible="False" CssClass="req-w-205px" />
+        <asp:Button ID="cbtnGLResolvedOPReq" runat="server" Text="RESOLVED" OnClientClick="return askConfirm('You are about to confirm this request as Resolved, do you want to continue?');" Visible="False" ValidationGroup="vgFormMain" CssClass="req-w-205px" />
 
 
-        <asp:Button ID="cbtnGLApproveOPReq" runat="server" Text="PROCEED" Width="205" OnClientClick="return Validate();" Visible="False" ValidationGroup="vgFormMain" />
-        <asp:Button ID="btnGLInvalidOPReq" runat="server" CssClass="roundCorner" Text="INVALID REQUEST" Width="205" Visible="False" CausesValidation="False" />
-        <asp:Button ID="cbtnPMApproveGLOPReq" runat="server" Text="APPROVE" Width="205" OnClientClick="return validateIsHandlingBM();" Visible="False" />
-        <asp:Button ID="cbtnPMApproveGLOPReq_Invalid" runat="server" Text="INVALID REQUEST" Width="205" Visible="False" CausesValidation="false" />
-        <asp:Button ID="btnPMSaveData" runat="server" CssClass="roundCorner" Text="SAVE BM DETAILS" Width="205px" Visible="False" OnClientClick="return askConfirm('You are about to save this BM Data, do you want to continue?')" />
-        <asp:Button ID="btnPMEndRepair" runat="server" CssClass="roundCorner" Text="END REPAIR" Width="205px" Visible="False" OnClientClick="return Validate();" />
-        <asp:Button ID="btnPMTurnovertoPE" runat="server" CssClass="roundCorner" Text="TURNOVER TO PE" Width="205px" Visible="False" OnClientClick="return askConfirm('You are about to turnover this request to PE, do you want to continue?')" />
-        <asp:Button ID="btnGLConf" runat="server" CssClass="roundCorner" Text="For GL Confirmation" Width="205px" Visible="False" OnClientClick="return Validate();" ValidateRequestMode="Enabled" />
-        <asp:Button ID="btnGLConfirmPMDone" runat="server" CssClass="roundCorner" Text="Confirmed PM Done" Width="205px" Visible="False" OnClientClick="return Validate();" />
+        <asp:Button ID="cbtnGLApproveOPReq" runat="server" Text="PROCEED" OnClientClick="return Validate();" Visible="False" ValidationGroup="vgFormMain" CssClass="req-w-205px" />
+        <asp:Button ID="btnGLInvalidOPReq" runat="server" CssClass="roundCorner req-w-205px" Text="INVALID REQUEST" Visible="False" CausesValidation="False" />
+        <asp:Button ID="cbtnPMApproveGLOPReq" runat="server" Text="APPROVE" OnClientClick="return validateIsHandlingBM();" Visible="False" CssClass="req-w-205px" />
+        <asp:Button ID="cbtnPMApproveGLOPReq_Invalid" runat="server" Text="INVALID REQUEST" Visible="False" CausesValidation="false" CssClass="req-w-205px" />
+        <asp:Button ID="btnPMSaveData" runat="server" CssClass="roundCorner req-w-205px" Text="SAVE BM DETAILS" Visible="False" OnClientClick="return askConfirm('You are about to save this BM Data, do you want to continue?')" />
+        <asp:Button ID="btnPMEndRepair" runat="server" CssClass="roundCorner req-w-205px" Text="END REPAIR" Visible="False" OnClientClick="return Validate();" />
+        <asp:Button ID="btnPMTurnovertoPE" runat="server" CssClass="roundCorner req-w-205px" Text="TURNOVER TO PE" Visible="False" OnClientClick="return askConfirm('You are about to turnover this request to PE, do you want to continue?')" />
+        <asp:Button ID="btnGLConf" runat="server" CssClass="roundCorner req-w-205px" Text="For GL Confirmation" Visible="False" OnClientClick="return Validate();" ValidateRequestMode="Enabled" />
+        <asp:Button ID="btnGLConfirmPMDone" runat="server" CssClass="roundCorner req-w-205px" Text="Confirmed PM Done" Visible="False" OnClientClick="return Validate();" />
 
-        <asp:Button ID="btnGLReturntoPM" runat="server" CssClass="roundCorner" Text="Return to TE" Width="205px" Visible="False" OnClientClick="return askConfirm('You are about to return this request, do you want to continue?')" />
-        <asp:Button ID="btnPMIConfirmedDone" runat="server" CssClass="roundCorner" Text="ACCREDITOR CONFIRM" Width="205px" Visible="False" OnClientClick="return Validate();" />
+        <asp:Button ID="btnGLReturntoPM" runat="server" CssClass="roundCorner req-w-205px" Text="Return to TE" Visible="False" OnClientClick="return askConfirm('You are about to return this request, do you want to continue?')" />
+        <asp:Button ID="btnPMIConfirmedDone" runat="server" CssClass="roundCorner req-w-205px" Text="ACCREDITOR CONFIRM" Visible="False" OnClientClick="return Validate();" />
 
-         <asp:Button ID="btnSMICheck" runat="server" CssClass="roundCorner" Text="FOR AOPEN CHECK" Width="205px" Visible="False" OnClientClick="return Validate();" />
-           <asp:Button ID="btnSMIConfirm" runat="server" CssClass="roundCorner" Text="AOPEN CONFIRM" Width="205px" Visible="False" OnClientClick="return Validate();" />
-           <asp:Button ID="btnSMIReturnToTE" runat="server" CssClass="roundCorner" Text="AOPEN RETURN TO ACCRED" Width="205px" Visible="False" OnClientClick="return Validate();" />
+         <asp:Button ID="btnSMICheck" runat="server" CssClass="roundCorner req-w-205px" Text="FOR AOPEN CHECK" Visible="False" OnClientClick="return Validate();" />
+           <asp:Button ID="btnSMIConfirm" runat="server" CssClass="roundCorner req-w-205px" Text="AOPEN CONFIRM" Visible="False" OnClientClick="return Validate();" />
+           <asp:Button ID="btnSMIReturnToTE" runat="server" CssClass="roundCorner req-w-205px" Text="AOPEN RETURN TO ACCRED" Visible="False" OnClientClick="return Validate();" />
 
-         <asp:Button ID="btnDMIConfirm" runat="server" CssClass="roundCorner" Text="DEPT MAN CONFIRM" Width="205px" Visible="False" OnClientClick="return Validate();" />
+         <asp:Button ID="btnDMIConfirm" runat="server" CssClass="roundCorner req-w-205px" Text="DEPT MAN CONFIRM" Visible="False" OnClientClick="return Validate();" />
 
-        <asp:Button ID="btnPESaveData" runat="server" CssClass="roundCorner" Text="SAVE BM DETAILS" Width="205px" Visible="False" OnClientClick="return askConfirm('You are about to save this BM Data, do you want to continue?')" Height="26px" />
-        <asp:Button ID="btnPEEndRepair" runat="server" CssClass="roundCorner" Text="END REPAIR" Width="205px" Visible="False" OnClientClick="return Validate();" ValidationGroup="vgFormMain" OnClick="btnPEEndRepair_Click" />
+        <asp:Button ID="btnPESaveData" runat="server" CssClass="roundCorner req-w-205px req-h-26px" Text="SAVE BM DETAILS" Visible="False" OnClientClick="return askConfirm('You are about to save this BM Data, do you want to continue?')" />
+        <asp:Button ID="btnPEEndRepair" runat="server" CssClass="roundCorner req-w-205px" Text="END REPAIR" Visible="False" OnClientClick="return Validate();" ValidationGroup="vgFormMain" OnClick="btnPEEndRepair_Click" />
 
         <% If lblTurnover.Text = "EE" Or lblTurnover.Text = "PE" Then %>
-        <asp:Button ID="btnPETurnovertoCellcon" runat="server" CssClass="roundCorner" Text="TURNOVER TO CELLCON" Width="205px" Visible="False" OnClientClick="return askConfirm('You are about to turnover this request to CELLCON Group, do you want to continue?')" OnClick="btnPETurnovertoCellcon_Click" />
-        <asp:Button ID="btnPETurnovertoNinshiki" runat="server" CssClass="roundCorner" Text="TURNOVER TO NINSHIKI" Width="205px" Visible="False" OnClientClick="return askConfirm('You are about to turnover this request to NINSHIKI Group, do you want to continue?')" OnClick="btnPETurnovertoNinshiki_Click" />
+        <asp:Button ID="btnPETurnovertoCellcon" runat="server" CssClass="roundCorner req-w-205px" Text="TURNOVER TO CELLCON" Visible="False" OnClientClick="return askConfirm('You are about to turnover this request to CELLCON Group, do you want to continue?')" OnClick="btnPETurnovertoCellcon_Click" />
+        <asp:Button ID="btnPETurnovertoNinshiki" runat="server" CssClass="roundCorner req-w-205px" Text="TURNOVER TO NINSHIKI" Visible="False" OnClientClick="return askConfirm('You are about to turnover this request to NINSHIKI Group, do you want to continue?')" OnClick="btnPETurnovertoNinshiki_Click" />
         <%End If%>
         <% If lblTurnover.Text = "CC" Or lblTurnover.Text = "VIS" Then %>
-        <asp:Button ID="btnPESTurnovertoEE" runat="server" CssClass="roundCorner" Text="TURNOVER TO EE" Width="205px" Visible="False" OnClientClick="return askConfirm('You are about to turnover this request to EE Group, do you want to continue?')" OnClick="btnPESTurnovertoEE_Click" />
+        <asp:Button ID="btnPESTurnovertoEE" runat="server" CssClass="roundCorner req-w-205px" Text="TURNOVER TO EE" Visible="False" OnClientClick="return askConfirm('You are about to turnover this request to EE Group, do you want to continue?')" OnClick="btnPESTurnovertoEE_Click" />
         <% End if %>
 
-        <asp:Button ID="btnStartRepair" runat="server" CssClass="roundCorner" Text="Start Repair" Width="136px" Visible="False" />
-        <asp:Button ID="btnEndRepair" runat="server" CssClass="roundCorner" Text="End Repair" Width="136px" Visible="False" />
-        <asp:Button ID="btnStartMonitoring" runat="server" CssClass="roundCorner" Text="Start Monitoring" Width="161px" Visible="False" />
+        <asp:Button ID="btnStartRepair" runat="server" CssClass="roundCorner req-w-136px" Text="Start Repair" Visible="False" />
+        <asp:Button ID="btnEndRepair" runat="server" CssClass="roundCorner req-w-136px" Text="End Repair" Visible="False" />
+        <asp:Button ID="btnStartMonitoring" runat="server" CssClass="roundCorner req-w-161px" Text="Start Monitoring" Visible="False" />
 
-        <asp:Button ID="btnTEretSktPDGL" runat="server" CssClass="roundCorner" Text="SOCKET PD ON-HOLD BM" OnClientClick="return askConfirm('You are about to SOCKET PD ON-HOLD this BM, do you want to continue?');" Width="161px" Visible="False" />
+        <asp:Button ID="btnTEretSktPDGL" runat="server" CssClass="roundCorner req-w-161px" Text="SOCKET PD ON-HOLD BM" OnClientClick="return askConfirm('You are about to SOCKET PD ON-HOLD this BM, do you want to continue?');" Visible="False" />
 
-        <asp:Button ID="btnEndMonitoring" runat="server" CssClass="roundCorner" Text="End Monitoring" Width="161px" Visible="False" />
-        <asp:Button ID="btnConfirmRestart" runat="server" CssClass="roundCorner" Text="Confirm/Restart" Width="161px" Visible="False" />
-        <asp:Button ID="btnReturnToPM" runat="server" CssClass="roundCorner" Text="Return to TE" Width="161px" Visible="False" />
-        <asp:Button ID="btnForICApproval" runat="server" CssClass="roundCorner" Text="For In-Charge Approval" Width="241px" Visible="False" />
-        <asp:Button ID="btnApprove" runat="server" CssClass="roundCorner" Text="Approve" Width="132px" Visible="False" />
-        <asp:Button ID="btnSave" runat="server" CssClass="roundCorner" Text="Save" Width="132px" Visible="False" />
-        <asp:Button ID="btnTurnover" runat="server" CssClass="roundCorner" Text="Turnover" Width="132px" Visible="False" />
+        <asp:Button ID="btnEndMonitoring" runat="server" CssClass="roundCorner req-w-161px" Text="End Monitoring" Visible="False" />
+        <asp:Button ID="btnConfirmRestart" runat="server" CssClass="roundCorner req-w-161px" Text="Confirm/Restart" Visible="False" />
+        <asp:Button ID="btnReturnToPM" runat="server" CssClass="roundCorner req-w-161px" Text="Return to TE" Visible="False" />
+        <asp:Button ID="btnForICApproval" runat="server" CssClass="roundCorner req-w-241px" Text="For In-Charge Approval" Visible="False" />
+        <asp:Button ID="btnApprove" runat="server" CssClass="roundCorner req-w-132px" Text="Approve" Visible="False" />
+        <asp:Button ID="btnSave" runat="server" CssClass="roundCorner req-w-132px" Text="Save" Visible="False" />
+        <asp:Button ID="btnTurnover" runat="server" CssClass="roundCorner req-w-132px" Text="Turnover" Visible="False" />
 
-        <asp:Button ID="btnPrintPDF" runat="server" CssClass="roundCorner" Text="Print BM as PDF" Width="164px" Visible="False" CausesValidation="False" />
-        <asp:Button ID="btnPrintExcel" runat="server" CssClass="roundCorner" Text="Print BM as Excel" Width="164px" Visible="False" CausesValidation="False" OnClick="btnPrintExcel_Click" />
-        <asp:Button ID="btnPrintEMPDF" runat="server" CssClass="roundCorner" Text="Print Evidence as PDF" Width="164px" Visible="False" CausesValidation="False" OnClick="btnPrintEMPDF_Click" />
-        <asp:Button ID="btnPrintEMExcel" runat="server" CssClass="roundCorner" Text="Print Evidence as Excel" Width="164px" Visible="False" CausesValidation="False" OnClick="btnPrintEMExcel_Click" />
+        <asp:Button ID="btnPrintPDF" runat="server" CssClass="roundCorner req-w-164px" Text="Print BM as PDF" Visible="False" CausesValidation="False" />
+        <asp:Button ID="btnPrintExcel" runat="server" CssClass="roundCorner req-w-164px" Text="Print BM as Excel" Visible="False" CausesValidation="False" OnClick="btnPrintExcel_Click" />
+        <asp:Button ID="btnPrintEMPDF" runat="server" CssClass="roundCorner req-w-164px" Text="Print Evidence as PDF" Visible="False" CausesValidation="False" OnClick="btnPrintEMPDF_Click" />
+        <asp:Button ID="btnPrintEMExcel" runat="server" CssClass="roundCorner req-w-164px" Text="Print Evidence as Excel" Visible="False" CausesValidation="False" OnClick="btnPrintEMExcel_Click" />
 
-        <asp:Button ID="btnAccRetPM" runat="server" CssClass="roundcorner" Text="Return to TE" Width="164px" Visible="False" OnClientClick="return Validate();" CausesValidation="False" />
-        <asp:Button ID="btnPMRetAcc" runat="server" CssClass="roundcorner" Text="Return to Accreditor" Width="164px" Visible="False" OnClientClick="return Validate();" CausesValidation="False" />
-        <asp:Button ID="btnTPM" runat="server" CssClass="" Text="For PM" Width="107px" Visible="False" />
+        <asp:Button ID="btnAccRetPM" runat="server" CssClass="roundcorner req-w-164px" Text="Return to TE" Visible="False" OnClientClick="return Validate();" CausesValidation="False" />
+        <asp:Button ID="btnPMRetAcc" runat="server" CssClass="roundcorner req-w-164px" Text="Return to Accreditor" Visible="False" OnClientClick="return Validate();" CausesValidation="False" />
+        <asp:Button ID="btnTPM" runat="server" CssClass="req-w-107px" Text="For PM" Visible="False" />
 
-        <asp:Button ID="btnUploadEvidence" runat="server" CssClass="roundCorner" Text="UPLOAD" Width="132px" Visible="False" />
+        <asp:Button ID="btnUploadEvidence" runat="server" CssClass="roundCorner req-w-132px" Text="UPLOAD" Visible="False" />
 
-        <asp:Button ID="btnOnHold" runat="server" CssClass="roundCorner" Text="ON-HOLD BM" Width="132px" Visible="False" OnClick="btnOnHold_Click" OnClientClick="return askConfirm('You are about to ON-HOLD this BM, do you want to continue?');" />
-        <asp:Button ID="btnContinue" runat="server" CssClass="roundCorner" Text="CONTINUE BM" Width="182px" Visible="False" OnClick="btnContinue_Click" OnClientClick="return askConfirm('You are about to CONTINUE ON-HOLD BM, do you want to continue?');" />
+        <asp:Button ID="btnOnHold" runat="server" CssClass="roundCorner req-w-132px" Text="ON-HOLD BM" Visible="False" OnClick="btnOnHold_Click" OnClientClick="return askConfirm('You are about to ON-HOLD this BM, do you want to continue?');" />
+        <asp:Button ID="btnContinue" runat="server" CssClass="roundCorner req-w-182px" Text="CONTINUE BM" Visible="False" OnClick="btnContinue_Click" OnClientClick="return askConfirm('You are about to CONTINUE ON-HOLD BM, do you want to continue?');" />
 
         <asp:Button ID="btnConfirmPERepairDone" runat="server" CssClass="roundCorner" Text="CONFIRM PE REPAIR DONE" Visible="False" OnClientClick="return askConfirm('You are about to Confirm PE Repair is Done, do you want to continue?')" OnClick="btnConfirmPERepairDone_Click" />
         <asp:Button ID="btnChangeCurrentPE" runat="server" CssClass="roundCorner" Text="CHANGE CURRENT PE" Visible="False" OnClientClick="return askConfirm('You are about to change Current PE, do you want to continue?')" OnClick="btnChangeCurrentPE_Click" />
-        <asp:Button ID="btnSaveComment" runat="server" CssClass="roundCorner" Text="SAVE COMMENT" Width="205px" Visible="False" OnClientClick="return askConfirm('You are about to save this comment, do you want to continue?')" Height="26px" />
+        <asp:Button ID="btnSaveComment" runat="server" CssClass="roundCorner req-w-205px req-h-26px" Text="SAVE COMMENT" Visible="False" OnClientClick="return askConfirm('You are about to save this comment, do you want to continue?')" />
 
     </div>
 
@@ -5898,18 +5898,18 @@ function validateEMakingUpdate() {
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <div style="float: left">
+                    <div class="req-float-left">
                         <h5 class="modal-title"><strong>Evidence Making</strong></h5>
                     </div>
-                    <div style="float: right">
+                    <div class="req-float-right">
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
                 </div>
                 <div class="modal-body">
-                    <div style="width: 100%; margin-left: 10px">
-                        <asp:Image ID="mdlImageEM" runat="server" Height="500px" Width="550px" />
+                    <div class="ems-width-100-pct req-ml-10px">
+                        <asp:Image ID="mdlImageEM" runat="server" CssClass="req-h-500px req-w-550px" />
                     </div>
                 </div>
             </div>
