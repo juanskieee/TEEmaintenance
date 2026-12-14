@@ -1,0 +1,52 @@
+/* First-party shared presentation classes. Loaded after Tokens.css, before page CSS. */
+/* Runtime VB/JavaScript styles remain authoritative; no !important overrides. */
+
+.ems-align-center, .ems-grid .ems-align-center { text-align: center; }
+.ems-align-middle, .ems-grid .ems-align-middle { vertical-align: middle; }
+.ems-bg-dark, .ems-grid .ems-bg-dark { background-color: var(--bg-dark); }
+.ems-bg-stripe, .ems-grid .ems-bg-stripe { background-color: var(--bg-stripe); }
+.ems-border-control, .ems-grid .ems-border-control, .table.ems-border-control, .form-control.ems-border-control, .btn.ems-border-control, .btn.ems-border-control:hover, .btn.ems-border-control:focus, .btn.ems-border-control:active { border-color: var(--border-control); }
+.ems-border-dark, .ems-grid .ems-border-dark, .table.ems-border-dark, .form-control.ems-border-dark, .btn.ems-border-dark, .btn.ems-border-dark:hover, .btn.ems-border-dark:focus, .btn.ems-border-dark:active { border-color: var(--border-dark); }
+.ems-border-strong, .ems-grid .ems-border-strong, .table.ems-border-strong, .form-control.ems-border-strong, .btn.ems-border-strong, .btn.ems-border-strong:hover, .btn.ems-border-strong:focus, .btn.ems-border-strong:active { border-color: var(--border-strong); }
+.ems-border-style-double, .ems-grid .ems-border-style-double, .table.ems-border-style-double { border-style: double; }
+.ems-border-style-none, .ems-grid .ems-border-style-none, .table.ems-border-style-none { border-style: none; }
+.ems-border-style-solid, .ems-grid .ems-border-style-solid, .table.ems-border-style-solid { border-style: solid; }
+.ems-border-width-1, .ems-grid .ems-border-width-1, .table.ems-border-width-1 { border-width: 1px; }
+.ems-border-width-2, .ems-grid .ems-border-width-2, .table.ems-border-width-2 { border-width: 2px; }
+.ems-font-pager, .ems-grid .ems-font-pager { font-family: var(--font-family-pager); }
+.ems-font-skill, .ems-grid .ems-font-skill { font-family: var(--font-family-skill); }
+.ems-font-ui, .ems-grid .ems-font-ui { font-family: var(--font-family-ui); }
+.ems-grid-centered { margin-left: auto; margin-right: auto; }
+.table.ems-grid-no-right-margin { margin-right: 0; }
+.ems-height-20, .ems-grid .ems-height-20 { height: 20px; }
+.ems-height-30, .ems-grid .ems-height-30 { height: 30px; }
+.ems-height-48, .ems-grid .ems-height-48 { height: 48px; }
+.ems-height-50, .ems-grid .ems-height-50 { height: 50px; }
+.ems-initially-hidden { display: none; }
+.ems-grid .ems-nowrap { white-space: nowrap; }
+.ems-size-legacy-lg, .ems-grid .ems-size-legacy-lg { font-size: var(--font-size-legacy-lg); }
+.ems-size-legacy-sm, .ems-grid .ems-size-legacy-sm { font-size: var(--font-size-legacy-sm); }
+.ems-size-legacy-xl, .ems-grid .ems-size-legacy-xl { font-size: var(--font-size-legacy-xl); }
+.ems-size-legacy-xs, .ems-grid .ems-size-legacy-xs { font-size: var(--font-size-legacy-xs); }
+.ems-size-relative-sm, .ems-grid .ems-size-relative-sm { font-size: var(--font-size-relative-sm); }
+.ems-size-sm, .ems-grid .ems-size-sm { font-size: var(--font-size-sm); }
+.ems-text-black, .ems-grid .ems-text-black, a.ems-text-black, a.ems-text-black:hover, a.ems-text-black:focus { color: var(--text-black); }
+.ems-text-danger, .ems-grid .ems-text-danger, a.ems-text-danger, a.ems-text-danger:hover, a.ems-text-danger:focus { color: var(--text-danger); }
+.ems-text-inverse, .ems-grid .ems-text-inverse, a.ems-text-inverse, a.ems-text-inverse:hover, a.ems-text-inverse:focus { color: var(--text-inverse); }
+.ems-text-off-white, .ems-grid .ems-text-off-white, a.ems-text-off-white, a.ems-text-off-white:hover, a.ems-text-off-white:focus { color: var(--bg-readonly); }
+.ems-text-strong, .ems-grid .ems-text-strong, a.ems-text-strong, a.ems-text-strong:hover, a.ems-text-strong:focus, .form-control.ems-text-strong, .btn.ems-text-strong, .btn.ems-text-strong:hover, .btn.ems-text-strong:focus, .btn.ems-text-strong:active { color: var(--text-strong); }
+.ems-weight-bold, .ems-grid .ems-weight-bold { font-weight: var(--font-weight-bold); }
+.ems-weight-normal, .ems-grid .ems-weight-normal { font-weight: var(--font-weight-normal); }
+.ems-width-0, .ems-grid .ems-width-0 { width: 0px; }
+.ems-width-100-pct, .bm-grid-table.ems-width-100-pct { width: 100%; }
+.ems-width-150, .ems-grid .ems-width-150 { width: 150px; }
+.ems-width-170, .ems-grid .ems-width-170 { width: 170px; }
+.ems-width-300, .css-combobox10.ems-width-300 { width: 300px; }
+.ems-width-33, .ems-grid .ems-width-33 { width: 33px; }
+.ems-width-60-pct, .tablecenter.ems-width-60-pct { width: 60%; }
+.ems-width-645, .ems-grid .ems-width-645 { width: 645px; }
+.ems-width-68, .ems-grid .ems-width-68 { width: 68px; }
+.ems-width-70, .ems-grid .ems-width-70 { width: 70px; }
+.ems-width-90, .ems-grid .ems-width-90 { width: 90px; }
+.ems-grid .ems-wrap { white-space: normal; }
+.ems-bg-selected, .ems-grid .ems-bg-selected { background-color: var(--bg-skill-selected); }
