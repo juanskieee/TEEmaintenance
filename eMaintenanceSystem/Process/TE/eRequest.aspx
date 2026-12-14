@@ -5685,78 +5685,78 @@ function validateEMakingUpdate() {
                     <div style="margin-bottom: 12px;">Machine Maintenance History</div>
                     <asp:Panel ID="Panel4" runat="server" Width="100%" Style="max-width: 100%; min-width: 0; overflow-x: auto;">
                         <asp:GridView ID="GridView1" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="bmID" Width="100%" PageSize="20" AllowSorting="False" EmptyDataText="No maintenance history found." ShowHeaderWhenEmpty="True">
-                        <AlternatingRowStyle Wrap="False" />
-                        <Columns>
-                            <asp:BoundField DataField="PMCategory" HeaderText="PM Category">
-                                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                            </asp:BoundField>
-                            <asp:BoundField DataField="TesterNo" HeaderText="Tester Number">
-                                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                            </asp:BoundField>
-                            <asp:BoundField DataField="DeviceName" HeaderText="Device Name">
-                                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                            </asp:BoundField>
-                            <asp:BoundField DataField="LOTNo" HeaderText="Lot Number">
-                                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                            </asp:BoundField>
-                            <asp:BoundField DataField="BoxNo" HeaderText="BoxNo">
-                                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                            </asp:BoundField>
-                            <asp:BoundField DataField="RequestedBy" HeaderText="Requested By">
-                                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                            </asp:BoundField>
-                            <asp:BoundField DataField="TimeOfRequest" HeaderText="Date/Time" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
-                                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                <ItemStyle HorizontalAlign="Center" Wrap="True" />
-                            </asp:BoundField>
-                            <asp:BoundField DataField="RepairedByEnd" HeaderText="Repaired By">
-                                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                            </asp:BoundField>
-                            <asp:BoundField DataField="ReqTestNoNG" HeaderText="ReqTestNo NG">
-                                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                            </asp:BoundField>
-                            <asp:BoundField DataField="QAction" HeaderText="QAction">
-                                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                <ItemStyle HorizontalAlign="Center" Wrap="True" />
-                            </asp:BoundField>
-                            <asp:BoundField DataField="BMCase" HeaderText="BMCase">
-                                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                            </asp:BoundField>
-                            <asp:BoundField DataField="BMTEUnit" HeaderText="BMTEUnit">
-                                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                            </asp:BoundField>
-                            <asp:BoundField DataField="BMPoint" HeaderText="BMPoint">
-                                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                            </asp:BoundField>
-                            <asp:BoundField DataField="BMWorkContent" HeaderText="BMWorkContent">
-                                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                            </asp:BoundField>
-                            <asp:BoundField DataField="BMCause" HeaderText="BMCause">
-                                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                            </asp:BoundField>
-                            <asp:BoundField DataField="PREVMeasure" HeaderText="PREVMeasure">
-                                <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                            </asp:BoundField>
-                        </Columns>
-                        <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
-                        <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
-                        <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
-                        <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="Small" />
-                    </asp:GridView>
+                            <AlternatingRowStyle Wrap="False" />
+                            <Columns>
+                                <asp:BoundField DataField="PMCategory" HeaderText="PM Category">
+                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                </asp:BoundField>
+                                <asp:BoundField DataField="TesterNo" HeaderText="Tester Number">
+                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                </asp:BoundField>
+                                <asp:BoundField DataField="DeviceName" HeaderText="Device Name">
+                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                </asp:BoundField>
+                                <asp:BoundField DataField="LOTNo" HeaderText="Lot Number">
+                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                </asp:BoundField>
+                                <asp:BoundField DataField="BoxNo" HeaderText="BoxNo">
+                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                </asp:BoundField>
+                                <asp:BoundField DataField="RequestedBy" HeaderText="Requested By">
+                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                </asp:BoundField>
+                                <asp:BoundField DataField="TimeOfRequest" HeaderText="Date/Time" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
+                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                    <ItemStyle HorizontalAlign="Center" Wrap="True" />
+                                </asp:BoundField>
+                                <asp:BoundField DataField="RepairedByEnd" HeaderText="Repaired By">
+                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                </asp:BoundField>
+                                <asp:BoundField DataField="ReqTestNoNG" HeaderText="ReqTestNo NG">
+                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                </asp:BoundField>
+                                <asp:BoundField DataField="QAction" HeaderText="QAction">
+                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                    <ItemStyle HorizontalAlign="Center" Wrap="True" />
+                                </asp:BoundField>
+                                <asp:BoundField DataField="BMCase" HeaderText="BMCase">
+                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                </asp:BoundField>
+                                <asp:BoundField DataField="BMTEUnit" HeaderText="BMTEUnit">
+                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                </asp:BoundField>
+                                <asp:BoundField DataField="BMPoint" HeaderText="BMPoint">
+                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                </asp:BoundField>
+                                <asp:BoundField DataField="BMWorkContent" HeaderText="BMWorkContent">
+                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                </asp:BoundField>
+                                <asp:BoundField DataField="BMCause" HeaderText="BMCause">
+                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                </asp:BoundField>
+                                <asp:BoundField DataField="PREVMeasure" HeaderText="PREVMeasure">
+                                    <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                    <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                </asp:BoundField>
+                            </Columns>
+                            <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
+                            <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
+                            <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
+                            <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="Small" />
+                        </asp:GridView>
                     </asp:Panel>
                     <div style="margin: 12px 0;">
                         <asp:Button ID="btnExportMHExcel" runat="server" CssClass="roundCorner" Text="Export to Excel" Width="132px" />
