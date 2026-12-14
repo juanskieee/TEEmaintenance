@@ -8009,108 +8009,25 @@ skip:
     End Function
 
 
-    ' Reuse the existing checklist space, leaving the adjacent judgments untouched.
-    ' Capture values before clearing the old input ranges; the PDF and Excel share this layout.
-    Private Sub ApplyBMChecklistLayout(workbook As ExcelFile, process As String, bmId As String)
-        If process <> "EDS" AndAlso process <> "FT" Then Return
-
-        Dim sheet As ExcelWorksheet = workbook.Worksheets(0)
-        Dim historical As New System.Collections.Generic.List(Of System.Collections.Generic.KeyValuePair(Of String, String))
-        Dim eds As Boolean = process = "EDS"
-        Dim fields As String(,) = If(eds,
-            New String(,) {{"N61", "Device confirmation"}, {"N62", "Program confirmation"}, {"Y62", "Test flow"}, {"O63", "A-Disk / system version"}, {"S65", "External equipment A"}, {"X65", "External equipment B"}, {"L66", "Last test number"}, {"M75", "Tester CPU serial number"}, {"M76", "Overdrive before"}, {"V76", "Overdrive after"}, {"K78", "Box changed from"}, {"S78", "Box changed to"}, {"L79", "Tester changed from"}, {"U79", "Tester changed to"}, {"P84", "No IC test number NG"}},
-            New String(,) {{"N60", "Device confirmation"}, {"N61", "Program confirmation"}, {"Y61", "Test flow"}, {"O62", "A-Disk / system version"}, {"V64", "External equipment A"}, {"Z64", "External equipment B"}, {"L65", "Last test number"}, {"O74", "Tester CPU serial number"}, {"K77", "Box changed from"}, {"S77", "Box changed to"}, {"L78", "Tester changed from"}, {"U78", "Tester changed to"}, {"P83", "No IC test number NG"}})
-
-        For i As Integer = 0 To fields.GetLength(0) - 1
-            Dim value As String = Convert.ToString(sheet.Cells(fields(i, 0)).Value)
-            If Not String.IsNullOrWhiteSpace(value) Then
-                historical.Add(New System.Collections.Generic.KeyValuePair(Of String, String)(fields(i, 1), value))
-            End If
-        Next
-
-        If eds Then
-            ReplaceBMChecklistRow(sheet, "C61:AB61", "Confirm device: E-lotslip vs. wafer display (picture evidence)", "N61:AA61")
-            ReplaceBMChecklistRow(sheet, "C62:AB62", "Confirm program: E-lotslip vs. tester flow (A?) (picture evidence)", "N62:T62", "Y62:AB62")
-            ReplaceBMChecklistRow(sheet, "C63:AB63", "A-Disk / system version check (picture evidence)", "O63:T63")
-            ReplaceBMChecklistRow(sheet, "C65:AB65", "External equipment address / settings (picture evidence)", "C65:P65", "S65:V65", "X65:AB65")
-            ReplaceBMChecklistRow(sheet, "C66:AB66", "Last test number check (picture evidence)", "L66:Q66")
-            ReplaceBMChecklistRow(sheet, "C74:AB74", "Conduct tester CPU change / repair / virus scan?")
-            ReplaceBMChecklistRow(sheet, "C75:AB75", "If yes, with picture evidence", "M75:U75")
-            ReplaceBMChecklistRow(sheet, "C76:AB76", "Overdrive check (before and after picture evidence)", "M76:Q76", "V76:Z76")
-            ReplaceBMChecklistRow(sheet, "C78:AB78", "If BOX was changed, with before and after picture evidence", "K78:O78", "P78:Q78", "S78:W78", "X78:Y78")
-            ReplaceBMChecklistRow(sheet, "C79:AB79", "If TESTER was changed, with before and after picture evidence", "L79:P79", "Q79:S79", "U79:Y79", "Z79:AA79")
-            ReplaceBMChecklistRow(sheet, "C84:U84", "No IC check FAIL? (1x), with picture evidence")
-        Else
-            ReplaceBMChecklistRow(sheet, "C60:AB60", "Confirm device name: lot slip vs. OIS (picture evidence)", "N60:T60")
-            ReplaceBMChecklistRow(sheet, "C61:AB61", "Confirm program / test flow (A?) vs. OIS (picture evidence)", "N61:T61", "Y61:AB61")
-            ReplaceBMChecklistRow(sheet, "C62:AB62", "A-Disk / system version check (picture evidence)", "O62:T62")
-            ReplaceBMChecklistRow(sheet, "C64:AB64", "External equipment address / settings (picture evidence)", "V64:X64", "Z64:AB64")
-            ReplaceBMChecklistRow(sheet, "C65:AB65", "Last test number check (picture evidence)", "L65:Q65")
-            ReplaceBMChecklistRow(sheet, "C73:AB73", "Conduct tester CPU change / repair / virus scan?")
-            ReplaceBMChecklistRow(sheet, "C74:AB74", "If yes, with picture evidence", "O74:Z74")
-            ReplaceBMChecklistRow(sheet, "C77:AB77", "If BOX was changed, with before and after picture evidence", "K77:Q77", "S77:Y77")
-            ReplaceBMChecklistRow(sheet, "C78:AB78", "If TESTER was changed, with before and after picture evidence", "L78:S78", "U78:AA78")
-            ReplaceBMChecklistRow(sheet, "C83:U83", "No IC check FAIL? (1x), with picture evidence", "P83:R83")
-        End If
-
-        ' Preserve previously exported values separately rather than leaving obsolete fill-out fields.
-        If historical.Count = 0 Then Return
-        Dim archive As ExcelWorksheet = workbook.Worksheets.Add("Historical Check Values")
-        archive.Columns(0).Width = 32 * 256
-        archive.Columns(1).Width = 65 * 256
-        archive.Cells("A1").Value = "HISTORICAL CHECK VALUES"
-        archive.Cells("A1").Style.Font.Weight = ExcelFont.BoldWeight
-        archive.Cells("A2").Value = "BM ID: " & bmId
-        archive.Cells("A3").Value = "Previous manual field"
-        archive.Cells("B3").Value = "Previously exported value"
-        archive.Cells("A3").Style.Font.Weight = ExcelFont.BoldWeight
-        archive.Cells("B3").Style.Font.Weight = ExcelFont.BoldWeight
-        For i As Integer = 0 To historical.Count - 1
-            archive.Cells(i + 3, 0).Value = historical(i).Key
-            archive.Cells(i + 3, 1).Value = historical(i).Value
-            archive.Cells(i + 3, 1).Style.WrapText = True
-            archive.Rows(i + 3).Height = 1200
-        Next
-        archive.PrintOptions.PaperType = PaperType.A4
-        archive.PrintOptions.Portrait = True
-        archive.PrintOptions.FitToPage = True
-        archive.PrintOptions.FitWorksheetWidthToPages = 1
-        archive.PrintOptions.FitWorksheetHeightToPages = 0
-        archive.PrintOptions.HorizontalCentered = True
-    End Sub
-
-    Private Sub ReplaceBMChecklistRow(sheet As ExcelWorksheet, address As String, label As String, ParamArray legacyMerges() As String)
-        For Each oldAddress As String In legacyMerges
-            sheet.Cells.GetSubrange(oldAddress).Merged = False
-        Next
-
-        Dim target As CellRange = sheet.Cells.GetSubrange(address)
-        Dim labelCell As ExcelCell = sheet.Cells(address.Split(":"c)(0))
-        ' Apply the original label formatting across the former input area so old lines disappear.
-        target.Style = labelCell.Style
-        target.Value = Nothing
-        target.Style.Borders.SetBorders(MultipleBorders.InsideVertical, SpreadsheetColor.FromName(ColorName.Black), LineStyle.None)
-        target.Merged = True
-        target.Value = label
-        target.Style.HorizontalAlignment = HorizontalAlignmentStyle.Left
-        target.Style.WrapText = False
-        target.Style.ShrinkToFit = True
-    End Sub
-
     Private Sub BMPrint(bmID As String, isPdf As Boolean)
         SpreadsheetInfo.SetLicense("FREE-LIMITED-KEY")
 
         ' Dim targetTemplate As String = "TETemplate.xlsx"
         Dim targetTemplate As String = String.Empty
 
+        Dim updatedTemplate As Boolean = Me.txtReqProc.Text = "EDS" OrElse Me.txtReqProc.Text = "FT"
         If Me.txtReqProc.Text = "EDS" Then
-            targetTemplate = "EDS-CSPTemplate.xlsx"
+            targetTemplate = "TE-EDS-BM.xlsx"
+        ElseIf Me.txtReqProc.Text = "FT" Then
+            targetTemplate = "TE-FT-BM.xlsx"
         Else
             targetTemplate = "TETemplate.xlsx"
         End If
 
         Dim wb As ExcelFile = ExcelFile.Load(Server.MapPath("~/Templates/" & targetTemplate))
         Dim ws As ExcelWorksheet = wb.Worksheets(0)
+        Dim manualFields As ExcelWorksheet = If(updatedTemplate, wb.Worksheets(4), ws)
+        If updatedTemplate Then manualFields.Cells("B2").Value = bmID
 
         Dim TemplatePath As String = Server.MapPath("~/Images/Pictures/")
         Dim Filename As String = ""
@@ -9053,7 +8970,7 @@ skip:
                         End If
 
                         If (arrQCDataVal16(0) <> "") Or (arrQCDataVal16(0) <> "0") Then
-                            ws.Cells("M75").Value = arrQCDataVal16(0).ToString
+                            manualFields.Cells(If(updatedTemplate, "B11", "M75")).Value = arrQCDataVal16(0).ToString
                         End If
 
 
@@ -9343,15 +9260,15 @@ skip:
 
                     End If
                 End If
-                ws.Cells("M76").Value = DR("OverDriveBefore").ToString
-                ws.Cells("V76").Value = DR("OverDriveAFter").ToString
+                manualFields.Cells(If(updatedTemplate, "B12", "M76")).Value = DR("OverDriveBefore").ToString
+                manualFields.Cells(If(updatedTemplate, "B13", "V76")).Value = DR("OverDriveAFter").ToString
 
 
 
-                ws.Cells("N61").Value = DR("LotSlipvsOIS").ToString
-                ws.Cells("N62").Value = DR("LoadOIS").ToString
-                ws.Cells("Y62").Value = DR("LoadTestFlow").ToString
-                ws.Cells("O63").Value = DR("FTADisk").ToString
+                manualFields.Cells(If(updatedTemplate, "B4", "N61")).Value = DR("LotSlipvsOIS").ToString
+                manualFields.Cells(If(updatedTemplate, "B5", "N62")).Value = DR("LoadOIS").ToString
+                manualFields.Cells(If(updatedTemplate, "B6", "Y62")).Value = DR("LoadTestFlow").ToString
+                manualFields.Cells(If(updatedTemplate, "B7", "O63")).Value = DR("FTADisk").ToString
                 'If ((tbxExternalAccessories_B.Text.Contains("N/A")) Or (tbxExternalAccessories_B.Text = "")) And (tbxExternalAccessories.Text <> "") Then
                 '    ws.Cells("S65").Value = ""
                 '    ws.Pictures.Add(Server.MapPath("~/images/A.png"), "S65", 12, 13.5, LengthUnit.Pixel)
@@ -9364,25 +9281,25 @@ skip:
 
 
                 If ((tbxExternalAccessories_B.Text.Contains("N/A")) Or (tbxExternalAccessories_B.Text = "")) And (tbxExternalAccessories.Text <> "") Then
-                    ws.Cells("S65").Value = ""
+                    manualFields.Cells(If(updatedTemplate, "B8", "S65")).Value = ""
                     ' ws.Pictures.Add(Server.MapPath("~/images/A.png"), "Z64", 12, 13.5, LengthUnit.Pixel)
-                    ws.Cells("S65").Value = DR("ExternalAccessories").ToString
+                    manualFields.Cells(If(updatedTemplate, "B8", "S65")).Value = DR("ExternalAccessories").ToString
                 Else
-                    ws.Cells("X65").Value = ""
+                    manualFields.Cells(If(updatedTemplate, "B9", "X65")).Value = ""
                     'ws.Pictures.Add(Server.MapPath("~/images/B.png"), "AA64", 12, 13.5, LengthUnit.Pixel)
-                    ws.Cells("X65").Value = DR("ExternalAccessories_B").ToString
+                    manualFields.Cells(If(updatedTemplate, "B9", "X65")).Value = DR("ExternalAccessories_B").ToString
                 End If
 
-                ws.Cells("L66").Value = DR("LastTestNoCheck").ToString
+                manualFields.Cells(If(updatedTemplate, "B10", "L66")).Value = DR("LastTestNoCheck").ToString
 
 
-                ws.Cells("K78").Value = DR("BoxChangedfrom").ToString
-                ws.Cells("S78").Value = DR("BoxChangedTo").ToString
+                manualFields.Cells(If(updatedTemplate, "B14", "K78")).Value = DR("BoxChangedfrom").ToString
+                manualFields.Cells(If(updatedTemplate, "B15", "S78")).Value = DR("BoxChangedTo").ToString
 
-                ws.Cells("L79").Value = DR("TesterChangeFrom").ToString
-                ws.Cells("U79").Value = DR("TesterChangeTo").ToString
+                manualFields.Cells(If(updatedTemplate, "B16", "L79")).Value = DR("TesterChangeFrom").ToString
+                manualFields.Cells(If(updatedTemplate, "B17", "U79")).Value = DR("TesterChangeTo").ToString
 
-                ws.Cells("P84").Value = DR("QItemsNoIC").ToString
+                manualFields.Cells(If(updatedTemplate, "B18", "P84")).Value = DR("QItemsNoIC").ToString
 
                 If DR("QItemsYN1").ToString = "Yes" Then
                     ws.Cells("V81").Value = DR("QItemsYN1").ToString
@@ -9427,36 +9344,36 @@ skip:
                 'End If
 
                 ws.Cells("H60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("H61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("H62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("H61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("H62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
                 ws.Cells("K60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("K61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("K62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("K61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("K62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
                 ws.Cells("N60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("N61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("N62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("N61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("N62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
                 ws.Cells("Q60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("Q61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("Q62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("Q61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("Q62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
                 ws.Cells("T60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("T61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("T62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("T61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("T62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
                 ws.Cells("W60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("W61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("W62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("W61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("W62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
                 ws.Cells("Y60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("Y61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("Y62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("Y61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("Y62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
                 ws.Cells("AB60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("AB61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("AB62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("AB61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("AB62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
 
                 'Dim _CPData As String = DR("CPData").ToString
@@ -9535,7 +9452,6 @@ skip:
                 'ws.Cells("Y72").Style.ShrinkToFit = True 'Preventive Measure
                 'ws_Action.Cells("A2").Value = "TEST"\\
 
-                ApplyBMChecklistLayout(wb, Me.txtReqProc.Text, bmID)
                 ws = wb.Worksheets(1)
                 'Dim ws_Action As ExcelWorksheet = wb.Worksheets.Item(2)
                 Try
@@ -9589,7 +9505,7 @@ skip:
                     ws.Cells("B83").Value = tbxWD10.Text
                     ws.Cells("Q84").Value = tbxWDate10.Text & " " & tbxTime10.Text 'P84 & P88
                     ws.Cells("Q88").Value = tbxDate10End.Text & " " & tbxTime10End.Text
-                    ws.Cells("P83").Value = tbxWAcc10.Text
+                    manualFields.Cells(If(updatedTemplate, "B16", "P83")).Value = tbxWAcc10.Text
                 Catch ex As Exception
 
                 End Try
@@ -10663,14 +10579,14 @@ skip:
                             'End If
                             If (arrQCDataVal15(1) = "Yes" Or arrQCDataVal15(1) = "Pass") And arrQCDataVal15(1) <> "" And arrQCDataVal15(1) <> "0" Then
                                 ws.Cells("AE73").Value = "Yes"
-                                ws.Cells("O74").Value = arrQCDataVal15(0)
+                                manualFields.Cells(If(updatedTemplate, "B11", "O74")).Value = arrQCDataVal15(0)
                             Else
                                 ws.Cells("AE73").Value = "N/A"
-                                ws.Cells("O74").Value = ""
+                                manualFields.Cells(If(updatedTemplate, "B11", "O74")).Value = ""
                             End If
                         Else
                             ws.Cells("AE73").Value = "N/A"
-                            ws.Cells("O74").Value = ""
+                            manualFields.Cells(If(updatedTemplate, "B11", "O74")).Value = ""
                         End If
 
 
@@ -10840,10 +10756,10 @@ skip:
 
                         If (arrQCDataVal14(1) = "Pass" Or arrQCDataVal14(1) = "Yes") And arrQCDataVal14(1) <> "" And arrQCDataVal14(1) <> "0" Then
                             ws.Cells("AE73").Value = "Yes"
-                            ws.Cells("O74").Value = arrQCDataVal14(0).ToString
+                            manualFields.Cells(If(updatedTemplate, "B11", "O74")).Value = arrQCDataVal14(0).ToString
                         Else
                             ws.Cells("AE73").Value = "N/A"
-                            ws.Cells("O74").Value = ""
+                            manualFields.Cells(If(updatedTemplate, "B11", "O74")).Value = ""
                         End If
 
                     End If
@@ -10852,31 +10768,31 @@ skip:
                     ws.Cells("W72").Value = DR("DropICCheckBy").ToString
                 End If
 
-                ws.Cells("N60").Value = DR("LotSlipvsOIS").ToString
-                ws.Cells("N61").Value = DR("LoadOIS").ToString
-                ws.Cells("Y61").Value = DR("LoadTestFlow").ToString
-                ws.Cells("O62").Value = DR("FTADisk").ToString
+                manualFields.Cells(If(updatedTemplate, "B4", "N60")).Value = DR("LotSlipvsOIS").ToString
+                manualFields.Cells(If(updatedTemplate, "B5", "N61")).Value = DR("LoadOIS").ToString
+                manualFields.Cells(If(updatedTemplate, "B6", "Y61")).Value = DR("LoadTestFlow").ToString
+                manualFields.Cells(If(updatedTemplate, "B7", "O62")).Value = DR("FTADisk").ToString
                 If ((tbxExternalAccessories_B.Text.Contains("N/A")) Or (tbxExternalAccessories_B.Text = "")) And (tbxExternalAccessories.Text <> "") Then
-                    ws.Cells("V64").Value = ""
+                    manualFields.Cells(If(updatedTemplate, "B8", "V64")).Value = ""
                     ' ws.Pictures.Add(Server.MapPath("~/images/A.png"), "Z64", 12, 13.5, LengthUnit.Pixel)
-                    ws.Cells("V64").Value = DR("ExternalAccessories").ToString
+                    manualFields.Cells(If(updatedTemplate, "B8", "V64")).Value = DR("ExternalAccessories").ToString
                 Else
-                    ws.Cells("Z64").Value = ""
+                    manualFields.Cells(If(updatedTemplate, "B9", "Z64")).Value = ""
                     'ws.Pictures.Add(Server.MapPath("~/images/B.png"), "AA64", 12, 13.5, LengthUnit.Pixel)
-                    ws.Cells("Z64").Value = DR("ExternalAccessories_B").ToString
+                    manualFields.Cells(If(updatedTemplate, "B9", "Z64")).Value = DR("ExternalAccessories_B").ToString
                 End If
 
-                ws.Cells("L65").Value = DR("LastTestNoCheck").ToString
+                manualFields.Cells(If(updatedTemplate, "B10", "L65")).Value = DR("LastTestNoCheck").ToString
                 ws.Cells("K71").Value = DR("DropICCheckAfterWork").ToString
                 ws.Cells("W71").Value = DR("DropICCheckBy").ToString
 
-                ws.Cells("K77").Value = DR("BoxChangedfrom").ToString
-                ws.Cells("S77").Value = DR("BoxChangedTo").ToString
+                manualFields.Cells(If(updatedTemplate, "B12", "K77")).Value = DR("BoxChangedfrom").ToString
+                manualFields.Cells(If(updatedTemplate, "B13", "S77")).Value = DR("BoxChangedTo").ToString
 
-                ws.Cells("L78").Value = DR("TesterChangeFrom").ToString
-                ws.Cells("U78").Value = DR("TesterChangeTo").ToString
+                manualFields.Cells(If(updatedTemplate, "B14", "L78")).Value = DR("TesterChangeFrom").ToString
+                manualFields.Cells(If(updatedTemplate, "B15", "U78")).Value = DR("TesterChangeTo").ToString
 
-                ws.Cells("P83").Value = DR("QItemsNoIC").ToString
+                manualFields.Cells(If(updatedTemplate, "B16", "P83")).Value = DR("QItemsNoIC").ToString
 
                 If DR("QItemsYN1").ToString = "Yes" Then
                     ws.Cells("V80").Value = DR("QItemsYN1").ToString
@@ -10920,37 +10836,37 @@ skip:
                 '    ws.Cells("P85").Value = getProbeAccountNumber()
                 'End If
 
-                ws.Cells("H60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("H61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("H62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("H60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("H61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("H62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
-                ws.Cells("K60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("K61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("K62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("K60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("K61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("K62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
-                ws.Cells("N60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("N61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("N62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("N60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("N61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("N62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
-                ws.Cells("Q60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("Q61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("Q62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("Q60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("Q61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("Q62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
-                ws.Cells("T60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("T61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("T62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("T60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("T61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("T62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
-                ws.Cells("W60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("W61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("W62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("W60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("W61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("W62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
-                ws.Cells("Y60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("Y61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("Y62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("Y60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("Y61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("Y62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
-                ws.Cells("AB60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("AB61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
-                ws.Cells("AB62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("AB60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("AB61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("AB62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
 
                 Dim _CPData As String = DR("CPData").ToString
@@ -11018,7 +10934,6 @@ skip:
                 End If
 
 
-                ApplyBMChecklistLayout(wb, Me.txtReqProc.Text, bmID)
                 ws = wb.Worksheets(1)
                 Try
 
