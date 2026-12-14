@@ -23,7 +23,10 @@
             <Scripts>
                 <%--To learn more about bundling scripts in ScriptManager see https://go.microsoft.com/fwlink/?LinkID=301884 --%>
                 <%--Framework Scripts--%>
-                <asp:ScriptReference Name="MsAjaxBundle" />
+                <asp:ScriptReference Path="~/Assets/JS/WebForms/MSAjax/MicrosoftAjax.js" />
+                <asp:ScriptReference Path="~/Assets/JS/WebForms/MSAjax/MicrosoftAjaxApplicationServices.js" />
+                <asp:ScriptReference Path="~/Assets/JS/WebForms/MSAjax/MicrosoftAjaxTimer.js" />
+                <asp:ScriptReference Path="~/Assets/JS/WebForms/MSAjax/MicrosoftAjaxWebForms.js" />
                 <asp:ScriptReference Path="~/Assets/JS/jquery-3.3.1.min.js" />
                 <asp:ScriptReference Path="~/Assets/JS/bootstrap.min.js" />
                 <asp:ScriptReference Name="WebForms.js" Assembly="System.Web" Path="~/Assets/JS/WebForms/WebForms.js" />

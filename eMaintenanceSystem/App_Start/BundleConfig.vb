@@ -18,10 +18,10 @@ Public Class BundleConfig
 
         ' Order is very important for these files to work, they have explicit dependencies
         bundles.Add(New ScriptBundle("~/bundles/MsAjaxJs").Include(
-                "~/Assets/JS/WebForms/MsAjax/MicrosoftAjax.js",
-                "~/Assets/JS/WebForms/MsAjax/MicrosoftAjaxApplicationServices.js",
-                "~/Assets/JS/WebForms/MsAjax/MicrosoftAjaxTimer.js",
-                "~/Assets/JS/WebForms/MsAjax/MicrosoftAjaxWebForms.js"))
+                "~/Assets/JS/WebForms/MSAjax/MicrosoftAjax.js",
+                "~/Assets/JS/WebForms/MSAjax/MicrosoftAjaxApplicationServices.js",
+                "~/Assets/JS/WebForms/MSAjax/MicrosoftAjaxTimer.js",
+                "~/Assets/JS/WebForms/MSAjax/MicrosoftAjaxWebForms.js"))
 
         ' Use the Development version of Modernizr to develop with and learn from. Then, when you’re
         ' ready for production, use the build tool at https://modernizr.com to pick only the tests you need
