@@ -1,7 +1,7 @@
 ﻿<%@ Page Title="Home Page" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Default_TE.aspx.vb" Inherits="eMaintenanceSystem._Default_TE" %>
 
 <asp:Content ID="PageStylesContent" ContentPlaceHolderID="PageStyles" runat="server">
-    <link runat="server" rel="stylesheet" href="~/Assets/CSS/pages/te-home.css" />
+    <link rel="stylesheet" href="<%: ResolveUrl("~/Assets/CSS/pages/te-home.css") %>" />
 </asp:Content>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server" DefaultButton="HiddenButton">
