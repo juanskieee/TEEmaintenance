@@ -725,6 +725,8 @@
     <Content Include="Templates\DCTemplate_1.xlsx" />
     <Content Include="Templates\DCTemplate_2.xlsx" />
     <Content Include="Templates\TETemplate.xlsx" />
+    <Content Include="Templates\TE-EDS-BM.xlsx" />
+    <Content Include="Templates\TE-FT-BM.xlsx" />
     <Content Include="Templates\CWC.xlsx" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
