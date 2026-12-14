@@ -5698,92 +5698,70 @@ function validateEMakingUpdate() {
                                             <asp:GridView ID="GridView1" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="bmID" OnPageIndexChanging="GridView1_PageIndexChanging" PageSize="20" AllowSorting="True">
                                                 <AlternatingRowStyle Wrap="False" />
                                                 <Columns>
-                                                    <asp:BoundField DataField="PMCategory" HeaderText="PM CATEGORY"></asp:BoundField>
-
-                                                    <asp:BoundField DataField="Testerno" HeaderText="TESTER No.">
+                                                    <asp:BoundField DataField="PMCategory" HeaderText="PM Category">
                                                         <HeaderStyle HorizontalAlign="Center" Wrap="False" />
                                                         <ItemStyle HorizontalAlign="Center" Wrap="False" />
                                                     </asp:BoundField>
-
-                                                    <asp:BoundField DataField="DeviceName" HeaderText="DEVICE NAME">
+                                                    <asp:BoundField DataField="TesterNo" HeaderText="Tester Number">
                                                         <HeaderStyle HorizontalAlign="Center" Wrap="False" />
                                                         <ItemStyle HorizontalAlign="Center" Wrap="False" />
                                                     </asp:BoundField>
-
-                                                     <asp:BoundField DataField="TestFlow" HeaderText="TEST FLOW">
+                                                    <asp:BoundField DataField="DeviceName" HeaderText="Device Name">
                                                         <HeaderStyle HorizontalAlign="Center" Wrap="False" />
                                                         <ItemStyle HorizontalAlign="Center" Wrap="False" />
                                                     </asp:BoundField>
-
-                                                      <asp:BoundField DataField="TesterNo" HeaderText="TESTER NO">
+                                                    <asp:BoundField DataField="LOTNo" HeaderText="Lot Number">
                                                         <HeaderStyle HorizontalAlign="Center" Wrap="False" />
                                                         <ItemStyle HorizontalAlign="Center" Wrap="False" />
                                                     </asp:BoundField>
-
-                                                       <asp:BoundField DataField="PkgName" HeaderText="PKG NAME">
+                                                    <asp:BoundField DataField="BoxNo" HeaderText="BoxNo">
                                                         <HeaderStyle HorizontalAlign="Center" Wrap="False" />
                                                         <ItemStyle HorizontalAlign="Center" Wrap="False" />
                                                     </asp:BoundField>
-
-                                                    <asp:BoundField DataField="LOTNo" HeaderText="LOT No.">
+                                                    <asp:BoundField DataField="RequestedBy" HeaderText="Requested By">
                                                         <HeaderStyle HorizontalAlign="Center" Wrap="False" />
                                                         <ItemStyle HorizontalAlign="Center" Wrap="False" />
                                                     </asp:BoundField>
-
-                                                    <asp:BoundField DataField="Boxno" HeaderText="BOX No.">
-                                                        <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                                        <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                                                    </asp:BoundField>
-
-                                                      <asp:BoundField DataField="ReqTestNoNG" HeaderText="REQTESTNO NG"></asp:BoundField>
-
-                                                      <asp:BoundField DataField="Qaction" HeaderText="QACTION">
+                                                    <asp:BoundField DataField="TimeOfRequest" HeaderText="Date/Time" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
                                                         <HeaderStyle HorizontalAlign="Center" Wrap="False" />
                                                         <ItemStyle HorizontalAlign="Center" Wrap="True" />
                                                     </asp:BoundField>
-
-                                                  
-
-                                                    <asp:BoundField DataField="TimeOfRequest" HeaderText="REQUEST TIME">
+                                                    <asp:BoundField DataField="RepairedByEnd" HeaderText="Repaired By">
+                                                        <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                                        <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                                    </asp:BoundField>
+                                                    <asp:BoundField DataField="ReqTestNoNG" HeaderText="ReqTestNo NG">
+                                                        <HeaderStyle HorizontalAlign="Center" Wrap="False" />
+                                                        <ItemStyle HorizontalAlign="Center" Wrap="False" />
+                                                    </asp:BoundField>
+                                                    <asp:BoundField DataField="QAction" HeaderText="QAction">
                                                         <HeaderStyle HorizontalAlign="Center" Wrap="False" />
                                                         <ItemStyle HorizontalAlign="Center" Wrap="True" />
                                                     </asp:BoundField>
-
-                                                      <asp:BoundField DataField="RequestedBy" HeaderText="REQUESTED BY"></asp:BoundField>
-
-                                                                                                  
-                                                    <asp:BoundField DataField="BMCase" HeaderText="BMCASE">
+                                                    <asp:BoundField DataField="BMCase" HeaderText="BMCase">
                                                         <HeaderStyle HorizontalAlign="Center" Wrap="False" />
                                                         <ItemStyle HorizontalAlign="Center" Wrap="False" />
                                                     </asp:BoundField>
-
-                                                    <asp:BoundField DataField="BMTEUNIT" HeaderText="BMTEUNIT">
+                                                    <asp:BoundField DataField="BMTEUnit" HeaderText="BMTEUnit">
                                                         <HeaderStyle HorizontalAlign="Center" Wrap="False" />
                                                         <ItemStyle HorizontalAlign="Center" Wrap="False" />
                                                     </asp:BoundField>
-
-                                                    <asp:BoundField DataField="BMPOINT" HeaderText="BMPOINT">
+                                                    <asp:BoundField DataField="BMPoint" HeaderText="BMPoint">
                                                         <HeaderStyle HorizontalAlign="Center" Wrap="False" />
                                                         <ItemStyle HorizontalAlign="Center" Wrap="False" />
                                                     </asp:BoundField>
-
-                                                    <asp:BoundField DataField="BMWORKCONTENT" HeaderText="BMWORKCONTENT">
+                                                    <asp:BoundField DataField="BMWorkContent" HeaderText="BMWorkContent">
                                                         <HeaderStyle HorizontalAlign="Center" Wrap="False" />
                                                         <ItemStyle HorizontalAlign="Center" Wrap="False" />
                                                     </asp:BoundField>
-
-                                                    <asp:BoundField DataField="BMCAUSE" HeaderText="BMCAUSE">
+                                                    <asp:BoundField DataField="BMCause" HeaderText="BMCause">
                                                         <HeaderStyle HorizontalAlign="Center" Wrap="False" />
                                                         <ItemStyle HorizontalAlign="Center" Wrap="False" />
                                                     </asp:BoundField>
-
-                                                    <asp:BoundField DataField="PREVMEASURE" HeaderText="PREVMEASURE">
+                                                    <asp:BoundField DataField="PREVMeasure" HeaderText="PREVMeasure">
                                                         <HeaderStyle HorizontalAlign="Center" Wrap="False" />
                                                         <ItemStyle HorizontalAlign="Center" Wrap="False" />
                                                     </asp:BoundField>
-
-
-
                                                 </Columns>
                                                 <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
                                                 <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
