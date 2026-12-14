@@ -33,7 +33,6 @@ Partial Public Class eRequest_TE
                 ddlQJudgement14.BackColor = Color.LightGray
                 ddlQJudgement14.SelectedIndex = 0
 
-
             Else
                 tbxQProd6.Visible = True
                 ddlQJudgement14.Enabled = True
@@ -83,7 +82,6 @@ Partial Public Class eRequest_TE
             setBoxNo(drv("BoxNo").ToString)
             setBinCat(drv("BinCat").ToString)
             'Temporary remove due to adjustment made in the BinCat 6/21/2021
-            'tbxBinCat.Text = drv("BinCat").ToString
 
             tbxSubDUT.Text = drv("SubDUT").ToString
             tbxFreq.Text = drv("Freq").ToString
@@ -95,12 +93,11 @@ Partial Public Class eRequest_TE
             'Details on CWC were the one assign in accepting the request 7-28-2020
             tbxTESign.Text = drv("RepairedByStart").ToString
 
-
             'Checking of the SOCKETPD ON Hold request 6-29-2021
             lblSocketPDOnHold_Date.Text = drv("SKCTPDOnHoldDate").ToString()
             lblSocketPDOnHold_Release.Text = drv("SKCTPDReleaseDate").ToString()
 
-            'This will handle old record that don't have SocketPDtime value but they need to open the BM history request so 
+            'This will handle old record that don't have SocketPDtime value but they need to open the BM history request so
             'this could trigger and let the value save to it's record. 7-5-2021
             lblTotalSocketPDtime.Text = drv("TotalSKCTPDtime").ToString()
             If lblBMStatusID.Text = "14" And lblTotalSocketPDtime.Text = "" Then
@@ -121,7 +118,6 @@ Partial Public Class eRequest_TE
             Else
                 Me.tbxWhy5.Text = drv("Why5").ToString
             End If
-
 
             Me.ddlWhy4.SelectedValue = drv("Why4").ToString
             txt4M_PM.Text = Me.getBMWhyInfo(ddlWhy4.SelectedValue, "BM4M")
@@ -155,11 +151,6 @@ Partial Public Class eRequest_TE
             End If
 
             'Temporary Disable this due to changes made to the Details of Request 4/18/2022
-            'Me.tbxLotSampleConfirmation1.Text = drv("TESign").ToString
-            'Me.tbxLotSampleConfirmation2.Text = drv("TESign").ToString
-            'Me.tbxLotSampleConfirmation3.Text = drv("TESign").ToString
-            'Me.tbxLotSampleConfirmation4.Text = drv("TESign").ToString
-            'Me.tbxLotSampleConfirmation5.Text = drv("TESign").ToString
 
             SetUntestedSample(drv("UntestedSample").ToString())
 
@@ -172,39 +163,22 @@ Partial Public Class eRequest_TE
 
             If drv("FourM").ToString = "1" Then
 
-                'ddCauseOptions.Items.Insert(0, "OP")
-                'ddCauseOptions.Items.Insert(1, "TE")
-                'ddCauseOptions.Items.Insert(2, "OTHER")
                 ddCauseOptions.Items.Add("OP")
                 ddCauseOptions.Items.Add("TE")
                 ddCauseOptions.Items.Add("OTHER")
 
-
             ElseIf drv("FourM").ToString = "2" Then
-                'ddCauseOptions.Items.Insert(0, "TESTER")
-                'ddCauseOptions.Items.Insert(1, "BOX")
-                'ddCauseOptions.Items.Insert(2, "OTHER")
 
                 ddCauseOptions.Items.Add("TESTER")
                 ddCauseOptions.Items.Add("BOX")
                 ddCauseOptions.Items.Add("OTHER")
-
 
             ElseIf drv("FourM").ToString = "3" Then
                 ddCauseOptions.Items.Add("FORCE")
                 ddCauseOptions.Items.Add("NATURAL")
                 ddCauseOptions.Items.Add("ELECTRICAL")
 
-                'ddCauseOptions.Items.Insert(0, "FORCE")
-                'ddCauseOptions.Items.Insert(1, "NATURAL")
-                'ddCauseOptions.Items.Insert(2, "ELECTRICAL")
-
             ElseIf drv("FourM").ToString = "4" Then
-
-                'ddCauseOptions.Items.Insert(0, "STANDARD")
-                'ddCauseOptions.Items.Insert(1, "PREVENTION")
-                'ddCauseOptions.Items.Insert(2, "OTHER")
-
 
                 ddCauseOptions.Items.Add("STANDARD")
                 ddCauseOptions.Items.Add("PREVENTION")
@@ -323,20 +297,8 @@ Partial Public Class eRequest_TE
             UpdateRFVStatus()
 
             'For checking the Work Details ENd Time 6/30/2021
-            'Me.tbx1DateEnd.Text = IIf(tbxWD1.Text <> "" And tbxDate1End.Text = "", "", "1")
-            'Me.tbx2DateEnd.Text = IIf(tbxWD2.Text <> "" And tbxDate2End.Text = "", "", "1")
-            'Me.tbx3DateEnd.Text = IIf(tbxWD3.Text <> "" And tbxDate3End.Text = "", "", "1")
-            'Me.tbx4DateEnd.Text = IIf(tbxWD4.Text <> "" And tbxDate4End.Text = "", "", "1")
-            'Me.tbx5DateEnd.Text = IIf(tbxWD5.Text <> "" And tbxDate5End.Text = "", "", "1")
-            'Me.tbx6DateEnd.Text = IIf(tbxWD6.Text <> "" And tbxDate6End.Text = "", "", "1")
-            'Me.tbx7DateEnd.Text = IIf(tbxWD7.Text <> "" And tbxDate7End.Text = "", "", "1")
-            'Me.tbx8DateEnd.Text = IIf(tbxWD8.Text <> "" And tbxDate8End.Text = "", "", "1")
-            'Me.tbx9DateEnd.Text = IIf(tbxWD9.Text <> "" And tbxDate9End.Text = "", "", "1")
-            'Me.tbx10DateEnd.Text = IIf(tbxWD10.Text <> "" And tbxDate10End.Text = "", "", "1")
-
 
             'After checking the require then had to check the enabled button 7/1/2021
-            'WorkDetailsButtonEnable()
 
             Me.tbxWAcc1.Text = drv("WAcc1").ToString
             Me.tbxWAcc2.Text = drv("WAcc2").ToString
@@ -386,7 +348,6 @@ Partial Public Class eRequest_TE
             Else
                 Me.txtWDBoxBoardQty.Text = drv("WDBoxBoardQty").ToString
             End If
-
 
             Me.txtSetupQTY.Text = Me.txtWDSetupQty.Text
             Me.txtWIPQTY.Text = Me.txtWDWIPQty.Text
@@ -466,7 +427,6 @@ Partial Public Class eRequest_TE
                 tbxTEJudgment.Text = drv("CurrentTE").ToString
             End If
 
-
             Me.ddGLJudgment.SelectedValue = drv("d_GLJudgment").ToString
             If Me.ddGLJudgment.SelectedValue <> "0" Then
                 tbxGLJudgment.Text = drv("GLConfirmOPReqBy").ToString
@@ -476,7 +436,6 @@ Partial Public Class eRequest_TE
             Me.tbxCurrentPM.Text = drv("CurrentTE").ToString
             TEAccept = drv("CurrentTE").ToString 'Additional Current te option for the EnableTEpanels 1/18/2022
 
-
             If drv("BMCategoryID").ToString() <> "0" Then
                 Me.ddlPMCategory.SelectedValue = drv("BMCategoryID").ToString()
             End If
@@ -485,15 +444,11 @@ Partial Public Class eRequest_TE
             Me.rdbPMAndon.SelectedValue = drv("PMAndon").ToString
 
             Me.ddlBMContentID.SelectedValue = drv("BMContentID").ToString
-            'If drv("BMUnitID").ToString = "0" Then
-            'Me.ddlBMUnitID.SelectedValue = drv("OPBMUnitID").ToString
-            'Else
             Me.ddlBMUnitID.SelectedValue = drv("BMUnitID").ToString
             If drv("BMUnitID").ToString() <> "0" Then
                 getBMCPoint_SummaryTab(drv("BMUnitID").ToString)
             End If
 
-            'End If
             Me.ddlBMPointID.SelectedValue = drv("BMPointID").ToString
             Me.ddlBMWorkContentID.SelectedValue = drv("BMWorkContentID").ToString
             Me.ddlBMCauseID.SelectedValue = drv("BMCauseID").ToString
@@ -521,18 +476,12 @@ Partial Public Class eRequest_TE
                 lblAccreditor.Text = drv("EndBMBy").ToString
             End If
 
-            'lblAccreditor.Text = drv("EndBMBy").ToString
-            'tbxAccreditorI4MID.Text = Me.getBMWhyInfo(ddlWhy4.SelectedValue, "BM4M")
-
             If drv("AccreditorRemarks").ToString <> "" Then
                 tbxAccreditorRemarks.Text = drv("AccreditorRemarks").ToString
-
-
 
             Else
                 tbxAccreditorRemarks.Text = drv("AccreditorRemarks_Max").ToString
             End If
-
 
             tbxAccBy.Text = drv("AccreCommentBy").ToString
             tbxAccDate.Text = drv("AccreCommentDate").ToString
@@ -544,7 +493,6 @@ Partial Public Class eRequest_TE
             tbxSectRemarks.Text = drv("SectionRemarks").ToString
             tbxDeptManager.Text = drv("DeptManRemarks").ToString
 
-
             If tbxSectRemarks.Text <> "" Then
                 tbxSectBy.Text = drv("SectCommentBy").ToString
                 tbxSectDate.Text = drv("SectCommentDate").ToString
@@ -555,13 +503,6 @@ Partial Public Class eRequest_TE
                 tbxDeptDate.Text = drv("DeptCommentDate").ToString
             End If
 
-
-
-
-
-
-
-            'If drv("BMStatusID").ToString = "1" Then
             If drv("TEtoGLReturnBy").ToString <> "" Then
                 lblReturntoPDRemarks.Text = drv("TEtoGLRemarks").ToString
                 lblReturntoPDRemarks.Visible = True
@@ -576,7 +517,6 @@ Partial Public Class eRequest_TE
                 lblTEtoGLReturnBy.Visible = False
                 lblTEtoGLDate.Visible = False
             End If
-            ' End If
 
             If drv("BMStatusID").ToString = "30" Then
                 If drv("GLConfirmOPReqReason").ToString <> "" Then
@@ -596,20 +536,11 @@ Partial Public Class eRequest_TE
             LoadEvidenceMaking_After(drv("bmID").ToString)
             Me.LoadEvidenceData(drv("bmID").ToString)
             LoadEvidenceTeleko(drv("bmID").ToString)
-            'If isOCAPExist(drv("BMCaseID").ToString) = True Then
             '    'OCAP
-            '    LoadOCAP(drv("BMCaseID").ToString)
-            '    Me.tpOcap.Visible = True
 
-            '    SetOCAPData(drv("OCAPData").ToString)
-
-            'Else
-            '    Me.tpOcap.Visible = False
-            'End If
             If drv("OCAPData").ToString() <> "" Or drv("OCAPData").ToString() <> Nothing Then
                 SetOCAPData(drv("OCAPData").ToString, drv("BMStatusID").ToString())
             End If
-
 
             If isTSCExist(drv("BMCaseID").ToString) = True Then
                 LoadTSC(drv("BMCaseID").ToString)
@@ -625,8 +556,6 @@ Partial Public Class eRequest_TE
             If drv("BMStatusID").ToString = "14" Then
                 Me.ddlAcceditorBMCategory.SelectedValue = drv("AcredPMCategoryID").ToString
                 Me.tbxAccreditorBMCategory.Text = Me.ddlPMCategory.SelectedItem.Text
-                'Me.ddlAccBMContentID.SelectedValue = drv("AcredBMContentID").ToString
-                'Me.tbxAccBMContentID.Text = Me.ddlBMContentID.SelectedItem.Text
                 Me.ddlAccRequestItem.SelectedValue = drv("AcredBMCaseID").ToString
                 Me.tbxAccRequestItem.Text = Me.ddBMCase.SelectedItem.Text
                 Me.ddlACCBMUnitID.SelectedValue = drv("AcredBMMCUnitID").ToString
@@ -650,10 +579,7 @@ Partial Public Class eRequest_TE
                 Me.tbxACCPrevMeasureID.Text = Me.ddlPrevMeasureID.SelectedItem.Text
                 Me.ddlAcredINSPN.SelectedValue = drv("AcredINSPN").ToString
                 Me.ddlBMINSPN.SelectedValue = drv("BMINSPN").ToString
-                'Me.tbxACCbmID.Text = "N/A"
-                'Me.tbxAcredINSPN.Text = drv("BMINSPN").ToString
             Else
-                'Me.ddlAccBMContentID.SelectedValue = drv("BMContentID").ToString
                 Me.ddlACCBMUnitID.SelectedValue = drv("BMUnitID").ToString
                 If drv("BMUnitID").ToString <> "0" Then
                     getBMCPoint_Accreditors("", drv("BMUnitID").ToString)
@@ -671,7 +597,6 @@ Partial Public Class eRequest_TE
                 Me.ddlBMINSPN.SelectedValue = drv("BMINSPN").ToString
 
                 Me.tbxAccreditorBMCategory.Text = Me.ddlPMCategory.SelectedItem.Text
-                'Me.tbxAccBMContentID.Text = Me.ddlBMContentID.SelectedItem.Text
                 Me.tbxAccRequestItem.Text = Me.ddBMCase.SelectedItem.Text
                 Me.tbxBMACCCauseID.Text = ddlBMCauseID.SelectedItem.Text
                 Me.ddlBMACCCauseID.SelectedValue = ddlBMCauseID.SelectedValue
@@ -681,8 +606,6 @@ Partial Public Class eRequest_TE
                 Me.tbxBMACCWorkContentID.Text = Me.ddlBMWorkContentID.SelectedItem.Text
                 Me.tbxBMACCCauseSpeciID.Text = "N/A"
                 Me.tbxACCPrevMeasureID.Text = Me.ddlPrevMeasureID.SelectedItem.Text
-                'Me.tbxACCbmID.Text = "N/A"
-                'Me.tbxAcredINSPN.Text = drv("BMINSPN").ToString
             End If
 
             If tbxBoxChangedfrom.Text <> "" And tbxBoxChangedTo.Text <> "" Then
@@ -696,8 +619,6 @@ Partial Public Class eRequest_TE
             Else
                 txtQ14.Text = ""
             End If
-
-
 
             If tbxQProd1.Visible = True Then
                 If tbxQProd1.SelectedValue <> "0" Then
@@ -858,9 +779,7 @@ Partial Public Class eRequest_TE
 
             End If
 
-
-            'modify this code for checkbox 6/17/2021 
-            'If tbxDUT1.text <> "" False Or tbxDUT2.Text <> "" Or tbxDUT3.Text <> "" Or tbxDUT4.Text <> "" Or tbxDUT5.Text <> "" Or tbxDUT6.Text <> "" Or tbxDUT7.Text <> "" Or tbxDUT8.Text <> "" Then
+            'modify this code for checkbox 6/17/2021
 
             If Me.txtReqProc.Text <> "EDS" Then
                 If chkboxDUT1.Checked <> False Or chkboxDUT2.Checked <> False Or chkboxDUT3.Checked <> False Or chkboxDUT4.Checked <> False Or chkboxDUT5.Checked <> False Or chkboxDUT6.Checked <> False Or chkboxDUT7.Checked <> False Or chkboxDUT8.Checked <> False Or chkboxDUT9.Checked <> False Then
@@ -870,14 +789,7 @@ Partial Public Class eRequest_TE
                 End If
             End If
 
-
-
             'Had to temporary remove the restriction and change to textbox restriction 6/18/2021
-            'If tbxBoxNo1.Text <> "" Or tbxBoxNo2.Text <> "" Or tbxBoxNo3.Text <> "" Or tbxBoxNo4.Text <> "" Or tbxBoxNo5.Text <> "" Or tbxBoxNo6.Text <> "" Or tbxBoxNo7.Text <> "" Or tbxBoxNo8.Text <> "" Then
-            '    txtCT14.Text = "1"
-            'Else
-            '    txtCT14.Text = ""
-            'End If
 
             If tbxBoxChangedfrom.Text <> "" Or tbxBoxChangedTo.Text <> "" Then
                 txtQ13.Text = "1"
@@ -914,14 +826,12 @@ Partial Public Class eRequest_TE
             tbxRemarksGL.Text = drv("Remarks").ToString
             tbxChangePoint.Text = drv("ChangingPoint").ToString
 
-
             GetExcelFiles()
 
             Exit For
         Next
 
         'Destroy session
-        'Session.RemoveAll()
 
     End Sub
 End Class

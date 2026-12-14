@@ -16,9 +16,7 @@ Partial Public Class eRequest_TE
         Me.Page.Controls.Add(SqlDataSource1_TSC)
         SqlDataSource1_TSC.ConnectionString = Me.connStr
 
-
         SqlDataSource1_TSC.SelectCommand = "SELECT * FROM gridTSC WHERE BMCaseID=" & BMCaseID & " AND Process = 'TE' ORDER BY BMTscID"
-
 
         GridView3.DataSource = SqlDataSource1_TSC
         GridView3.DataBind()
@@ -32,9 +30,7 @@ Partial Public Class eRequest_TE
         Me.Page.Controls.Add(SqlDataSource1_OCAP)
         SqlDataSource1_OCAP.ConnectionString = Me.connStr
 
-
         SqlDataSource1_OCAP.SelectCommand = "SELECT * FROM gridBMOCAP where Process = 'TE' ORDER BY BMOCAPID"
-
 
         GridView4.DataSource = SqlDataSource1_OCAP
         GridView4.DataBind()
@@ -105,7 +101,6 @@ Partial Public Class eRequest_TE
             End If
             ddlValue += CType(gvr.FindControl("ddlOCAPResult"), DropDownList).SelectedValue & ","
 
-
         Next
 
         ocapData = txtValue & "|" & ddlValue
@@ -146,15 +141,8 @@ Partial Public Class eRequest_TE
             Dim i = 0
             For Each gvr As GridViewRow In GridView4.Rows
                 If i < arrResult.Length Then
-                    'CType(gvr.FindControl("tbxOCAPRemarks"), TextBox).Text = arrRemarks(i)
-                    'CType(gvr.FindControl("ddlOCAPResult"), DropDownList).SelectedValue = arrResult(i)
 
                     ''Had to enabled OCAP judgement when in GL Level so that they have rights to change the declared data by the OP. 01/20/2021
-                    'If _BMStatID = "1" And Me.inRole = "GL" Then
-                    '    CType(gvr.FindControl("ddlOCAPResult"), DropDownList).Enabled = True
-                    'Else
-                    '    CType(gvr.FindControl("ddlOCAPResult"), DropDownList).Enabled = False
-                    'End If
                     CType(gvr.FindControl("ddlOCAPRemarks"), DropDownList).SelectedValue = arrRemarks(i)
                     CType(gvr.FindControl("tbxOCAPRemarks"), TextBox).Text = arrRemarks(i)
                     CType(gvr.FindControl("ddlOCAPResult"), DropDownList).SelectedValue = arrResult(i)
@@ -164,8 +152,6 @@ Partial Public Class eRequest_TE
             Next
         End If
     End Sub
-
-
 
     Private Function GetTSCData() As String
         Dim ddlValue As String = ""

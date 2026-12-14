@@ -9,7 +9,6 @@ Imports System.Drawing
 
 Partial Public Class eRequest_TE
 
-
     Private Sub SetUntestedSample(Data As String)
         Dim arrData() As String = Data.Split("|")
         If (arrData.Length = 5) Then
@@ -25,9 +24,6 @@ Partial Public Class eRequest_TE
             Catch ex As Exception
 
             End Try
-
-
-
 
             If tbxLotSampleTTL1.Text = "" Then
                 tbxLotSampleNG1.Enabled = True
@@ -49,7 +45,6 @@ Partial Public Class eRequest_TE
 
             End Try
 
-
             If tbxLotSampleTTL2.Text = "" Then
                 tbxLotSampleNG2.Enabled = True
                 tbxLotSampleUntested2.Enabled = True
@@ -69,8 +64,6 @@ Partial Public Class eRequest_TE
             Catch ex As Exception
 
             End Try
-
-
 
             If tbxLotSampleTTL3.Text = "" Then
                 tbxLotSampleNG3.Enabled = True
@@ -92,8 +85,6 @@ Partial Public Class eRequest_TE
 
             End Try
 
-
-
             If tbxLotSampleTTL4.Text = "" Then
                 tbxLotSampleNG4.Enabled = True
                 tbxLotSampleUntested4.Enabled = True
@@ -114,7 +105,6 @@ Partial Public Class eRequest_TE
             Catch ex As Exception
 
             End Try
-
 
             If tbxLotSampleTTL5.Text = "" Then
                 tbxLotSampleNG5.Enabled = True
@@ -139,93 +129,19 @@ Partial Public Class eRequest_TE
                 Me.tbxE1.Text = arrCPDataVal1(4)
                 Me.tbxV1.Text = arrCPDataVal1(5)
 
-
                 Dim arrCPDataVal2() As String = arrCPData(1).Split(",")
-                'Me.tbxA2.Text = arrCPDataVal2(0)
-                'Me.tbxB2.Text = arrCPDataVal2(1)
-                'Me.tbxC2.Text = arrCPDataVal2(2)
-                'Me.tbxD2.Text = arrCPDataVal2(3)
                 Me.tbxE2.Text = arrCPDataVal2(4)
-                'Me.tbxV2.Text = arrCPDataVal2(5)
-
 
                 Dim arrCPDataVal3() As String = arrCPData(2).Split(",")
-                'Me.tbxA3.Text = arrCPDataVal3(0)
-                'Me.tbxB3.Text = arrCPDataVal3(1)
-                'Me.tbxC3.Text = arrCPDataVal3(2)
-                'Me.tbxD3.Text = arrCPDataVal3(3)
                 Me.tbxE3.Text = arrCPDataVal3(4)
-                'Me.tbxV3.Text = arrCPDataVal3(5)
-
 
                 Dim arrCPDataVal4() As String = arrCPData(3).Split(",")
-                'Me.tbxA4.Text = arrCPDataVal4(0)
-                'Me.tbxB4.Text = arrCPDataVal4(1)
-                'Me.tbxC4.Text = arrCPDataVal4(2)
-                'Me.tbxD4.Text = arrCPDataVal4(3)
                 Me.tbxE4.Text = arrCPDataVal4(4)
-                'Me.tbxV4.Text = arrCPDataVal4(5)
-
 
                 Dim arrCPDataVal5() As String = arrCPData(4).Split(",")
-                'Me.tbxA5.Text = arrCPDataVal5(0)
-                'Me.tbxB5.Text = arrCPDataVal5(1)
-                'Me.tbxC5.Text = arrCPDataVal5(2)
-                'Me.tbxD5.Text = arrCPDataVal5(3)
                 Me.tbxE5.Text = arrCPDataVal5(4)
-                'Me.tbxV5.Text = arrCPDataVal5(5)
 
                 ''Disabled this function and just enabled all of the item in the table. 2/8/2021
-                'If tbxD1.Text <> "" And tbxD2.Text = "" And tbxD3.Text = "" And tbxD4.Text = "" And tbxD5.Text = "" Then
-
-                '    tbxB2.ReadOnly = False
-                '    tbxC2.ReadOnly = False
-                '    tbxV2.ReadOnly = False
-
-                '    tbxB2.BackColor = Color.White
-                '    tbxC2.BackColor = Color.White
-                '    tbxV2.BackColor = Color.White
-
-                'ElseIf tbxD1.Text <> "" And tbxD2.Text <> "" And tbxD3.Text = "" And tbxD4.Text = "" And tbxD5.Text = "" Then
-                '    tbxB3.ReadOnly = False
-                '    tbxC3.ReadOnly = False
-                '    tbxV3.ReadOnly = False
-
-                '    tbxB3.BackColor = Color.White
-                '    tbxC3.BackColor = Color.White
-                '    tbxV3.BackColor = Color.White
-
-                'ElseIf tbxD1.Text <> "" And tbxD2.Text <> "" And tbxD3.Text <> "" And tbxD4.Text = "" And tbxD5.Text = "" Then
-                '    tbxB4.ReadOnly = False
-                '    tbxC4.ReadOnly = False
-                '    tbxV4.ReadOnly = False
-
-                '    tbxB4.BackColor = Color.White
-                '    tbxC4.BackColor = Color.White
-                '    tbxV4.BackColor = Color.White
-
-                'ElseIf tbxD1.Text <> "" And tbxD2.Text <> "" And tbxD3.Text = "" And tbxD4.Text <> "" And tbxD5.Text = "" Then
-                '    tbxB5.ReadOnly = False
-                '    tbxC5.ReadOnly = False
-                '    tbxV5.ReadOnly = False
-
-                '    tbxB5.BackColor = Color.White
-                '    tbxC5.BackColor = Color.White
-                '    tbxV5.BackColor = Color.White
-                'ElseIf tbxD1.Text <> "" And tbxD2.Text <> "" And tbxD3.Text <> "" And tbxD4.Text <> "" And tbxD5.Text <> "" Then
-
-
-                'Else
-
-                '    tbxB1.ReadOnly = False
-                '    tbxC1.ReadOnly = False
-                '    tbxV1.ReadOnly = False
-
-                '    tbxB1.BackColor = Color.White
-                '    tbxC1.BackColor = Color.White
-                '    tbxV1.BackColor = Color.White
-                'End If
-
 
                 Dim a As String = tbxE5.Text
                 If tbxE1.Text <> "" And tbxE2.Text = "" Then
@@ -259,7 +175,6 @@ Partial Public Class eRequest_TE
                     tbxTTL2.Text = tbxD5.Text
                     tbxVisual2.Text = tbxV5.Text
                 End If
-
 
                 If Me.inRole = "GL" And Me.lblBMStatusID.Text = "4" Then
                     'Modify restriction for QTY Confirmed must detect other field 2/3/2021
@@ -305,25 +220,7 @@ Partial Public Class eRequest_TE
                     End If
                 End If
 
-
-                'If Me.inRole = "GL" And Me.lblBMStatusID.Text = "4" Then
                 '    'Additional restriction for QTY Confirmed 12/2/2020
-                '    pnlDetailsofPM.Enabled = True
-                '    If tbxE1.Text = "" Then
-                '        btnOKTE1.Enabled = True
-                '    ElseIf tbxE2.Text = "" Then
-                '        btnOKTE2.Enabled = True
-                '    ElseIf tbxE3.Text = "" Then
-                '        btnOKTE3.Enabled = True
-                '    ElseIf tbxE4.Text = "" Then
-                '        btnOKTE4.Enabled = True
-                '    End If
-                'End If
-
-
-
-
-
 
             End If
         End If
@@ -391,14 +288,6 @@ Partial Public Class eRequest_TE
 
             Me.tbxBoardBox.Text = value
 
-            'Me.tbxBoxNo1.Text = arrWDataVal1(0)
-            'Me.tbxBoxNo2.Text = arrWDataVal1(1)
-            'Me.tbxBoxNo3.Text = arrWDataVal1(2)
-            'Me.tbxBoxNo4.Text = arrWDataVal1(3)
-            'Me.tbxBoxNo5.Text = arrWDataVal1(4)
-            'Me.tbxBoxNo6.Text = arrWDataVal1(5)
-            'Me.tbxBoxNo7.Text = arrWDataVal1(6)
-            'Me.tbxBoxNo8.Text = arrWDataVal1(7)
         Else
             Me.tbxBoardBox.Text = Data
         End If
@@ -453,10 +342,7 @@ Partial Public Class eRequest_TE
 
         End If
 
-
     End Sub
-
-
 
     Private Sub setDUT(Data As String)
         Dim arrData() As String = Data.Split("|")
@@ -486,15 +372,6 @@ Partial Public Class eRequest_TE
             End If
 
             'temporary remove due to changes made in the DUT box 6/17/2021
-            'Me.tbxDUT1.Text = arrWDataVal1(0) 
-            'Me.tbxDUT1.Text = arrWDataVal1(0)
-            'Me.tbxDUT2.Text = arrWDataVal1(1)
-            'Me.tbxDUT3.Text = arrWDataVal1(2)
-            'Me.tbxDUT4.Text = arrWDataVal1(3)
-            'Me.tbxDUT5.Text = arrWDataVal1(4)
-            'Me.tbxDUT6.Text = arrWDataVal1(5)
-            'Me.tbxDUT7.Text = arrWDataVal1(6)
-            'Me.tbxDUT8.Text = arrWDataVal1(7)
 
         End If
     End Sub
@@ -564,7 +441,6 @@ Partial Public Class eRequest_TE
     Private Function GetDUT() As String
         Dim strData As String = ""
         'Temporary remove due to changes made in he DUT box 6/17/2021
-        'strData += Me.tbxDUT1.Text & "," & Me.tbxDUT2.Text & "," & Me.tbxDUT3.Text & "," & Me.tbxDUT4.Text & "," & Me.tbxDUT5.Text & "," & Me.tbxDUT6.Text & "," & Me.tbxDUT7.Text & "," & Me.tbxDUT8.Text
 
         'need to modify this code capable of catering check box value 6/18/2021
         strData = IIf(chkboxDUT1.Checked = True, "A/1", "")
@@ -621,7 +497,6 @@ Partial Public Class eRequest_TE
         oCmd.Parameters.AddWithValue("@VR3", VR_Number3.Text)
         oCmd.ExecuteNonQuery()
 
-
         oConn.Close()
 
         Dim strData As String = ""
@@ -663,7 +538,6 @@ Partial Public Class eRequest_TE
 
     Private Function GetConCheckData() As String
         Dim strData As String = ""
-        'strData += Me.ddlConChecker1.SelectedValue & "," & Me.ddlConChecker2.SelectedValue & "," & Me.ddlConChecker3.SelectedValue & "," & Me.ddlConChecker4.SelectedValue
 
         Return strData
     End Function
@@ -677,13 +551,6 @@ Partial Public Class eRequest_TE
                 Me.tbxFail1.Text = arrCPDataVal1(2)
                 Me.tbxTTL1.Text = arrCPDataVal1(3)
                 Me.tbxVisual1.Text = arrCPDataVal1(4)
-
-                'Dim arrCPDataVal2() As String = arrCPData(1).Split(",")
-                'Me.tbxCheckedBy2.Text = arrCPDataVal2(0)
-                'Me.tbxPass2.Text = arrCPDataVal2(1)
-                'Me.tbxFail2.Text = arrCPDataVal2(2)
-                'Me.tbxTTL2.Text = arrCPDataVal2(3)
-                'Me.tbxVisual2.Text = arrCPDataVal2(4)
 
             End If
         End If
@@ -733,7 +600,6 @@ Partial Public Class eRequest_TE
             VR_Number3.Text = "3"
         End Try
 
-
         If _CPData <> "" Then
             Dim arrCPData() As String = _CPData.Split("|")
             If arrCPData.Length = 3 Then
@@ -747,7 +613,6 @@ Partial Public Class eRequest_TE
                 Else
                     txtCT9.Text = "2"
                 End If
-
 
                 Dim arrCPDataVal2() As String = arrCPData(1).Split(",")
                 Me.tbxSpecs2.Text = arrCPDataVal2(0)
@@ -868,13 +733,8 @@ Partial Public Class eRequest_TE
                 Me.tbxCI_D7.Text = arrCPDataVal7(3)
 
                 'Temporarily remove checking the field should only look for "tbxCI_C7.Text" 6-24-2020
-                'If tbxCI_A7.Text <> "" And tbxCI_B7.Text <> "" And tbxCI_C7.Text <> "" Then
-                '    txtCT7.Text = "1"
-                'Else
-                '    txtCT7.Text = ""
-                'End If
 
-                'For test evalcode 6-24-2020 
+                'For test evalcode 6-24-2020
                 If tbxCI_A7.Text <> "" And tbxCI_B7.Text <> "" Or tbxCI_C7.Text <> "" Then
                     txtCT7.Text = "1"
                 Else
@@ -897,9 +757,6 @@ Partial Public Class eRequest_TE
 
     Private Function GetCPData() As String
         Dim strData As String = ""
-        'strData += Me.ddlCPDataUsed1.SelectedValue & "," & Me.ddlCPDataReplaced1.SelectedValue
-        'strData += "|" & Me.ddlCPDataUsed2.SelectedValue & "," & Me.ddlCPDataReplaced2.SelectedValue
-        'strData += "|" & Me.ddlCPDataUsed3.SelectedValue & "," & Me.ddlCPDataReplaced3.SelectedValue
 
         Return strData
     End Function

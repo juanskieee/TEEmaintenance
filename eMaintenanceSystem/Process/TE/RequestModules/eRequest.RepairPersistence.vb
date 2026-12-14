@@ -16,9 +16,6 @@ Partial Public Class eRequest_TE
                 oCmd.CommandType = CommandType.StoredProcedure
 
                 oCmd.Parameters.AddWithValue("bmID", lblbmID.Text)
-                'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm1", rblBMEvidence_TCConfirm1.SelectedValue)
-                'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm2", rblBMEvidence_TCConfirm2.SelectedValue)
-                'oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm3", rblBMEvidence_TCConfirm3.SelectedValue)
                 oCmd.Parameters.AddWithValue("Process", inProc)
 
                 oConn.Open()
@@ -125,45 +122,12 @@ Partial Public Class eRequest_TE
                     oCmd.CommandType = CommandType.StoredProcedure
 
                     ''Temporary [Details of Request]**********************
-                    'oCmd.Parameters.AddWithValue("TesterNo", Me.tbxTesterNo.Text)
-                    'oCmd.Parameters.AddWithValue("CellLine", Me.tbxCellLine.Text)
-                    'oCmd.Parameters.AddWithValue("MCNo", ddlMCNo.SelectedItem.Text)
-                    'oCmd.Parameters.AddWithValue("PMCategoryID", ddlOPClassification.SelectedValue)
-                    'oCmd.Parameters.AddWithValue("MCStatus", ddlMCStatus.SelectedValue)
-                    'oCmd.Parameters.AddWithValue("MCType", tbxTesterType.Text)
-                    'oCmd.Parameters.AddWithValue("OSProgram", Me.tbxOSTester.Text)
-                    'oCmd.Parameters.AddWithValue("FTProgram", Me.tbxFTProgram.Text)
-                    'oCmd.Parameters.AddWithValue("LOTNo", tbxLOTNo.Text)
-                    'oCmd.Parameters.AddWithValue("DeviceName", tbxDeviceName.Text)
-                    'oCmd.Parameters.AddWithValue("PkgName", tbxPKGName.Text)
                     ''no shipping date included in the update
-                    'oCmd.Parameters.AddWithValue("TestNoNG", Me.tbxTestNoNG.Text)
-                    'oCmd.Parameters.AddWithValue("LotNG", Me.tbxLotNG.Text)
-                    'oCmd.Parameters.AddWithValue("KeepSample", Me.tbxKeepSample.Text)
-                    'oCmd.Parameters.AddWithValue("BinCat", GetBinCat())
-                    'oCmd.Parameters.AddWithValue("OPRemarks", Me.ddlOPRemarks.SelectedValue)
-                    'oCmd.Parameters.AddWithValue("Designation", Me.ddlDesignation.SelectedValue)
-                    'oCmd.Parameters.AddWithValue("Setup", Me.ddlSetup.SelectedValue)
-                    'oCmd.Parameters.AddWithValue("OPOthers", Me.tbxOPOthers.Text)
-                    'oCmd.Parameters.AddWithValue("OPPosition", Me.ddlOPPosition.SelectedValue)
-                    'oCmd.Parameters.AddWithValue("TestFlow", Me.ddlTestFlow.SelectedValue)
-                    'oCmd.Parameters.AddWithValue("DUT", GetDUT())
-                    'oCmd.Parameters.AddWithValue("BoxNo", Me.tbxBoardBox.Text)
-                    'oCmd.Parameters.AddWithValue("SubDUT", Me.tbxSubDUT.Text)
-                    'oCmd.Parameters.AddWithValue("Freq", Me.tbxFreq.Text)
-                    'oCmd.Parameters.AddWithValue("AQI", rdbAQI.SelectedValue)
-                    'oCmd.Parameters.AddWithValue("Andon", rdbAndon.SelectedValue)
-                    'oCmd.Parameters.AddWithValue("OCAPData", GetOCAPData())
-                    'oCmd.Parameters.AddWithValue("OPBMUnitID", DDLOPBMUnitID.SelectedValue)
-                    'oCmd.Parameters.AddWithValue("RequestItem", ddlRequestItem.SelectedItem.Text)
                     '*******************************
 
                     'Temporary remove this function due to changes made in the BoxNo testboards 6/21/2021
-                    'oCmd.Parameters.AddWithValue("BinCat", Me.tbxBinCat.Text)
 
                     'Temporary remove this function due to changes made in the BoxNo testboards 6/18/2021
-                    'oCmd.Parameters.AddWithValue("BoxNo", Me.tbxBoxNo1.Text & "," & tbxBoxNo2.Text & "," & tbxBoxNo3.Text & "," & tbxBoxNo4.Text & "," & tbxBoxNo5.Text & "," & tbxBoxNo6.Text & "," & tbxBoxNo7.Text & "," & tbxBoxNo8.Text)
-
 
                     oCmd.Parameters.AddWithValue("t_GLJudgment", Me.tbxGLJudgment.Text)
                     oCmd.Parameters.AddWithValue("t_TEJudgment", Me.tbxTEJudgment.Text)
@@ -263,15 +227,6 @@ Partial Public Class eRequest_TE
                     StDateTime10 = CheckDatetimeSave(Me.tbxWDate10, Me.tbxTime10, Me.tbxWD10.Text)
                     oCmd.Parameters.AddWithValue("WDate10", If(String.IsNullOrWhiteSpace(StDateTime10), DBNull.Value, StDateTime10))
 
-                    'oCmd.Parameters.AddWithValue("WDate2", If(Me.tbxWD2.Text = "", DBNull.Value, Me.tbxWDate2.Text))
-                    'oCmd.Parameters.AddWithValue("WDate3", If(Me.tbxWD3.Text = "", DBNull.Value, Me.tbxWDate3.Text))
-                    'oCmd.Parameters.AddWithValue("WDate4", If(Me.tbxWD4.Text = "", DBNull.Value, Me.tbxWDate4.Text))
-                    'oCmd.Parameters.AddWithValue("WDate5", If(Me.tbxWD5.Text = "", DBNull.Value, Me.tbxWDate5.Text))
-                    'oCmd.Parameters.AddWithValue("WDate6", If(Me.tbxWD6.Text = "", DBNull.Value, Me.tbxWDate6.Text))
-                    'oCmd.Parameters.AddWithValue("WDate7", If(Me.tbxWD7.Text = "", DBNull.Value, Me.tbxWDate7.Text))
-                    'oCmd.Parameters.AddWithValue("WDate8", If(Me.tbxWD8.Text = "", DBNull.Value, Me.tbxWDate8.Text))
-                    'oCmd.Parameters.AddWithValue("WDate9", If(Me.tbxWD9.Text = "", DBNull.Value, Me.tbxWDate9.Text))
-                    'oCmd.Parameters.AddWithValue("WDate10", If(Me.tbxWD10.Text = "", DBNull.Value, Me.tbxWDate10.Text))
                     '=============================================================================================================
 
                     Dim EndDateTime1 As String
@@ -314,15 +269,6 @@ Partial Public Class eRequest_TE
                     EndDateTime10 = CheckDatetimeSave(Me.tbxDate10End, tbxTime10End, Me.tbxWD10.Text)
                     oCmd.Parameters.AddWithValue("WDDate10End", If(String.IsNullOrWhiteSpace(EndDateTime10), DBNull.Value, EndDateTime10))
 
-                    'oCmd.Parameters.AddWithValue("WDDate2End", If(Me.tbxDate2End.Text = "", DBNull.Value, Me.tbxDate2End.Text))
-                    'oCmd.Parameters.AddWithValue("WDDate3End", If(Me.tbxDate3End.Text = "", DBNull.Value, Me.tbxDate3End.Text))
-                    'oCmd.Parameters.AddWithValue("WDDate4End", If(Me.tbxDate4End.Text = "", DBNull.Value, Me.tbxDate4End.Text))
-                    'oCmd.Parameters.AddWithValue("WDDate5End", If(Me.tbxDate5End.Text = "", DBNull.Value, Me.tbxDate5End.Text))
-                    'oCmd.Parameters.AddWithValue("WDDate6End", If(Me.tbxDate6End.Text = "", DBNull.Value, Me.tbxDate6End.Text))
-                    'oCmd.Parameters.AddWithValue("WDDate7End", If(Me.tbxDate7End.Text = "", DBNull.Value, Me.tbxDate7End.Text))
-                    'oCmd.Parameters.AddWithValue("WDDate8End", If(Me.tbxDate8End.Text = "", DBNull.Value, Me.tbxDate8End.Text))
-                    'oCmd.Parameters.AddWithValue("WDDate9End", If(Me.tbxDate9End.Text = "", DBNull.Value, Me.tbxDate9End.Text))
-                    'oCmd.Parameters.AddWithValue("WDDate10End", If(Me.tbxDate10End.Text = "", DBNull.Value, Me.tbxDate10End.Text))
                     '=============================================================================================================
 
                     'Had to add this due to button update for the WorkDetails. 7/1/2021
@@ -405,12 +351,6 @@ Partial Public Class eRequest_TE
                         oCmd.Parameters.AddWithValue("TSCData", "")
                     End If
 
-                    'If (isOCAPExist(ddlRequestItem.SelectedValue)) Then
-                    '    oCmd.Parameters.AddWithValue("OCAPData", GetOCAPData())
-                    'Else
-                    '    oCmd.Parameters.AddWithValue("OCAPData", "")
-                    'End If
-
                     Dim strBMCategory As String = Me.ddlPMCategory.SelectedValue
                     If Me.ddlAcceditorBMCategory.SelectedValue <> Me.ddlPMCategory.SelectedValue Then
                         strPMCategory = Me.ddlAcceditorBMCategory.SelectedValue
@@ -423,8 +363,6 @@ Partial Public Class eRequest_TE
                     End If
 
                     oCmd.Parameters.AddWithValue("FourM", strFourM)
-
-                    'oCmd.Parameters.AddWithValue("PMCategoryID", strPMCategory)
 
                     oCmd.Parameters.AddWithValue("BMCategoryID", strBMCategory)
 
@@ -448,7 +386,6 @@ Partial Public Class eRequest_TE
 
                     oCmd.Parameters.AddWithValue("AccreCommentBy", Me.inAccountNo)
                     oCmd.Parameters.AddWithValue("AccreCommentDate", DateTime.Now)
-
 
                     oCmd.Parameters.AddWithValue("SectionRemarks", Me.tbxSectRemarks.Text)
                     oCmd.Parameters.AddWithValue("DeptManRemarks", Me.tbxDeptManager.Text)
@@ -534,10 +471,8 @@ Partial Public Class eRequest_TE
                         oCmd.Parameters.AddWithValue("GLConfi_Date", "")
                     End If
 
-
                     oCmd.Parameters.AddWithValue("Remarks", Me.tbxRemarksGL.Text)
                     oCmd.Parameters.AddWithValue("ChangingPoint", Me.tbxChangePoint.Text)
-
 
                     oConn.Open()
 
@@ -545,14 +480,12 @@ Partial Public Class eRequest_TE
 
                     oConn.Close()
 
-
                 End Using
             End Using
 
         End If
 
         'this will update evidence Troubleshooting Checksheet Confirmation
-        'Me.PMUpdateEMTCSC()
 
     End Sub
 
@@ -567,13 +500,11 @@ Partial Public Class eRequest_TE
             ClientScript.RegisterClientScriptBlock(Me.GetType(), "AlertBox", Script)
             Exit Sub
         End Try
-        'Response.Redirect("~/TEDashBoard.aspx")
 
     End Sub
 
     Protected Sub btnPESaveData_Click(sender As Object, e As EventArgs) Handles btnPESaveData.Click
         Me.PMSaveBMData()
-        'Response.Redirect("~/TEDashBoard.aspx")
     End Sub
 
     Private Sub btnSave_Click(sender As Object, e As EventArgs) Handles btnSave.Click

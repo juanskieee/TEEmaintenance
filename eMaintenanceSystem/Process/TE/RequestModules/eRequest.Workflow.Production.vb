@@ -14,21 +14,11 @@ Partial Public Class eRequest_TE
         Dim _ID As Integer = 0
         Dim _occDate As DateTime
 
-        'Page.Validate()
         Me.FailureText.Text = ""
-        'If Page.IsValid = True Then
 
         'Had to change this restriction capable of screening checkbox atleast 1 need to update 6/17/2021
-        'Additional function that will screen out all blank space in the tbxDUT box 01/08/2021 
+        'Additional function that will screen out all blank space in the tbxDUT box 01/08/2021
         'If String.IsNullOrWhiteSpace(Me.tbxDUT1.Text) And String.IsNullOrWhiteSpace(Me.tbxDUT2.Text) And String.IsNullOrWhiteSpace(Me.tbxDUT3.Text) And
-        '   String.IsNullOrWhiteSpace(Me.tbxDUT4.Text) And String.IsNullOrWhiteSpace(Me.tbxDUT5.Text) And String.IsNullOrWhiteSpace(Me.tbxDUT6.Text) And
-        '   String.IsNullOrWhiteSpace(Me.tbxDUT7.Text) And String.IsNullOrWhiteSpace(Me.tbxDUT8.Text) Then
-
-        '    Dim message As String = "[DOR] - No DUT CH data"
-        '    Dim Script = "<script type='text/javascript'> alert('" + message + "');</script>"
-        '    ClientScript.RegisterClientScriptBlock(Me.GetType(), "AlertBox", Script)
-        '    Exit Sub
-        'End If
 
         If txtReqProc.Text <> "EDS" Then
             If Me.chkboxDUT1.Checked <> False Or Me.chkboxDUT2.Checked <> False Or Me.chkboxDUT3.Checked <> False Or Me.chkboxDUT4.Checked <> False Or
@@ -42,19 +32,9 @@ Partial Public Class eRequest_TE
             End If
         End If
 
-
-
         'Had to remove this restriction and cater old version and new version of the data 6/18/2021
-        'Additional function that will screen out all blank space in the tbxBoxNo box 01/08/2021 
+        'Additional function that will screen out all blank space in the tbxBoxNo box 01/08/2021
         'If String.IsNullOrWhiteSpace(Me.tbxBoxNo1.Text) And String.IsNullOrWhiteSpace(Me.tbxBoxNo2.Text) And String.IsNullOrWhiteSpace(Me.tbxBoxNo3.Text) And
-        '   String.IsNullOrWhiteSpace(Me.tbxBoxNo4.Text) And String.IsNullOrWhiteSpace(Me.tbxBoxNo5.Text) And String.IsNullOrWhiteSpace(Me.tbxBoxNo6.Text) And
-        '   String.IsNullOrWhiteSpace(Me.tbxBoxNo7.Text) And String.IsNullOrWhiteSpace(Me.tbxBoxNo8.Text) Then
-
-        '    Dim message As String = "[DOR] - No Box No Data"
-        '    Dim Script = "<script type='text/javascript'> alert('" + message + "');</script>"
-        '    ClientScript.RegisterClientScriptBlock(Me.GetType(), "AlertBox", Script)
-        '    Exit Sub
-        'End If
 
         If String.IsNullOrWhiteSpace(Me.tbxBoardBox.Text) Then
             Dim message As String = "[DOR] - No Box No Data"
@@ -97,12 +77,6 @@ Partial Public Class eRequest_TE
                 oCmd.Parameters.AddWithValue("BMCauseID", ddlRequestItem.SelectedValue)
                 oCmd.Parameters.AddWithValue("PrevMeasureID", ddlRequestItem.SelectedValue)
 
-                'If (isOCAPExist(ddlRequestItem.SelectedValue)) Then
-                '    oCmd.Parameters.AddWithValue("OCAPData", GetOCAPData())
-                'Else
-                '    oCmd.Parameters.AddWithValue("OCAPData", "")
-                'End If
-
                 oCmd.Parameters.AddWithValue("OCAPData", GetOCAPData())
 
                 oCmd.Parameters.AddWithValue("Process", Me.inProc)
@@ -123,10 +97,8 @@ Partial Public Class eRequest_TE
                 oCmd.Parameters.AddWithValue("BinCat", GetBinCat())
 
                 'Temporary remove this function due to changes made in the BoxNo testboards 6/18/2021
-                'oCmd.Parameters.AddWithValue("BinCat", Me.tbxBinCat.Text)
 
                 'Temporary remove this function due to changes made in the BoxNo testboards 6/18/2021
-                'oCmd.Parameters.AddWithValue("BoxNo", Me.tbxBoxNo1.Text & "," & tbxBoxNo2.Text & "," & tbxBoxNo3.Text & "," & tbxBoxNo4.Text & "," & tbxBoxNo5.Text & "," & tbxBoxNo6.Text & "," & tbxBoxNo7.Text & "," & tbxBoxNo8.Text)
                 oCmd.Parameters.AddWithValue("BoxNo", Me.tbxBoardBox.Text)
 
                 oCmd.Parameters.AddWithValue("SubDUT", Me.tbxSubDUT.Text)
@@ -193,15 +165,9 @@ Partial Public Class eRequest_TE
                     Case 0
                         'PES-Migs For Viewer
 
-
-                        'MsgBox("You have successfully submitted a BM Request.", vbOKOnly, "BM Request")
                         'use as auto logout after creating a request
                         If inRole = "OP" Then
                             Session.Abandon() 'this will abandon all created session
-
-                            'Dim Page As String = "~/Account/Login.aspx"
-                            'Dim myStringVariable As String = "You have successfully submitted BM Request!"
-                            'ClientScript.RegisterStartupScript(Me.GetType(), "BM Request", "alert('" & myStringVariable & "'); Response.Redirect('Login.aspx' );", True)
 
                             Dim MyScript As String = "alert('You have successfully submitted BM Request. Please Login Again!');window.top.location='../../Account/Login.aspx';"
                             ScriptManager.RegisterClientScriptBlock(Page, Page.GetType(), "BM REQUEST", MyScript, True)
@@ -212,17 +178,12 @@ Partial Public Class eRequest_TE
                             Dim MyScript As String = "alert('You have successfully submitted BM Request.');window.top.location='../../TEDashboard.aspx';"
                             ScriptManager.RegisterClientScriptBlock(Page, Page.GetType(), "BM REQUEST", MyScript, True)
 
-                            'Response.Redirect("~/TEDashBoard.aspx")
                             Exit Select
                         End If
 
                 End Select
             End Using
         End Using
-        'Else
-        '    Me.FailureText.Text = "Some Fields are missing."
-
-        'End If
 
     End Sub
 
@@ -267,9 +228,6 @@ Partial Public Class eRequest_TE
         PMSaveBMData()
 
         'PES-Migs For Viewer
-        'Dim _bmReference As String = ""
-        '_bmReference = "TE" & Format(CDate(tbxDateOfOccurrence.Text), "yyyyMMddHHmmss").ToString & ddlMCNo.SelectedItem.Text & tbxLOTNo.Text
-        'WBOPConfirm(_bmReference)
         'PES-Migs For Viewer
         Response.Redirect("~/TEDashBoard.aspx")
 
@@ -307,7 +265,6 @@ skip:
         Dim strArray As String() = var.Split(",")
 
         Dim position As String = userData_Position.Text
-
 
         If String.IsNullOrWhiteSpace(strArray(0)) Or String.IsNullOrWhiteSpace(strArray(1)) Or String.IsNullOrWhiteSpace(strArray(2)) Or String.IsNullOrWhiteSpace(strArray(3)) Or
            String.IsNullOrWhiteSpace(strArray(4)) Or String.IsNullOrWhiteSpace(strArray(5)) Or String.IsNullOrWhiteSpace(strArray(6)) Then
@@ -347,55 +304,20 @@ skip:
             Me.PMSaveBMData() 'Save All Data to PM DB
 
             'PES-Migs For Viewer
-            'Dim _bmReference As String = ""
-            '_bmReference = "TE" & Format(CDate(tbxDateOfOccurrence.Text), "yyyyMMddHHmmss").ToString & ddlMCNo.SelectedItem.Text & tbxLOTNo.Text
-            'WBGLApproval(Me.inAccountNo, DateTime.Now, "GOOD", "", _bmReference)
             'PES-Migs For Viewer
 
             Response.Redirect("~/TEDashBoard.aspx")
 
         End If
 
-
         'Temporary remove the direct code due to code doesn't filter the front end GL Remarks DATE: 7-7-2020
-        'Using oConn As New SqlConnection(Me.connStr)
-        '    Using oCmd As New SqlCommand("spTEGLConfirmOPReq", oConn)
-
-        '        oCmd.CommandType = CommandType.StoredProcedure
-
-        '        oCmd.Parameters.AddWithValue("BMStatusID", "2")
-        '        oCmd.Parameters.AddWithValue("bmID", Me.lblbmID.Text)
-        '        oCmd.Parameters.AddWithValue("GLConfirmOPReq", "VALID")
-        '        oCmd.Parameters.AddWithValue("GLConfirmOPReqReason", "")
-        '        oCmd.Parameters.AddWithValue("GLConfirmOPReqBy", Me.inAccountNo)
-        '        oCmd.Parameters.AddWithValue("GLConfirmOPReqDate", DateTime.Now)
-        '        oCmd.Parameters.AddWithValue("GLAndon", Me.rdbGLAndon.SelectedValue)
-        '        oCmd.Parameters.AddWithValue("GLAndon2", Me.rdbGLAndon2.SelectedValue)
-        '        oCmd.Parameters.AddWithValue("PDSign1", Me.inAccountNo)
-
-        '        oConn.Open()
-
-        '        oCmd.ExecuteNonQuery()
-
-        '        oConn.Close()
-
-        '    End Using
-        'End Using
-
-        'Me.PMSaveBMData() 'Save All Data to PM DB
 
         ''PES-Migs For Viewer
-        ''Dim _bmReference As String = ""
-        ''_bmReference = "TE" & Format(CDate(tbxDateOfOccurrence.Text), "yyyyMMddHHmmss").ToString & ddlMCNo.SelectedItem.Text & tbxLOTNo.Text
-        ''WBGLApproval(Me.inAccountNo, DateTime.Now, "GOOD", "", _bmReference)
         ''PES-Migs For Viewer
-
-        'Response.Redirect("~/TEDashBoard.aspx")
 
     End Sub
 
     Protected Sub btnGLInvalidOPReqOK_Click(sender As Object, e As EventArgs) Handles btnGLInvalidOPReqOK.Click
-
 
         If String.IsNullOrWhiteSpace(tbxGLInvalidReason.Text) Then
             Dim message As String = "The Field for Reason is Empty"
@@ -423,10 +345,6 @@ skip:
                 'additional codes missing in the last update 6-22-2020
                 oCmd.Parameters.AddWithValue("PDSign1", Me.inAccountNo)
 
-
-
-
-
                 oConn.Open()
 
                 oCmd.ExecuteNonQuery()
@@ -437,9 +355,6 @@ skip:
         End Using
 
         'PES-Migs For Viewer
-        'Dim _bmReference As String = ""
-        '_bmReference = "TE" & Format(CDate(tbxDateOfOccurrence.Text), "yyyyMMddHHmmss").ToString & ddlMCNo.SelectedItem.Text & tbxLOTNo.Text
-        'WBInvalid(_bmReference)
         'PES-Migs For Viewer
 
         Response.Redirect("~/TEDashBoard.aspx")
@@ -497,9 +412,6 @@ skip:
         End Using
 
         'PES-Migs For Viewer
-        'Dim _bmReference As String = ""
-        '_bmReference = "TE" & Format(CDate(tbxDateOfOccurrence.Text), "yyyyMMddHHmmss").ToString & ddlMCNo.SelectedItem.Text & tbxLOTNo.Text
-        'WBInvalid(_bmReference)
         'PES-Migs For Viewer
         Response.Redirect("~/TEDashBoard.aspx")
     End Sub
@@ -525,9 +437,6 @@ skip:
         End Using
 
         'PES-Migs For Viewer
-        'Dim _bmReference As String = ""
-        '_bmReference = "TE" & Format(CDate(tbxDateOfOccurrence.Text), "yyyyMMddHHmmss").ToString & ddlMCNo.SelectedItem.Text & tbxLOTNo.Text
-        'WBInvalid(_bmReference)
         'PES-Migs For Viewer
         Response.Redirect("~/TEDashBoard.aspx")
     End Sub

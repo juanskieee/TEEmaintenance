@@ -25,7 +25,6 @@ Partial Public Class eRequest_TE
     Dim _recID As Integer = 0
     Dim _skillLevel As String = String.Empty
 
-
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Page.MaintainScrollPositionOnPostBack = True
         If Me.Page.User.Identity.IsAuthenticated = False Then Response.Redirect("~/Account/Login.aspx")
@@ -67,12 +66,6 @@ Partial Public Class eRequest_TE
             Me.getMcList(Me.inProc, Me.inLoc, False)
         End If
 
-        'If userData_Position.Text = "EE" Or userData_Position.Text = "PE" Or userData_Position.Text = "PM" Or userData_Position.Text = "TEI" Or userData_Position.Text = "PEI" Or userData_Position.Text = "CC" Or userData_Position.Text = "VIS" Or userData_Position.Text = "TE" Or userData_Position.Text = "GL" Then
-        '    Me.getTEList(Me.inProc, Me.inLoc, True)
-        'Else
-        '    Me.getTEList(Me.inProc, Me.inLoc, False)
-        'End If
-
         If Not Me.IsPostBack Then
             Dim MachineType As String = ""
             If Me._recID > 0 Then
@@ -88,7 +81,6 @@ Partial Public Class eRequest_TE
             Me.getPMWhy()
             Me.getAccreditorPMCategory()
             Me.getPMCategory_SummaryTab()
-            'Me.getSubProcess()
             Me.getRequestItem(Me.inProc, MachineType)
             Me.getAccRequestItem(Me.inProc, tbxTesterType.Text)
             Me.getBMContent_SummaryTab(Me.inProc)
@@ -99,7 +91,6 @@ Partial Public Class eRequest_TE
             Me.getBMCUnitSpecific_SummaryTab(Me.inProc)
             Me.getBMCUnit_SummaryTab(Me.inProc, MachineType)
 
-            'Me.getBMCPoint_Accreditors(Me.inProc, MachineType)
             Me.getBMWorkContent_SummaryTab(Me.inProc)
             Me.getBMWorkContent_Accreditors(Me.inProc)
             Me.getBMCause_SummaryTab(Me.inProc)
@@ -107,15 +98,12 @@ Partial Public Class eRequest_TE
             Me.getBMCauseSpecific_Accreditors(Me.inProc)
             Me.getPrevMeasure_SummaryTab(Me.inProc)
             Me.getPrevMeasure_Accreditors(Me.inProc)
-            'Me.get4M_Accreditors()
-            'Me.getBMCPoint_SummaryTab(Me.inProc, MachineType)
             Me.getBMCase_SummaryTab(Me.inProc, MachineType)
             Me.LoadOCAP()
             If Me._recID > 0 Then
                 'This would be the part that it would load all of the data request to
                 'the page 6-18-2020
                 Me.getFormData(Me._recID)
-                'Session.Remove("_recID")
             Else
                 txtReqProc.Text = userData_Process.Text
 
@@ -123,9 +111,6 @@ Partial Public Class eRequest_TE
             Me.DataHandlerField()
             Me.getRequestItem(Me.inProc, tbxTesterType.Text)
             Me.getAccRequestItem(Me.inProc, tbxTesterType.Text)
-            'Me.getBMCPoint_SummaryTab(Me.inProc, tbxTesterType.Text)
-
-            'Me.getPMCategory_SummaryTab()
 
             'Activate panels on Evidence Image rev 10/21/2020
             Me.setPanelAccess(Me.inRole)

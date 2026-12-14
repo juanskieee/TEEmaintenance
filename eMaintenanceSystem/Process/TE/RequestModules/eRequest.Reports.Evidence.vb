@@ -13,7 +13,6 @@ Partial Public Class eRequest_TE
         Me.EMakingPrint(Me.lblbmID.Text, True)
     End Sub
 
-
     'The legacy CWC template has a fixed number of category image slots.
     'Keep those pages intact and append a separate sheet only when Quality Check evidence exists.
     Private Sub AppendQualityEvidenceReport(workbook As ExcelFile, connection As SqlConnection, bmId As String)
@@ -159,7 +158,6 @@ Partial Public Class eRequest_TE
             emDR1_QD.Close()
             ws_3.Pictures.Add(If(File.Exists(strFolder & imagesDat1_A_QD(0).ToString().Replace("~", "")), strFolder & imagesDat1_A_QD(0).ToString().Replace("~", ""), Server.MapPath(noImage)), "F3", 2.1, 1.7, LengthUnit.Inch)
 
-
             Dim emDC2_QD As New SqlCommand(mSQLStr9_A, oConn)
             Dim emDR2_QD As SqlDataReader = (emDC2_QD.ExecuteReader)
             Dim imagesDat2_A_QD(5) As String
@@ -170,7 +168,6 @@ Partial Public Class eRequest_TE
             emDR2_QD.Close()
             ws_3.Pictures.Add(If(File.Exists(strFolder & imagesDat2_A_QD(0).ToString().Replace("~", "")), strFolder & imagesDat2_A_QD(0).ToString().Replace("~", ""), Server.MapPath(noImage)), "K3", 2.1, 1.7, LengthUnit.Inch)
 
-
             Dim emDC3_QD As New SqlCommand(mSQLStr10_A, oConn)
             Dim emDR3_QD As SqlDataReader = (emDC3_QD.ExecuteReader)
             Dim imagesDat3_A_QD(5) As String
@@ -180,7 +177,6 @@ Partial Public Class eRequest_TE
             Loop
             emDR3_QD.Close()
             ws_3.Pictures.Add(If(File.Exists(strFolder & imagesDat3_A_QD(0).ToString().Replace("~", "")), strFolder & imagesDat3_A_QD(0).ToString().Replace("~", ""), Server.MapPath(noImage)), "P3", 2.1, 1.7, LengthUnit.Inch)
-
 
         Catch ex As Exception
 
@@ -253,10 +249,6 @@ Partial Public Class eRequest_TE
         Loop
         emDR2.Close()
 
-        'ws.Pictures.Add(If(File.Exists(Server.MapPath(imagesDat2_A(0))), Server.MapPath(imagesDat2_A(0)), Server.MapPath(noImage)), "B31", 1.29, 1.44, LengthUnit.Inch)
-        'ws.Pictures.Add(If(File.Exists(Server.MapPath(imagesDat2_A(1))), Server.MapPath(imagesDat2_A(1)), Server.MapPath(noImage)), "D31", 1.44, 1.44, LengthUnit.Inch)
-        'ws.Pictures.Add(If(File.Exists(Server.MapPath(imagesDat2_A(2))), Server.MapPath(imagesDat2_A(2)), Server.MapPath(noImage)), "F31", 1.48, 1.44, LengthUnit.Inch)
-
         ws.Pictures.Add(If(File.Exists(strFolder & imagesDat2_A(0).ToString().Replace("~", "")), strFolder & imagesDat2_A(0).ToString().Replace("~", ""), Server.MapPath(noImage)), "B31", 1.29, 1.44, LengthUnit.Inch)
         ws.Pictures.Add(If(File.Exists(strFolder & imagesDat2_A(1).ToString().Replace("~", "")), strFolder & imagesDat2_A(1).ToString().Replace("~", ""), Server.MapPath(noImage)), "D31", 1.44, 1.44, LengthUnit.Inch)
         ws.Pictures.Add(If(File.Exists(strFolder & imagesDat2_A(2).ToString().Replace("~", "")), strFolder & imagesDat2_A(2).ToString().Replace("~", ""), Server.MapPath(noImage)), "F31", 1.48, 1.44, LengthUnit.Inch)
@@ -279,7 +271,6 @@ Partial Public Class eRequest_TE
         imagesDat3_B(1) = ""
         imagesDat3_B(2) = ""
         imagesDat3_B(3) = ""
-
 
         Dim iCnt3A As Integer = 0
         Dim iCnt3B As Integer = 0
@@ -306,71 +297,49 @@ Partial Public Class eRequest_TE
         Dim emDR4 As SqlDataReader = (emDC4.ExecuteReader)
 
         Do While emDR4.Read
-            'remarksData(iCnt) = emDR("BMEvidence_Desc").ToString
             If (emDR4("Condition").ToString) = "BEFORE" Then
                 If (emDR4("CN").ToString) = "CN1" Then
-                    'ws.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "B45", 1.27, 0.8, LengthUnit.Inch)
                     ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "B45", 1.27, 0.8, LengthUnit.Inch)
                 ElseIf (emDR4("CN").ToString) = "CN2" Then
-                    'ws.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "D45", 1.27, 0.8, LengthUnit.Inch)
                     ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "D45", 1.27, 0.8, LengthUnit.Inch)
                 ElseIf (emDR4("CN").ToString) = "CN3" Then
-                    'ws.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "B49", 1.27, 0.8, LengthUnit.Inch)
                     ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "B49", 1.27, 0.8, LengthUnit.Inch)
                 ElseIf (emDR4("CN").ToString) = "CN4" Then
-                    'ws.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "D49", 1.27, 0.8, LengthUnit.Inch)
                     ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "D49", 1.27, 0.8, LengthUnit.Inch)
                 ElseIf (emDR4("CN").ToString) = "CN5" Then
-                    'ws_2.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "A3", 1.26, 0.88, LengthUnit.Inch)
                     ws_2.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "A3", 1.26, 0.88, LengthUnit.Inch)
                 ElseIf (emDR4("CN").ToString) = "CN6" Then
-                    'ws_2.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "C3", 1.26, 0.88, LengthUnit.Inch)
                     ws_2.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "C3", 1.26, 0.88, LengthUnit.Inch)
                 ElseIf (emDR4("CN").ToString) = "CN7" Then
-                    'ws_2.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "A7", 1.26, 0.88, LengthUnit.Inch)
                     ws_2.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "A7", 1.26, 0.88, LengthUnit.Inch)
                 ElseIf (emDR4("CN").ToString) = "CN8" Then
-                    'ws.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "C7", 1.26, 0.88, LengthUnit.Inch)
                     ws_2.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "C7", 1.26, 0.88, LengthUnit.Inch)
                 Else
-                    'ws.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "F45", 1.46, 1.66, LengthUnit.Inch)
                     ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "F45", 1.46, 1.66, LengthUnit.Inch)
                 End If
-                'ws.Cells("H45").Value = emDR4("BMEvidence_Desc").ToString
             Else
                 If (emDR4("CN").ToString) = "CN1" Then
-                    'ws.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "J45", 1.27, 0.8, LengthUnit.Inch)
                     ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "J45", 1.27, 0.8, LengthUnit.Inch)
                 ElseIf (emDR4("CN").ToString) = "CN2" Then
-                    'ws.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "L45", 1.27, 0.8, LengthUnit.Inch)
                     ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "L45", 1.27, 0.8, LengthUnit.Inch)
                 ElseIf (emDR4("CN").ToString) = "CN3" Then
-                    'ws.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "J49", 1.27, 0.8, LengthUnit.Inch)
                     ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "J49", 1.27, 0.8, LengthUnit.Inch)
                 ElseIf (emDR4("CN").ToString) = "CN4" Then
-                    'ws.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "L49", 1.27, 0.8, LengthUnit.Inch)
                     ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "L49", 1.27, 0.8, LengthUnit.Inch)
                 ElseIf (emDR4("CN").ToString) = "CN5" Then
-                    'ws_2.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "G3", 1.26, 0.88, LengthUnit.Inch)
                     ws_2.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "G3", 1.26, 0.88, LengthUnit.Inch)
                 ElseIf (emDR4("CN").ToString) = "CN6" Then
-                    'ws_2.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "I3", 1.26, 0.88, LengthUnit.Inch)
                     ws_2.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "I3", 1.26, 0.88, LengthUnit.Inch)
                 ElseIf (emDR4("CN").ToString) = "CN7" Then
-                    'ws_2.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "G7", 1.26, 0.88, LengthUnit.Inch)
                     ws_2.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "G7", 1.26, 0.88, LengthUnit.Inch)
                 ElseIf (emDR4("CN").ToString) = "CN8" Then
-                    'ws_2.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "I7", 1.26, 0.88, LengthUnit.Inch)
                     ws_2.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "I7", 1.26, 0.88, LengthUnit.Inch)
                 Else
-                    'ws.Pictures.Add(If(File.Exists(Server.MapPath(emDR4("BMEvidence_ImgFile").ToString)), Server.MapPath(emDR4("BMEvidence_ImgFile").ToString), Server.MapPath(noImage)), "N45", 1.46, 1.66, LengthUnit.Inch)
                     ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "N45", 1.46, 1.66, LengthUnit.Inch)
                 End If
-                'ws.Cells("P45").Value = emDR4("BMEvidence_Desc").ToString
             End If
         Loop
         emDR4.Close()
-
 
         Dim emDC5 As New SqlCommand(mSQLStr5_A, oConn)
         Dim emDR5 As SqlDataReader = (emDC5.ExecuteReader)
@@ -438,7 +407,6 @@ Partial Public Class eRequest_TE
         Loop
         emDR6.Close()
 
-
         ws.Pictures.Add(If(File.Exists(strFolder & imagesDat6_A(0).ToString().Replace("~", "")), strFolder & imagesDat6_A(0).ToString().Replace("~", ""), Server.MapPath(noImage)), "B62", 1.27, 1.42, LengthUnit.Inch)
         ws.Pictures.Add(If(File.Exists(strFolder & imagesDat6_A(1).ToString().Replace("~", "")), strFolder & imagesDat6_A(1).ToString().Replace("~", ""), Server.MapPath(noImage)), "D62", 1.46, 1.42, LengthUnit.Inch)
         ws.Pictures.Add(If(File.Exists(strFolder & imagesDat6_A(2).ToString().Replace("~", "")), strFolder & imagesDat6_A(2).ToString().Replace("~", ""), Server.MapPath(noImage)), "F62", 1.46, 1.42, LengthUnit.Inch)
@@ -457,7 +425,6 @@ Partial Public Class eRequest_TE
         Dim emDC_DataTeleko As New SqlCommand(mSQLStr7_A, oConn)
         Dim emDR_DataTeleko As SqlDataReader = (emDC_DataTeleko.ExecuteReader)
 
-
         Do While emDR_DataTeleko.Read
             ws.Pictures.Add(If(File.Exists(strFolder & emDR_DataTeleko("TelekoEvidence").ToString().Replace("~", "")), strFolder & emDR_DataTeleko("TelekoEvidence").ToString().Replace("~", ""), Server.MapPath(noImage)), arrTeleko(intTeleko) + "70", 1.54, 1.4, LengthUnit.Inch)
             intTeleko += 1
@@ -467,14 +434,10 @@ Partial Public Class eRequest_TE
         Dim emDC_Data As New SqlCommand(mSQLStr_Data, oConn)
         Dim emDR_Data As SqlDataReader = (emDC_Data.ExecuteReader)
 
-
         Do While emDR_Data.Read
             ws.Cells("B78").Value = emDR_Data("Ideas").ToString
 
             ws.Cells("M7").Value = emDR_Data("WaferNo").ToString
-
-
-
 
             Dim UProdLot As String = emDR_Data("TelekoCheckingData").ToString
             If UProdLot <> "" Then
@@ -521,7 +484,6 @@ Partial Public Class eRequest_TE
         Dim DC As New SqlCommand(Sql, oConn)
         Dim DR = (DC.ExecuteReader)
 
-
         Do While DR.Read
             ws.Cells("M4").Value = DR("MCNo").ToString 'Mc no
             ws.Cells("P4").Value = DR("TesterNo").ToString 'Mc no
@@ -545,7 +507,6 @@ Partial Public Class eRequest_TE
                 ws.Cells("M10").Value = dts.ToString("MM-dd-yyyy") 'Start Date
                 ws.Cells("M11").Value = dts.ToString("HH:mm:ss -tt") 'Start Time
             End If
-
 
             If (DR("EndOfRepair").ToString <> "") Then
                 Dim dte As DateTime = Convert.ToDateTime(DR("EndOfRepair").ToString)
@@ -573,7 +534,6 @@ Partial Public Class eRequest_TE
             ws_2.PrintOptions.VerticalCentered = True
             ws_2.PrintOptions.Portrait = True
 
-
             Dim response As HttpResponse = Me.Response
             Dim ExcelSaveOptions = New XlsxSaveOptions()
             ExcelSaveOptions.ImageDpi = 220
@@ -588,7 +548,6 @@ Partial Public Class eRequest_TE
             End If
         Loop
         oConn.Close()
-
 
     End Sub
 

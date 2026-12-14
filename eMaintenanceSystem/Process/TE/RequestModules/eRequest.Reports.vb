@@ -9,11 +9,9 @@ Imports System.Drawing
 
 Partial Public Class eRequest_TE
 
-
     Private Sub BMPrint(bmID As String, isPdf As Boolean)
         SpreadsheetInfo.SetLicense("FREE-LIMITED-KEY")
 
-        ' Dim targetTemplate As String = "TETemplate.xlsx"
         Dim targetTemplate As String = String.Empty
 
         Dim updatedTemplate As Boolean = Me.txtReqProc.Text = "EDS" OrElse Me.txtReqProc.Text = "FT"
@@ -40,7 +38,6 @@ Partial Public Class eRequest_TE
         Dim DC As New SqlCommand(Sql, oConn)
         Dim DR = (DC.ExecuteReader)
 
-
         'nath 2022
         If Me.txtReqProc.Text = "EDS" Or Me.txtReqProc.Text = "CSP" Then
             WriteEdsCspBMReport(wb, ws, manualFields, DR, updatedTemplate, isPdf)
@@ -50,7 +47,6 @@ Partial Public Class eRequest_TE
         'nath 2022
 
         oConn.Close()
-
 
     End Sub
     Private Function getProcCodes(procCodeID As String, tableName As String, procCodeIDCrit As String, retValue As String) As String
@@ -141,10 +137,44 @@ Partial Public Class eRequest_TE
     End Sub
 
     Protected Sub btnPreview_Click(sender As Object, e As EventArgs) Handles btnPreview.Click
-        'ComponentInfo.SetLicense("FREE-LIMITED-KEY")
-        'Using document As PdfDocument = PdfDocument.Load(Server.MapPath("~/Templates/Invoice-10365 (1).pdf"))
-        '    Dim printName As String = Nothing
-        '    document.Print(printName)
-        'End Using
+    End Sub
+
+
+    ' PMCheckSheets
+
+    Dim PDFFileName As String
+    Private Sub GetExcelFiles()
+        Dim dt As New DataTable
+
+        dt.Columns.Add("ID")
+        dt.Columns.Add("Path")
+        dt.Columns.Add("FileName")
+
+        Dim FIles() As String
+        FIles = Directory.GetFiles(Server.MapPath("~/Templates/PMCheckSheet/"), "*.xlsx")
+
+        For i = 0 To FIles.Count - 1
+            Dim GetFileName = New IO.FileInfo(FIles(i))
+            dt.Rows.Add(i, GetFileName.ToString, Path.GetFileName(FIles(i)).ToString)
+        Next
+
+        GridView7.DataSource = dt
+        GridView7.DataBind()
+    End Sub
+
+    Protected Sub GridView7_RowCommand(sender As Object, e As GridViewCommandEventArgs) Handles GridView7.RowCommand
+
+        Dim rowIndex() As String
+        If e.CommandName = "ViewSheet" Then
+            rowIndex = e.CommandArgument.ToString.Split("|")
+
+            Response.Clear()
+            Response.Buffer = True
+            Response.AddHeader("Content-Disposition", "attachment; filename=" + rowIndex(1))
+            Response.ContentType = "application/ms-excel"
+            Response.WriteFile(rowIndex(0))
+            Response.End()
+
+        End If
     End Sub
 End Class

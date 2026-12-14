@@ -35,12 +35,10 @@ Partial Public Class eRequest_TE
 
             ModalPanel_TEtoGL.Visible = True
 
-
             Me.cbtnPMApproveGLOPReq.Visible = True
             Me.cbtnPMApproveGLOPReq_Invalid.Visible = True
             Me.cbtnPMApproveGLOPReq_Invalid.Visible = False
             Me.cbtnReturnToPDGL.Visible = True
-
 
             'Enable [DOR] panel for TE but only Classification Data only 6-3-2021 ======
 
@@ -106,25 +104,7 @@ Partial Public Class eRequest_TE
             Me.chkbin32.Enabled = False
             Me.tbxBinCat.Enabled = False
 
-            'Me.tbxDUT1.Enabled = False
-            'Me.tbxDUT2.Enabled = False
-            'Me.tbxDUT3.Enabled = False
-            'Me.tbxDUT4.Enabled = False
-            'Me.tbxDUT5.Enabled = False
-            'Me.tbxDUT6.Enabled = False
-            'Me.tbxDUT7.Enabled = False
-            'Me.tbxDUT8.Enabled = False
-
             tbxBoardBox.Enabled = False
-
-            'Me.tbxBoxNo1.Enabled = False
-            'Me.tbxBoxNo2.Enabled = False
-            'Me.tbxBoxNo3.Enabled = False
-            'Me.tbxBoxNo4.Enabled = False
-            'Me.tbxBoxNo5.Enabled = False
-            'Me.tbxBoxNo6.Enabled = False
-            'Me.tbxBoxNo7.Enabled = False
-            'Me.tbxBoxNo8.Enabled = False
 
             Me.tbxSubDUT.Enabled = False
             Me.tbxFreq.Enabled = False
@@ -174,7 +154,6 @@ Partial Public Class eRequest_TE
         ElseIf Me.lblBMStatusID.Text = "3" Then
 
             If (CheckBeforeEvidence()) Then
-                ' ddlECondition_After.Items.FindByValue("AFTER").Enabled = True
                 'Visble/Enabled/Disabled System Tab
                 VisibleSystemTab(True, True, True, True, True, True, True, True, If(tpTSC.Visible = True, True, False), True, False, True)
                 tpEvidenceMakingAfter.Visible = True
@@ -212,7 +191,6 @@ Partial Public Class eRequest_TE
                     End If
 
                 Else
-                    'EnabledSystemTabPanel(True, True, True, True, True, True, True, False, True, True, False, True)
                     VisibleSystemTab(True, True, True, False, False, False, True, True, If(tpTSC.Visible = False, False, False), False, False, False)
                     tpEvidenceMakingAfter.Visible = False
                     EnabledSystemTabPanel(False, False, False, False, False, False, True, False, False, False, False, False)
@@ -221,14 +199,7 @@ Partial Public Class eRequest_TE
                     Me.btnOnHold.Visible = False
                     Me.btnUpload.Enabled = False
                     Me.btnPMEndRepair.Visible = False
-                    'Me.btnOnHold.Visible = True
-                    'Me.btnPMSaveData.Visible = True
-                    'Me.btnUpload.Enabled = True
-                    'Me.btnPMEndRepair.Visible = True
-                    'Me.btnTEretSktPDGL.Visible = False
                 End If
-
-
 
                 If lblPriority.Text = "QUALITY BM" Then
                     tbxRequestTo.Visible = True
@@ -251,9 +222,6 @@ Partial Public Class eRequest_TE
                     tbxRemarksGL.Enabled = False
                     tbxChangePoint.Enabled = False
                 End If
-
-
-
 
                 cbtnPMApproveGLOPReq.Visible = False
 
@@ -317,25 +285,7 @@ Partial Public Class eRequest_TE
                 chkboxDUT8.Enabled = False
                 chkboxDUT9.Enabled = False
 
-                'tbxDUT1.Enabled = False
-                'tbxDUT2.Enabled = False
-                'tbxDUT3.Enabled = False
-                'tbxDUT4.Enabled = False
-                'tbxDUT5.Enabled = False
-                'tbxDUT6.Enabled = False
-                'tbxDUT7.Enabled = False
-                'tbxDUT8.Enabled = False
-
                 tbxBoardBox.Enabled = False
-
-                'tbxBoxNo1.Enabled = False
-                'tbxBoxNo2.Enabled = False
-                'tbxBoxNo3.Enabled = False
-                'tbxBoxNo4.Enabled = False
-                'tbxBoxNo5.Enabled = False
-                'tbxBoxNo6.Enabled = False
-                'tbxBoxNo7.Enabled = False
-                'tbxBoxNo8.Enabled = False
 
                 tbxSubDUT.Enabled = False
                 tbxFreq.Enabled = False
@@ -429,7 +379,6 @@ Partial Public Class eRequest_TE
 
             Else
                 'Visble/Enabled/Disabled System Tab
-                'ddlECondition.Items.FindByValue("AFTER").Enabled = True ' false
                 VisibleSystemTab(True, False, False, False, False, False, True, True, False, False, False, False)
                 EnabledSystemTabPanel(False, False, False, False, False, False, True, False, False, False, False, False)
 
@@ -504,14 +453,6 @@ Partial Public Class eRequest_TE
                 End If
 
                 'Additional function modification for Evidence making process 7/7/2021
-                'tr_Rem.Style("display") = "none"
-                'tbxBMEvidence_Desc.Visible = False
-
-                'tr_Con.Style("display") = "none"
-                'ddlECondition.Visible = False
-
-                'tr_CN.Style("display") = "none"
-                'ddlCN.Visible = False
 
                 tr_Rem.Style("display") = "content"
                 tbxBMEvidence_Desc.Visible = True
@@ -540,7 +481,6 @@ Partial Public Class eRequest_TE
                 Me.txtGLtoTEIQRValid.Enabled = False
 
             End If
-
 
         ElseIf Me.lblBMStatusID.Text = "4" Then
             VisibleSystemTab(True, True, True, True, True, True, True, True, If(tpTSC.Visible = True, True, False), True, False, True)
@@ -577,7 +517,6 @@ Partial Public Class eRequest_TE
             Else
             End If
 
-            'Me.btnGLReturntoPM.Visible = True
             Me.btnPrintPDF.Visible = True
             Me.btnPrintExcel.Visible = True
             Me.btnPrintEMPDF.Visible = True
@@ -628,16 +567,11 @@ Partial Public Class eRequest_TE
 
             'Enabled/Disabled Fields
 
-
             Me.btnPMTurnovertoPE.Visible = False
             Me.btnPMSaveData.Visible = True
             Me.btnPMEndRepair.Visible = True
 
             'For further testing how to lock request so that other can't access the request 8-20-2020
-
-            'ElseIf Me.lblBMStatusID.Text = "8" Then
-            '    Me.cbtnPMConfirmPEDone.Visible = True
-            '    Me.ModalPanel_cbtnPMConfirmPEDone.Visible = True
 
             Me.txtSetupQTY.Enabled = False
             Me.txtWIPQTY.Enabled = False
@@ -733,7 +667,6 @@ Partial Public Class eRequest_TE
             Else
             End If
 
-            'Me.btnGLReturntoPM.Visible = True
             Me.btnPrintPDF.Visible = True
             Me.btnPrintExcel.Visible = True
             Me.btnPrintEMPDF.Visible = True
@@ -758,7 +691,6 @@ Partial Public Class eRequest_TE
             Me.lblPleasescanQR.Visible = True
             Me.txtGLtoTEIQRValid.Enabled = False
 
-
         ElseIf Me.lblBMStatusID.Text = "12" Then
 
             If Me.inAccountNo = tbxCurrentPM.Text Then
@@ -774,7 +706,6 @@ Partial Public Class eRequest_TE
             tpEvidenceMakingAfter.Visible = True
             pnlEvidenceMaking_After.Enabled = True
             'temporary remove the currentTE only capable in returning the BM request to the Accreditor rev 12/4/2020
-            'Me.btnPMRetAcc.Visible = True
 
             VisibleSystemTab(True, True, True, True, True, True, True, True, If(tpTSC.Visible = True, True, False), True, True, True)
 
@@ -791,7 +722,6 @@ Partial Public Class eRequest_TE
             Me.tbxAccreditorRemarks.Enabled = False
             Me.tbxSectRemarks.Enabled = False
             Me.tbxDeptManager.Enabled = False
-
 
             'EDS-CSP Update data rev 11/05/2021
             If Me.txtReqProc.Text = "EDS" Then
@@ -814,7 +744,6 @@ Partial Public Class eRequest_TE
             End If
 
             Me.ddlAcceditorBMCategory.Enabled = False
-            'Me.ddlAccBMContentID.Enabled = True
             Me.ddlAccRequestItem.Enabled = False
             Me.ddlACCBMUnitID.Enabled = False
             Me.ddlBMUnitSpciID.Enabled = False
@@ -835,19 +764,11 @@ Partial Public Class eRequest_TE
             Me.btnPrintEMExcel.Visible = True
 
             'Additional disabling function for button rev 10/22/2020
-            'Me.btnUpload.Enabled = False
-            'Me.btnUpdateEMaking.Enabled = False
-            'Me.oFile.Enabled = False
-            'Me.tbxBMEvidence_Category.Enabled = False
-            'Me.ddlECondition.Enabled = False
-            'Me.ddlCN.Enabled = False
-            'Me.tbxBMEvidence_Desc.Enabled = False
 
             Me.lblGLTesterQRScan.Visible = True
             Me.txtGLtoTEIQRValid.Visible = True
             Me.lblPleasescanQR.Visible = True
             Me.txtGLtoTEIQRValid.Enabled = False
-
 
         ElseIf Me.lblBMStatusID.Text = "4" Or Me.lblBMStatusID.Text = "8" Then
             'Visble/Enabled/Disabled System Tab
@@ -903,14 +824,9 @@ Partial Public Class eRequest_TE
             Else
             End If
 
-
             Me.btnGLConfirmPMDone.Visible = False
 
             'Disabled as per sir Arman GL must request those documents from PM
-            'Me.btnGLReturntoPM.Visible = True
-            'Me.btnPrintPDF.Visible = True
-            'Me.btnPrintEMPDF.Visible = True
-            'Me.btnPrintEMExcel.Visible = True
 
             Me.txtSetupQTY.Enabled = False
             Me.txtWIPQTY.Enabled = False
@@ -959,12 +875,6 @@ Partial Public Class eRequest_TE
             Else
             End If
 
-            'Me.btnPMTurnovertoPE.visible = False
-            'Me.btnPMSaveData.Visible = True
-            'Me.btnPMEndRepair.Visible = True
-
-            'Me.isNotQuality2.Enabled = True
-
             btnConfirmPERepairDone.Visible = False
 
             Me.lblGLTesterQRScan.Visible = False
@@ -979,7 +889,6 @@ Partial Public Class eRequest_TE
         ElseIf Me.lblBMStatusID.Text = "15" Then
             VisibleSystemTab(True, True, True, True, True, True, True, True, If(tpTSC.Visible = True, True, False), True, False, True)
             EnabledSystemTabPanel(False, False, False, False, False, False, True, False, False, True, False, False)
-
 
             Me.ModalPanel_cbtnPEApprovePMTurnover.Visible = False
             Me.ModalPanel_cbtnPMApproveGLOPReq_Invalid.Visible = False
@@ -1031,7 +940,6 @@ Partial Public Class eRequest_TE
             Me.txtGLtoTEIQRValid.Visible = True
             Me.lblPleasescanQR.Visible = True
             Me.txtGLtoTEIQRValid.Enabled = False
-
 
         ElseIf Me.lblBMStatusID.Text = "21" Then
             'Visble/Enabled/Disabled System Tab

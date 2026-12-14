@@ -9,7 +9,6 @@ Imports System.Drawing
 
 Partial Public Class eRequest_TE
 
-
     Private Sub EDSnCSP_FrmAdjustment()
         'ADD additional method for the EDS/CSP Form Setup 11/03/2021
         Select Case (UCase(inRole))
@@ -146,9 +145,7 @@ Partial Public Class eRequest_TE
         Me.OverdriveCheck.Style("display") = "none"
         Me.tbxTestSN.Enabled = False
 
-
     End Sub
-
 
     Private Sub forEDSCSPSetup()
 
@@ -169,11 +166,6 @@ Partial Public Class eRequest_TE
         Me.lblIronPlateAfter.Visible = True
         Me.txtIronPlateBefore.Visible = True
         Me.txtIronPlateAfter.Visible = True
-        'Me.lblEDSTotal.Visible = True
-        'Me.lblDutNg.Visible = True
-        'Me.lblDutCount.Visible = True
-        'Me.txtEDSDutNg.Visible = True
-        'Me.txtEDSDutCount.Visible = True
         Me.lblStopAdd.Visible = True
         Me.lblStopAddX.Visible = True
         Me.lblStopAddY.Visible = True
@@ -190,27 +182,6 @@ Partial Public Class eRequest_TE
         Me.tbxKeepSample.Text = "N/A"
         Me.tbxKeepSample.Visible = False
 
-
-        'Label17.Visible = False
-        'Label18.Visible = False
-        'Label19.Visible = False
-        'Label20.Visible = False
-        'Label21.Visible = False
-        'Label22.Visible = False
-        'Label23.Visible = False
-        'Label24.Visible = False
-        'Label40.Visible = False
-        'Label41.Visible = False
-
-        'chkboxDUT1.Visible = False
-        'chkboxDUT2.Visible = False
-        'chkboxDUT3.Visible = False
-        'chkboxDUT4.Visible = False
-        'chkboxDUT5.Visible = False
-        'chkboxDUT6.Visible = False
-        'chkboxDUT7.Visible = False
-        'chkboxDUT8.Visible = False
-        'chkboxDUT9.Visible = False
         'OCAP
         If inProc = "EDS" Or inProc = "MEMS" Or inProc = "FL" Or inProc = "FT" Or inProc = "TE" Then
             'Control the datagrid view inside components disabled the visibility the OCAP Remarks when in the first request.
@@ -236,8 +207,6 @@ Partial Public Class eRequest_TE
             Next
         End If
 
-
-
         '[DETAILS OF TE] rev 11/04/2021
         Me.lblKeepSample.Text = "METECERA/KEEP WAFER/KEEP SAMPLE"
         Me.lblFinalData.Text = "FINAL DATA:KEEP WAFER/KEEP SAMPLE"
@@ -252,23 +221,12 @@ Partial Public Class eRequest_TE
 
         '[Quality] rev 11/08/2021
         Me.lblFTADisk.Text = "Confirm A-Disk Used (ICT1800)? / System Version Check and with evidence?"
-        '  Me.tbxQProd5.SelectedValue = "N/A"
-        ' Me.ddlQJudgement5.SelectedValue = "Yes"
-        'Me.tbxQProd6.SelectedValue = "N/A"
-        ' Me.ddlQJudgement6.SelectedValue = "Yes"
-        ' Me.tbxQProd12.SelectedValue = "N/A"
-        'Me.ddlQJudgement11.SelectedValue = "Yes"
         Me.Quality1EDSCSP.Style("display") = "none"
         Me.Quality2EDSCSP.Style("display") = "none"
         Me.Quality3EDSCSP.Style("display") = "none"
         Me.OverdriveCheck.Style("display") = "content"
         Me.tbxTestSN.Enabled = False
         Me.OverdriveCheck_Other.Style("display") = "none"
-        'lblWaferNo.Visible = False
-        'rfvWaferNo.Enabled = False
-        'rfvWaferNo.Visible = False
-        'txtWaferNo.Visible = False
-
 
     End Sub
 
@@ -302,5 +260,175 @@ Partial Public Class eRequest_TE
             Me.inLoc = emDR("inLoc").ToString
         Loop
         emDR.Close()
+    End Sub
+
+
+    ' RequestInput
+
+    Protected Sub tbxLOTNo_TextChanged(sender As Object, e As EventArgs) Handles tbxLOTNo.TextChanged
+
+    End Sub
+
+    Protected Sub rbnUseDummyFrames_SelectedIndexChanged(sender As Object, e As EventArgs)
+        'Remove 5/28/2019
+    End Sub
+
+    Protected Sub ddlMCNo_SelectedIndexChanged1(sender As Object, e As EventArgs) Handles ddlMCNo.SelectedIndexChanged
+
+        If checkOnBMMac(ddlMCNo.SelectedValue) = True Then
+
+            Me.FailureText.Text = "Machine " & ddlMCNo.SelectedValue & " already have an Ongoing BM Request..."
+
+            Dim MyScript As String = "alert('Machine " & ddlMCNo.Text & "already have an Ongoing BM Request....');"
+            ScriptManager.RegisterClientScriptBlock(Page, Page.GetType(), "BM REQUEST", MyScript, True)
+
+            ddlMCNo.SelectedValue = 0
+
+            Exit Sub
+        Else
+            Me.FailureText.Text = ""
+        End If
+
+        '        While myReader.Read
+        '                'hfBMTemplate.Value = myReader("BMTemplate").ToString
+
+        '        'Change from BMUNIT to DEFECTIVE UNIT
+        '        '
+        '        '
+        '        '
+
+    End Sub
+
+    Protected Sub DDLOPBMUnitID_SelectedIndexChanged(sender As Object, e As EventArgs)
+        '    'OCAP
+
+    End Sub
+
+    Protected Sub ddlBMACCCauseID_SelectedIndexChanged(sender As Object, e As EventArgs)
+        tbxAccreditorI4MID.Text = Me.getBMWhyInfo(ddlBMACCCauseID.SelectedValue, "BM4M")
+    End Sub
+
+    Protected Sub ddlRequestItem_SelectedIndexChanged(sender As Object, e As EventArgs)
+        '    'OCAP
+
+    End Sub
+    Protected Sub ddlWhy4_SelectedIndexChanged(sender As Object, e As EventArgs)
+        tbxSummaryBMWhy.Text = ddlWhy4.SelectedItem.Text
+        txt4M_PM.Text = Me.getBMWhyInfo(ddlWhy4.SelectedValue, "BM4M")
+    End Sub
+
+    Protected Sub btnOKTE1_Click(sender As Object, e As EventArgs) Handles btnOKTE1.Click
+        tbxE1.Text = inAccountNo
+    End Sub
+
+    Protected Sub btnOKTE2_Click(sender As Object, e As EventArgs) Handles btnOKTE2.Click
+        tbxE2.Text = inAccountNo
+    End Sub
+
+    Protected Sub btnOKTE3_Click(sender As Object, e As EventArgs) Handles btnOKTE3.Click
+        tbxE3.Text = inAccountNo
+    End Sub
+
+    Protected Sub btnOKTE4_Click(sender As Object, e As EventArgs) Handles btnOKTE4.Click
+        tbxE4.Text = inAccountNo
+    End Sub
+
+    Protected Sub ddlBMUnitID_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlBMUnitID.SelectedIndexChanged
+        getBMCPoint_SummaryTab(ddlBMUnitID.SelectedValue)
+    End Sub
+
+    Protected Sub ddlACCBMUnitID_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlACCBMUnitID.SelectedIndexChanged
+        getBMCPoint_Accreditors("", ddlACCBMUnitID.SelectedValue)
+    End Sub
+
+    Protected Sub tbxFTProgram_TextChanged(sender As Object, e As EventArgs) Handles tbxFTProgram.TextChanged
+        Dim var As String
+        Dim StrArry() As String
+
+        If Me.IsPostBack Then
+            var = tbxFTProgram.Text
+            StrArry = var.Split(",")
+            If StrArry.Length > 7 Then
+                tbxFTProgram.Text = StrArry(7)
+            End If
+
+        End If
+    End Sub
+
+    Protected Sub btnOKTE5_Click(sender As Object, e As EventArgs) Handles btnOKTE5.Click
+        tbxE5.Text = inAccountNo
+    End Sub
+
+    Protected Sub btnConOK1_Click(sender As Object, e As EventArgs) Handles btnConOK1.Click
+        tbxNGU1.Text = inAccountNo
+    End Sub
+
+    Protected Sub btnConOK2_Click(sender As Object, e As EventArgs) Handles btnConOK2.Click
+        tbxNGU2.Text = inAccountNo
+    End Sub
+
+    Protected Sub btnConOK3_Click(sender As Object, e As EventArgs) Handles btnConOK3.Click
+        tbxNGU3.Text = inAccountNo
+    End Sub
+
+    Protected Sub btnConOK4_Click(sender As Object, e As EventArgs) Handles btnConOK4.Click
+        tbxNGU4.Text = inAccountNo
+    End Sub
+
+    Protected Sub btnConOK5_Click(sender As Object, e As EventArgs) Handles btnConOK5.Click
+        tbxNGU5.Text = inAccountNo
+    End Sub
+
+    Protected Sub ddl4m_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddl4m.SelectedIndexChanged
+        If Me.IsPostBack Then
+            If ddl4m.SelectedValue = 1 Then
+                ddCauseOptions.Items.Clear()
+                ddCauseOptions.Items.Add("OP")
+                ddCauseOptions.Items.Add("TE")
+                ddCauseOptions.Items.Add("OTHER")
+                tbx4MCause1.Text = ddCauseOptions.SelectedValue
+
+            ElseIf ddl4m.SelectedValue = 2 Then
+                ddCauseOptions.Items.Clear()
+                ddCauseOptions.Items.Add("TESTER")
+                ddCauseOptions.Items.Add("BOX")
+                ddCauseOptions.Items.Add("OTHER")
+                tbx4MCause1.Text = ddCauseOptions.SelectedValue
+
+            ElseIf ddl4m.SelectedValue = 3 Then
+                ddCauseOptions.Items.Clear()
+                ddCauseOptions.Items.Add("FORCE")
+                ddCauseOptions.Items.Add("NATURAL")
+                ddCauseOptions.Items.Add("ELECTRICAL")
+                tbx4MCause1.Text = ddCauseOptions.SelectedValue
+
+            ElseIf ddl4m.SelectedValue = 4 Then
+                ddCauseOptions.Items.Clear()
+
+                ddCauseOptions.Items.Add("STANDARD")
+                ddCauseOptions.Items.Add("PREVENTION")
+                ddCauseOptions.Items.Add("OTHER")
+                tbx4MCause1.Text = ddCauseOptions.SelectedValue
+            Else
+                ddCauseOptions.Items.Clear()
+            End If
+        End If
+    End Sub
+
+    Protected Sub ddCauseOptions_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddCauseOptions.SelectedIndexChanged
+        If Me.IsPostBack Then
+            tbx4MCause1.Text = ddCauseOptions.SelectedValue
+        End If
+    End Sub
+
+    Protected Sub ddPrevOptions_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddPrevOptions.SelectedIndexChanged
+
+        If Me.IsPostBack Then
+            tbx4MPrev1.Text = ddPrevOptions.SelectedValue
+
+        End If
+    End Sub
+
+    Protected Sub ddlBMContentID_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlBMContentID.SelectedIndexChanged
     End Sub
 End Class

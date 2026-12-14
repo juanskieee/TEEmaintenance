@@ -42,13 +42,8 @@ Partial Public Class eRequest_TE
             End Using
         End Using
 
-
         'PES-Migs For Viewer
-        'Dim _bmReference As String = ""
-        '_bmReference = "TE" & Format(CDate(tbxDateOfOccurrence.Text), "yyyyMMddHHmmss").ToString & ddlMCNo.SelectedItem.Text & tbxLOTNo.Text
-        'WBOPConfirm(_bmReference)
         'PES-Migs For Viewer
-
 
         Response.Redirect("~/TEDashBoard.aspx")
 
@@ -80,9 +75,6 @@ Partial Public Class eRequest_TE
         End Using
 
         'PES-Migs For Viewer
-        'Dim _bmReference As String = ""
-        '_bmReference = "TE" & Format(CDate(tbxDateOfOccurrence.Text), "yyyyMMddHHmmss").ToString & ddlMCNo.SelectedItem.Text & tbxLOTNo.Text
-        'WBInvalid(_bmReference)
         'PES-Migs For Viewer
 
         Response.Redirect("~/TEDashBoard.aspx")
@@ -149,19 +141,13 @@ Partial Public Class eRequest_TE
             End Using
         End If
 
-
         'PES-Migs For Viewer
-        'Dim _bmReference As String = ""
-        '_bmReference = "TE" & Format(CDate(tbxDateOfOccurrence.Text), "yyyyMMddHHmmss").ToString & ddlMCNo.SelectedItem.Text & tbxLOTNo.Text
-        'WBPMApproval(Me.inAccountNo, DateTime.Now, _bmReference)
         'PES-Migs For Viewer
-
 
         'add lblBMStatusID to 3 due to Panel for EvidenceMaking is not enabling rev 10/15/2020
         TEAccept = Me.inAccountNo
         lblBMStatusID.Text = "3"
         Me.enabledPanelsTE()
-        'Response.Redirect("~/TEDashBoard.aspx")
     End Sub
 
     Protected Sub btnPMTurnovertoPE_Click(sender As Object, e As EventArgs) Handles btnPMTurnovertoPE.Click
@@ -192,9 +178,6 @@ Partial Public Class eRequest_TE
 
         PMSaveBMData()
         'PES-Migs For Viewer
-        'Dim _bmReference As String = ""
-        '_bmReference = "TE" & Format(CDate(tbxDateOfOccurrence.Text), "yyyyMMddHHmmss").ToString & ddlMCNo.SelectedItem.Text & tbxLOTNo.Text
-        'WBRequestToPE(Me.inAccountNo, DateTime.Now, _bmReference)
         'PES-Migs For Viewer
 
         Response.Redirect("~/TEDashBoard.aspx")
@@ -278,13 +261,10 @@ Partial Public Class eRequest_TE
 
                         oConn.Close()
 
-                        'Response.Redirect("~/TEDashBoard.aspx")
-
                     End Using
                 End Using
                 Response.Redirect("~/Process/TE/eRequest?recID=" & lblbmID.Text)
 
-                'Me.enabledPanelsTE()
             Else
 
                 'remove inAccountNo just to set the pending account to ON-HOLD 2/5/2021
@@ -430,89 +410,6 @@ Partial Public Class eRequest_TE
 
     End Sub
 
-
-    'Protected Sub clockin1_Click(sender As Object, e As EventArgs) Handles clockin1.Click
-    '    tbxDate1End.Text = DateTime.Now.ToString("yyyy-M-d H:m:s")
-    '    Me.tbx1DateEnd.Text = "1"
-    '    Me.clockin1.Enabled = False
-
-    '    WorkDetailsButtonEnable()
-
-    'End Sub
-
-    'Protected Sub clockin2_Click(sender As Object, e As EventArgs) Handles clockin2.Click
-    '    tbxDate2End.Text = DateTime.Now.ToString("yyyy-M-d H:m:s")
-    '    Me.tbx2DateEnd.Text = "1"
-    '    Me.clockin2.Enabled = False
-
-    '    WorkDetailsButtonEnable()
-
-    'End Sub
-
-    'Protected Sub clockin3_Click(sender As Object, e As EventArgs) Handles clockin3.Click
-    '    tbxDate3End.Text = DateTime.Now.ToString("yyyy-M-d H:m:s")
-    '    Me.tbx3DateEnd.Text = "1"
-    '    Me.clockin3.Enabled = False
-
-    '    WorkDetailsButtonEnable()
-
-    'End Sub
-
-    'Protected Sub clockin4_Click(sender As Object, e As EventArgs) Handles clockin4.Click
-    '    tbxDate4End.Text = DateTime.Now.ToString("yyyy-M-d H:m:s")
-    '    Me.tbx4DateEnd.Text = "1"
-    '    Me.clockin4.Enabled = False
-
-    '    WorkDetailsButtonEnable()
-    'End Sub
-
-    'Protected Sub clockin5_Click(sender As Object, e As EventArgs) Handles clockin5.Click
-    '    tbxDate5End.Text = DateTime.Now.ToString("yyyy-M-d H:m:s")
-    '    Me.tbx5DateEnd.Text = "1"
-    '    Me.clockin5.Enabled = False
-
-    '    WorkDetailsButtonEnable()
-    'End Sub
-
-    'Protected Sub clockin6_Click(sender As Object, e As EventArgs) Handles clockin6.Click
-    '    tbxDate6End.Text = DateTime.Now.ToString("yyyy-M-d H:m:s")
-    '    Me.tbx6DateEnd.Text = "1"
-    '    Me.clockin6.Enabled = False
-
-    '    WorkDetailsButtonEnable()
-    'End Sub
-
-    'Protected Sub clockin7_Click(sender As Object, e As EventArgs) Handles clockin7.Click
-    '    tbxDate7End.Text = DateTime.Now.ToString("yyyy-M-d H:m:s")
-    '    Me.tbx7DateEnd.Text = "1"
-    '    Me.clockin7.Enabled = False
-
-    '    WorkDetailsButtonEnable()
-    'End Sub
-
-    'Protected Sub clockin8_Click(sender As Object, e As EventArgs) Handles clockin8.Click
-    '    tbxDate8End.Text = DateTime.Now.ToString("yyyy-M-d H:m:s")
-    '    Me.tbx8DateEnd.Text = "1"
-    '    Me.clockin8.Enabled = False
-
-    '    WorkDetailsButtonEnable()
-    'End Sub
-
-    'Protected Sub clockin9_Click(sender As Object, e As EventArgs) Handles clockin9.Click
-    '    tbxDate9End.Text = DateTime.Now.ToString("yyyy-M-d H:m:s")
-    '    Me.tbx9DateEnd.Text = "1"
-    '    Me.clockin9.Enabled = False
-
-    '    WorkDetailsButtonEnable()
-    'End Sub
-
-    'Protected Sub clockin10_Click(sender As Object, e As EventArgs) Handles clockin10.Click
-    '    tbxDate10End.Text = DateTime.Now.ToString("yyyy-M-d H:m:s")
-    '    Me.tbx10DateEnd.Text = "1"
-    '    Me.clockin10.Enabled = False
-
-    '    WorkDetailsButtonEnable()
-    'End Sub
     Private Sub SetSocketPDvalue()
         Using oConn As New SqlConnection(Me.connStr)
             Using cmd As New SqlCommand("UPDATE [eMaintenanceSystemDB].[dbo].[TEBMMaintenance] SET TotalSKCTPDtime=@TotalSKCTPDtime WHERE bmID='" & lblbmID.Text & "'", oConn)
@@ -569,50 +466,6 @@ Partial Public Class eRequest_TE
         Me.tbx8TimeEnd.Text = rfvenable(Me.tbxTime8End, Me.tbxWD8.Text)
         Me.tbx9TimeEnd.Text = rfvenable(Me.tbxTime9End, Me.tbxWD9.Text)
         Me.tbx10TimeEnd.Text = rfvenable(Me.tbxTime10End, Me.tbxWD10.Text)
-
-        'Me.tbx1DateStart.Text = IIf(tbxWDate1.Text <> "", "1", "")
-        'Me.tbx2DateStart.Text = IIf(tbxWDate2.Text <> "", "1", "")
-        'Me.tbx3DateStart.Text = IIf(tbxWDate3.Text <> "", "1", "")
-        'Me.tbx4DateStart.Text = IIf(tbxWDate4.Text <> "", "1", "")
-        'Me.tbx5DateStart.Text = IIf(tbxWDate5.Text <> "", "1", "")
-        'Me.tbx6DateStart.Text = IIf(tbxWDate1.Text <> "", "1", "")
-        'Me.tbx7DateStart.Text = IIf(tbxWDate2.Text <> "", "1", "")
-        'Me.tbx8DateStart.Text = IIf(tbxWDate3.Text <> "", "1", "")
-        'Me.tbx9DateStart.Text = IIf(tbxWDate4.Text <> "", "1", "")
-        'Me.tbx10DateStart.Text = IIf(tbxWDate5.Text <> "", "1", "")
-
-        'Me.tbx1TimeStart.Text = IIf(tbxTime1.Text <> "", "1", "")
-        'Me.tbx2TimeStart.Text = IIf(tbxTime2.Text <> "", "1", "")
-        'Me.tbx3TimeStart.Text = IIf(tbxTime3.Text <> "", "1", "")
-        'Me.tbx4TimeStart.Text = IIf(tbxTime4.Text <> "", "1", "")
-        'Me.tbx5TimeStart.Text = IIf(tbxTime5.Text <> "", "1", "")
-        'Me.tbx6TimeStart.Text = IIf(tbxTime6.Text <> "", "1", "")
-        'Me.tbx7TimeStart.Text = IIf(tbxTime7.Text <> "", "1", "")
-        'Me.tbx8TimeStart.Text = IIf(tbxTime8.Text <> "", "1", "")
-        'Me.tbx9TimeStart.Text = IIf(tbxTime9.Text <> "", "1", "")
-        'Me.tbx10TimeStart.Text = IIf(tbxTime10.Text <> "", "1", "")
-
-        'Me.tbx1DateEnd.Text = IIf(tbxDate1End.Text <> "", "1", "")
-        'Me.tbx2DateEnd.Text = IIf(tbxDate1End.Text <> "", "1", "")
-        'Me.tbx3DateEnd.Text = IIf(tbxDate1End.Text <> "", "1", "")
-        'Me.tbx4DateEnd.Text = IIf(tbxDate1End.Text <> "", "1", "")
-        'Me.tbx5DateEnd.Text = IIf(tbxDate1End.Text <> "", "1", "")
-        'Me.tbx6DateEnd.Text = IIf(tbxDate1End.Text <> "", "1", "")
-        'Me.tbx7DateEnd.Text = IIf(tbxDate1End.Text <> "", "1", "")
-        'Me.tbx8DateEnd.Text = IIf(tbxDate1End.Text <> "", "1", "")
-        'Me.tbx9DateEnd.Text = IIf(tbxDate1End.Text <> "", "1", "")
-        'Me.tbx10DateEnd.Text = IIf(tbxDate1End.Text <> "", "1", "")
-
-        'Me.tbx1TimeEnd.Text = IIf(tbxTime1End.Text <> "", "1", "")
-        'Me.tbx2TimeEnd.Text = IIf(tbxTime1End.Text <> "", "1", "")
-        'Me.tbx3TimeEnd.Text = IIf(tbxTime1End.Text <> "", "1", "")
-        'Me.tbx4TimeEnd.Text = IIf(tbxTime1End.Text <> "", "1", "")
-        'Me.tbx5TimeEnd.Text = IIf(tbxTime1End.Text <> "", "1", "")
-        'Me.tbx6TimeEnd.Text = IIf(tbxTime1End.Text <> "", "1", "")
-        'Me.tbx7TimeEnd.Text = IIf(tbxTime1End.Text <> "", "1", "")
-        'Me.tbx8TimeEnd.Text = IIf(tbxTime1End.Text <> "", "1", "")
-        'Me.tbx9TimeEnd.Text = IIf(tbxTime1End.Text <> "", "1", "")
-        'Me.tbx10TimeEnd.Text = IIf(tbxTime1End.Text <> "", "1", "")
 
     End Sub
 End Class

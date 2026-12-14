@@ -40,10 +40,8 @@ Partial Public Class eRequest_TE
             End Using
 
             'Temporary remove this item due to error trapping needed while saving. 1/28/2021
-            'PMSaveBMData() 'Save BM Data 
 
             Response.Redirect("~/TEDashBoard.aspx")
-
 
         End Using
     End Sub
@@ -86,11 +84,6 @@ Partial Public Class eRequest_TE
             Dim _bmReference As String = ""
             _bmReference = "TE" & Format(CDate(tbxDateOfOccurrence.Text), "yyyyMMddHHmmss").ToString & ddlMCNo.SelectedItem.Text & tbxLOTNo.Text
 
-            'If Me.rblisValidRequest.SelectedValue = "Invalid" Then
-            '    WBInvalid(_bmReference)
-            'Else
-            '    WBOngoingPE(Me.inAccountNo, DateTime.Now, _bmReference)
-            'End If
             'PES-Migs For Viewer
 
             Response.Redirect("~/TEDashBoard.aspx")
@@ -119,9 +112,6 @@ Partial Public Class eRequest_TE
         End Using
         PMSaveBMData()
         'PES-Migs For Viewer
-        'Dim _bmReference As String = ""
-        '_bmReference = "TE" & Format(CDate(tbxDateOfOccurrence.Text), "yyyyMMddHHmmss").ToString & ddlMCNo.SelectedItem.Text & tbxLOTNo.Text
-        'WBPEDone(Me.inAccountNo, DateTime.Now, _bmReference)
         'PES-Migs For Viewer
 
         Response.Redirect("~/TEDashBoard.aspx")
@@ -150,9 +140,6 @@ Partial Public Class eRequest_TE
         Me.PMSaveBMData()
 
         'PES-Migs For Viewer
-        'Dim _bmReference As String = ""
-        '_bmReference = "TE" & Format(CDate(tbxDateOfOccurrence.Text), "yyyyMMddHHmmss").ToString & ddlMCNo.SelectedItem.Text & tbxLOTNo.Text
-        'WBPEDone(Me.inAccountNo, DateTime.Now, _bmReference)
         'PES-Migs For Viewer
 
         Response.Redirect("~/TEDashBoard.aspx")
@@ -220,7 +207,7 @@ Partial Public Class eRequest_TE
 
             End Using
 
-            PMSaveBMData() 'Save BM Data 
+            PMSaveBMData() 'Save BM Data
 
             Response.Redirect("~/TEDashBoard.aspx")
         End Using
@@ -233,7 +220,6 @@ Partial Public Class eRequest_TE
 
                 oCmd.Parameters.AddWithValue("BMStatusID", "32")
                 oCmd.Parameters.AddWithValue("bmID", Me.lblbmID.Text)
-
 
                 oCmd.Parameters.AddWithValue("@AccreditorRemarks_Max", Me.tbxAccreditorRemarks.Text)
                 oCmd.Parameters.AddWithValue("@AccreCommentBy", Me.inAccountNo)
@@ -323,7 +309,7 @@ Partial Public Class eRequest_TE
 
             End Using
 
-            PMSaveBMData() 'Save BM Data 
+            PMSaveBMData() 'Save BM Data
 
             Response.Redirect("~/TEDashBoard.aspx")
 
@@ -354,9 +340,6 @@ Partial Public Class eRequest_TE
         PMSaveBMData()
 
         'PES-Migs For Viewer
-        'Dim _bmReference As String = ""
-        '_bmReference = "TE" & Format(CDate(tbxDateOfOccurrence.Text), "yyyyMMddHHmmss").ToString & ddlMCNo.SelectedItem.Text & tbxLOTNo.Text
-        'WBTurnover("Selcon", _bmReference)
         'PES-Migs For Viewer
 
         Response.Redirect("~/TEDashBoard.aspx")
@@ -386,9 +369,6 @@ Partial Public Class eRequest_TE
         PMSaveBMData()
 
         'PES-Migs For Viewer
-        'Dim _bmReference As String = ""
-        '_bmReference = "TE" & Format(CDate(tbxDateOfOccurrence.Text), "yyyyMMddHHmmss").ToString & ddlMCNo.SelectedItem.Text & tbxLOTNo.Text
-        'WBTurnover("Ninshiki", _bmReference)
         ''PES-Migs For Viewer
 
         Response.Redirect("~/TEDashBoard.aspx")
@@ -418,9 +398,6 @@ Partial Public Class eRequest_TE
         PMSaveBMData()
 
         'PES-Migs For Viewer
-        'Dim _bmReference As String = ""
-        '_bmReference = "TE" & Format(CDate(tbxDateOfOccurrence.Text), "yyyyMMddHHmmss").ToString & ddlMCNo.SelectedItem.Text & tbxLOTNo.Text
-        'WBTurnover("EE", _bmReference)
         'PES-Migs For Viewer
 
         Response.Redirect("~/TEDashBoard.aspx")
@@ -463,12 +440,10 @@ Partial Public Class eRequest_TE
         End Using
     End Sub
 
-
     Protected Sub btnSaveComment_Click(sender As Object, e As EventArgs) Handles btnSaveComment.Click
         Using oConn As New SqlConnection(Me.connStr)
             Using oCmd As New SqlCommand("spTESaveComment", oConn)
                 oCmd.CommandType = CommandType.StoredProcedure
-
 
                 oCmd.Parameters.AddWithValue("bmID", Me.lblbmID.Text)
                 oCmd.Parameters.AddWithValue("SectionRemarks", tbxSectRemarks.Text)
