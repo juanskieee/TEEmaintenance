@@ -486,10 +486,8 @@
         .bm-grid-empty strong { display: block; font-size: 14px; color: #222; }
         .bm-grid-empty .bm-grid-empty-message { display: block; margin-top: 6px; }
         .bm-grid-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 20px; padding: 10px 12px; border: 1px solid #ddd; border-radius: 4px; background: #fff; color: #444; }
-        .bm-grid-page-size { display: flex; align-items: center; gap: 8px; }
-        .bm-grid-page-size label { margin: 0; font-weight: normal; }
-        .bm-grid-page-size select { width: auto; min-width: 72px; }
-        .bm-grid-count { flex: 1; text-align: center; }
+        .bm-grid-page-size { min-width: 72px; }
+        .bm-grid-count { flex: 1; text-align: left; }
         .bm-grid-navigation { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; }
         .bm-page-link { display: inline-block; min-width: 30px; padding: 5px 9px; border: 1px solid #ccc; border-radius: 3px; color: #333; background: #fff; text-align: center; text-decoration: none; }
         .bm-page-link:hover, .bm-page-link:focus { background: #f2f2f2; color: #222; text-decoration: none; }
@@ -497,8 +495,8 @@
         .bm-page-link.aspNetDisabled, .bm-page-link[disabled] { opacity: .45; cursor: default; pointer-events: none; }
         .bm-page-link.is-current.aspNetDisabled, .bm-page-link.is-current[disabled] { opacity: 1; }
         @media (max-width: 767px) {
-            .bm-grid-count { flex: 0 0 100%; order: 3; }
-            .bm-grid-navigation { justify-content: flex-start; }
+            .bm-grid-count { flex: 0 0 100%; }
+            .bm-grid-navigation { margin-left: auto; }
         }
     </style>
 
@@ -517,6 +515,7 @@
                 <th class="text-nowrap"><label for="<%= tbxDateTo.ClientID %>">TO</label></th>
                 <th class="text-nowrap"><label for="<%= ddlStatus.ClientID %>">BM STATUS</label></th>
                 <th class="text-nowrap"><label for="<%= ddlBmClass.ClientID %>">BM CLASSIFICATION</label></th>
+                <th class="text-nowrap"><label for="<%= ddlPageSize.ClientID %>">ENTRIES PER PAGE</label></th>
                 <th class="text-nowrap text-center"><label for="<%= cbQuality.ClientID %>">QUALITY</label></th>
                 <th class="text-nowrap"><label for="<%= tbxSearch.ClientID %>">SEARCH</label></th>
             </tr>
@@ -558,6 +557,13 @@
                 </td>
                 <td class="text-nowrap">
                     <asp:DropDownList ID="ddlBmClass" runat="server" ForeColor="#222222" BorderColor="#767676" CssClass="form-control input-sm" AutoPostBack="True">
+                    </asp:DropDownList>
+                </td>
+                <td class="text-nowrap">
+                    <asp:DropDownList ID="ddlPageSize" runat="server" ForeColor="#222222" BorderColor="#767676" CssClass="form-control input-sm bm-grid-page-size" AutoPostBack="True" CausesValidation="False">
+                        <asp:ListItem Value="10" Selected="True">10</asp:ListItem>
+                        <asp:ListItem Value="50">50</asp:ListItem>
+                        <asp:ListItem Value="100">100</asp:ListItem>
                     </asp:DropDownList>
                 </td>
                 <td class="text-nowrap text-center">
@@ -746,14 +752,6 @@
         <span class="bm-grid-empty-message">Try a different search term, date range or filter.</span>
     </asp:Panel>
     <div class="bm-grid-pager">
-        <div class="bm-grid-page-size">
-            <asp:Label runat="server" AssociatedControlID="ddlPageSize" Text="Entries per page" />
-            <asp:DropDownList ID="ddlPageSize" runat="server" CssClass="form-control input-sm" AutoPostBack="True" CausesValidation="False">
-                <asp:ListItem Value="10" Selected="True">10</asp:ListItem>
-                <asp:ListItem Value="50">50</asp:ListItem>
-                <asp:ListItem Value="100">100</asp:ListItem>
-            </asp:DropDownList>
-        </div>
         <div class="bm-grid-count" role="status" aria-live="polite"><asp:Label ID="lblGridResults" runat="server" /></div>
         <div class="bm-grid-navigation" role="navigation" aria-label="BM table pagination">
             <asp:LinkButton ID="btnGridFirst" runat="server" CssClass="bm-page-link" CommandArgument="First" CausesValidation="False">First</asp:LinkButton>
