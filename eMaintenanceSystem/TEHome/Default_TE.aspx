@@ -138,7 +138,7 @@
             <asp:GridView ID="GridView1" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="bmID" PageSize="10" ShowHeaderWhenEmpty="True" BorderStyle="Solid" BorderWidth="1" BorderColor="Black">
                 <AlternatingRowStyle BackColor="#E9E9E9" />
                 <Columns>
-                    <asp:HyperLinkField DataTextField="bmID" HeaderText="BMID" DataNavigateUrlFields="bmID" DataNavigateUrlFormatString="~/Process/TE/eRequest.aspx?recID={0}" />
+                    <asp:BoundField DataField="bmID" HeaderText="BMID" />
                     <asp:BoundField DataField="Priority" HeaderText="PRIORITY/ NORMAL" />
                     <asp:BoundField DataField="MCStatus" HeaderText="MC STATUS">
                         <HeaderStyle HorizontalAlign="Center" VerticalAlign="Middle" Wrap="True" />
