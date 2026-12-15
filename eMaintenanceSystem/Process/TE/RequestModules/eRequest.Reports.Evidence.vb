@@ -81,15 +81,51 @@ Partial Public Class eRequest_TE
         End Using
     End Sub
 
+    'Only resolve references in the existing TE evidence upload folder.
+    'Keep intentionally empty slots blank; report failed non-empty references without logging paths.
+    Private Sub AddLegacyEvidencePicture(sheet As ExcelWorksheet, reference As String, anchor As String, width As Double, height As Double, storageRoot As String, placeholder As String)
+        If String.IsNullOrWhiteSpace(reference) Then Exit Sub
+        Try
+            Const uploadPrefix As String = "/Upload/Evidence/TE/"
+            Dim relative As String = reference.Trim().Replace("\", "/")
+            If relative.StartsWith("~/", StringComparison.Ordinal) Then relative = relative.Substring(1)
+            If Not relative.StartsWith(uploadPrefix, StringComparison.OrdinalIgnoreCase) Then Throw New IOException("Unexpected evidence reference format.")
+            Dim filename As String = relative.Substring(uploadPrefix.Length)
+            If String.IsNullOrWhiteSpace(filename) OrElse filename.Contains("/") OrElse filename.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 OrElse filename = "." OrElse filename = ".." Then Throw New IOException("Invalid evidence filename.")
+            Dim fullPath As String = storageRoot & uploadPrefix & filename
+            If Not File.Exists(fullPath) Then
+                'A test IIS site may serve an existing image from its own upload directory.
+                Dim localPath As String = Server.MapPath("~" & uploadPrefix & filename)
+                If Not File.Exists(localPath) Then Throw New FileNotFoundException("Evidence source unavailable.")
+                fullPath = localPath
+            End If
+            Dim pictureWidth As Double
+            Dim pictureHeight As Double
+            Using picture As System.Drawing.Image = System.Drawing.Image.FromFile(fullPath)
+                Dim scale As Double = Math.Min(width / picture.Width, height / picture.Height)
+                pictureWidth = picture.Width * scale
+                pictureHeight = picture.Height * scale
+            End Using
+            sheet.Pictures.Add(fullPath, anchor, pictureWidth, pictureHeight, LengthUnit.Inch)
+        Catch ex As Exception
+            System.Diagnostics.Trace.TraceWarning("TE evidence export: image unavailable at {0}!{1} ({2}).", sheet.Name, anchor, ex.GetType().Name)
+            sheet.Pictures.Add(Server.MapPath(placeholder), anchor, width, height, LengthUnit.Inch)
+        End Try
+    End Sub
+
     Private Sub EMakingPrint(bmID As String, isPdf As Boolean)
         SpreadsheetInfo.SetLicense("FREE-LIMITED-KEY")
         Dim wb As ExcelFile = ExcelFile.Load(Server.MapPath("~/Templates/CWC.xlsx"))
-        Dim ws As ExcelWorksheet = wb.Worksheets(0)
-        Dim ws_2 As ExcelWorksheet = wb.Worksheets(1)
-        Dim ws_3 As ExcelWorksheet = wb.Worksheets(2)
+        Dim ws As ExcelWorksheet = wb.Worksheets("FORMAT")
+        Dim ws_2 As ExcelWorksheet = wb.Worksheets("TESTBOARD")
+        Dim ws_3 As ExcelWorksheet = wb.Worksheets("Sheet1")
         Dim noImage As String = "~/Assets/Images/noimage.png"
         Dim Filename As String = ""
         Dim strFolder As String = "//172.26.220.161/TEeMaintenanceSystem"
+        ws.Cells("D49").Value = "CN4"
+        ws.Cells("B69").Value = "TELEKO CHECKING"
+        ws.Cells("G71").Style.WrapText = False
+        ws.Cells("G71").Style.ShrinkToFit = True
         Dim oConn As New SqlConnection
         Dim ooConn As New SqlConnection
         oConn = New SqlConnection(Me.connStr)
@@ -156,7 +192,7 @@ Partial Public Class eRequest_TE
                 imagesDat1_A_QD(0) = emDR1_QD("BMEvidence_ImgFile").ToString
             Loop
             emDR1_QD.Close()
-            ws_3.Pictures.Add(If(File.Exists(strFolder & imagesDat1_A_QD(0).ToString().Replace("~", "")), strFolder & imagesDat1_A_QD(0).ToString().Replace("~", ""), Server.MapPath(noImage)), "F3", 2.1, 1.7, LengthUnit.Inch)
+            AddLegacyEvidencePicture(ws_3, imagesDat1_A_QD(0).ToString(), "F3", 2.1, 1.7, strFolder, noImage)
 
             Dim emDC2_QD As New SqlCommand(mSQLStr9_A, oConn)
             Dim emDR2_QD As SqlDataReader = (emDC2_QD.ExecuteReader)
@@ -166,7 +202,7 @@ Partial Public Class eRequest_TE
                 imagesDat2_A_QD(0) = emDR2_QD("BMEvidence_ImgFile").ToString
             Loop
             emDR2_QD.Close()
-            ws_3.Pictures.Add(If(File.Exists(strFolder & imagesDat2_A_QD(0).ToString().Replace("~", "")), strFolder & imagesDat2_A_QD(0).ToString().Replace("~", ""), Server.MapPath(noImage)), "K3", 2.1, 1.7, LengthUnit.Inch)
+            AddLegacyEvidencePicture(ws_3, imagesDat2_A_QD(0).ToString(), "K3", 2.1, 1.7, strFolder, noImage)
 
             Dim emDC3_QD As New SqlCommand(mSQLStr10_A, oConn)
             Dim emDR3_QD As SqlDataReader = (emDC3_QD.ExecuteReader)
@@ -176,7 +212,7 @@ Partial Public Class eRequest_TE
                 imagesDat3_A_QD(0) = emDR3_QD("BMEvidence_ImgFile").ToString
             Loop
             emDR3_QD.Close()
-            ws_3.Pictures.Add(If(File.Exists(strFolder & imagesDat3_A_QD(0).ToString().Replace("~", "")), strFolder & imagesDat3_A_QD(0).ToString().Replace("~", ""), Server.MapPath(noImage)), "P3", 2.1, 1.7, LengthUnit.Inch)
+            AddLegacyEvidencePicture(ws_3, imagesDat3_A_QD(0).ToString(), "P3", 2.1, 1.7, strFolder, noImage)
 
         Catch ex As Exception
 
@@ -211,13 +247,13 @@ Partial Public Class eRequest_TE
         Loop
         emDR1.Close()
 
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat1_A(0).ToString().Replace("~", "")), strFolder & imagesDat1_A(0).ToString().Replace("~", ""), Server.MapPath(noImage)), "B20", 1.3, 1.61, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat1_A(1).ToString().Replace("~", "")), strFolder & imagesDat1_A(1).ToString().Replace("~", ""), Server.MapPath(noImage)), "D20", 1.46, 1.61, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat1_A(2).ToString().Replace("~", "")), strFolder & imagesDat1_A(2).ToString().Replace("~", ""), Server.MapPath(noImage)), "F20", 1.52, 1.61, LengthUnit.Inch)
+        AddLegacyEvidencePicture(ws, imagesDat1_A(0).ToString(), "B20", 1.3, 1.61, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat1_A(1).ToString(), "D20", 1.46, 1.61, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat1_A(2).ToString(), "F20", 1.52, 1.61, strFolder, noImage)
 
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat1_B(0).ToString().Replace("~", "")), strFolder & imagesDat1_B(0).Replace("~", ""), Server.MapPath(noImage)), "J20", 1.3, 1.61, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat1_B(1).ToString().Replace("~", "")), strFolder & imagesDat1_B(1).Replace("~", ""), Server.MapPath(noImage)), "L20", 1.46, 1.61, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat1_B(2).ToString().Replace("~", "")), strFolder & imagesDat1_B(2).Replace("~", ""), Server.MapPath(noImage)), "N20", 1.52, 1.61, LengthUnit.Inch)
+        AddLegacyEvidencePicture(ws, imagesDat1_B(0).ToString(), "J20", 1.3, 1.61, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat1_B(1).ToString(), "L20", 1.46, 1.61, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat1_B(2).ToString(), "N20", 1.52, 1.61, strFolder, noImage)
 
         Dim emDC2 As New SqlCommand(mSQLStr2_A, oConn)
         Dim emDR2 As SqlDataReader = (emDC2.ExecuteReader)
@@ -249,13 +285,13 @@ Partial Public Class eRequest_TE
         Loop
         emDR2.Close()
 
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat2_A(0).ToString().Replace("~", "")), strFolder & imagesDat2_A(0).ToString().Replace("~", ""), Server.MapPath(noImage)), "B31", 1.29, 1.44, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat2_A(1).ToString().Replace("~", "")), strFolder & imagesDat2_A(1).ToString().Replace("~", ""), Server.MapPath(noImage)), "D31", 1.44, 1.44, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat2_A(2).ToString().Replace("~", "")), strFolder & imagesDat2_A(2).ToString().Replace("~", ""), Server.MapPath(noImage)), "F31", 1.48, 1.44, LengthUnit.Inch)
+        AddLegacyEvidencePicture(ws, imagesDat2_A(0).ToString(), "B31", 1.29, 1.44, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat2_A(1).ToString(), "D31", 1.44, 1.44, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat2_A(2).ToString(), "F31", 1.48, 1.44, strFolder, noImage)
 
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat2_B(0).ToString().Replace("~", "")), strFolder & imagesDat2_B(0).ToString().Replace("~", ""), Server.MapPath(noImage)), "J31", 1.27, 1.44, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat2_B(1).ToString().Replace("~", "")), strFolder & imagesDat2_B(1).ToString().Replace("~", ""), Server.MapPath(noImage)), "L31", 1.48, 1.44, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat2_B(2).ToString().Replace("~", "")), strFolder & imagesDat2_B(2).ToString().Replace("~", ""), Server.MapPath(noImage)), "N31", 1.52, 1.44, LengthUnit.Inch)
+        AddLegacyEvidencePicture(ws, imagesDat2_B(0).ToString(), "J31", 1.27, 1.44, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat2_B(1).ToString(), "L31", 1.48, 1.44, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat2_B(2).ToString(), "N31", 1.52, 1.44, strFolder, noImage)
 
         Dim emDC3 As New SqlCommand(mSQLStr3_A, oConn)
         Dim emDR3 As SqlDataReader = (emDC3.ExecuteReader)
@@ -285,13 +321,13 @@ Partial Public Class eRequest_TE
         Loop
         emDR3.Close()
 
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat3_A(0).ToString().Replace("~", "")), strFolder & imagesDat3_A(0).ToString().Replace("~", ""), Server.MapPath(noImage)), "B36", 1.27, 1.66, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat3_A(1).ToString().Replace("~", "")), strFolder & imagesDat3_A(1).ToString().Replace("~", ""), Server.MapPath(noImage)), "D36", 1.46, 1.66, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat3_A(2).ToString().Replace("~", "")), strFolder & imagesDat3_A(2).ToString().Replace("~", ""), Server.MapPath(noImage)), "F36", 1.46, 1.66, LengthUnit.Inch)
+        AddLegacyEvidencePicture(ws, imagesDat3_A(0).ToString(), "B36", 1.27, 1.66, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat3_A(1).ToString(), "D36", 1.46, 1.66, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat3_A(2).ToString(), "F36", 1.46, 1.66, strFolder, noImage)
 
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat3_B(0).ToString().Replace("~", "")), strFolder & imagesDat3_B(0).ToString().Replace("~", ""), Server.MapPath(noImage)), "J36", 1.26, 1.66, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat3_B(1).ToString().Replace("~", "")), strFolder & imagesDat3_B(1).ToString().Replace("~", ""), Server.MapPath(noImage)), "L36", 1.46, 1.66, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat3_B(2).ToString().Replace("~", "")), strFolder & imagesDat3_B(2).ToString().Replace("~", ""), Server.MapPath(noImage)), "N36", 1.52, 1.66, LengthUnit.Inch)
+        AddLegacyEvidencePicture(ws, imagesDat3_B(0).ToString(), "J36", 1.26, 1.66, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat3_B(1).ToString(), "L36", 1.46, 1.66, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat3_B(2).ToString(), "N36", 1.52, 1.66, strFolder, noImage)
 
         Dim emDC4 As New SqlCommand(mSQLStr4_A, oConn)
         Dim emDR4 As SqlDataReader = (emDC4.ExecuteReader)
@@ -299,43 +335,43 @@ Partial Public Class eRequest_TE
         Do While emDR4.Read
             If (emDR4("Condition").ToString) = "BEFORE" Then
                 If (emDR4("CN").ToString) = "CN1" Then
-                    ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "B45", 1.27, 0.8, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "B45", 1.27, 0.8, strFolder, noImage)
                 ElseIf (emDR4("CN").ToString) = "CN2" Then
-                    ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "D45", 1.27, 0.8, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "D45", 1.27, 0.8, strFolder, noImage)
                 ElseIf (emDR4("CN").ToString) = "CN3" Then
-                    ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "B49", 1.27, 0.8, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "B49", 1.27, 0.8, strFolder, noImage)
                 ElseIf (emDR4("CN").ToString) = "CN4" Then
-                    ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "D49", 1.27, 0.8, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "D49", 1.27, 0.8, strFolder, noImage)
                 ElseIf (emDR4("CN").ToString) = "CN5" Then
-                    ws_2.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "A3", 1.26, 0.88, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws_2, emDR4("BMEvidence_ImgFile").ToString(), "A3", 1.26, 0.88, strFolder, noImage)
                 ElseIf (emDR4("CN").ToString) = "CN6" Then
-                    ws_2.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "C3", 1.26, 0.88, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws_2, emDR4("BMEvidence_ImgFile").ToString(), "C3", 1.26, 0.88, strFolder, noImage)
                 ElseIf (emDR4("CN").ToString) = "CN7" Then
-                    ws_2.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "A7", 1.26, 0.88, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws_2, emDR4("BMEvidence_ImgFile").ToString(), "A7", 1.26, 0.88, strFolder, noImage)
                 ElseIf (emDR4("CN").ToString) = "CN8" Then
-                    ws_2.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "C7", 1.26, 0.88, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws_2, emDR4("BMEvidence_ImgFile").ToString(), "C7", 1.26, 0.88, strFolder, noImage)
                 Else
-                    ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "F45", 1.46, 1.66, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "F45", 1.46, 1.66, strFolder, noImage)
                 End If
             Else
                 If (emDR4("CN").ToString) = "CN1" Then
-                    ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "J45", 1.27, 0.8, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "J45", 1.27, 0.8, strFolder, noImage)
                 ElseIf (emDR4("CN").ToString) = "CN2" Then
-                    ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "L45", 1.27, 0.8, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "L45", 1.27, 0.8, strFolder, noImage)
                 ElseIf (emDR4("CN").ToString) = "CN3" Then
-                    ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "J49", 1.27, 0.8, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "J49", 1.27, 0.8, strFolder, noImage)
                 ElseIf (emDR4("CN").ToString) = "CN4" Then
-                    ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "L49", 1.27, 0.8, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "L49", 1.27, 0.8, strFolder, noImage)
                 ElseIf (emDR4("CN").ToString) = "CN5" Then
-                    ws_2.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "G3", 1.26, 0.88, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws_2, emDR4("BMEvidence_ImgFile").ToString(), "G3", 1.26, 0.88, strFolder, noImage)
                 ElseIf (emDR4("CN").ToString) = "CN6" Then
-                    ws_2.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "I3", 1.26, 0.88, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws_2, emDR4("BMEvidence_ImgFile").ToString(), "I3", 1.26, 0.88, strFolder, noImage)
                 ElseIf (emDR4("CN").ToString) = "CN7" Then
-                    ws_2.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "G7", 1.26, 0.88, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws_2, emDR4("BMEvidence_ImgFile").ToString(), "G7", 1.26, 0.88, strFolder, noImage)
                 ElseIf (emDR4("CN").ToString) = "CN8" Then
-                    ws_2.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "I7", 1.26, 0.88, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws_2, emDR4("BMEvidence_ImgFile").ToString(), "I7", 1.26, 0.88, strFolder, noImage)
                 Else
-                    ws.Pictures.Add(If(File.Exists(strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", "")), strFolder & emDR4("BMEvidence_ImgFile").ToString().Replace("~", ""), Server.MapPath(noImage)), "N45", 1.46, 1.66, LengthUnit.Inch)
+                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "N45", 1.46, 1.66, strFolder, noImage)
                 End If
             End If
         Loop
@@ -370,13 +406,13 @@ Partial Public Class eRequest_TE
         Loop
         emDR5.Close()
 
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat5_A(0).ToString().Replace("~", "")), strFolder & imagesDat5_A(0).ToString().Replace("~", ""), Server.MapPath(noImage)), "B54", 1.27, 1.42, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat5_A(1).ToString().Replace("~", "")), strFolder & imagesDat5_A(1).ToString().Replace("~", ""), Server.MapPath(noImage)), "D54", 1.46, 1.42, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat5_A(2).ToString().Replace("~", "")), strFolder & imagesDat5_A(2).ToString().Replace("~", ""), Server.MapPath(noImage)), "F54", 1.46, 1.42, LengthUnit.Inch)
+        AddLegacyEvidencePicture(ws, imagesDat5_A(0).ToString(), "B54", 1.27, 1.42, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat5_A(1).ToString(), "D54", 1.46, 1.42, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat5_A(2).ToString(), "F54", 1.46, 1.42, strFolder, noImage)
 
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat5_B(0).ToString().Replace("~", "")), strFolder & imagesDat5_B(0).ToString().Replace("~", ""), Server.MapPath(noImage)), "J54", 1.27, 1.42, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat5_B(1).ToString().Replace("~", "")), strFolder & imagesDat5_B(1).ToString().Replace("~", ""), Server.MapPath(noImage)), "L54", 1.46, 1.42, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat5_B(2).ToString().Replace("~", "")), strFolder & imagesDat5_B(2).ToString().Replace("~", ""), Server.MapPath(noImage)), "N54", 1.53, 1.42, LengthUnit.Inch)
+        AddLegacyEvidencePicture(ws, imagesDat5_B(0).ToString(), "J54", 1.27, 1.42, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat5_B(1).ToString(), "L54", 1.46, 1.42, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat5_B(2).ToString(), "N54", 1.53, 1.42, strFolder, noImage)
 
         Dim emDC6 As New SqlCommand(mSQLStr6_A, oConn)
         Dim emDR6 As SqlDataReader = (emDC6.ExecuteReader)
@@ -407,13 +443,13 @@ Partial Public Class eRequest_TE
         Loop
         emDR6.Close()
 
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat6_A(0).ToString().Replace("~", "")), strFolder & imagesDat6_A(0).ToString().Replace("~", ""), Server.MapPath(noImage)), "B62", 1.27, 1.42, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat6_A(1).ToString().Replace("~", "")), strFolder & imagesDat6_A(1).ToString().Replace("~", ""), Server.MapPath(noImage)), "D62", 1.46, 1.42, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat6_A(2).ToString().Replace("~", "")), strFolder & imagesDat6_A(2).ToString().Replace("~", ""), Server.MapPath(noImage)), "F62", 1.46, 1.42, LengthUnit.Inch)
+        AddLegacyEvidencePicture(ws, imagesDat6_A(0).ToString(), "B62", 1.27, 1.42, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat6_A(1).ToString(), "D62", 1.46, 1.42, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat6_A(2).ToString(), "F62", 1.46, 1.42, strFolder, noImage)
 
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat6_B(0).ToString().Replace("~", "")), strFolder & imagesDat6_B(0).ToString().Replace("~", ""), Server.MapPath(noImage)), "J62", 1.26, 1.42, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat6_B(1).ToString().Replace("~", "")), strFolder & imagesDat6_B(1).ToString().Replace("~", ""), Server.MapPath(noImage)), "L62", 1.46, 1.42, LengthUnit.Inch)
-        ws.Pictures.Add(If(File.Exists(strFolder & imagesDat6_B(2).ToString().Replace("~", "")), strFolder & imagesDat6_B(2).ToString().Replace("~", ""), Server.MapPath(noImage)), "N62", 1.52, 1.42, LengthUnit.Inch)
+        AddLegacyEvidencePicture(ws, imagesDat6_B(0).ToString(), "J62", 1.26, 1.42, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat6_B(1).ToString(), "L62", 1.46, 1.42, strFolder, noImage)
+        AddLegacyEvidencePicture(ws, imagesDat6_B(2).ToString(), "N62", 1.52, 1.42, strFolder, noImage)
 
         Dim tsc1 As String = ""
         Dim tsc2 As String = ""
@@ -426,7 +462,7 @@ Partial Public Class eRequest_TE
         Dim emDR_DataTeleko As SqlDataReader = (emDC_DataTeleko.ExecuteReader)
 
         Do While emDR_DataTeleko.Read
-            ws.Pictures.Add(If(File.Exists(strFolder & emDR_DataTeleko("TelekoEvidence").ToString().Replace("~", "")), strFolder & emDR_DataTeleko("TelekoEvidence").ToString().Replace("~", ""), Server.MapPath(noImage)), arrTeleko(intTeleko) + "70", 1.54, 1.4, LengthUnit.Inch)
+            AddLegacyEvidencePicture(ws, emDR_DataTeleko("TelekoEvidence").ToString(), arrTeleko(intTeleko) + "70", 1.54, 1.4, strFolder, noImage)
             intTeleko += 1
         Loop
         emDR_DataTeleko.Close()
@@ -505,13 +541,13 @@ Partial Public Class eRequest_TE
             If (DR("StartOfRepair").ToString <> "") Then
                 Dim dts As DateTime = Convert.ToDateTime(DR("StartOfRepair").ToString)
                 ws.Cells("M10").Value = dts.ToString("MM-dd-yyyy") 'Start Date
-                ws.Cells("M11").Value = dts.ToString("HH:mm:ss -tt") 'Start Time
+                ws.Cells("M11").Value = dts.ToString("hh:mm:ss tt", System.Globalization.CultureInfo.InvariantCulture) 'Start Time
             End If
 
             If (DR("EndOfRepair").ToString <> "") Then
                 Dim dte As DateTime = Convert.ToDateTime(DR("EndOfRepair").ToString)
                 ws.Cells("O10").Value = dte.ToString("MM-dd-yyyy") 'End Date
-                ws.Cells("O11").Value = dte.ToString("HH:mm:ss -tt") 'End Time
+                ws.Cells("O11").Value = dte.ToString("hh:mm:ss tt", System.Globalization.CultureInfo.InvariantCulture) 'End Time
             End If
 
             ws.PrintOptions.BottomMargin = (0)
@@ -519,6 +555,8 @@ Partial Public Class eRequest_TE
             ws.PrintOptions.TopMargin = 0
             ws.PrintOptions.RightMargin = (0)
             ws.PrintOptions.FitToPage = True
+            ws.PrintOptions.FitWorksheetWidthToPages = 1
+            ws.PrintOptions.FitWorksheetHeightToPages = 1
             ws.PrintOptions.PaperType = PaperType.A4
             ws.PrintOptions.HorizontalCentered = True
             ws.PrintOptions.VerticalCentered = True
@@ -529,6 +567,8 @@ Partial Public Class eRequest_TE
             ws_2.PrintOptions.TopMargin = 0
             ws_2.PrintOptions.RightMargin = (0)
             ws_2.PrintOptions.FitToPage = True
+            ws_2.PrintOptions.FitWorksheetWidthToPages = 1
+            ws_2.PrintOptions.FitWorksheetHeightToPages = 1
             ws_2.PrintOptions.PaperType = PaperType.A4
             ws_2.PrintOptions.HorizontalCentered = True
             ws_2.PrintOptions.VerticalCentered = True
