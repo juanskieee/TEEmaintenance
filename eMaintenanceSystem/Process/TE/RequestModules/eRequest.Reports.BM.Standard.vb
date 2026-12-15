@@ -1125,6 +1125,12 @@ Partial Public Class eRequest_TE
 
                 'Total Waiting Time/Stop Time
 
+                'Preserve the FT-only static label in both generated formats.
+                If updatedTemplate AndAlso Me.txtReqProc.Text = "FT" Then
+                    ws.Cells("C72").Value = "Lot Monitoring (Bunrui/ mix check) 10 pcs. Min"
+                    ws.Cells("C72").Style.ShrinkToFit = True
+                End If
+
                 ws.PrintOptions.BottomMargin = (0)
                 ws.PrintOptions.LeftMargin = (0)
                 ws.PrintOptions.TopMargin = (0)
