@@ -74,7 +74,7 @@
                                     <a class="dropdown-toggle" data-toggle="dropdown" href="#">Reports
                                  <span class="caret"></span></a>
                                     <ul class="dropdown-menu">
-                                        <li><a runat="server" href="~/Process/TE_Report/rptGenReports_TE.aspx" onclick="Report_Click"><span class="glyphicon glyphicon-signal"></span>&nbsp;Generate Reports</a></li>
+                                        <li><a runat="server" href="~/Process/TE_Report/rptGenReports_TE.aspx"><span class="glyphicon glyphicon-signal"></span>&nbsp;Generate Reports</a></li>
                                     </ul>
                                 </li>
                                 <li class="dropdown">
@@ -130,7 +130,7 @@
             </asp:UpdatePanel>--%>
             <hr />
             <footer>
-                <p>&copy; <%: DateTime.Now.Year %> - ROHM ELECTRONICS E-MAINTENANCE SYSTEM</p>
+                <p>&copy; <%: DateTime.Now.Year %> - ROHM ELECTRONICS TE-EMAINTENANCE SYSTEM</p>
             </footer>
         </div>
     </form>

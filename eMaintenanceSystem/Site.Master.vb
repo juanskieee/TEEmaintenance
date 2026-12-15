@@ -139,12 +139,4 @@ Public Class SiteMaster
         End Set
     End Property
 
-    Protected Sub Report_Click(sender As Object, e As ImageClickEventArgs)
-        'If (HttpContext.Current.Request.Url.AbsolutePath.Contains("/TE")) Then
-        '    Response.Redirect("~/Process/TE_Report/rptGenReports_TE.aspx")
-        'Else
-        '    Response.Redirect("~/Process/Common/rptGenReports.aspx")
-        'End If
-        Response.Redirect("~/Process/TE_Report/rptGenReports_TE.aspx")
-    End Sub
 End Class
