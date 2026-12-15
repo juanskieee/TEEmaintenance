@@ -454,7 +454,9 @@ Partial Public Class eRequest_TE
                 End If
 
                 Dim _QCData_QC As String = DR("QcJudgement").ToString
-                If _QCData_QC <> "" Then
+                'The revised EDS template has no memory-device judgment row.
+                'Keep the saved QcJudgement data intact; do not print orphan PD/TE values.
+                If Not updatedTemplate AndAlso _QCData_QC <> "" Then
                     Dim arrQCData() As String = _QCData_QC.Split("|")
 
                     Dim arrQCDataVal6() As String = arrQCData(0).Split(",")
@@ -852,35 +854,40 @@ Partial Public Class eRequest_TE
                     ws.Cells("V86").Value = If(probeRequest = "0", String.Empty, probeRequest)
                 End If
 
-                ws.Cells("H60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If updatedTemplate Then
+                    'Do not center individual cells inside the revised merged checklist label.
+                    ws.Cells("C60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Left
+                End If
+
+                If Not updatedTemplate Then ws.Cells("H60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("H61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("H62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
-                ws.Cells("K60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("K60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("K61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("K62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
-                ws.Cells("N60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("N60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("N61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("N62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
-                ws.Cells("Q60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("Q60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("Q61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("Q62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
-                ws.Cells("T60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("T60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("T61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("T62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
-                ws.Cells("W60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("W60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("W61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("W62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
-                ws.Cells("Y60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("Y60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("Y61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("Y62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
-                ws.Cells("AB60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
+                If Not updatedTemplate Then ws.Cells("AB60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("AB61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("AB62").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
 
@@ -896,7 +903,15 @@ Partial Public Class eRequest_TE
 
                 'Total Waiting Time/Stop Time
 
-                ws = wb.Worksheets(1)
+                ws = If(updatedTemplate, wb.Worksheets("Work Details"), wb.Worksheets(1))
+                If updatedTemplate Then
+                    'Match the other visible EDS BM pages: one portrait A4 Work Details page.
+                    ws.PrintOptions.PaperType = PaperType.A4
+                    ws.PrintOptions.Portrait = True
+                    ws.PrintOptions.FitToPage = True
+                    ws.PrintOptions.FitWorksheetWidthToPages = 1
+                    ws.PrintOptions.FitWorksheetHeightToPages = 1
+                End If
                 Try
 
                     ws.Cells("B2").Value = tbxWD1.Text
