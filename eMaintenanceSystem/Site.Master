@@ -47,6 +47,13 @@
                         <AnonymousTemplate>
                             <ul class="nav navbar-nav">
                                 <li><a runat="server" href="~/TEHome/Default_TE.aspx"><span class="glyphicon glyphicon-home"></span>Home</a></li>
+                                <li class="dropdown">
+                                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">Help
+                                 <span class="caret"></span></a>
+                                    <ul class="dropdown-menu">
+                                        <li><a runat="server" href="~/Process/Common/e-Maintenance Guide.pdf" target="_blank"><span class="glyphicon glyphicon-question-sign"></span>&nbsp;e-Maintenance Guide</a></li>
+                                    </ul>
+                                </li>
                             </ul>
                         </AnonymousTemplate>
                         <LoggedInTemplate>

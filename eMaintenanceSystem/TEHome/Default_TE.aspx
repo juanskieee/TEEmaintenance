@@ -25,22 +25,21 @@
     <asp:Button ID="HiddenButton" Style="display: none;" OnClientClick="return false;" runat="server" Text="Button" />
     <h2><b><%: Title %></b></h2>
     <div class="clearfix">
-        <asp:Button ID="btnRefreshStats" runat="server" Text="Refresh" CssClass="btn btn-default btn-sm pull-right" CausesValidation="False" />
         <p>You can view an overview of all locations and processes.</p>
     </div>
     <table style="border: 2px solid black; width: 100%; table-layout: fixed; margin-bottom: 10px;">
         <tr style="height: 80px;">
-                <td style="background-color: #F6F7C4; width: 25%; color: black; font-weight: 600; text-align: center; border: 1px solid black;">OPT TO GL APPROVAL:<br />
-                    <asp:Label ID="lblGLTotal" runat="server" Text="0" />
+                <td style="background-color: #F6F7C4; width: 25%; color: black; font-weight: 600; text-align: center; border: 1px solid black;">OP TO GL APPROVAL:<br />
+                    <asp:LinkButton ID="lblGLTotal" runat="server" Text="0" ForeColor="Black" CommandArgument="1" OnClick="CardStatus_Click" CausesValidation="False" />
                 </td>
-                <td style="background-color: #FF9494; width: 25%; color: black; font-weight: 600; text-align: center; border: 1px solid black;">TE BM REMAIN:<br />
-                    <asp:Label ID="lblPMTotal" runat="server" Text="0" />
+                <td style="background-color: #FF9494; width: 25%; color: black; font-weight: 600; text-align: center; border: 1px solid black;">TE BM REQUEST:<br />
+                    <asp:LinkButton ID="lblPMTotal" runat="server" Text="0" ForeColor="Black" CommandArgument="(2, 3, 21, 22)" OnClick="CardStatus_Click" CausesValidation="False" />
                 </td>
                 <td style="background-color: #A1EEBD; width: 25%; color: black; font-weight: 600; text-align: center; border: 1px solid black;">TE TO GL APPROVAL:<br />
-                    <asp:Label ID="lblGLCTotal" runat="server" Text="0" />
+                    <asp:LinkButton ID="lblGLCTotal" runat="server" Text="0" ForeColor="Black" CommandArgument="4" OnClick="CardStatus_Click" CausesValidation="False" />
                 </td>
                 <td style="background-color: #7BD3EA; width: 25%; color: black; font-weight: 600; text-align: center; border: 1px solid black;">RETURN TO TE:<br />
-                    <asp:Label ID="lblRET2TE" runat="server" Text="0" />
+                    <asp:LinkButton ID="lblRET2TE" runat="server" Text="0" ForeColor="Black" CommandArgument="5" OnClick="CardStatus_Click" CausesValidation="False" />
                 </td>
         </tr>
     </table>

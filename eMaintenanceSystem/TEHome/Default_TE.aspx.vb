@@ -214,8 +214,15 @@ Public Class _Default_TE
         LoadBMList(resetPage:=True)
     End Sub
 
-    Protected Sub btnRefreshStats_Click(sender As Object, e As EventArgs) Handles btnRefreshStats.Click
-        LoadBMList()
+    Protected Sub CardStatus_Click(sender As Object, e As EventArgs)
+        Dim status As String = DirectCast(sender, LinkButton).CommandArgument
+        If ddlStatus.Items.FindByValue(status) Is Nothing Then
+            lblFilterError.Text = "This BM status is not available."
+            Return
+        End If
+
+        ddlStatus.SelectedValue = status
+        LoadBMList(resetPage:=True)
     End Sub
 
     Protected Sub tmrRefrehData_Tick(sender As Object, e As EventArgs)

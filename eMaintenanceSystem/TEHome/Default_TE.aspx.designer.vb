@@ -17,15 +17,13 @@ Partial Public Class _Default_TE
 
     Protected WithEvents HiddenButton As Global.System.Web.UI.WebControls.Button
 
-    Protected WithEvents btnRefreshStats As Global.System.Web.UI.WebControls.Button
+    Protected WithEvents lblGLTotal As Global.System.Web.UI.WebControls.LinkButton
 
-    Protected WithEvents lblGLTotal As Global.System.Web.UI.WebControls.Label
+    Protected WithEvents lblPMTotal As Global.System.Web.UI.WebControls.LinkButton
 
-    Protected WithEvents lblPMTotal As Global.System.Web.UI.WebControls.Label
+    Protected WithEvents lblGLCTotal As Global.System.Web.UI.WebControls.LinkButton
 
-    Protected WithEvents lblGLCTotal As Global.System.Web.UI.WebControls.Label
-
-    Protected WithEvents lblRET2TE As Global.System.Web.UI.WebControls.Label
+    Protected WithEvents lblRET2TE As Global.System.Web.UI.WebControls.LinkButton
 
     Protected WithEvents ddlProcID As Global.System.Web.UI.WebControls.DropDownList
 
