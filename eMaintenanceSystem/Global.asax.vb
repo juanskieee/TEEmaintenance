@@ -25,6 +25,12 @@ Public Class Global_asax
     Sub Application_BeginRequest(sender As Object, e As EventArgs)
         If Request.HttpMethod <> "GET" AndAlso Request.HttpMethod <> "HEAD" Then Return
 
+        If String.Equals(Request.Url.AbsolutePath.TrimEnd("/"c), Request.ApplicationPath.TrimEnd("/"c), StringComparison.OrdinalIgnoreCase) Then
+            Response.Redirect(VirtualPathUtility.ToAbsolute("~/TEHome/Default_TE") & Request.Url.Query, False)
+            CompleteRequest()
+            Return
+        End If
+
         Const legacyPrefix As String = "~/Account/"
         Dim path As String = Request.AppRelativeCurrentExecutionFilePath
         If Not path.StartsWith(legacyPrefix, StringComparison.OrdinalIgnoreCase) Then Return

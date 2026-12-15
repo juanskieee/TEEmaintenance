@@ -47,16 +47,10 @@
                         <AnonymousTemplate>
                             <ul class="nav navbar-nav">
                                 <li><a runat="server" href="~/TEHome/Default_TE.aspx"><span class="glyphicon glyphicon-home"></span>Home</a></li>
-                                <li><a runat="server" href="#"><span class="glyphicon glyphicon-folder-close"></span>Dash Board</a></li>
-                                <li><a runat="server" href="#"><span class="glyphicon glyphicon-wrench"></span>New Request</a></li>
-                                <%--<li><a runat="server" href="#"><span class="glyphicon glyphicon-list-alt"></span> History</a></li>
-                        <li><a runat="server" href="#"><span></span> TPM</a></li>
-                        <li><a runat="server" href="#"><span></span> Viewer</a></li>--%>
                             </ul>
                         </AnonymousTemplate>
                         <LoggedInTemplate>
                             <ul class="nav navbar-nav">
-                                <li><a runat="server" href="~/TEHome/Default_TE.aspx"><span class="glyphicon glyphicon-home"></span>Home</a></li>
                                 <li><a runat="server" oninit="dashboard_Init"><span class="glyphicon glyphicon-folder-close"></span>Dash Board</a></li>
                                 <li>
                                     <asp:HyperLink ID="eRequest" NavigateUrl="~/Process/TE/eRequest.aspx" Target="_self" runat="server" OnInit="eRequest_Init"><span class="glyphicon glyphicon-wrench"></span> New Request</asp:HyperLink></li>
