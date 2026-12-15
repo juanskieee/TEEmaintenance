@@ -15,7 +15,7 @@
                             <p class="text-danger" role="alert"><asp:Literal runat="server" ID="FailureText" /></p>
                         </asp:PlaceHolder>
                         <div class="form-group">
-                            <asp:Label runat="server" AssociatedControlID="UserName">Employee number</asp:Label>
+                            <asp:Label runat="server" AssociatedControlID="UserName">Username</asp:Label>
                             <asp:TextBox runat="server" ID="UserName" CssClass="form-control" autocomplete="username" />
                             <asp:RequiredFieldValidator runat="server" ControlToValidate="UserName"
                                 CssClass="text-danger" ErrorMessage="The UserName field is required." />
