@@ -247,54 +247,17 @@ Public Class TEDashBoard
     End Sub
 
     Private Sub displayStatistics()
-        'Preserve the original operational scope: first four counts follow process/location;
-        'the last two follow the signed-in account across the supported TE processes.
         Dim useAccountScope As Boolean = inRole = "GL" OrElse inRole = "OP"
         Dim selectedProcess As String = If(useAccountScope, inProc, ddlProcID.SelectedValue)
         Dim selectedLocation As String = If(useAccountScope, inLoc, ddlLocID.SelectedValue)
-        Dim scope As String = "((@AllProcesses = 1 AND Process IN ('FL','FT','TP','EDS','MEMS')) OR (@AllProcesses = 0 AND Process = @Process)) AND " &
-                              "((@AllLocations = 1 AND Location LIKE '%%') OR (@AllLocations = 0 AND Location = @Location))"
-
-        Dim query As String = "SELECT " &
-            "COUNT(CASE WHEN BMStatusID = 1 AND TEtoGLReturnBy IS NULL AND TEtoGLReturnDate IS NULL AND " & scope & " THEN 1 END), " &
-            "COUNT(CASE WHEN BMStatusID = 1 AND TEtoGLReturnBy IS NOT NULL AND TEtoGLReturnDate IS NOT NULL AND " & scope & " THEN 1 END), " &
-            "COUNT(CASE WHEN BMStatusID IN (2,3,21,22) AND " & scope & " THEN 1 END), " &
-            "COUNT(CASE WHEN BMStatusID = 4 AND " & scope & " THEN 1 END), " &
-            "COUNT(CASE WHEN BMStatusID = 12 AND CurrentTE = @AccountNo AND Process IN ('FL','FT','TP','EDS','MEMS') THEN 1 END), " &
-            "COUNT(CASE WHEN BMStatusID = 13 AND AccreditorReturnToPMBy = @AccountNo AND Process IN ('FL','FT','TP','EDS','MEMS') THEN 1 END) " &
-            "FROM dbo.TEBMMaintenance WHERE BMStatusID IN (1,2,3,4,12,13,21,22)"
-
-        Try
-            Using conn As New SqlConnection(connStr)
-                Using cmd As New SqlCommand(query, conn)
-                    cmd.Parameters.AddWithValue("@Process", selectedProcess)
-                    cmd.Parameters.AddWithValue("@Location", selectedLocation)
-                    cmd.Parameters.Add("@AllProcesses", SqlDbType.Bit).Value = Not useAccountScope AndAlso selectedProcess = "0"
-                    cmd.Parameters.Add("@AllLocations", SqlDbType.Bit).Value = Not useAccountScope AndAlso selectedLocation = "0"
-                    cmd.Parameters.AddWithValue("@AccountNo", inAccountNo)
-                    conn.Open()
-                    Using reader As SqlDataReader = cmd.ExecuteReader()
-                        If reader.Read() Then
-                            lblGLTotal.Text = reader.GetInt32(0).ToString()
-                            lblTEretGL.Text = reader.GetInt32(1).ToString()
-                            lblPMTotal.Text = reader.GetInt32(2).ToString()
-                            lblPMPETotal.Text = reader.GetInt32(3).ToString()
-                            lblRettoTETotal.Text = reader.GetInt32(4).ToString()
-                            lblRettoAccTotal.Text = reader.GetInt32(5).ToString()
-                        End If
-                    End Using
-                End Using
-            End Using
-        Catch ex As SqlException
-            'A failed count must not be displayed as a genuine zero.
-            System.Diagnostics.Trace.TraceError("TE dashboard indicator query failed (SQL error {0}).", ex.Number)
-            lblGLTotal.Text = "N/A"
-            lblTEretGL.Text = "N/A"
-            lblPMTotal.Text = "N/A"
-            lblPMPETotal.Text = "N/A"
-            lblRettoTETotal.Text = "N/A"
-            lblRettoAccTotal.Text = "N/A"
-        End Try
+        Dim counts As String() = TECardStatistics.ReadCounts(connStr, selectedProcess, selectedLocation,
+            Not useAccountScope AndAlso selectedProcess = "0", Not useAccountScope AndAlso selectedLocation = "0", inAccountNo)
+        lblGLTotal.Text = counts(0)
+        lblTEretGL.Text = counts(1)
+        lblPMTotal.Text = counts(2)
+        lblPMPETotal.Text = counts(3)
+        lblRettoTETotal.Text = counts(4)
+        lblRettoAccTotal.Text = counts(5)
     End Sub
 
     Private Sub LoadBMList(Optional statusScope As String = Nothing, Optional resetPage As Boolean = False)
