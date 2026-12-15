@@ -133,5 +133,30 @@
             </footer>
         </div>
     </form>
+    <script type="text/javascript">
+        (function () {
+            function pagePath(path) {
+                return path.toLowerCase().replace(/\/+$/, "").replace(/\.aspx$/, "");
+            }
+            var current = pagePath(window.location.pathname);
+            var home = document.querySelector("#dLV a[href*='Default_TE']");
+            var links = document.querySelectorAll("#dLV li a[href]");
+            if (home) {
+                var homePath = pagePath(home.pathname);
+                var appRoot = homePath.replace(/\/tehome\/default_te$/, "");
+                if (current === appRoot) current = homePath;
+            }
+            for (var i = 0; i < links.length; i++) {
+                var link = links[i];
+                var href = link.getAttribute("href");
+                if (!href || href.indexOf("#") !== -1 || link.host !== window.location.host ||
+                    link.protocol !== window.location.protocol || pagePath(link.pathname) !== current) continue;
+                link.setAttribute("aria-current", "page");
+                for (var parent = link.parentElement; parent && parent.id !== "dLV"; parent = parent.parentElement) {
+                    if (parent.tagName === "LI") parent.classList.add("active");
+                }
+            }
+        }());
+    </script>
 </body>
 </html>

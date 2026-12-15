@@ -1,58 +1,46 @@
-﻿Imports System.Data.SqlClient
+﻿Imports System.Data
+Imports System.Data.SqlClient
 Imports System.Drawing
-Imports Newtonsoft.Json.Linq
+Imports System.Linq
 
 Public Class _Default_TE
     Inherits Page
+
     Dim connStr = ConfigurationManager.ConnectionStrings("connStr_Default").ConnectionString
-    Dim sqlWhereLoc As String = String.Empty
-    Dim sqlWhereProc As String = String.Empty
-    Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
-        Me.getBMStatus()
-        'Me.getProcess()
-        'Me.getLocation("FL")
-        If Not IsPostBack() Then
-            Me.tbxDateFrom.Text = DateTime.Now.AddDays(-7).ToShortDateString
-            Me.tbxDateTo.Text = DateTime.Now.ToShortDateString
-            'Me.ddlProcessList.SelectedValue = 2
-            Me.LoadBMList(" AND (BMStatusID in ('2','3','21')) ")
-        End If
 
-    End Sub
-
-    Private Sub getLocation(proc As String)
-        If Not Me.IsPostBack Then
-            Using oConn As New SqlConnection(connStr)
-                Using oCmd As New SqlCommand("SELECT LocID, LocName FROM Location WHERE Process='" & proc & "'", oConn)
-                    oCmd.CommandType = CommandType.Text
-                    oConn.Open()
-                    ddlLocID.DataSource = oCmd.ExecuteReader()
-                    ddlLocID.DataTextField = "LocName"
-                    ddlLocID.DataValueField = "LocID"
-                    ddlLocID.DataBind()
-                    oConn.Close()
-                End Using
-            End Using
-            ddlLocID.Items.Insert(0, New ListItem("Select", "0"))
+    Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
+        If Not IsPostBack Then
+            getBMStatus()
+            getBMClassification()
+            ' Preserve Home's original active-BM scope across all dates.
+            ddlStatus.SelectedValue = "HOME_PENDING"
+            LoadBMList()
         End If
     End Sub
 
-    Private Sub getProcess()
-        If Not Me.IsPostBack Then
-            Using oConn As New SqlConnection(connStr)
-                Using oCmd As New SqlCommand("SELECT ProcessID, ProcessName FROM Process", oConn)
-                    oCmd.CommandType = CommandType.Text
-                    oConn.Open()
-                    ddlProcID.DataSource = oCmd.ExecuteReader()
-                    ddlProcID.DataTextField = "ProcessName"
-                    ddlProcID.DataValueField = "ProcessID"
-                    ddlProcID.DataBind()
-                    oConn.Close()
-                End Using
-            End Using
-            ddlProcID.Items.Insert(0, New ListItem("Select", "0"))
-        End If
-    End Sub
+    Private Shared ReadOnly CompositeCategories As String() = {
+        "PERIODIC INSPECTION", "FYI INVESTIGATION", "OFFLINE SUPPORT INVESTIGATION",
+        "OS IMPROVEMENT INVESTIGATION", "NEW DEVICE INVESTIGATION", "TE IMPROVEMENT INVESTIGATION"}
+    Private Shared ReadOnly CompositeStages As String() = {"WAITING", "ONGOING", "ON-HOLD", "DONE BM"}
+    Private Shared ReadOnly CompositeStatusIds As String() = {"2", "3", "21,22", "4,11,12,13,14"}
+
+    Private Function CompositeKey(categoryId As Integer, stageIndex As Integer) As String
+        Return "BM_" & categoryId.ToString(System.Globalization.CultureInfo.InvariantCulture) & "_" &
+            stageIndex.ToString(System.Globalization.CultureInfo.InvariantCulture)
+    End Function
+
+    Private Function TryCompositeStatus(ByRef categoryId As Integer, ByRef stageIndex As Integer) As Boolean
+        For stage As Integer = 0 To CompositeStages.Length - 1
+            For category As Integer = 0 To CompositeCategories.Length - 1
+                If ddlStatus.SelectedValue = CompositeKey(category + 7, stage) Then
+                    categoryId = category + 7
+                    stageIndex = stage
+                    Return True
+                End If
+            Next
+        Next
+        Return False
+    End Function
 
     Private Sub getBMStatus()
         If Not Me.IsPostBack Then
@@ -60,124 +48,239 @@ Public Class _Default_TE
                 Using oCmd As New SqlCommand("SELECT * FROM TEStatus WHERE BMStatusEnabled=1", oConn)
                     oCmd.CommandType = CommandType.Text
                     oConn.Open()
-                    ddlProcessList.DataSource = oCmd.ExecuteReader()
-                    ddlProcessList.DataTextField = "BMStatus"
-                    ddlProcessList.DataValueField = "BMStatusID"
-                    ddlProcessList.DataBind()
+                    ddlStatus.DataSource = oCmd.ExecuteReader()
+                    ddlStatus.DataTextField = "BMStatus"
+                    ddlStatus.DataValueField = "BMStatusID"
+                    ddlStatus.DataBind()
                     oConn.Close()
                 End Using
             End Using
-            ddlProcessList.Items.Insert(0, New ListItem("All BM Request", "0"))
+            ddlStatus.Items.Insert(0, New ListItem("All BM Request", "0"))
+            ddlStatus.Items.Insert(1, New ListItem("HOME PENDING BM", "HOME_PENDING"))
+            ddlStatus.Items.Insert(ddlStatus.Items.Count, New ListItem("PENDING BM", "(2, 3, 21, 22)"))
+
+            'change BMStatusID from "4,11,14" to "11,12,13,14" rev 10/27/2020
+            ddlStatus.Items.Insert(ddlStatus.Items.Count, New ListItem("DONE BM", "(4, 11, 12, 13, 14)"))
+
+            'Add Item for status cancelled query  rev 11/06/2020
+            If ddlStatus.Items.FindByValue("30") Is Nothing Then ddlStatus.Items.Add(New ListItem("CANCELLED REQUEST", "30"))
+
+            For stage As Integer = 0 To CompositeStages.Length - 1
+                For category As Integer = 0 To CompositeCategories.Length - 1
+                    ddlStatus.Items.Add(New ListItem(CompositeCategories(category) & " " & CompositeStages(stage), CompositeKey(category + 7, stage)))
+                Next
+            Next
+
         End If
     End Sub
 
-    'Protected Sub ddlProcessList_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlProcessList.SelectedIndexChanged
-    '    Me.DoSearchNow()
-    'End Sub
-
-    Public Overrides Sub VerifyRenderingInServerForm(control As Control)
-        ' Confirms that an HtmlForm control is rendered for the specified ASP.NET
-        '           server control at run time.     
-
-    End Sub
-
-    Private Sub displayStatistics()
-
-        'Me.getGLPMEEStats(ddlLocID.SelectedValue)
-
-    End Sub
-
-    Private Sub LoadBMList(searchCriteria As String)
-        Dim SqlDataSource1 As New SqlDataSource()
-        Dim fromDate As String = Me.tbxDateFrom.Text
-        Dim toDate As String = Me.tbxDateTo.Text
-
-        SqlDataSource1.ID = "SqlDataSource1"
-        SqlDataSource1.ConnectionString = Me.connStr
-
-        'update the query replace the RepairedByStart to CurrentTE in line for the table inside.
-        Dim sqlFields As String = "DISTINCT Priority, TestNoNG, LotNG, OPPosition, Designation, CellLine, CurrentTE, TestFlow, TesterNo, bmID, [Process], [Location], IIF(BMStatusID=14,AccPMCategory,PMCategory) AS PMCategory, BMStatusID, TesterNo, MCType, MCNo, PkgName, DeviceName, LOTNo, RequestItem, RequestedBy, TimeOfRequest, GLConfirmOPReqBy, GLConfirmOPReqDate, PMConfirmGLOPReqDate, BMStatus, PMConfirmGLOPReqBy, StartOfRepair, EndOfRepair, RepairedByEnd, SpecialDevName, BMCaseDefectModeName "
-
-        If ddlLocID.SelectedIndex = "0" Then
-            sqlWhereLoc = "Location LIKE '%%' "
-        Else
-            sqlWhereLoc = "Location='" & ddlLocID.SelectedValue & "'"
-        End If
-
-        If ddlProcID.SelectedIndex = "0" Then
-            sqlWhereProc = ""
-        Else
-            sqlWhereProc = " AND Process='" & ddlProcID.SelectedValue & "' "
-        End If
-
-        Dim dateRangecrit As String = " CONVERT(DATE,OccurrenceDate) BETWEEN '" & fromDate & "' AND '" & toDate & "'  "
-
-        'NOTE: Replace the arrangement of the "TimeofRequest" From DESC to ASC rev 10/16/2020
-        SqlDataSource1.SelectCommand = "SELECT " & sqlFields & " FROM gridTEData WHERE " & Me.sqlWhereLoc & " " & Me.sqlWhereProc & " " & searchCriteria & " ORDER BY TimeofRequest ASC"
-
-        GridView1.DataSource = SqlDataSource1
-        GridView1.DataBind()
-
-        For Each grow As GridViewRow In GridView1.Rows
-            If grow.Cells(1).Text = "PRIORITY" Then
-                grow.ForeColor = Color.Blue
-                grow.Font.Bold = True
-            ElseIf grow.Cells(1).Text = "QUALITY BM" Then
-                grow.ForeColor = Color.Red
-                grow.Font.Bold = True
-            End If
-        Next
-
-        Me.getGLPMEEStats()
-    End Sub
-
-    Protected Sub ddlProcID_SelectedIndexChanged(sender As Object, e As EventArgs)
-        If Me.IsPostBack() Then
-            Me.DoSearchNow()
-
+    Private Sub getBMClassification()
+        If Not Me.IsPostBack Then
             Using oConn As New SqlConnection(connStr)
-                Using oCmd As New SqlCommand("SELECT LocID, LocName FROM Location WHERE Process='" & ddlProcID.SelectedItem.Text & "'", oConn)
+                Using oCmd As New SqlCommand("SELECT * FROM PMCategory", oConn)
                     oCmd.CommandType = CommandType.Text
                     oConn.Open()
-                    ddlLocID.DataSource = oCmd.ExecuteReader()
-                    ddlLocID.DataTextField = "LocName"
-                    ddlLocID.DataValueField = "LocID"
-                    ddlLocID.DataBind()
+                    ddlBmClass.DataSource = oCmd.ExecuteReader()
+                    ddlBmClass.DataTextField = "PMCategory"
+                    ddlBmClass.DataValueField = "PMCategoryID"
+                    ddlBmClass.DataBind()
                     oConn.Close()
                 End Using
             End Using
-            ddlLocID.Items.Insert(0, New ListItem("Select", "0"))
+            ddlBmClass.Items.Insert(0, New ListItem("All BM Classification", "0"))
         End If
     End Sub
 
-    'Protected Sub ddlLocID_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlLocID.SelectedIndexChanged
-    '    Me.DoSearchNow()
-    'End Sub
-
-    Protected Sub tbxDateFrom_TextChanged(sender As Object, e As EventArgs)
-        Me.DoSearchNow()
-
-    End Sub
-
-    Protected Sub tbxDateTo_TextChanged(sender As Object, e As EventArgs)
-        Me.DoSearchNow()
-    End Sub
-
-    Protected Sub GridView1_PageIndexChanging(sender As Object, e As GridViewPageEventArgs)
-        GridView1.PageIndex = e.NewPageIndex
-        LoadBMList(" AND (BMStatusID in ('2','3','21')) ")
-    End Sub
-
-    Private Sub DoSearchNow()
-        If Me.IsPostBack() Then
-            Dim _searchCriteria As String = " AND BMStatusID=" & ddlProcessList.SelectedValue & " "
-
-            If Me.ddlProcessList.SelectedValue = "0" Then
-                _searchCriteria = ""
+    Private Sub SyncCompositeClassification()
+        Dim categoryId As Integer, stageIndex As Integer
+        If TryCompositeStatus(categoryId, stageIndex) Then
+            If ViewState("PreviousCompositeClass") Is Nothing Then ViewState("PreviousCompositeClass") = ddlBmClass.SelectedValue
+            Dim categoryValue As String = categoryId.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            If ddlBmClass.Items.FindByValue(categoryValue) IsNot Nothing Then ddlBmClass.SelectedValue = categoryValue
+            ddlBmClass.Enabled = False
+            ddlBmClass.ToolTip = "Classification is included in the selected BM STATUS."
+        Else
+            If ViewState("PreviousCompositeClass") IsNot Nothing Then
+                Dim previous As String = CStr(ViewState("PreviousCompositeClass"))
+                If ddlBmClass.Items.FindByValue(previous) IsNot Nothing Then ddlBmClass.SelectedValue = previous
+                ViewState.Remove("PreviousCompositeClass")
             End If
-            Me.hfSearchCrit.Value = _searchCriteria
-            Me.LoadBMList(_searchCriteria)
+            ddlBmClass.Enabled = True
+            ddlBmClass.ToolTip = ""
         End If
+    End Sub
+
+    Private Sub LoadBMList(Optional resetPage As Boolean = False)
+        SyncCompositeClassification()
+        Dim fromDate As DateTime, toDate As DateTime
+        Dim hasFrom As Boolean = Not String.IsNullOrWhiteSpace(tbxDateFrom.Text)
+        Dim hasTo As Boolean = Not String.IsNullOrWhiteSpace(tbxDateTo.Text)
+        If (hasFrom AndAlso Not DateTime.TryParse(tbxDateFrom.Text, fromDate)) OrElse
+            (hasTo AndAlso Not DateTime.TryParse(tbxDateTo.Text, toDate)) OrElse
+            (hasFrom AndAlso hasTo AndAlso fromDate.Date > toDate.Date) Then
+            lblFilterError.Text = "Enter a valid date range."
+            Return
+        End If
+
+        If resetPage Then GridView1.PageIndex = 0
+        Dim results As New DataTable()
+        Dim sqlFields As String = "DISTINCT Priority, TestNoNG, LotNG, QAction, (SELECT bm.BoxNo FROM dbo.TEBMMaintenance AS bm WHERE bm.bmID = g.bmID) AS BoxNo, (SELECT bm.ReqTestNoNG FROM dbo.TEBMMaintenance AS bm WHERE bm.bmID = g.bmID) AS ReqTestNoNG, OPPosition, Designation, CellLine, RepairedByStart, TestFlow, TesterNo, bmID, [Process], [Location], IIF(BMStatusID=14,AccPMCategory,PMCategory) AS PMCategory, BMStatusID, MCType, MCStatus, MCNo, PkgName, DeviceName, LOTNo, RequestItem, RequestedBy, TimeOfRequest, GLConfirmOPReqBy, GLConfirmOPReqDate, PMConfirmGLOPReqDate, BMStatus, PMConfirmGLOPReqBy, StartOfRepair, EndOfRepair, RepairedByEnd, SpecialDevName, BMCaseDefectModeName, CurrentTE, BMProblem, EndBMBy "
+        Using connection As New SqlConnection(connStr)
+            Using command As New SqlCommand("SELECT " & sqlFields & " FROM gridTEData AS g WHERE Location LIKE '%%'", connection)
+                If ddlProcID.SelectedIndex <> 0 Then
+                    command.CommandText &= " AND Process = @Process"
+                    command.Parameters.Add("@Process", SqlDbType.NVarChar, 50).Value = ddlProcID.SelectedValue
+                End If
+                If ddlLocID.SelectedIndex <> 0 Then
+                    command.CommandText &= " AND Location = @Location"
+                    command.Parameters.Add("@Location", SqlDbType.NVarChar, 50).Value = ddlLocID.SelectedValue
+                End If
+                If hasFrom Then
+                    command.CommandText &= " AND CONVERT(date, OccurrenceDate) >= @FromDate"
+                    command.Parameters.Add("@FromDate", SqlDbType.Date).Value = fromDate.Date
+                End If
+                If hasTo Then
+                    command.CommandText &= " AND CONVERT(date, OccurrenceDate) <= @ToDate"
+                    command.Parameters.Add("@ToDate", SqlDbType.Date).Value = toDate.Date
+                End If
+
+                Dim categoryId As Integer, stageIndex As Integer, statusId As Integer
+                If TryCompositeStatus(categoryId, stageIndex) Then
+                    command.CommandText &= " AND BMStatusID IN (" & CompositeStatusIds(stageIndex) & ") AND PMCategoryID = @Category"
+                    command.Parameters.Add("@Category", SqlDbType.Int).Value = categoryId
+                Else
+                    Select Case ddlStatus.SelectedValue
+                        Case "HOME_PENDING"
+                            command.CommandText &= " AND BMStatusID IN (2, 3, 21)"
+                        Case "(2, 3, 21, 22)"
+                            command.CommandText &= " AND BMStatusID IN (2, 3, 21, 22)"
+                        Case "(4, 11, 12, 13, 14)"
+                            command.CommandText &= " AND BMStatusID IN (4, 11, 12, 13, 14)"
+                        Case Else
+                            If Integer.TryParse(ddlStatus.SelectedValue, statusId) AndAlso statusId > 0 Then
+                                command.CommandText &= " AND BMStatusID = @Status"
+                                command.Parameters.Add("@Status", SqlDbType.Int).Value = statusId
+                            End If
+                    End Select
+                    If Integer.TryParse(ddlBmClass.SelectedValue, categoryId) AndAlso categoryId > 0 Then
+                        command.CommandText &= " AND PMCategoryID = @Category"
+                        command.Parameters.Add("@Category", SqlDbType.Int).Value = categoryId
+                    End If
+                End If
+
+                If cbQuality.Checked Then command.CommandText &= " AND Priority = 'QUALITY BM'"
+                Dim term As String = tbxSearch.Text.Trim()
+                If term <> "" Then
+                    Dim bmId As Integer
+                    Dim bmCriteria As String = ""
+                    If Integer.TryParse(term, bmId) AndAlso bmId > 0 Then
+                        bmCriteria = "bmID = @BMID OR "
+                        command.Parameters.Add("@BMID", SqlDbType.Int).Value = bmId
+                    End If
+                    command.CommandText &= " AND (" & bmCriteria & "MCNo LIKE @Search OR DeviceName LIKE @Search OR LOTNo LIKE @Search OR PkgName LIKE @Search OR TesterNo LIKE @Search OR RepairedByEnd LIKE @Search OR TestNoNG LIKE @Search)"
+                    command.Parameters.Add("@Search", SqlDbType.NVarChar, -1).Value = "%" & term & "%"
+                End If
+                command.CommandText &= " ORDER BY TimeOfRequest ASC, bmID ASC"
+                Using adapter As New SqlDataAdapter(command)
+                    adapter.Fill(results)
+                End Using
+            End Using
+        End Using
+
+        Dim pageSize As Integer
+        If Not Integer.TryParse(ddlPageSize.SelectedValue, pageSize) OrElse
+            (pageSize <> 10 AndAlso pageSize <> 50 AndAlso pageSize <> 100) Then pageSize = 10
+        GridView1.PageSize = pageSize
+        Dim lastPage As Integer = Math.Max(0, CInt(Math.Ceiling(results.Rows.Count / CDbl(pageSize))) - 1)
+        GridView1.PageIndex = Math.Min(GridView1.PageIndex, lastPage)
+        GridView1.DataSource = results
+        GridView1.DataBind()
+        UpdateGridPager(results.Rows.Count, pageSize)
+
+        For Each row As GridViewRow In GridView1.Rows
+            Select Case row.Cells(1).Text
+                Case "PRIORITY"
+                    row.ForeColor = Color.Blue
+                    row.Font.Bold = True
+                Case "QUALITY BM"
+                    row.ForeColor = Color.Red
+                    row.Font.Bold = True
+                Case "INTERNAL TE DEFECT"
+                    row.ForeColor = Color.DarkViolet
+                    row.Font.Bold = True
+            End Select
+        Next
+        getGLPMEEStats()
+    End Sub
+
+    Protected Sub FiltersChanged(sender As Object, e As EventArgs) Handles ddlProcID.SelectedIndexChanged, ddlLocID.SelectedIndexChanged,
+        ddlStatus.SelectedIndexChanged, ddlBmClass.SelectedIndexChanged, ddlPageSize.SelectedIndexChanged,
+        cbQuality.CheckedChanged, tbxDateFrom.TextChanged, tbxDateTo.TextChanged, btnFind.Click
+        LoadBMList(resetPage:=True)
+    End Sub
+
+    Protected Sub btnRefreshStats_Click(sender As Object, e As EventArgs) Handles btnRefreshStats.Click
+        LoadBMList()
+    End Sub
+
+    Protected Sub tmrRefrehData_Tick(sender As Object, e As EventArgs)
+        LoadBMList()
+    End Sub
+
+    Private Sub UpdateGridPager(totalEntries As Integer, pageSize As Integer)
+        Dim pageCount As Integer = CInt(Math.Ceiling(totalEntries / CDbl(pageSize)))
+        Dim currentPage As Integer = GridView1.PageIndex + 1
+
+        pnlGridEmpty.Visible = totalEntries = 0
+        If totalEntries = 0 Then
+            lblGridResults.Text = "Showing 0 entries"
+        Else
+            Dim firstEntry As Integer = (currentPage - 1) * pageSize + 1
+            Dim lastEntry As Integer = Math.Min(firstEntry + pageSize - 1, totalEntries)
+            lblGridResults.Text = String.Format("Showing {0:N0}–{1:N0} of {2:N0} entries", firstEntry, lastEntry, totalEntries)
+        End If
+
+        btnGridFirst.Enabled = currentPage > 1 AndAlso pageCount > 0
+        btnGridPrevious.Enabled = btnGridFirst.Enabled
+        btnGridNext.Enabled = currentPage < pageCount
+        btnGridLast.Enabled = btnGridNext.Enabled
+
+        ' Keep up to five numeric page buttons around the current page.
+        Dim firstPage As Integer = Math.Max(1, Math.Min(currentPage - 2, pageCount - 4))
+        rptGridPages.DataSource = Enumerable.Range(firstPage, Math.Min(5, pageCount))
+        rptGridPages.DataBind()
+    End Sub
+
+    Protected Sub GridPager_Command(sender As Object, e As CommandEventArgs) Handles btnGridFirst.Command, btnGridPrevious.Command, btnGridNext.Command, btnGridLast.Command
+        NavigateGridPage(Convert.ToString(e.CommandArgument))
+    End Sub
+
+    Protected Sub GridPager_ItemCommand(sender As Object, e As RepeaterCommandEventArgs) Handles rptGridPages.ItemCommand
+        If e.CommandName = "Page" Then NavigateGridPage(Convert.ToString(e.CommandArgument))
+    End Sub
+
+    Private Sub NavigateGridPage(argument As String)
+        Dim pageCount As Integer = GridView1.PageCount
+        If pageCount <= 1 Then Return
+
+        Dim target As Integer
+        Select Case argument
+            Case "First"
+                target = 0
+            Case "Previous"
+                target = GridView1.PageIndex - 1
+            Case "Next"
+                target = GridView1.PageIndex + 1
+            Case "Last"
+                target = pageCount - 1
+            Case Else
+                Dim pageNumber As Integer
+                If Not Integer.TryParse(argument, pageNumber) OrElse pageNumber < 1 OrElse pageNumber > pageCount Then Return
+                target = pageNumber - 1
+        End Select
+
+        GridView1.PageIndex = Math.Max(0, Math.Min(target, pageCount - 1))
+        LoadBMList()
     End Sub
 
     Private Sub getGLPMEEStats()
@@ -352,101 +455,5 @@ Public Class _Default_TE
         End If
 
         oConn.Close()
-    End Sub
-
-    Private Sub getOverAllEEStats()
-        Dim oConn As New SqlConnection
-        Dim myTotal As String = "0"
-
-        oConn = New SqlConnection(Me.connStr)
-        oConn.Open()
-        Dim Sql As String = "SELECT * FROM viewProcBMTotal"
-        Dim DC As New SqlCommand(Sql, oConn)
-        Dim DR = (DC.ExecuteReader)
-
-        Do While DR.Read
-            'lblEETotal.Text = CInt(DR("FLTotal").ToString) + CInt(DR("TPTotal").ToString) + CInt(DR("EDSTotal").ToString)
-        Loop
-        oConn.Close()
-    End Sub
-
-    Protected Sub btnRefreshStats_Click(sender As Object, e As EventArgs) Handles btnRefreshStats.Click
-        'Me.DoSearchNow()
-        Me.LoadBMList(" AND (BMStatusID in ('2','3','21')) ")
-    End Sub
-
-    Protected Sub tmrRefrehData_Tick(sender As Object, e As EventArgs)
-        'Me.DoSearchNow()
-        Me.LoadBMList(" AND (BMStatusID in ('2','3','21')) ")
-    End Sub
-
-    Protected Sub lblStatus1_Click(sender As Object, e As EventArgs)
-        Dim lbProc As LinkButton = sender
-        Dim lbData As String = lbProc.Text
-        Select Case lbData
-            Case "GL APPROVAL"
-                Me.ddlProcessList.SelectedValue = 1
-            Case "PM WAITING"
-                Me.ddlProcessList.SelectedValue = 2
-            Case "ON GOING ADJUSTMENT"
-                Me.ddlProcessList.SelectedValue = 3
-            Case "PM REPAIR DONE"
-                Me.ddlProcessList.SelectedValue = 4
-            Case "RETURN TO PM"
-                Me.ddlProcessList.SelectedValue = 5
-            Case "PE TURNOVER APPROVAL"
-                Me.ddlProcessList.SelectedValue = 6
-            Case "ON GOING PE REPAIR"
-                Me.ddlProcessList.SelectedValue = 7
-            Case "PE REPAIR DONE"
-                Me.ddlProcessList.SelectedValue = 8
-            Case "RETURN TO PE"
-                Me.ddlProcessList.SelectedValue = 9
-            Case "PM TURNOVER APPROVAL"
-                Me.ddlProcessList.SelectedValue = 10
-            Case "ACCREDITOR APPROVAL"
-                Me.ddlProcessList.SelectedValue = 11
-            Case "ACCREDITOR RETURNED TO PM"
-                Me.ddlProcessList.SelectedValue = 12
-            Case "PM RETURNED TO ACCREDITOR"
-                Me.ddlProcessList.SelectedValue = 13
-            Case "BM CLOSED"
-                Me.ddlProcessList.SelectedValue = 14
-            Case "INVALID REQUEST"
-                Me.ddlProcessList.SelectedValue = 30
-            Case "VOID BM REQUEST"
-                Me.ddlProcessList.SelectedValue = 31
-            Case "OCAP BM RESOLVED"
-                Me.ddlProcessList.SelectedValue = 15
-        End Select
-
-        Me.DoSearchNow()
-
-    End Sub
-
-    Protected Sub GridView1_SelectedIndexChanged(sender As Object, e As EventArgs) Handles GridView1.SelectedIndexChanged
-        'Dim _ID As FormsIdentity = User.Identity
-        'Dim _Ticket As FormsAuthenticationTicket = _ID.Ticket
-        'Dim joUserData As JObject = JObject.Parse(_Ticket.UserData)
-        'Dim strTemp As String = String.Empty
-
-        'If joUserData.ContainsKey(GridView1.SelectedRow.Cells(9).Text) Then
-        '    strTemp = joUserData(GridView1.SelectedRow.Cells(9).Text)
-        'Else
-        '    strTemp = "No License"
-        'End If
-
-        'Session("_skillLevel") = strTemp
-
-        'Session("_recID") = GridView1.SelectedValue
-
-        ''Session("Process") = GridView1.SelectedRow.Cells(1).Text
-
-        Response.Redirect("~\Process\TE\eRequest.aspx?recID=" & GridView1.SelectedValue)
-
-    End Sub
-
-    Protected Sub ddlProcessList_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlProcessList.SelectedIndexChanged
-        Me.DoSearchNow()
     End Sub
 End Class
