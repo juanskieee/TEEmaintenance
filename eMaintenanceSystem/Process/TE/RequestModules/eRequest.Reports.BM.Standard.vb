@@ -937,6 +937,15 @@ Partial Public Class eRequest_TE
                 Else
                     ws.Cells("V84").Value = "N/A"
                 End If
+                
+                'Use the saved Pin/Probe request and checker, not the exporting user's account.
+                If updatedTemplate AndAlso Me.txtReqProc.Text = "FT" Then
+                    Dim probeRequest As String = DR("Probe").ToString()
+                    Dim probeChecker As String = DR("ProbeGL").ToString()
+                    ws.Cells("C85").Value = "Pin/Probe mark check request: Checked by: " & probeChecker
+                    ws.Cells("C85").Style.ShrinkToFit = True
+                    ws.Cells("V85").Value = If(probeRequest = "0", String.Empty, probeRequest)
+                End If
 
                 If Not updatedTemplate Then ws.Cells("H60").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
                 If Not updatedTemplate Then ws.Cells("H61").Style.HorizontalAlignment = HorizontalAlignmentStyle.Center
