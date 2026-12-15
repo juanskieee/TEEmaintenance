@@ -12,472 +12,63 @@ Option Explicit On
 
 
 Partial Public Class _Default_TE
-    
-    '''<summary>
-    '''lblStatus1 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatus1 As Global.System.Web.UI.WebControls.LinkButton
-    
-    '''<summary>
-    '''lblStatTotal1 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatTotal1 As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''lblStatus2 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatus2 As Global.System.Web.UI.WebControls.LinkButton
-    
-    '''<summary>
-    '''lblStatTotal2 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatTotal2 As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''Label1 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents Label1 As Global.System.Web.UI.WebControls.LinkButton
-    
-    '''<summary>
-    '''lblStatTotal3 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatTotal3 As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''Label2 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents Label2 As Global.System.Web.UI.WebControls.LinkButton
-    
-    '''<summary>
-    '''lblStatTotal4 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatTotal4 As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''Label3 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents Label3 As Global.System.Web.UI.WebControls.LinkButton
-    
-    '''<summary>
-    '''lblStatTotal5 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatTotal5 As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''Label4 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents Label4 As Global.System.Web.UI.WebControls.LinkButton
-    
-    '''<summary>
-    '''lblStatTotal6 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatTotal6 As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''Label5 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents Label5 As Global.System.Web.UI.WebControls.LinkButton
-    
-    '''<summary>
-    '''lblStatTotal7 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatTotal7 As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''Label11 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents Label11 As Global.System.Web.UI.WebControls.LinkButton
-    
-    '''<summary>
-    '''lblStatTotal8 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatTotal8 As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''Label14 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents Label14 As Global.System.Web.UI.WebControls.LinkButton
-    
-    '''<summary>
-    '''lblStatTotal9 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatTotal9 As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''Label6 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents Label6 As Global.System.Web.UI.WebControls.LinkButton
-    
-    '''<summary>
-    '''lblStatTotal10 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatTotal10 As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''Label10 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents Label10 As Global.System.Web.UI.WebControls.LinkButton
-    
-    '''<summary>
-    '''lblStatTotal11 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatTotal11 As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''Label13 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents Label13 As Global.System.Web.UI.WebControls.LinkButton
-    
-    '''<summary>
-    '''lblStatTotal12 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatTotal12 As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''Label7 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents Label7 As Global.System.Web.UI.WebControls.LinkButton
-    
-    '''<summary>
-    '''lblStatTotal13 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatTotal13 As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''Label9 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents Label9 As Global.System.Web.UI.WebControls.LinkButton
-    
-    '''<summary>
-    '''lblStatTotal14 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatTotal14 As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''Label12 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents Label12 As Global.System.Web.UI.WebControls.LinkButton
-    
-    '''<summary>
-    '''lblStatTotal15 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatTotal15 As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''Label8 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents Label8 As Global.System.Web.UI.WebControls.LinkButton
-    
-    '''<summary>
-    '''lblStatTotal16 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatTotal16 As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''LinkButton1 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents LinkButton1 As Global.System.Web.UI.WebControls.LinkButton
-    
-    '''<summary>
-    '''lblStatTotal17 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblStatTotal17 As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''tmrRefrehData control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
+
     Protected WithEvents tmrRefrehData As Global.System.Web.UI.Timer
-    
-    '''<summary>
-    '''lblGLTotal control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblGLTotal As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''lblPMTotal control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblPMTotal As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''lblGLCTotal control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblGLCTotal As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''lblRET2TE control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblRET2TE As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''initSqlSearchCrit control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents initSqlSearchCrit As Global.System.Web.UI.WebControls.HiddenField
-    
-    '''<summary>
-    '''hfSearchCrit control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents hfSearchCrit As Global.System.Web.UI.WebControls.HiddenField
-    
-    '''<summary>
-    '''HiddenButton control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
+
     Protected WithEvents HiddenButton As Global.System.Web.UI.WebControls.Button
-    
-    '''<summary>
-    '''ddlProcID control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents ddlProcID As Global.System.Web.UI.WebControls.DropDownList
-    
-    '''<summary>
-    '''ddlLocID control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents ddlLocID As Global.System.Web.UI.WebControls.DropDownList
-    
-    '''<summary>
-    '''tbxDateFrom control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents tbxDateFrom As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
-    '''CalendarExtender2 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents CalendarExtender2 As Global.AjaxControlToolkit.CalendarExtender
-    
-    '''<summary>
-    '''tbxDateTo control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents tbxDateTo As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
-    '''CalendarExtender1 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents CalendarExtender1 As Global.AjaxControlToolkit.CalendarExtender
-    
-    '''<summary>
-    '''ddlProcessList control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents ddlProcessList As Global.System.Web.UI.WebControls.DropDownList
-    
-    '''<summary>
-    '''btnRefreshStats control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
+
     Protected WithEvents btnRefreshStats As Global.System.Web.UI.WebControls.Button
-    
-    '''<summary>
-    '''Panel1 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
+
+    Protected WithEvents lblGLTotal As Global.System.Web.UI.WebControls.Label
+
+    Protected WithEvents lblPMTotal As Global.System.Web.UI.WebControls.Label
+
+    Protected WithEvents lblGLCTotal As Global.System.Web.UI.WebControls.Label
+
+    Protected WithEvents lblRET2TE As Global.System.Web.UI.WebControls.Label
+
+    Protected WithEvents ddlProcID As Global.System.Web.UI.WebControls.DropDownList
+
+    Protected WithEvents ddlLocID As Global.System.Web.UI.WebControls.DropDownList
+
+    Protected WithEvents tbxDateFrom As Global.System.Web.UI.WebControls.TextBox
+
+    Protected WithEvents CalendarExtender2 As Global.AjaxControlToolkit.CalendarExtender
+
+    Protected WithEvents tbxDateTo As Global.System.Web.UI.WebControls.TextBox
+
+    Protected WithEvents CalendarExtender1 As Global.AjaxControlToolkit.CalendarExtender
+
+    Protected WithEvents ddlStatus As Global.System.Web.UI.WebControls.DropDownList
+
+    Protected WithEvents ddlBmClass As Global.System.Web.UI.WebControls.DropDownList
+
+    Protected WithEvents ddlPageSize As Global.System.Web.UI.WebControls.DropDownList
+
+    Protected WithEvents cbQuality As Global.System.Web.UI.WebControls.CheckBox
+
+    Protected WithEvents tbxSearch As Global.System.Web.UI.WebControls.TextBox
+
+    Protected WithEvents btnFind As Global.System.Web.UI.WebControls.Button
+
+    Protected WithEvents lblFilterError As Global.System.Web.UI.WebControls.Label
+
     Protected WithEvents Panel1 As Global.System.Web.UI.WebControls.Panel
-    
-    '''<summary>
-    '''GridView1 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
+
     Protected WithEvents GridView1 As Global.System.Web.UI.WebControls.GridView
+
+    Protected WithEvents pnlGridEmpty As Global.System.Web.UI.WebControls.Panel
+
+    Protected WithEvents lblGridResults As Global.System.Web.UI.WebControls.Label
+
+    Protected WithEvents btnGridFirst As Global.System.Web.UI.WebControls.LinkButton
+
+    Protected WithEvents btnGridPrevious As Global.System.Web.UI.WebControls.LinkButton
+
+    Protected WithEvents rptGridPages As Global.System.Web.UI.WebControls.Repeater
+
+    Protected WithEvents btnGridNext As Global.System.Web.UI.WebControls.LinkButton
+
+    Protected WithEvents btnGridLast As Global.System.Web.UI.WebControls.LinkButton
+
 End Class
