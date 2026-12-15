@@ -34,7 +34,7 @@ body > form > .body-content {
 
 .account-form .panel {
     margin-bottom: 0;
-    background-color: rgba(255, 255, 255, .94);
+    background-color: rgba(255, 255, 255, .70);
     border: 1px solid rgba(255, 255, 255, .76);
     border-radius: 12px;
     box-shadow: 0 12px 36px rgba(15, 27, 39, .28);
