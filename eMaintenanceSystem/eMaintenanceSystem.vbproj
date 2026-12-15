@@ -267,7 +267,6 @@
     <Content Include="Assets\Images\PBox2.png" />
     <Content Include="Assets\Images\PFNBox.png" />
     <Content Include="Assets\Images\PFNBox2.png" />
-    <Content Include="Assets\Images\background.jpg" />
     <Content Include="Assets\Images\ROHM_logo.jpg" />
     <Content Include="Process\Common\configTargetActionLine.aspx" />
     <Content Include="Process\Common\rptGenReports.aspx" />

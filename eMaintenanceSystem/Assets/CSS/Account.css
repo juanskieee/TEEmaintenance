@@ -3,11 +3,6 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    background-color: #24394b;
-    background-image: linear-gradient(180deg, rgba(21, 39, 54, .22) 0%, rgba(21, 39, 54, .34) 68%, rgba(15, 27, 39, .88) 100%), url("../Images/background.jpg");
-    background-position: center center;
-    background-repeat: no-repeat;
-    background-size: cover;
 }
 
 body > form {
@@ -32,48 +27,9 @@ body > form > .body-content {
     flex: 0 0 auto;
 }
 
-.account-form .panel {
-    margin-bottom: 0;
-    background-color: rgba(255, 255, 255, .94);
-    border: 1px solid rgba(255, 255, 255, .76);
-    border-radius: 12px;
-    box-shadow: 0 12px 36px rgba(15, 27, 39, .28);
-    color: #24394b;
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-}
+.account-form .panel { margin-bottom: 0; }
 .account-form .panel-body { padding: 24px; }
-.account-form .text-muted { color: #526373; }
-.account-form hr { border-top-color: #d7e0e7; }
-.account-form .form-control {
-    max-width: none;
-    background-color: rgba(255, 255, 255, .96);
-    border-color: #aabac8;
-    color: #24394b;
-}
-.account-form .form-control:focus {
-    border-color: #337ab7;
-    box-shadow: 0 0 0 2px rgba(51, 122, 183, .2);
-}
-.account-form .btn-primary {
-    background-color: #285d88;
-    border-color: #285d88;
-}
-.account-form .btn-primary:hover,
-.account-form .btn-primary:focus {
-    background-color: #204b70;
-    border-color: #204b70;
-}
-.account-form a { color: #245780; }
-.account-form a:hover,
-.account-form a:focus { color: #173a58; }
-
-body > form > .body-content > hr { border-top-color: rgba(255, 255, 255, .4); }
-body > form > .body-content > footer {
-    color: #fff;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, .65);
-    padding: 0 15px;
-}
+.account-form .form-control { max-width: none; }
 .account-form .text-danger { overflow-wrap: break-word; }
 .account-form .text-danger:empty { display: none; }
 .account-form h2 { margin: 0 0 8px; font-weight: 600; }
@@ -108,7 +64,6 @@ body > form > .body-content > footer {
 
 @media (max-width: 767px) {
     body > form > .body-content { width: 100%; }
-    body { background-position: 48% center; }
 }
 @media (max-width: 480px) {
     .account-form { padding: 20px 15px; }
