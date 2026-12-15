@@ -165,6 +165,78 @@ Partial Public Class eRequest_TE
         End Using
     End Sub
 
+    'The fixed template has one picture slot per condition and connector (CN9 is the whole board).
+    'Keep additional records on a visible appendix, never on a different connector or behind a picture.
+    Private Sub AppendTestBoardEvidence(workbook As ExcelFile, mainSheet As ExcelWorksheet, boardSheet As ExcelWorksheet, connection As SqlConnection, bmId As String, storageRoot As String, placeholder As String)
+        Dim beforeAnchors As String() = {"B45", "D45", "B49", "D49", "A3", "C3", "A7", "C7", "F45"}
+        Dim afterAnchors As String() = {"J45", "L45", "J49", "L49", "G3", "I3", "G7", "I7", "N45"}
+        Dim usedSlots As New System.Collections.Generic.HashSet(Of String)(StringComparer.Ordinal)
+        Dim appendix As ExcelWorksheet = Nothing
+        Dim row As Integer = 3
+        'Prefer a populated reference over an empty legacy record; keep ID order within each group.
+        'Read all board rows so repeated uploads do not crowd later connectors out of TOP 20.
+        Const sql As String = "SELECT BMEvidenceID, Condition, CN, BMEvidence_Title, BMEvidence_Desc, BMEvidence_ImgFile FROM TEBMEvidenceMaking WHERE bmID=@bmID AND BMEvidence_Category='TEST BOARD' ORDER BY CASE WHEN LTRIM(RTRIM(ISNULL(BMEvidence_ImgFile,''))) IN ('','~') THEN 1 ELSE 0 END, BMEvidenceID"
+        Using command As New SqlCommand(sql, connection)
+            command.Parameters.AddWithValue("@bmID", bmId)
+            Using reader As SqlDataReader = command.ExecuteReader()
+                While reader.Read()
+                    Dim condition As String = reader("Condition").ToString().Trim().ToUpperInvariant()
+                    Dim connector As String = reader("CN").ToString().Trim().ToUpperInvariant()
+                    Dim reference As String = reader("BMEvidence_ImgFile").ToString()
+                    Dim connectorIndex As Integer
+                    If (condition = "BEFORE" OrElse condition = "AFTER") AndAlso
+                        connector.Length = 3 AndAlso connector.StartsWith("CN", StringComparison.Ordinal) AndAlso
+                        Integer.TryParse(connector.Substring(2), connectorIndex) AndAlso
+                        connectorIndex >= 1 AndAlso connectorIndex <= 9 AndAlso
+                        usedSlots.Add(condition & ":" & connector) Then
+                        Dim sheet As ExcelWorksheet = If(connectorIndex >= 5 AndAlso connectorIndex <= 8, boardSheet, mainSheet)
+                        Dim anchor As String = If(condition = "BEFORE", beforeAnchors(connectorIndex - 1), afterAnchors(connectorIndex - 1))
+                        Dim width As Double = If(connectorIndex = 9, 1.46, If(connectorIndex >= 5 AndAlso connectorIndex <= 8, 1.26, 1.27))
+                        Dim height As Double = If(connectorIndex = 9, 1.66, If(connectorIndex >= 5 AndAlso connectorIndex <= 8, 0.88, 0.8))
+                        AddLegacyEvidencePicture(sheet, reference, anchor, width, height, storageRoot, placeholder, True)
+                        Continue While
+                    End If
+
+                    'Repeated or unmapped records retain their stored identity and their own picture.
+                    If appendix Is Nothing Then
+                        appendix = workbook.Worksheets.Add("Additional Test Board Evidence")
+                        appendix.Columns(0).Width = 14 * 256
+                        appendix.Columns(1).Width = 15 * 256
+                        appendix.Columns(2).Width = 19 * 256
+                        appendix.Columns(3).Width = 37 * 256
+                        appendix.Columns(4).Width = 42 * 256
+                        appendix.Cells("A1").Value = "ADDITIONAL TEST BOARD EVIDENCE"
+                        appendix.Cells("A2").Value = "BM ID: " & bmId
+                        appendix.Cells("A3").Value = "EVIDENCE ID"
+                        appendix.Cells("B3").Value = "CONDITION"
+                        appendix.Cells("C3").Value = "CONNECTOR"
+                        appendix.Cells("D3").Value = "TITLE / REMARKS"
+                        appendix.Cells("E3").Value = "PICTURE"
+                        For column As Integer = 0 To 4
+                            appendix.Cells(2, column).Style.Font.Weight = ExcelFont.BoldWeight
+                        Next
+                        appendix.PrintOptions.PaperType = PaperType.A4
+                        appendix.PrintOptions.Portrait = False
+                        appendix.PrintOptions.FitToPage = True
+                        appendix.PrintOptions.FitWorksheetWidthToPages = 1
+                        appendix.PrintOptions.FitWorksheetHeightToPages = 0
+                        appendix.PrintOptions.HorizontalCentered = True
+                    End If
+                    appendix.Cells(row, 0).Value = reader("BMEvidenceID").ToString()
+                    appendix.Cells(row, 1).Value = reader("Condition").ToString()
+                    appendix.Cells(row, 2).Value = reader("CN").ToString()
+                    appendix.Cells(row, 3).Value = (reader("BMEvidence_Title").ToString() & vbLf & reader("BMEvidence_Desc").ToString()).Trim()
+                    For column As Integer = 0 To 3
+                        appendix.Cells(row, column).Style.WrapText = True
+                    Next
+                    appendix.Rows(row).Height = 3300
+                    AddLegacyEvidencePicture(appendix, reference, "E" & (row + 1).ToString(), 2.8, 2.1, storageRoot, placeholder, True)
+                    row += 1
+                End While
+            End Using
+        End Using
+    End Sub
+
     Private Sub EMakingPrint(bmID As String, isPdf As Boolean)
         SpreadsheetInfo.SetLicense("FREE-LIMITED-KEY")
         Dim wb As ExcelFile = ExcelFile.Load(Server.MapPath("~/Templates/CWC.xlsx"))
@@ -188,7 +260,6 @@ Partial Public Class eRequest_TE
         Dim mSQLStr1_A As String = "SELECT TOP 6 * From TEBMEvidenceMaking Where BMEvidence_Category = 'PHENOMENON' AND bmID=" & bmID & "  ORDER BY BMEvidenceID "
         Dim mSQLStr2_A As String = "Select TOP 6 * From TEBMEvidenceMaking Where BMEvidence_Category = 'MACHINE COUNTER AND VISUAL BIN' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
         Dim mSQLStr3_A As String = "Select TOP 6 * From TEBMEvidenceMaking Where BMEvidence_Category = 'PROGRAM LOADED' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
-        Dim mSQLStr4_A As String = "Select TOP 20 * From TEBMEvidenceMaking Where BMEvidence_Category = 'TEST BOARD' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
         Dim mSQLStr5_A As String = "Select TOP 6 * From TEBMEvidenceMaking Where BMEvidence_Category = 'TEST CABLE' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
         Dim mSQLStr6_A As String = "Select TOP 6 * From TEBMEvidenceMaking Where BMEvidence_Category = 'OTHER EVIDENCE' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
         Dim mSQLStr7_A As String = "SELECT TOP 4 * FROM TEBMEvidenceMaking where bmID = " & bmID & " and BMEvidence_Category='TELEKO EVIDENCE' and TelekoEvidence <> '' AND TelekoEvidence is not null"
@@ -339,53 +410,7 @@ Partial Public Class eRequest_TE
         AddLegacyEvidencePicture(ws, imagesDat3_B(1).ToString(), "L36", 1.46, 1.66, strFolder, noImage)
         AddLegacyEvidencePicture(ws, imagesDat3_B(2).ToString(), "N36", 1.52, 1.66, strFolder, noImage)
 
-        Dim emDC4 As New SqlCommand(mSQLStr4_A, oConn)
-        Dim emDR4 As SqlDataReader = (emDC4.ExecuteReader)
-
-        Do While emDR4.Read
-            If (emDR4("Condition").ToString) = "BEFORE" Then
-                If (emDR4("CN").ToString) = "CN1" Then
-                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "B45", 1.27, 0.8, strFolder, noImage, True)
-                ElseIf (emDR4("CN").ToString) = "CN2" Then
-                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "D45", 1.27, 0.8, strFolder, noImage, True)
-                ElseIf (emDR4("CN").ToString) = "CN3" Then
-                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "B49", 1.27, 0.8, strFolder, noImage, True)
-                ElseIf (emDR4("CN").ToString) = "CN4" Then
-                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "D49", 1.27, 0.8, strFolder, noImage, True)
-                ElseIf (emDR4("CN").ToString) = "CN5" Then
-                    AddLegacyEvidencePicture(ws_2, emDR4("BMEvidence_ImgFile").ToString(), "A3", 1.26, 0.88, strFolder, noImage, True)
-                ElseIf (emDR4("CN").ToString) = "CN6" Then
-                    AddLegacyEvidencePicture(ws_2, emDR4("BMEvidence_ImgFile").ToString(), "C3", 1.26, 0.88, strFolder, noImage, True)
-                ElseIf (emDR4("CN").ToString) = "CN7" Then
-                    AddLegacyEvidencePicture(ws_2, emDR4("BMEvidence_ImgFile").ToString(), "A7", 1.26, 0.88, strFolder, noImage, True)
-                ElseIf (emDR4("CN").ToString) = "CN8" Then
-                    AddLegacyEvidencePicture(ws_2, emDR4("BMEvidence_ImgFile").ToString(), "C7", 1.26, 0.88, strFolder, noImage, True)
-                Else
-                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "F45", 1.46, 1.66, strFolder, noImage, True)
-                End If
-            Else
-                If (emDR4("CN").ToString) = "CN1" Then
-                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "J45", 1.27, 0.8, strFolder, noImage, True)
-                ElseIf (emDR4("CN").ToString) = "CN2" Then
-                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "L45", 1.27, 0.8, strFolder, noImage, True)
-                ElseIf (emDR4("CN").ToString) = "CN3" Then
-                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "J49", 1.27, 0.8, strFolder, noImage, True)
-                ElseIf (emDR4("CN").ToString) = "CN4" Then
-                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "L49", 1.27, 0.8, strFolder, noImage, True)
-                ElseIf (emDR4("CN").ToString) = "CN5" Then
-                    AddLegacyEvidencePicture(ws_2, emDR4("BMEvidence_ImgFile").ToString(), "G3", 1.26, 0.88, strFolder, noImage, True)
-                ElseIf (emDR4("CN").ToString) = "CN6" Then
-                    AddLegacyEvidencePicture(ws_2, emDR4("BMEvidence_ImgFile").ToString(), "I3", 1.26, 0.88, strFolder, noImage, True)
-                ElseIf (emDR4("CN").ToString) = "CN7" Then
-                    AddLegacyEvidencePicture(ws_2, emDR4("BMEvidence_ImgFile").ToString(), "G7", 1.26, 0.88, strFolder, noImage, True)
-                ElseIf (emDR4("CN").ToString) = "CN8" Then
-                    AddLegacyEvidencePicture(ws_2, emDR4("BMEvidence_ImgFile").ToString(), "I7", 1.26, 0.88, strFolder, noImage, True)
-                Else
-                    AddLegacyEvidencePicture(ws, emDR4("BMEvidence_ImgFile").ToString(), "N45", 1.46, 1.66, strFolder, noImage, True)
-                End If
-            End If
-        Loop
-        emDR4.Close()
+        AppendTestBoardEvidence(wb, ws, ws_2, oConn, bmID, strFolder, noImage)
 
         Dim emDC5 As New SqlCommand(mSQLStr5_A, oConn)
         Dim emDR5 As SqlDataReader = (emDC5.ExecuteReader)
