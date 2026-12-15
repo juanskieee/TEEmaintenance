@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Home Page" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Default_TE.aspx.vb" Inherits="eMaintenanceSystem._Default_TE" %>
+﻿<%@ Page Title="TE Home Dash Board" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Default_TE.aspx.vb" Inherits="eMaintenanceSystem._Default_TE" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server" DefaultButton="btnFind">
     <style type="text/css">
         .bm-grid-table { margin-top: 12px; }
@@ -23,9 +23,10 @@
     </style>
     <asp:Timer ID="tmrRefrehData" runat="server" OnTick="tmrRefrehData_Tick" Interval="300000" />
     <asp:Button ID="HiddenButton" Style="display: none;" OnClientClick="return false;" runat="server" Text="Button" />
-    <div class="clearfix" style="margin: 12px 0 10px;">
-        <h4 class="pull-left" style="margin: 5px 0;">TE Home</h4>
+    <h2><b><%: Title %></b></h2>
+    <div class="clearfix">
         <asp:Button ID="btnRefreshStats" runat="server" Text="Refresh" CssClass="btn btn-default btn-sm pull-right" CausesValidation="False" />
+        <p>You can view an overview of all locations and processes.</p>
     </div>
     <table style="border: 2px solid black; width: 100%; table-layout: fixed; margin-bottom: 10px;">
         <tr style="height: 80px;">
@@ -82,11 +83,11 @@
                     </asp:DropDownList>
                 </td>
                 <td class="text-nowrap">
-                    <asp:TextBox runat="server" ForeColor="#222222" BorderColor="#767676" CssClass="form-control input-sm" Columns="10" ID="tbxDateFrom" placeholder="Optional" AutoPostBack="True"></asp:TextBox>
+                    <asp:TextBox runat="server" ForeColor="#222222" BorderColor="#767676" CssClass="form-control input-sm" Columns="10" ID="tbxDateFrom" onkeydown="return false" onpaste="return false" AutoPostBack="True"></asp:TextBox>
                     <ajaxToolkit:CalendarExtender ID="CalendarExtender2" runat="server" TargetControlID="tbxDateFrom" />
                 </td>
                 <td class="text-nowrap">
-                    <asp:TextBox ID="tbxDateTo" runat="server" ForeColor="#222222" BorderColor="#767676" CssClass="form-control input-sm" Columns="10" placeholder="Optional" AutoPostBack="True"></asp:TextBox>
+                    <asp:TextBox ID="tbxDateTo" runat="server" ForeColor="#222222" BorderColor="#767676" CssClass="form-control input-sm" Columns="10" onkeydown="return false" onpaste="return false" AutoPostBack="True"></asp:TextBox>
                     <ajaxToolkit:CalendarExtender ID="CalendarExtender1" runat="server" TargetControlID="tbxDateTo" />
                 </td>
                 <td class="text-nowrap">
