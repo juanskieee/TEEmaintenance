@@ -22,14 +22,18 @@ Public Class Global_asax
         "ResetPassword", "ResetPasswordConfirmation", "TwoFactorAuthenticationSignIn", "VerifyPhoneNumber"
     }
 
+    Sub Application_PostAuthenticateRequest(sender As Object, e As EventArgs)
+        If Request.HttpMethod <> "GET" AndAlso Request.HttpMethod <> "HEAD" Then Return
+        If Not String.Equals(Request.Url.AbsolutePath.TrimEnd("/"c), Request.ApplicationPath.TrimEnd("/"c), StringComparison.OrdinalIgnoreCase) Then Return
+
+        Dim signedIn As Boolean = Context.User IsNot Nothing AndAlso Context.User.Identity IsNot Nothing AndAlso Context.User.Identity.IsAuthenticated
+        Dim target As String = If(signedIn, "~/TEDashBoard", "~/TEHome/Default_TE")
+        Response.Redirect(VirtualPathUtility.ToAbsolute(target) & Request.Url.Query, False)
+        CompleteRequest()
+    End Sub
+
     Sub Application_BeginRequest(sender As Object, e As EventArgs)
         If Request.HttpMethod <> "GET" AndAlso Request.HttpMethod <> "HEAD" Then Return
-
-        If String.Equals(Request.Url.AbsolutePath.TrimEnd("/"c), Request.ApplicationPath.TrimEnd("/"c), StringComparison.OrdinalIgnoreCase) Then
-            Response.Redirect(VirtualPathUtility.ToAbsolute("~/TEHome/Default_TE") & Request.Url.Query, False)
-            CompleteRequest()
-            Return
-        End If
 
         Const legacyPrefix As String = "~/Account/"
         Dim path As String = Request.AppRelativeCurrentExecutionFilePath

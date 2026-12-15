@@ -19,6 +19,7 @@ Public Class _Default_TE
             Dim today As DateTime = DateTime.Now.Date
             tbxDateFrom.Text = today.AddDays(-7).ToShortDateString()
             tbxDateTo.Text = today.ToShortDateString()
+            getGLPMEEStats()
             LoadBMList()
         End If
     End Sub
@@ -205,7 +206,6 @@ Public Class _Default_TE
                     row.Font.Bold = True
             End Select
         Next
-        getGLPMEEStats()
     End Sub
 
     Protected Sub FiltersChanged(sender As Object, e As EventArgs) Handles ddlProcID.SelectedIndexChanged, ddlLocID.SelectedIndexChanged,
@@ -226,6 +226,7 @@ Public Class _Default_TE
     End Sub
 
     Protected Sub tmrRefrehData_Tick(sender As Object, e As EventArgs)
+        getGLPMEEStats()
         LoadBMList()
     End Sub
 
@@ -286,176 +287,30 @@ Public Class _Default_TE
     End Sub
 
     Private Sub getGLPMEEStats()
-        Dim oConn As New SqlConnection
-        Dim fromDate As String = Me.tbxDateFrom.Text
-        Dim toDate As String = Me.tbxDateTo.Text
-        Dim isNoProc As Boolean = False
-        Dim Loc As String = " AND Location ='" & Me.ddlLocID.SelectedItem.Text & "'"
-        If ddlLocID.SelectedIndex = 0 Then
-            Loc = " "
-        End If
+        ' Home cards are an all-process, all-location overview, independent of table filters.
+        ' Retain the original All-scope calculation (last nonzero value for each card).
+        Using oConn As New SqlConnection(connStr)
+            Using command As New SqlCommand("SELECT * FROM viewTEWaitingForApproval Where Location <> ''", oConn)
+                oConn.Open()
+                Using DR As SqlDataReader = command.ExecuteReader()
+                    lblGLTotal.Text = "0"
+                    lblPMTotal.Text = "0"
+                    lblGLCTotal.Text = "0"
+                    lblRET2TE.Text = "0"
 
-        Dim Proc As String = " AND Process ='" & Me.ddlProcID.SelectedItem.Text & "'"
-        If ddlProcID.SelectedIndex = 0 Then
-            Proc = " "
-        End If
+                    While DR.Read()
+                        Dim val1 As Integer = CInt(DR("WaitingForGLApprovalTotal").ToString())
+                        Dim val2 As Integer = CInt(DR("WaitingForPMApprovalTotal").ToString())
+                        Dim val3 As Integer = CInt(DR("PMRepairDoneTotal").ToString()) + CInt(DR("PERepairDoneTotal").ToString())
+                        Dim val4 As Integer = CInt(DR("GLReturnedToPMTotal").ToString())
 
-        oConn = New SqlConnection(Me.connStr)
-        oConn.Open()
-
-        Dim Sql As String = ""
-        Sql = "SELECT * FROM viewTEWaitingForApproval Where Location <> ''" & Loc & Proc
-        'If ddlProcID.SelectedValue <> "0" Then
-        'If ddlProcID.SelectedItem.Text = "FL" Then
-        '    Sql = "SELECT * FROM viewFLWaitingForApproval Where Location ='" & Me.ddlLocID.SelectedItem.Text & "'"
-        'ElseIf ddlProcID.SelectedItem.Text = "TP" Then
-        '    Sql = "SELECT * FROM viewTPWaitingForApproval Where Location='" & Me.ddlLocID.SelectedItem.Text & "'"
-        'ElseIf ddlProcID.SelectedItem.Text = "EDS" Then
-        '    Sql = "SELECT * FROM viewEDSWaitingForApproval Where Location='" & Me.ddlLocID.SelectedItem.Text & "'"
-        'ElseIf ddlProcID.SelectedItem.Text = "DB" Then
-        '    Sql = "SELECT * FROM viewDBWaitingForApproval Where Location='" & Me.ddlLocID.SelectedItem.Text & "'"
-        'ElseIf ddlProcID.SelectedItem.Text = "MP" Then
-        '    Sql = "SELECT * FROM viewMPWaitingForApproval Where Location='" & Me.ddlLocID.SelectedItem.Text & "'"
-        'ElseIf ddlProcID.SelectedItem.Text = "WB" Then
-        '    Sql = "SELECT * FROM viewWBWaitingForApproval Where Location='" & Me.ddlLocID.SelectedItem.Text & "'"
-        'ElseIf ddlProcID.SelectedItem.Text = "PL" Then
-        '    Sql = "SELECT * FROM viewPLWaitingForApproval Where Location='" & Me.ddlLocID.SelectedItem.Text & "'"
-        'ElseIf ddlProcID.SelectedItem.Text = "FT" Then
-        '    Sql = "SELECT * FROM viewFTWaitingForApproval Where Location='" & Me.ddlLocID.SelectedItem.Text & "'"
-        'Else
-        '    Sql = "(SELECT * FROM viewFLWaitingForApproval) "
-        '    Sql += " UNION "
-        '    Sql += "(SELECT * FROM viewTPWaitingForApproval) "
-        '    Sql += " UNION "
-        '    Sql += "(SELECT * FROM viewEDSWaitingForApproval) "
-        '    Sql += " UNION "
-        '    Sql += "(SELECT * FROM viewDBWaitingForApproval) "
-        '    Sql += " UNION "
-        '    Sql += "(SELECT * FROM viewMPWaitingForApproval) "
-        '    Sql += " UNION "
-        '    Sql += "(SELECT * FROM viewWBWaitingForApproval) "
-        '    Sql += " UNION "
-        '    Sql += "(SELECT * FROM viewPLWaitingForApproval) "
-        '    Sql += " UNION "
-        '    Sql += "(SELECT * FROM viewFTWaitingForApproval) "
-        '    isNoProc = True
-        'End If
-
-        'End If
-
-        Dim DC As New SqlCommand(Sql, oConn)
-        Dim DR = (DC.ExecuteReader)
-        Dim val1 As Integer = 0
-        Dim val2 As Integer = 0
-        Dim val3 As Integer = 0
-        Dim val4 As Integer = 0
-        lblGLTotal.Text = val1
-        lblPMTotal.Text = val2
-        lblGLCTotal.Text = val3
-        lblRET2TE.Text = val4
-        Do While DR.Read
-            If ddlProcID.SelectedIndex <> 0 Or Me.ddlLocID.SelectedIndex <> 0 Then
-                lblGLTotal.Text = DR("WaitingForGLApprovalTotal").ToString
-                lblPMTotal.Text = DR("WaitingForPMApprovalTotal").ToString
-                'lblEETotal.Text = DR("WaitingForEEApprovalTotal").ToString
-                lblGLCTotal.Text = DR("PMRepairDoneTotal") + DR("PERepairDoneTotal")
-                lblRET2TE.Text = DR("GLReturnedToPMTotal").ToString
-
-                'lblStatTotal1.Text = DR("WaitingForGLApprovalTotal").ToString
-                'lblStatTotal4.Text = DR("WaitingForPMApprovalTotal").ToString 'lblStatTotal2.Text = DR("WaitingForPMApprovalTotal").ToString
-                'lblStatTotal7.Text = DR("OnGoingPMTotal").ToString 'lblStatTotal3.Text = DR("OnGoingPMTotal").ToString
-                'lblStatTotal13.Text = DR("PMRepairDoneTotal").ToString 'lblStatTotal4.Text = DR("PMRepairDoneTotal").ToString
-                'lblStatTotal5.Text = DR("GLReturnedToPMTotal").ToString
-                'lblStatTotal8.Text = DR("WaitingForEEApprovalTotal").ToString 'lblStatTotal6.Text = DR("WaitingForEEApprovalTotal").ToString
-                'lblStatTotal10.Text = DR("OngoingPERepairTotal").ToString 'lblStatTotal7.Text = DR("OngoingPERepairTotal").ToString
-                'lblStatTotal16.Text = DR("PERepairDoneTotal").ToString 'lblStatTotal8.Text = DR("PERepairDoneTotal").ToString
-                'lblStatTotal3.Text = DR("ReturnedToPETotal").ToString 'lblStatTotal9.Text = DR("ReturnedToPETotal").ToString
-                'lblStatTotal11.Text = DR("PMTurnoverApprovalTotal").ToString 'lblStatTotal10.Text = DR("PMTurnoverApprovalTotal").ToString
-                'lblStatTotal2.Text = DR("AccApprovalTotal").ToString 'lblStatTotal11.Text = DR("AccApprovalTotal").ToString
-                'lblStatTotal14.Text = DR("AccReturnedtoPM").ToString 'lblStatTotal12.Text = DR("AccReturnedtoPM").ToString
-                'lblStatTotal17.Text = DR("PMReturnedtoPM").ToString 'lblStatTotal13.Text = DR("PMReturnedtoPM").ToString
-                'lblStatTotal6.Text = DR("BMClosed").ToString 'lblStatTotal14.Text = DR("BMClosed").ToString
-                'lblStatTotal15.Text = DR("BMInvalid").ToString
-                'lblStatTotal12.Text = DR("BMVoid").ToString 'lblStatTotal16.Text = DR("BMVoid").ToString
-                'lblStatTotal9.Text = DR("BMOcapResolved").ToString 'lblStatTotal17.Text = DR("BMOcapResolved").ToString
-            Else
-                'Temporary remove the += due to it doubles the value count of the reading 10-14-2020
-                val1 = CInt(DR("WaitingForGLApprovalTotal").ToString)
-                val2 = CInt(DR("WaitingForPMApprovalTotal").ToString)
-                val3 = CInt(DR("PMRepairDoneTotal").ToString) + CInt(DR("PERepairDoneTotal").ToString)
-                val4 = CInt(DR("GLReturnedToPMTotal").ToString)
-
-                If val1 <> "0" Then
-                    lblGLTotal.Text = val1
-                Else
-                End If
-
-                If val2 <> "0" Then
-                    lblPMTotal.Text = val2
-                Else
-                End If
-
-                If val3 <> "0" Then
-                    lblGLCTotal.Text = val3
-                Else
-                End If
-
-                If val4 <> "0" Then
-                    lblRET2TE.Text = val4
-                Else
-                End If
-                '===========================================10/14/2020================================
-
-                'lblGLTotal.Text = "0"
-                'lblPMTotal.Text = "0"
-                'lblEETotal.Text = "0"
-
-                'lblStatTotal1.Text = "0"
-                'lblStatTotal2.Text = "0"
-                'lblStatTotal3.Text = "0"
-                'lblStatTotal4.Text = "0"
-                'lblStatTotal5.Text = "0"
-                'lblStatTotal6.Text = "0"
-                'lblStatTotal7.Text = "0"
-                'lblStatTotal8.Text = "0"
-                'lblStatTotal9.Text = "0"
-                'lblStatTotal10.Text = "0"
-                'lblStatTotal11.Text = "0"
-                'lblStatTotal12.Text = "0"
-                'lblStatTotal13.Text = "0"
-                'lblStatTotal14.Text = "0"
-                'lblStatTotal15.Text = "0"
-                'lblStatTotal16.Text = "0"
-                'lblStatTotal17.Text = "0"
-
-            End If
-
-        Loop
-
-        If DR.HasRows = False Then
-            lblGLTotal.Text = "0"
-            lblPMTotal.Text = "0"
-            'lblEETotal.Text = "0"
-
-            'lblStatTotal1.Text = "0"
-            'lblStatTotal2.Text = "0"
-            'lblStatTotal3.Text = "0"
-            'lblStatTotal4.Text = "0"
-            'lblStatTotal5.Text = "0"
-            'lblStatTotal6.Text = "0"
-            'lblStatTotal7.Text = "0"
-            'lblStatTotal8.Text = "0"
-            'lblStatTotal9.Text = "0"
-            'lblStatTotal10.Text = "0"
-            'lblStatTotal11.Text = "0"
-            'lblStatTotal12.Text = "0"
-            'lblStatTotal13.Text = "0"
-            'lblStatTotal14.Text = "0"
-            'lblStatTotal15.Text = "0"
-            'lblStatTotal16.Text = "0"
-            'lblStatTotal17.Text = "0"
-        End If
-
-        oConn.Close()
+                        If val1 <> 0 Then lblGLTotal.Text = val1.ToString()
+                        If val2 <> 0 Then lblPMTotal.Text = val2.ToString()
+                        If val3 <> 0 Then lblGLCTotal.Text = val3.ToString()
+                        If val4 <> 0 Then lblRET2TE.Text = val4.ToString()
+                    End While
+                End Using
+            End Using
+        End Using
     End Sub
 End Class
