@@ -1127,8 +1127,9 @@ Partial Public Class eRequest_TE
 
                 'Preserve the FT-only static label in both generated formats.
                 If updatedTemplate AndAlso Me.txtReqProc.Text = "FT" Then
-                    ws.Cells("C72").Value = "Lot Monitoring (Bunrui/ mix check) 10 pcs. Min"
-                    ws.Cells("C72").Style.ShrinkToFit = True
+                    Dim bmSheet As ExcelWorksheet = wb.Worksheets("TE Template")
+                    bmSheet.Cells("C72").Value = "Lot Monitoring (Bunrui/ mix check) 10 pcs. Min"
+                    bmSheet.Cells("C72").Style.ShrinkToFit = True
                 End If
 
                 ws.PrintOptions.BottomMargin = (0)
