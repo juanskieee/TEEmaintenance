@@ -165,17 +165,23 @@ Partial Public Class eRequest_TE
         End Using
     End Sub
 
-    'The fixed template has one picture slot per condition and connector (CN9 is the whole board).
-    'Keep additional records on a visible appendix, never on a different connector or behind a picture.
+    'CN1-CN8 are picture positions. Reserve explicit assignments before filling empty slots.
+    'CN9 remains the whole-board picture; overflow beyond available slots is retained separately.
     Private Sub AppendTestBoardEvidence(workbook As ExcelFile, mainSheet As ExcelWorksheet, boardSheet As ExcelWorksheet, connection As SqlConnection, bmId As String, storageRoot As String, placeholder As String)
         Dim beforeAnchors As String() = {"B45", "D45", "B49", "D49", "A3", "C3", "A7", "C7", "F45"}
         Dim afterAnchors As String() = {"J45", "L45", "J49", "L49", "G3", "I3", "G7", "I7", "N45"}
         Dim usedSlots As New System.Collections.Generic.HashSet(Of String)(StringComparer.Ordinal)
         Dim appendix As ExcelWorksheet = Nothing
         Dim row As Integer = 3
-        'Prefer a populated reference over an empty legacy record; keep ID order within each group.
-        'Read all board rows so repeated uploads do not crowd later connectors out of TOP 20.
-        Const sql As String = "SELECT BMEvidenceID, Condition, CN, BMEvidence_Title, BMEvidence_Desc, BMEvidence_ImgFile FROM TEBMEvidenceMaking WHERE bmID=@bmID AND BMEvidence_Category='TEST BOARD' ORDER BY CASE WHEN LTRIM(RTRIM(ISNULL(BMEvidence_ImgFile,''))) IN ('','~') THEN 1 ELSE 0 END, BMEvidenceID"
+        'Process the first record for every explicit slot before any repeated uploads.
+        'Prefer populated references over empty legacy records, then use evidence ID order.
+        Const sql As String = "WITH BoardRows AS (" &
+            "SELECT BMEvidenceID, Condition, CN, BMEvidence_Title, BMEvidence_Desc, BMEvidence_ImgFile, " &
+            "CASE WHEN LTRIM(RTRIM(ISNULL(BMEvidence_ImgFile,''))) IN ('','~') THEN 1 ELSE 0 END AS EmptyReference, " &
+            "ROW_NUMBER() OVER (PARTITION BY UPPER(LTRIM(RTRIM(ISNULL(Condition,'')))), UPPER(LTRIM(RTRIM(ISNULL(CN,'')))) " &
+            "ORDER BY CASE WHEN LTRIM(RTRIM(ISNULL(BMEvidence_ImgFile,''))) IN ('','~') THEN 1 ELSE 0 END, BMEvidenceID) AS SlotRank " &
+            "FROM TEBMEvidenceMaking WHERE bmID=@bmID AND BMEvidence_Category='TEST BOARD') " &
+            "SELECT * FROM BoardRows ORDER BY CASE WHEN SlotRank=1 THEN 0 ELSE 1 END, EmptyReference, BMEvidenceID"
         Using command As New SqlCommand(sql, connection)
             command.Parameters.AddWithValue("@bmID", bmId)
             Using reader As SqlDataReader = command.ExecuteReader()
@@ -184,20 +190,37 @@ Partial Public Class eRequest_TE
                     Dim connector As String = reader("CN").ToString().Trim().ToUpperInvariant()
                     Dim reference As String = reader("BMEvidence_ImgFile").ToString()
                     Dim connectorIndex As Integer
+                    Dim destination As Integer = 0
                     If (condition = "BEFORE" OrElse condition = "AFTER") AndAlso
                         connector.Length = 3 AndAlso connector.StartsWith("CN", StringComparison.Ordinal) AndAlso
                         Integer.TryParse(connector.Substring(2), connectorIndex) AndAlso
-                        connectorIndex >= 1 AndAlso connectorIndex <= 9 AndAlso
-                        usedSlots.Add(condition & ":" & connector) Then
-                        Dim sheet As ExcelWorksheet = If(connectorIndex >= 5 AndAlso connectorIndex <= 8, boardSheet, mainSheet)
-                        Dim anchor As String = If(condition = "BEFORE", beforeAnchors(connectorIndex - 1), afterAnchors(connectorIndex - 1))
-                        Dim width As Double = If(connectorIndex = 9, 1.46, If(connectorIndex >= 5 AndAlso connectorIndex <= 8, 1.26, 1.27))
-                        Dim height As Double = If(connectorIndex = 9, 1.66, If(connectorIndex >= 5 AndAlso connectorIndex <= 8, 0.88, 0.8))
+                        connectorIndex >= 1 AndAlso connectorIndex <= 9 Then
+                        If usedSlots.Add(condition & ":" & connector) Then
+                            destination = connectorIndex
+                        ElseIf connectorIndex <= 8 Then
+                            'All explicitly assigned positions have already been reserved by the query.
+                            'Use the first free picture position on the same side; never borrow CN9.
+                            For candidate As Integer = 1 To 8
+                                If usedSlots.Add(condition & ":CN" & candidate.ToString()) Then
+                                    destination = candidate
+                                    Exit For
+                                End If
+                            Next
+                        End If
+                    End If
+                    If destination > 0 Then
+                        Dim sheet As ExcelWorksheet = If(destination >= 5 AndAlso destination <= 8, boardSheet, mainSheet)
+                        Dim anchor As String = If(condition = "BEFORE", beforeAnchors(destination - 1), afterAnchors(destination - 1))
+                        Dim width As Double = If(destination = 9, 1.46, If(destination >= 5 AndAlso destination <= 8, 1.26, 1.27))
+                        Dim height As Double = If(destination = 9, 1.66, If(destination >= 5 AndAlso destination <= 8, 0.88, 0.8))
                         AddLegacyEvidencePicture(sheet, reference, anchor, width, height, storageRoot, placeholder, True)
+                        If destination <> connectorIndex Then
+                            System.Diagnostics.Trace.TraceInformation("TE evidence export: board evidence {0}, {1} {2} displayed in CN{3}.", reader("BMEvidenceID"), condition, connector, destination)
+                        End If
                         Continue While
                     End If
 
-                    'Repeated or unmapped records retain their stored identity and their own picture.
+                    'Only capacity overflow, repeated CN9 or unmapped records require the appendix.
                     If appendix Is Nothing Then
                         appendix = workbook.Worksheets.Add("Additional Test Board Evidence")
                         appendix.Columns(0).Width = 14 * 256
