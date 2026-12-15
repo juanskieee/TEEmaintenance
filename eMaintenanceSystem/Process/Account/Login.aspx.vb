@@ -61,7 +61,7 @@ Partial Public Class Login
                 If ticket.IsPersistent Then cookie.Expires = ticket.Expiration
 
                 Response.Cookies.Add(cookie)
-                Response.Redirect("~/TEDashBoard.aspx")
+                Response.Redirect("~/TEHome/Default_TE.aspx")
         End Select
     End Sub
 
