@@ -1029,7 +1029,14 @@ Partial Public Class eRequest_TE
 
                 End If
 
-                ws = wb.Worksheets(1)
+                ws = If(updatedTemplate, wb.Worksheets("Work Details"), wb.Worksheets(1))
+                If updatedTemplate AndAlso Me.txtReqProc.Text = "FT" Then
+                    ws.PrintOptions.PaperType = PaperType.A4
+                    ws.PrintOptions.Portrait = True
+                    ws.PrintOptions.FitToPage = True
+                    ws.PrintOptions.FitWorksheetWidthToPages = 1
+                    ws.PrintOptions.FitWorksheetHeightToPages = 1
+                End If
                 Try
 
                     ws.Cells("B2").Value = tbxWD1.Text
