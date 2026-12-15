@@ -9,9 +9,8 @@
                     <div class="panel-body">
                         <div class="text-center">
                             <h2>Log in</h2>
-                            <p class="text-muted">Use your local account to access TE Maintenance.</p>
+                            <p class="text-muted">Access TE eMaintenance.</p>
                         </div>
-                        <hr />
                         <asp:PlaceHolder runat="server" ID="ErrorMessage" Visible="True">
                             <p class="text-danger" role="alert"><asp:Literal runat="server" ID="FailureText" /></p>
                         </asp:PlaceHolder>

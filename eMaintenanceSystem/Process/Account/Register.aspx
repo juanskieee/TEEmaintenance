@@ -11,7 +11,6 @@
                     <h2>Register</h2>
                     <p class="text-muted">Create a new account.</p>
                 </div>
-                <hr />
                 <p class="text-danger" role="alert"><asp:Literal runat="server" ID="ErrorMessage" /></p>
                 <asp:ValidationSummary runat="server" CssClass="text-danger" />
                 <div class="form-group">
