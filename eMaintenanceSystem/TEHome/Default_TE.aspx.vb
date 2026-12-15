@@ -2,13 +2,35 @@
 Imports System.Data.SqlClient
 Imports System.Drawing
 Imports System.Linq
+Imports System.Web.Security
+Imports Newtonsoft.Json.Linq
 
 Public Class _Default_TE
     Inherits Page
 
     Dim connStr = ConfigurationManager.ConnectionStrings("connStr_Default").ConnectionString
+    Private Const CardScopeKey As String = "HomeDashboardCard"
+    Private inRole As String = ""
+    Private inProc As String = ""
+    Private inLoc As String = ""
+    Private inAccountNo As String = ""
+    Private accountScoped As Boolean
+    Private ReadOnly Property UseAccountLocation As Boolean
+        Get
+            Return inRole = "GL" OrElse inRole = "OP"
+        End Get
+    End Property
 
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
+        accountScoped = User.Identity.IsAuthenticated
+        Dim identity As FormsIdentity = TryCast(User.Identity, FormsIdentity)
+        If identity IsNot Nothing AndAlso accountScoped Then
+            Dim userData As JObject = JObject.Parse(identity.Ticket.UserData)
+            inRole = If(userData.Value(Of String)("Position"), "")
+            inProc = If(userData.Value(Of String)("Process"), "")
+            inLoc = If(userData.Value(Of String)("Location"), "")
+            inAccountNo = If(userData.Value(Of String)("AccountNo"), "")
+        End If
         If Not IsPostBack Then
             getBMStatus()
             getBMClassification()
@@ -19,7 +41,7 @@ Public Class _Default_TE
             Dim today As DateTime = DateTime.Now.Date
             tbxDateFrom.Text = today.AddDays(-7).ToShortDateString()
             tbxDateTo.Text = today.ToShortDateString()
-            getGLPMEEStats()
+            displayStatistics()
             LoadBMList()
         End If
     End Sub
@@ -164,6 +186,23 @@ Public Class _Default_TE
                     End If
                 End If
 
+                Dim cardIndex As Integer
+                If ViewState(CardScopeKey) IsNot Nothing AndAlso Integer.TryParse(Convert.ToString(ViewState(CardScopeKey)), cardIndex) AndAlso
+                    cardIndex >= 0 AndAlso cardIndex <= 5 Then
+                    command.CommandText &= " AND EXISTS (SELECT 1 FROM dbo.TEBMMaintenance AS bm WHERE bm.bmID = g.bmID AND " &
+                        TECardStatistics.CardCondition(cardIndex, accountScoped) & ")"
+                    If cardIndex >= 4 AndAlso accountScoped Then command.Parameters.AddWithValue("@AccountNo", inAccountNo)
+                    If cardIndex < 4 Then
+                        If UseAccountLocation Then
+                            command.CommandText &= " AND g.Process = @CardProcess AND g.Location = @CardLocation"
+                            command.Parameters.AddWithValue("@CardProcess", inProc)
+                            command.Parameters.AddWithValue("@CardLocation", inLoc)
+                        ElseIf ddlProcID.SelectedValue = "0" Then
+                            command.CommandText &= " AND g.Process IN " & TECardStatistics.SupportedProcesses
+                        End If
+                    End If
+                End If
+
                 If cbQuality.Checked Then command.CommandText &= " AND Priority = 'QUALITY BM'"
                 Dim term As String = tbxSearch.Text.Trim()
                 If term <> "" Then
@@ -211,22 +250,31 @@ Public Class _Default_TE
     Protected Sub FiltersChanged(sender As Object, e As EventArgs) Handles ddlProcID.SelectedIndexChanged, ddlLocID.SelectedIndexChanged,
         ddlStatus.SelectedIndexChanged, ddlBmClass.SelectedIndexChanged, ddlPageSize.SelectedIndexChanged,
         cbQuality.CheckedChanged, tbxDateFrom.TextChanged, tbxDateTo.TextChanged, btnFind.Click
+        If sender Is ddlStatus OrElse sender Is ddlBmClass Then ViewState.Remove(CardScopeKey)
+        If sender Is ddlProcID OrElse sender Is ddlLocID Then displayStatistics()
         LoadBMList(resetPage:=True)
     End Sub
 
     Protected Sub CardStatus_Click(sender As Object, e As EventArgs)
-        Dim status As String = DirectCast(sender, LinkButton).CommandArgument
-        If ddlStatus.Items.FindByValue(status) Is Nothing Then
-            lblFilterError.Text = "This BM status is not available."
-            Return
-        End If
+        Dim cardIndex As Integer
+        If Not Integer.TryParse(DirectCast(sender, LinkButton).CommandArgument, cardIndex) OrElse
+            cardIndex < 0 OrElse cardIndex > 5 Then Return
 
-        ddlStatus.SelectedValue = status
+        Dim statuses As String() = {"1", "1", "(2, 3, 21, 22)", "4", "12", "13"}
+        Dim status As String = statuses(cardIndex)
+        ddlStatus.SelectedValue = If(ddlStatus.Items.FindByValue(status) IsNot Nothing, status, "0")
+        If cardIndex >= 4 AndAlso accountScoped AndAlso ddlLocID.Items.FindByValue(inLoc) IsNot Nothing Then
+            ddlLocID.SelectedValue = inLoc
+        ElseIf cardIndex < 4 AndAlso UseAccountLocation Then
+            If ddlProcID.Items.FindByValue(inProc) IsNot Nothing Then ddlProcID.SelectedValue = inProc
+            If ddlLocID.Items.FindByValue(inLoc) IsNot Nothing Then ddlLocID.SelectedValue = inLoc
+        End If
+        ViewState(CardScopeKey) = cardIndex
         LoadBMList(resetPage:=True)
     End Sub
 
     Protected Sub tmrRefrehData_Tick(sender As Object, e As EventArgs)
-        getGLPMEEStats()
+        displayStatistics()
         LoadBMList()
     End Sub
 
@@ -286,31 +334,16 @@ Public Class _Default_TE
         LoadBMList()
     End Sub
 
-    Private Sub getGLPMEEStats()
-        ' Home cards are an all-process, all-location overview, independent of table filters.
-        ' Retain the original All-scope calculation (last nonzero value for each card).
-        Using oConn As New SqlConnection(connStr)
-            Using command As New SqlCommand("SELECT * FROM viewTEWaitingForApproval Where Location <> ''", oConn)
-                oConn.Open()
-                Using DR As SqlDataReader = command.ExecuteReader()
-                    lblGLTotal.Text = "0"
-                    lblPMTotal.Text = "0"
-                    lblGLCTotal.Text = "0"
-                    lblRET2TE.Text = "0"
-
-                    While DR.Read()
-                        Dim val1 As Integer = CInt(DR("WaitingForGLApprovalTotal").ToString())
-                        Dim val2 As Integer = CInt(DR("WaitingForPMApprovalTotal").ToString())
-                        Dim val3 As Integer = CInt(DR("PMRepairDoneTotal").ToString()) + CInt(DR("PERepairDoneTotal").ToString())
-                        Dim val4 As Integer = CInt(DR("GLReturnedToPMTotal").ToString())
-
-                        If val1 <> 0 Then lblGLTotal.Text = val1.ToString()
-                        If val2 <> 0 Then lblPMTotal.Text = val2.ToString()
-                        If val3 <> 0 Then lblGLCTotal.Text = val3.ToString()
-                        If val4 <> 0 Then lblRET2TE.Text = val4.ToString()
-                    End While
-                End Using
-            End Using
-        End Using
+    Private Sub displayStatistics()
+        Dim selectedProcess As String = If(UseAccountLocation, inProc, ddlProcID.SelectedValue)
+        Dim selectedLocation As String = If(UseAccountLocation, inLoc, ddlLocID.SelectedValue)
+        Dim counts As String() = TECardStatistics.ReadCounts(connStr, selectedProcess, selectedLocation,
+            Not UseAccountLocation AndAlso selectedProcess = "0", Not UseAccountLocation AndAlso selectedLocation = "0", inAccountNo, accountScoped)
+        lblGLTotal.Text = counts(0)
+        lblTEretGL.Text = counts(1)
+        lblPMTotal.Text = counts(2)
+        lblPMPETotal.Text = counts(3)
+        lblRettoTETotal.Text = counts(4)
+        lblRettoAccTotal.Text = counts(5)
     End Sub
 End Class

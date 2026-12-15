@@ -28,21 +28,34 @@
         <p>You can view an overview of all locations and processes.</p>
     </div>
     <table style="border: 2px solid black; width: 100%; table-layout: fixed; margin-bottom: 10px;">
-        <tr style="height: 80px;">
-                <td style="background-color: #F6F7C4; width: 25%; color: black; font-weight: 600; text-align: center; border: 1px solid black;">OP TO GL APPROVAL:<br />
-                    <asp:LinkButton ID="lblGLTotal" runat="server" Text="0" ForeColor="Black" CommandArgument="1" OnClick="CardStatus_Click" CausesValidation="False" />
+            <tr style="height: 80px">
+                <td style="height: 22px; width: 16.6667%; background-color: #F6F7C4; color: black; font-weight: 600; text-align: center; border: 1px solid Black">&nbsp;OP TO GL APPROVAL: &nbsp;<br />
+                    <asp:LinkButton runat="server" ID="lblGLTotal" Text="0" ForeColor="Black" CommandArgument="0" OnClick="CardStatus_Click" CausesValidation="False" />
+                    &nbsp;</td>
+                <td style="height: 22px; width: 16.6667%; background-color: #C3BEF0; color: black; font-weight: 600; text-align: center; border: 1px solid Black">&nbsp;TE RETURN TO GL: &nbsp;<br />
+                    <asp:LinkButton runat="server" ID="lblTEretGL" Text="0" ForeColor="Black" CommandArgument="1" OnClick="CardStatus_Click" CausesValidation="False" />
+                    &nbsp;</td>
+                <td style="height: 22px; width: 16.6667%; background-color: #FF9494; color: black; font-weight: 600; text-align: center; border: 1px solid Black">&nbsp;TE BM REMAIN:
+                    <br />
+                    <asp:LinkButton runat="server" ID="lblPMTotal" Text="0" ForeColor="Black" CommandArgument="2" OnClick="CardStatus_Click" CausesValidation="False" />
+                    &nbsp;
                 </td>
-                <td style="background-color: #FF9494; width: 25%; color: black; font-weight: 600; text-align: center; border: 1px solid black;">TE BM REQUEST:<br />
-                    <asp:LinkButton ID="lblPMTotal" runat="server" Text="0" ForeColor="Black" CommandArgument="(2, 3, 21, 22)" OnClick="CardStatus_Click" CausesValidation="False" />
+                <td style="height: 22px; width: 16.6667%; background-color: #A1EEBD; color: black; font-weight: 600; text-align: center; border: 1px solid Black">&nbsp;TE REPAIR DONE TO GL:
+                    <br />
+                    <asp:LinkButton runat="server" ID="lblPMPETotal" Text="0" ForeColor="Black" CommandArgument="3" OnClick="CardStatus_Click" CausesValidation="False" />
+                    &nbsp;
                 </td>
-                <td style="background-color: #A1EEBD; width: 25%; color: black; font-weight: 600; text-align: center; border: 1px solid black;">TE TO GL APPROVAL:<br />
-                    <asp:LinkButton ID="lblGLCTotal" runat="server" Text="0" ForeColor="Black" CommandArgument="4" OnClick="CardStatus_Click" CausesValidation="False" />
+                <td style="background-color: #7BD3EA; color: black; font-weight: 600; text-align: center; height: 22px; width: 16.6667%; border: 1px solid Black">ACCREDITOR RETURNED TO TE:<br />
+                    <asp:LinkButton runat="server" ID="lblRettoTETotal" Text="0" ForeColor="Black" CommandArgument="4" OnClick="CardStatus_Click" CausesValidation="False" />
+                    &nbsp;
                 </td>
-                <td style="background-color: #7BD3EA; width: 25%; color: black; font-weight: 600; text-align: center; border: 1px solid black;">RETURN TO TE:<br />
-                    <asp:LinkButton ID="lblRET2TE" runat="server" Text="0" ForeColor="Black" CommandArgument="5" OnClick="CardStatus_Click" CausesValidation="False" />
+
+                <td style="background-color: #F6D6D6; color: black; font-weight: 600; text-align: center; height: 22px; width: 16.6667%; border: 1px solid Black">&nbsp;TE RETURNED TO ACCREDITOR: &nbsp;<br />
+                    <asp:LinkButton runat="server" ID="lblRettoAccTotal" Text="0" ForeColor="Black" CommandArgument="5" OnClick="CardStatus_Click" CausesValidation="False" />
+                    &nbsp;
                 </td>
-        </tr>
-    </table>
+            </tr>
+        </table>
     <div style="overflow-x: auto;">
     <table class="table table-condensed" style="margin-bottom: 0;">
         <thead>

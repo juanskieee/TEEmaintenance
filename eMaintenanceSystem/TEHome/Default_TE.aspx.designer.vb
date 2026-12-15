@@ -19,11 +19,15 @@ Partial Public Class _Default_TE
 
     Protected WithEvents lblGLTotal As Global.System.Web.UI.WebControls.LinkButton
 
+    Protected WithEvents lblTEretGL As Global.System.Web.UI.WebControls.LinkButton
+
     Protected WithEvents lblPMTotal As Global.System.Web.UI.WebControls.LinkButton
 
-    Protected WithEvents lblGLCTotal As Global.System.Web.UI.WebControls.LinkButton
+    Protected WithEvents lblPMPETotal As Global.System.Web.UI.WebControls.LinkButton
 
-    Protected WithEvents lblRET2TE As Global.System.Web.UI.WebControls.LinkButton
+    Protected WithEvents lblRettoTETotal As Global.System.Web.UI.WebControls.LinkButton
+
+    Protected WithEvents lblRettoAccTotal As Global.System.Web.UI.WebControls.LinkButton
 
     Protected WithEvents ddlProcID As Global.System.Web.UI.WebControls.DropDownList
 
