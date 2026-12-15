@@ -39,7 +39,7 @@ Public Class _Default_TE
             ddlStatus.SelectedValue = "0"
             ddlBmClass.SelectedValue = "0"
             Dim today As DateTime = DateTime.Now.Date
-            tbxDateFrom.Text = today.AddDays(-7).ToShortDateString()
+            tbxDateFrom.Text = New DateTime(today.Year, today.Month, 1).ToShortDateString()
             tbxDateTo.Text = today.ToShortDateString()
             displayStatistics()
             LoadBMList()
@@ -251,7 +251,7 @@ Public Class _Default_TE
         ddlStatus.SelectedIndexChanged, ddlBmClass.SelectedIndexChanged, ddlPageSize.SelectedIndexChanged,
         cbQuality.CheckedChanged, tbxDateFrom.TextChanged, tbxDateTo.TextChanged, btnFind.Click
         If sender Is ddlStatus OrElse sender Is ddlBmClass Then ViewState.Remove(CardScopeKey)
-        If sender Is ddlProcID OrElse sender Is ddlLocID Then displayStatistics()
+        If accountScoped AndAlso (sender Is ddlProcID OrElse sender Is ddlLocID) Then displayStatistics()
         LoadBMList(resetPage:=True)
     End Sub
 
@@ -335,8 +335,9 @@ Public Class _Default_TE
     End Sub
 
     Private Sub displayStatistics()
-        Dim selectedProcess As String = If(UseAccountLocation, inProc, ddlProcID.SelectedValue)
-        Dim selectedLocation As String = If(UseAccountLocation, inLoc, ddlLocID.SelectedValue)
+        ' Guests see general operational totals for every supported process and location.
+        Dim selectedProcess As String = If(Not accountScoped, "0", If(UseAccountLocation, inProc, ddlProcID.SelectedValue))
+        Dim selectedLocation As String = If(Not accountScoped, "0", If(UseAccountLocation, inLoc, ddlLocID.SelectedValue))
         Dim counts As String() = TECardStatistics.ReadCounts(connStr, selectedProcess, selectedLocation,
             Not UseAccountLocation AndAlso selectedProcess = "0", Not UseAccountLocation AndAlso selectedLocation = "0", inAccountNo, accountScoped)
         lblGLTotal.Text = counts(0)
