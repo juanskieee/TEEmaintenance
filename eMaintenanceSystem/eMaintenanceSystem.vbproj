@@ -205,6 +205,7 @@
     <Content Include="Assets\CSS\css\select2.css" />
     <Content Include="Assets\CSS\css\select2.min.css" />
     <Content Include="Assets\CSS\Site.css" />
+    <Content Include="Assets\CSS\Account.css" />
     <Content Include="Assets\Images\PM.png" />
     <Content Include="Assets\Images\TE.png" />
     <Content Include="Assets\Images\wafermap.JPG" />
@@ -272,6 +273,7 @@
     <Content Include="Process\TE\eRequest.aspx" />
     <Content Include="Assets\JS\bootstrap.js" />
     <Content Include="Assets\JS\bootstrap.min.js" />
+    <Content Include="Assets\JS\Account.js" />
     <Content Include="Assets\JS\i18n\af.js" />
     <Content Include="Assets\JS\i18n\ar.js" />
     <Content Include="Assets\JS\i18n\az.js" />

@@ -1,22 +1,10 @@
 ﻿<%@ Page Title="Log in" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Login.aspx.vb" Inherits="eMaintenanceSystem.Login" Async="true" %>
 
 <asp:Content runat="server" ID="BodyContent" ContentPlaceHolderID="MainContent">
-    <style type="text/css">
-        .account-form { max-width: 440px; margin: 36px auto; padding: 0 15px; }
-        .account-form .panel-body { padding: 24px; }
-        .account-form .form-control { max-width: none; }
-        .account-form .text-danger { overflow-wrap: break-word; }
-        .account-form .text-danger:empty { display: none; }
-        .account-form h2 { margin: 0 0 8px; font-weight: 600; }
-        .account-form .account-footer { margin: 18px 0 0; }
-        @media (max-width: 480px) {
-            .account-form { margin: 20px auto; }
-            .account-form .panel-body { padding: 18px; }
-        }
-    </style>
-    <asp:Login ID="LoginUser" runat="server" EnableViewState="true" RenderOuterTable="false" OnAuthenticate="LogIn">
-        <LayoutTemplate>
-            <div class="account-form">
+    <link rel="stylesheet" href="<%= ResolveUrl("~/Assets/CSS/Account.css") %>" />
+    <div class="account-form">
+        <asp:Login ID="LoginUser" runat="server" EnableViewState="true" RenderOuterTable="false" OnAuthenticate="LogIn">
+            <LayoutTemplate>
                 <section id="loginForm" class="panel panel-default">
                     <div class="panel-body">
                         <div class="text-center">
@@ -35,11 +23,16 @@
                         </div>
                         <div class="form-group">
                             <asp:Label runat="server" AssociatedControlID="Password">Password</asp:Label>
-                            <asp:TextBox runat="server" ID="Password" TextMode="Password" CssClass="form-control" autocomplete="current-password" />
+                            <div class="account-password">
+                                <asp:TextBox runat="server" ID="Password" TextMode="Password" CssClass="form-control" autocomplete="current-password" />
+                                <button type="button" class="account-password-toggle" aria-label="Show password" aria-pressed="false" title="Show password">
+                                    <span class="glyphicon glyphicon-eye-close" aria-hidden="true"></span>
+                                </button>
+                            </div>
                             <asp:RequiredFieldValidator runat="server" ControlToValidate="Password"
                                 CssClass="text-danger" ErrorMessage="The password field is required." />
                         </div>
-                        <div class="checkbox">
+                        <div class="account-remember">
                             <asp:CheckBox runat="server" ID="RememberMe" Text="Remember me" />
                         </div>
                         <asp:Button runat="server" Text="Log in" CommandName="LogIn" CssClass="btn btn-primary btn-block" />
@@ -48,7 +41,8 @@
                         </p>
                     </div>
                 </section>
-            </div>
-        </LayoutTemplate>
-    </asp:Login>
+            </LayoutTemplate>
+        </asp:Login>
+    </div>
+    <script src="<%= ResolveUrl("~/Assets/JS/Account.js") %>"></script>
 </asp:Content>

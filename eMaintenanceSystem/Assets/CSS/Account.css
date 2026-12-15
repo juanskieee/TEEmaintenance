@@ -1,0 +1,71 @@
+/* Loaded only by Login and Register. Keep the master layout unchanged elsewhere. */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+body > form {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+body > form > .body-content {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.account-form {
+    width: 100%;
+    max-width: 440px;
+    margin: auto;
+    padding: 24px 15px;
+    flex: 0 0 auto;
+}
+
+.account-form .panel { margin-bottom: 0; }
+.account-form .panel-body { padding: 24px; }
+.account-form .form-control { max-width: none; }
+.account-form .text-danger { overflow-wrap: break-word; }
+.account-form .text-danger:empty { display: none; }
+.account-form h2 { margin: 0 0 8px; font-weight: 600; }
+.account-form .account-footer { margin: 18px 0 0; }
+
+.account-password { position: relative; }
+.account-password .form-control { padding-right: 44px; }
+.account-password-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 40px;
+    height: 34px;
+    border: 0;
+    border-radius: 0 4px 4px 0;
+    background: transparent;
+    color: #555;
+    line-height: 1;
+}
+.account-password-toggle:hover,
+.account-password-toggle:focus { color: #222; }
+.account-password-toggle:focus { outline: 2px solid #337ab7; outline-offset: -3px; }
+
+.account-remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 15px;
+}
+.account-remember input[type="checkbox"] { margin: 0; position: static; }
+.account-remember label { margin: 0; font-weight: normal; cursor: pointer; }
+
+@media (max-width: 767px) {
+    body > form > .body-content { width: 100%; }
+}
+@media (max-width: 480px) {
+    .account-form { padding: 20px 15px; }
+    .account-form .panel-body { padding: 18px; }
+}

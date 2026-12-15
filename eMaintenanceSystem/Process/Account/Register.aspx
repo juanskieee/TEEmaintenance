@@ -3,19 +3,7 @@
 <%@ Import Namespace="eMaintenanceSystem" %>
 <%@ Import Namespace="Microsoft.AspNet.Identity" %>
 <asp:Content runat="server" ID="BodyContent" ContentPlaceHolderID="MainContent">
-    <style type="text/css">
-        .account-form { max-width: 440px; margin: 36px auto; padding: 0 15px; }
-        .account-form .panel-body { padding: 24px; }
-        .account-form .form-control { max-width: none; }
-        .account-form .text-danger { overflow-wrap: break-word; }
-        .account-form .text-danger:empty { display: none; }
-        .account-form h2 { margin: 0 0 8px; font-weight: 600; }
-        .account-form .account-footer { margin: 18px 0 0; }
-        @media (max-width: 480px) {
-            .account-form { margin: 20px auto; }
-            .account-form .panel-body { padding: 18px; }
-        }
-    </style>
+    <link rel="stylesheet" href="<%= ResolveUrl("~/Assets/CSS/Account.css") %>" />
     <div class="account-form">
         <section class="panel panel-default">
             <div class="panel-body">
@@ -34,13 +22,23 @@
                 </div>
                 <div class="form-group">
                     <asp:Label runat="server" AssociatedControlID="Password">Password</asp:Label>
-                    <asp:TextBox runat="server" ID="Password" TextMode="Password" CssClass="form-control" autocomplete="new-password" />
+                    <div class="account-password">
+                        <asp:TextBox runat="server" ID="Password" TextMode="Password" CssClass="form-control" autocomplete="new-password" />
+                        <button type="button" class="account-password-toggle" aria-label="Show password" aria-pressed="false" title="Show password">
+                            <span class="glyphicon glyphicon-eye-close" aria-hidden="true"></span>
+                        </button>
+                    </div>
                     <asp:RequiredFieldValidator runat="server" ControlToValidate="Password"
                         CssClass="text-danger" ErrorMessage="The password field is required." />
                 </div>
                 <div class="form-group">
                     <asp:Label runat="server" AssociatedControlID="ConfirmPassword">Confirm password</asp:Label>
-                    <asp:TextBox runat="server" ID="ConfirmPassword" TextMode="Password" CssClass="form-control" autocomplete="new-password" />
+                    <div class="account-password">
+                        <asp:TextBox runat="server" ID="ConfirmPassword" TextMode="Password" CssClass="form-control" autocomplete="new-password" />
+                        <button type="button" class="account-password-toggle" aria-label="Show password" aria-pressed="false" title="Show password">
+                            <span class="glyphicon glyphicon-eye-close" aria-hidden="true"></span>
+                        </button>
+                    </div>
                     <asp:RequiredFieldValidator runat="server" ControlToValidate="ConfirmPassword"
                         CssClass="text-danger" Display="Dynamic" ErrorMessage="The confirm password field is required." />
                     <asp:CompareValidator runat="server" ControlToCompare="Password" ControlToValidate="ConfirmPassword"
@@ -51,4 +49,5 @@
             </div>
         </section>
     </div>
+    <script src="<%= ResolveUrl("~/Assets/JS/Account.js") %>"></script>
 </asp:Content>
