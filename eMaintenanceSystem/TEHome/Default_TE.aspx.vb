@@ -12,8 +12,13 @@ Public Class _Default_TE
         If Not IsPostBack Then
             getBMStatus()
             getBMClassification()
-            ' Preserve Home's original active-BM scope across all dates.
-            ddlStatus.SelectedValue = "HOME_PENDING"
+            ddlProcID.SelectedValue = "0"
+            ddlLocID.SelectedValue = "0"
+            ddlStatus.SelectedValue = "0"
+            ddlBmClass.SelectedValue = "0"
+            Dim today As DateTime = DateTime.Now.Date
+            tbxDateFrom.Text = today.AddDays(-7).ToShortDateString()
+            tbxDateTo.Text = today.ToShortDateString()
             LoadBMList()
         End If
     End Sub
@@ -56,7 +61,6 @@ Public Class _Default_TE
                 End Using
             End Using
             ddlStatus.Items.Insert(0, New ListItem("All BM Request", "0"))
-            ddlStatus.Items.Insert(1, New ListItem("HOME PENDING BM", "HOME_PENDING"))
             ddlStatus.Items.Insert(ddlStatus.Items.Count, New ListItem("PENDING BM", "(2, 3, 21, 22)"))
 
             'change BMStatusID from "4,11,14" to "11,12,13,14" rev 10/27/2020
@@ -113,11 +117,9 @@ Public Class _Default_TE
     Private Sub LoadBMList(Optional resetPage As Boolean = False)
         SyncCompositeClassification()
         Dim fromDate As DateTime, toDate As DateTime
-        Dim hasFrom As Boolean = Not String.IsNullOrWhiteSpace(tbxDateFrom.Text)
-        Dim hasTo As Boolean = Not String.IsNullOrWhiteSpace(tbxDateTo.Text)
-        If (hasFrom AndAlso Not DateTime.TryParse(tbxDateFrom.Text, fromDate)) OrElse
-            (hasTo AndAlso Not DateTime.TryParse(tbxDateTo.Text, toDate)) OrElse
-            (hasFrom AndAlso hasTo AndAlso fromDate.Date > toDate.Date) Then
+        If Not DateTime.TryParse(tbxDateFrom.Text, fromDate) OrElse
+            Not DateTime.TryParse(tbxDateTo.Text, toDate) OrElse
+            fromDate.Date > toDate.Date Then
             lblFilterError.Text = "Enter a valid date range."
             Return
         End If
@@ -135,14 +137,9 @@ Public Class _Default_TE
                     command.CommandText &= " AND Location = @Location"
                     command.Parameters.Add("@Location", SqlDbType.NVarChar, 50).Value = ddlLocID.SelectedValue
                 End If
-                If hasFrom Then
-                    command.CommandText &= " AND CONVERT(date, OccurrenceDate) >= @FromDate"
-                    command.Parameters.Add("@FromDate", SqlDbType.Date).Value = fromDate.Date
-                End If
-                If hasTo Then
-                    command.CommandText &= " AND CONVERT(date, OccurrenceDate) <= @ToDate"
-                    command.Parameters.Add("@ToDate", SqlDbType.Date).Value = toDate.Date
-                End If
+                command.CommandText &= " AND CONVERT(date, OccurrenceDate) BETWEEN @FromDate AND @ToDate"
+                command.Parameters.Add("@FromDate", SqlDbType.Date).Value = fromDate.Date
+                command.Parameters.Add("@ToDate", SqlDbType.Date).Value = toDate.Date
 
                 Dim categoryId As Integer, stageIndex As Integer, statusId As Integer
                 If TryCompositeStatus(categoryId, stageIndex) Then
@@ -150,8 +147,6 @@ Public Class _Default_TE
                     command.Parameters.Add("@Category", SqlDbType.Int).Value = categoryId
                 Else
                     Select Case ddlStatus.SelectedValue
-                        Case "HOME_PENDING"
-                            command.CommandText &= " AND BMStatusID IN (2, 3, 21)"
                         Case "(2, 3, 21, 22)"
                             command.CommandText &= " AND BMStatusID IN (2, 3, 21, 22)"
                         Case "(4, 11, 12, 13, 14)"
