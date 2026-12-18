@@ -140,6 +140,14 @@ Use disposable, authorized development BM fixtures and development evidence stor
 
 Read-only candidate BMID query, development account instructions and retest history are posted in [Official Chat #60](https://github.com/juanskieee/TEEmaintenance/issues/60). No database or stored procedure changes.
 
+#### PM Checksheet visibility audit (2026-12-18)
+
+**Finding: partially implemented.** The PM CHECKSHEET tab exists, starts hidden, and the TE access logic sets it visible when the selected classification ID is `7` (the application's Periodic Inspection category). Opening a saved request loads its classification before TE tab access is configured; the saved request also loads the available `.xlsx` sheets from `Templates/PMCheckSheet/`. The same classification check is shared for LSI and EDS.
+
+**Gap:** the Classification dropdown has no `AutoPostBack` or selection-change handler, and TE tab access is configured only on the initial page load. Changing Classification alone therefore does not immediately show or hide PM CHECKSHEET. The visibility logic also has no explicit false branch for other classifications.
+
+**Conclusion:** the tab and sheet list are available for an already-saved Periodic Inspection request, but dynamic show/hide on classification changes is not implemented. Audit only; no code change or runtime test was performed.
+
 ### TE Home and account navigation (PRs #61–75)
 
 - Home mirrors the dashboard table and six card UI but BMID is plain text using row color/weight, no Action column. Default Process, Location, Status and Classification are All; default date range first day of current month through today. Both dates required (valid inclusive range).
