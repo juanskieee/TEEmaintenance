@@ -233,6 +233,7 @@ Partial Public Class eRequest_TE
         End Using
     End Sub
     Protected Sub btnSMIConfirm_Click(sender As Object, e As EventArgs) Handles btnSMIConfirm.Click
+        If inRole <> "TES" OrElse lblBMStatusID.Text <> "32" Then Return
 
         Using oConn As New SqlConnection(Me.connStr)
             Using oCmd As New SqlCommand("spSMIConfirm", oConn)
@@ -241,7 +242,7 @@ Partial Public Class eRequest_TE
 
                 oCmd.Parameters.AddWithValue("BMStatusID", "14")
                 oCmd.Parameters.AddWithValue("bmID", Me.lblbmID.Text)
-                oCmd.Parameters.AddWithValue("@SectionRemarks", Me.tbxAccreditorRemarks.Text)
+                oCmd.Parameters.AddWithValue("@SectionRemarks", Me.tbxSectRemarks.Text)
                 oCmd.Parameters.AddWithValue("@SectCommentBy", Me.inAccountNo)
                 oCmd.Parameters.AddWithValue("@SectCommentDate", DateTime.Now)
 
@@ -253,6 +254,7 @@ Partial Public Class eRequest_TE
         End Using
     End Sub
     Protected Sub btnDMIConfirm_Click(sender As Object, e As EventArgs) Handles btnDMIConfirm.Click
+        If inRole <> "TED" OrElse lblBMStatusID.Text <> "14" Then Return
 
         Using oConn As New SqlConnection(Me.connStr)
             Using oCmd As New SqlCommand("spDMIConfirm", oConn)
@@ -260,7 +262,7 @@ Partial Public Class eRequest_TE
                 oCmd.CommandType = CommandType.StoredProcedure
 
                 oCmd.Parameters.AddWithValue("bmID", Me.lblbmID.Text)
-                oCmd.Parameters.AddWithValue("@DeptManRemarks", Me.tbxAccreditorRemarks.Text)
+                oCmd.Parameters.AddWithValue("@DeptManRemarks", Me.tbxDeptManager.Text)
                 oCmd.Parameters.AddWithValue("@DeptCommentBy", Me.inAccountNo)
                 oCmd.Parameters.AddWithValue("@DeptCommentDate", DateTime.Now)
 
@@ -272,6 +274,7 @@ Partial Public Class eRequest_TE
         End Using
     End Sub
     Protected Sub btnSMIReturnToTE_Click(sender As Object, e As EventArgs) Handles btnSMIReturnToTE.Click
+        If inRole <> "TES" OrElse lblBMStatusID.Text <> "32" Then Return
 
         Using oConn As New SqlConnection(Me.connStr)
             Using oCmd As New SqlCommand("spSMIConfirm", oConn)
@@ -280,7 +283,7 @@ Partial Public Class eRequest_TE
 
                 oCmd.Parameters.AddWithValue("BMStatusID", "11")
                 oCmd.Parameters.AddWithValue("bmID", Me.lblbmID.Text)
-                oCmd.Parameters.AddWithValue("@SectionRemarks", Me.tbxAccreditorRemarks.Text)
+                oCmd.Parameters.AddWithValue("@SectionRemarks", Me.tbxSectRemarks.Text)
                 oCmd.Parameters.AddWithValue("@SectCommentBy", Me.inAccountNo)
                 oCmd.Parameters.AddWithValue("@SectCommentDate", DateTime.Now)
 
@@ -441,26 +444,24 @@ Partial Public Class eRequest_TE
     End Sub
 
     Protected Sub btnSaveComment_Click(sender As Object, e As EventArgs) Handles btnSaveComment.Click
-        Using oConn As New SqlConnection(Me.connStr)
-            Using oCmd As New SqlCommand("spTESaveComment", oConn)
-                oCmd.CommandType = CommandType.StoredProcedure
+        If inRole <> "TES" OrElse lblBMStatusID.Text <> "14" Then Return
 
-                oCmd.Parameters.AddWithValue("bmID", Me.lblbmID.Text)
-                oCmd.Parameters.AddWithValue("SectionRemarks", tbxSectRemarks.Text)
-                oCmd.Parameters.AddWithValue("SectionCommentDate", DateTime.Now)
-                oCmd.Parameters.AddWithValue("SectionCommentBy", Me.inAccountNo)
-                oCmd.Parameters.AddWithValue("DeptManRemarks", tbxDeptManager.Text)
-                oCmd.Parameters.AddWithValue("DeptCommentDate", DateTime.Now)
-                oCmd.Parameters.AddWithValue("DeptCommentBy", Me.inAccountNo)
+        Dim bmID As Integer
+        If Not Integer.TryParse(lblbmID.Text, bmID) OrElse bmID <= 0 Then Return
+
+        ' Do not rerun AOPEN confirmation or overwrite the other manager's audit fields.
+        Using oConn As New SqlConnection(Me.connStr)
+            Using oCmd As New SqlCommand("UPDATE dbo.TEBMMaintenance SET SectionRemarks = @SectionRemarks, SectCommentBy = @SectCommentBy, SectCommentDate = @SectCommentDate WHERE bmID = @bmID AND BMStatusID = 14", oConn)
+                oCmd.Parameters.Add("@bmID", SqlDbType.Int).Value = bmID
+                oCmd.Parameters.AddWithValue("@SectionRemarks", tbxSectRemarks.Text)
+                oCmd.Parameters.AddWithValue("@SectCommentBy", inAccountNo)
+                oCmd.Parameters.AddWithValue("@SectCommentDate", DateTime.Now)
 
                 oConn.Open()
                 oCmd.ExecuteNonQuery()
-                oConn.Close()
-
             End Using
-
-            Response.Redirect("~/TEDashBoard.aspx")
-
         End Using
+
+        Response.Redirect("~/TEDashBoard.aspx")
     End Sub
 End Class
