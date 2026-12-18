@@ -1012,15 +1012,7 @@ Partial Public Class eRequest_TE
 
                 End Try
 
-                ws.PrintOptions.BottomMargin = (0)
-                ws.PrintOptions.LeftMargin = (0)
-                ws.PrintOptions.TopMargin = (0)
-                ws.PrintOptions.RightMargin = (0)
-                ws.PrintOptions.FitToPage = False
-                ws.PrintOptions.PaperType = PaperType.A4
-                ws.PrintOptions.HorizontalCentered = True
-                ws.PrintOptions.VerticalCentered = True
-                ws.PrintOptions.Portrait = True
+                ConfigureBMAccessoriesPrint(ws, updatedTemplate)
 
                 Dim response As HttpResponse = Me.Response
                 If isPdf = True Then
