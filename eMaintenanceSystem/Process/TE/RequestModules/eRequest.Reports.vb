@@ -49,6 +49,26 @@ Partial Public Class eRequest_TE
         oConn.Close()
 
     End Sub
+    Private Sub ConfigureBMAccessoriesPrint(ws As ExcelWorksheet, updatedTemplate As Boolean)
+        ws.PrintOptions.PaperType = PaperType.A4
+        ws.PrintOptions.Portrait = True
+        ws.PrintOptions.HorizontalCentered = True
+        If updatedTemplate Then
+            ' Keep the revised template margins and print the table at the top of its page.
+            ws.PrintOptions.FitToPage = True
+            ws.PrintOptions.FitWorksheetWidthToPages = 1
+            ws.PrintOptions.FitWorksheetHeightToPages = 1
+            ws.PrintOptions.VerticalCentered = False
+        Else
+            ws.PrintOptions.BottomMargin = 0
+            ws.PrintOptions.LeftMargin = 0
+            ws.PrintOptions.TopMargin = 0
+            ws.PrintOptions.RightMargin = 0
+            ws.PrintOptions.FitToPage = False
+            ws.PrintOptions.VerticalCentered = True
+        End If
+    End Sub
+
     Private Function RemoveEmptyReportListItems(value As String) As String
         ' Keep stored checkbox positions intact; omit empty entries only in the report.
         Return String.Join(",", value.Split(","c).Where(Function(item) Not String.IsNullOrWhiteSpace(item))).Trim()
