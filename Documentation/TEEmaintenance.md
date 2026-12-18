@@ -122,6 +122,17 @@ Use disposable, authorized development BM fixtures and development evidence stor
 - Filter/page-size change resets to page 1; refresh/settings save preserves filters and clamps page index. One result selection per grid bind; Web Forms in-memory paging, not SQL server-side paging. Page sizes 10 (default), 50, 100, selector after Classification, before Quality. Detached pager below horizontal scroll shows range/total and First/Previous/up to five numeric pages/Next/Last, disabled on zero results; centered empty state with headers retained. No client-posted SQL hidden fields.
 - Regression: test real OP/GL/TE/TEI/PM/PMI scopes, exact/missing BMID, Quality on/off, combinations, dates, shortcut, CSV/category and special-device exports, range counts, empty state, horizontal scrolling and narrow pager. No database migration for these changes.
 
+#### BM category visibility audit (2026-12-18)
+
+**Finding: partially implemented; the requests are not consistently hidden from the default TE dashboard.**
+
+- The six categories shown in the request image match the composite BM Status filters in `eMaintenanceSystem/TEDashBoard.aspx.vb` (category IDs 7–12, each with Waiting, Ongoing, On-Hold and Done BM options). Selecting one of these filters narrows results to that category and stage.
+- Signed-in users land on `TEDashBoard`. For TE users, the initial page load applies a pending-status scope and passes it into `LoadBMList`. `BuildGridCriteria` excludes category IDs 7–12 only when there is no saved scope; therefore those categories can appear in the initial pending list.
+- Changing BM Status clears that saved scope, allowing the composite category/status filters to retrieve the requests. This does not correct their visibility on the initial dashboard.
+- The alternate `TEHome/Default_TE.aspx.vb` list starts with “All BM Request” and has no default exclusion for IDs 7–12.
+
+**Conclusion:** the BM Status retrieval filters exist, but the “hide from the TE Maintenance dashboard by default” requirement is not met across the dashboard views. A follow-up should exclude these categories from default dashboard scopes while retaining their category-specific BM Status filters. Audit only; no code change or runtime test was performed.
+
 ### TE Home and account navigation (PRs #61–75)
 
 - Home mirrors the dashboard table and six card UI but BMID is plain text using row color/weight, no Action column. Default Process, Location, Status and Classification are All; default date range first day of current month through today. Both dates required (valid inclusive range).
