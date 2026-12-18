@@ -126,7 +126,7 @@ Use disposable, authorized development BM fixtures and development evidence stor
 
 **Finding:** the composite retrieval filters existed, but the six category IDs 7–12 could appear in the ordinary dashboard. Initial role/shortcut scopes bypassed the exclusion in `TEDashBoard.BuildGridCriteria`; Home had no exclusion when BM Classification was All.
 
-**Correction (source verified; development retest pending):** the ordinary dashboard and Home grids now exclude IDs 7–12 regardless of the saved/default status scope, unless an investigation category is explicitly selected through BM Status or BM Classification. The default predicate keeps NULL/unclassified categories, so a newly requested/unclassified BM is not lost. All 24 composite filters and existing status, role, date, process/location, Quality, search, pagination and refresh logic are retained. Explicit category retrieval also remains possible with approval status 11 or 32; these ordinary status views no longer bypass the exclusion. Separate raw category CSV exports and shared operational indicator counts are unchanged; grid-based special-device CSV follows the filtered grid.
+**Correction (PR #93; reported development behavior confirmed):** the ordinary dashboard and Home grids now exclude IDs 7–12 regardless of the saved/default status scope, unless an investigation category is explicitly selected through BM Status or BM Classification. The default predicate keeps NULL/unclassified categories, so a newly requested/unclassified BM is not lost. All 24 composite filters and existing status, role, date, process/location, Quality, search, pagination and refresh logic are retained. Explicit category retrieval also remains possible with approval status 11 or 32; these ordinary status views no longer bypass the exclusion. Separate raw category CSV exports and shared operational indicator counts are unchanged; grid-based special-device CSV follows the filtered grid.
 
 | Check | Expected |
 | --- | --- |
@@ -136,7 +136,9 @@ Use disposable, authorized development BM fixtures and development evidence stor
 | Ordinary or NULL/unclassified category with matching filters | Remains displayed. |
 | Guest TE Home (All BM Request / All BM Classification) | Same exclusion; explicit category retrieval still works. |
 
-Read-only candidate BMID query and dedicated development account instructions are posted in [Official Chat #60](https://github.com/juanskieee/TEEmaintenance/issues/60). No database or stored procedure changes.
+**Development confirmation (2026-12-18):** EDS primary tests passed, ordinary FT controls passed, and the New Device/TE Improvement composite tests passed. Two initial negative results were explained by valid filter behavior: the FT Periodic Inspection record moved from Ongoing to Done BM during testing and was subsequently visible under Periodic Inspection Done BM; the historical FL OS Improvement record appeared under its Done BM filter after extending the date range to 2023. No further filter correction is needed for these reported cases. A fresh FT Ongoing candidate, guest Home, and other untested combinations remain available for regression coverage; do not treat all 24 combinations as runtime-tested.
+
+Read-only candidate BMID query, development account instructions and retest history are posted in [Official Chat #60](https://github.com/juanskieee/TEEmaintenance/issues/60). No database or stored procedure changes.
 
 ### TE Home and account navigation (PRs #61–75)
 
