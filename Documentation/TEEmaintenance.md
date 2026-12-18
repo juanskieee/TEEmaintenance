@@ -140,13 +140,13 @@ Use disposable, authorized development BM fixtures and development evidence stor
 
 Read-only candidate BMID query, development account instructions and retest history are posted in [Official Chat #60](https://github.com/juanskieee/TEEmaintenance/issues/60). No database or stored procedure changes.
 
-#### PM Checksheet visibility audit (2026-12-18)
+#### PM Checksheet visibility fix (2026-12-18)
 
-**Finding: partially implemented.** The PM CHECKSHEET tab exists, starts hidden, and the TE access logic sets it visible when the selected classification ID is `7` (the application's Periodic Inspection category). Opening a saved request loads its classification before TE tab access is configured; the saved request also loads the available `.xlsx` sheets from `Templates/PMCheckSheet/`. The same classification check is shared for LSI and EDS.
+**Finding:** PM CHECKSHEET was shown only for a saved Periodic Inspection request (classification ID 7) during initial TE access setup. Changing Details of Request Classification could leave the tab hidden or visible incorrectly until reopening the request.
 
-**Gap:** the Classification dropdown has no `AutoPostBack` or selection-change handler, and TE tab access is configured only on the initial page load. Changing Classification alone therefore does not immediately show or hide PM CHECKSHEET. The visibility logic also has no explicit false branch for other classifications.
+**Correction (source verified; development retest pending):** initial TE access and the Classification selection-change event use the same explicit visibility predicate (TE role and classification ID 7). AutoPostBack is enabled for the existing TE classification control only; non-TE roles retain their existing behavior. The checksheet list is refreshed from the existing workbook folder when the TE changes to Periodic Inspection. Other classifications hide the tab immediately. Classification edits are not saved or approved by this toggle; existing read-only request states, edit permissions, workbook selection and download logic are unchanged. Both LSI/FT and EDS use the same request page.
 
-**Conclusion:** the tab and sheet list are available for an already-saved Periodic Inspection request, but dynamic show/hide on classification changes is not implemented. Audit only; no code change or runtime test was performed.
+**Development retest:** use an authorized TE account to open saved category 7 and ordinary requests; check visibility and an existing workbook download. To test immediate toggling without saving, use an existing disposable development request where Details of Request Classification is already editable (an assigned ongoing request with the existing BEFORE-evidence gate satisfied is a candidate). Switch to Periodic Inspection, then another classification, then back; the tab and sheet list must follow each selection. Reopen without saving to verify the stored classification remains unchanged. Repeat on EDS and FT, and confirm a non-TE role does not gain the tab. Read-only candidate BMID query and test accounts are posted in [Official Chat #60](https://github.com/juanskieee/TEEmaintenance/issues/60). No database or template changes.
 
 ### TE Home and account navigation (PRs #61–75)
 
