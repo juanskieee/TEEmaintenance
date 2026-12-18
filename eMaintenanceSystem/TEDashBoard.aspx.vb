@@ -630,13 +630,11 @@ Public Class TEDashBoard
         Dim criteria As String = If(scope, SelectedStatusCriteria())
         Dim categoryId As Integer
 
-        ' Preserve the ordinary-status classification rules and the initial/shortcut scope.
-        If ddlStatus.SelectedValue <> "11" AndAlso ddlStatus.SelectedValue <> "32" Then
-            If Integer.TryParse(ddlBmClass.SelectedValue, categoryId) AndAlso categoryId >= 7 AndAlso categoryId <= 12 Then
-                criteria &= " AND PMCategoryID = " & categoryId.ToString(System.Globalization.CultureInfo.InvariantCulture) & " "
-            ElseIf scope Is Nothing Then
-                criteria &= " AND PMCategoryID NOT IN ('7','8','9','10','11','12') "
-            End If
+        ' Hide the six special categories in ordinary lists unless explicitly selected.
+        If Integer.TryParse(ddlBmClass.SelectedValue, categoryId) AndAlso categoryId >= 7 AndAlso categoryId <= 12 Then
+            criteria &= " AND PMCategoryID = " & categoryId.ToString(System.Globalization.CultureInfo.InvariantCulture) & " "
+        Else
+            criteria &= " AND (PMCategoryID IS NULL OR PMCategoryID NOT IN ('7','8','9','10','11','12')) "
         End If
 
         If cbQuality.Checked Then criteria &= " AND Priority = 'QUALITY BM' "
