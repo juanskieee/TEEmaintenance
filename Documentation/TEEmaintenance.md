@@ -148,6 +148,14 @@ Read-only candidate BMID query, development account instructions and retest hist
 
 **Development retest:** use an authorized TE account to open saved category 7 and ordinary requests; check visibility and an existing workbook download. To test immediate toggling without saving, use an existing disposable development request where Details of Request Classification is already editable (an assigned ongoing request with the existing BEFORE-evidence gate satisfied is a candidate). Switch to Periodic Inspection, then another classification, then back; the tab and sheet list must follow each selection. Reopen without saving to verify the stored classification remains unchanged. Repeat on EDS and FT, and confirm a non-TE role does not gain the tab. Read-only candidate BMID query and test accounts are posted in [Official Chat #60](https://github.com/juanskieee/TEEmaintenance/issues/60). No database or template changes.
 
+#### Accreditor additional-comments audit (2026-12-18)
+
+**Finding: partially implemented.** The Accreditor, Section Manager, and Department Manager remarks controls exist with the requested red, blue, and violet text colors in the shared LSI/EDS request form (`eMaintenanceSystem/Process/TE/eRequest.aspx`).
+
+**Gaps:** in the status-14 access path, role `TES` is grouped with read-only roles, so it does not reach the later branch that enables Section Manager remarks; the section-confirm button is configured in the status-32 path instead. Role `TED` can see the Department Manager field and confirmation button, but its handler writes `tbxAccreditorRemarks.Text` to `DeptManRemarks`, not the violet `tbxDeptManager.Text`. The section-confirm handler has the same source-field mismatch, writing Accreditor Remarks rather than the blue section field (`eRequest.Access.vb`; `eRequest.Workflow.Engineering.vb`).
+
+**Conclusion:** colors and fields match the image, but manager comments are not reliably enabled and saved from their respective fields in the status-14 path. The generic Save Comment handler reads the separate manager fields, but it is not shown for the `TES`/`TED` status-14 branches. The deployed label for status 14 was not verified. Static audit only; no code change or runtime test was performed.
+
 ### TE Home and account navigation (PRs #61–75)
 
 - Home mirrors the dashboard table and six card UI but BMID is plain text using row color/weight, no Action column. Default Process, Location, Status and Classification are All; default date range first day of current month through today. Both dates required (valid inclusive range).
