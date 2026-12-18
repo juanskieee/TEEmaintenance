@@ -1,0 +1,184 @@
+# TE eMaintenance — Project documentation
+
+Last updated: 2026-12-18  
+Application baseline: [main at cf8e130 (merged PR #91)](https://github.com/juanskieee/TEEmaintenance/commit/cf8e130eff0b0c8ba3ca2de1e76e7fb5a6f26165)
+
+This is the single maintained Markdown reference for completed changes, important findings, regression checks and remaining verification. It replaces the old phase-by-phase documentation and generated test-export folders. Update this file when a new issue is resolved; do not recreate a separate document per phase.
+
+## 1. Current status
+
+| Workstream | Status |
+| --- | --- |
+| LSI/FT and EDS FROM → TO slides / BM report templates | **Completed — owner confirmed all fixes on 2026-12-18 after PR #91.** |
+| Test 1 — development BM and Evidence Excel/PDF generation and layout | Completed for the requested FROM → TO scope; earlier measured results and follow-up fixes below. |
+| Maintenance History — headers, width, paging and CSV | Passed the reported development retest. |
+| TE Home counts/navigation, dashboard changes | Implemented; owner confirmed the Home follow-up after #67. Other role/data combinations still need routine regression testing. |
+| Test 2 — create/approve dedicated request and unlock Quality Check | Last documented as not started; no later acceptance recorded. |
+| Test 3 — Quality Check upload/save/End Repair and appendices | Last documented as not started; depends on Test 2 and accessible evidence storage. |
+| Actual server-hosted photographs | Excluded from local development acceptance because the server share is unavailable there; verify on authorized IIS. |
+
+Owner acceptance closes the FROM → TO workstream; it is not evidence of a new independent Windows build, exact native Excel Print Preview comparison, or production deployment test. The completed scope should not be reimplemented unless a new defect is reported.
+
+**Requirements and history:** [original quotation presentation, slides 6 (LSI) and 7 (EDS)](Business/TE%20%20E-MAINTENANCE%20for%20Quotation.pptx), [EDS concern workbook](Business/EDS%20E-Maintenance%20concern.xlsx), [EMAINTENANCE EDS concern workbook](Business/EMAINTENANCE%20EDS%20CONCERN.xlsx). Discussion and test procedures: [Official Chat #25](https://github.com/juanskieee/TEEmaintenance/issues/25), [Official Chat 2 #60](https://github.com/juanskieee/TEEmaintenance/issues/60), [earlier #1](https://github.com/juanskieee/TEEmaintenance/issues/1).
+
+## 2. FROM → TO: Quality Check and BM export
+
+### Approved checklist behavior
+
+- Revised the shared TE Quality Check UI and native BM templates, using process-specific device/program wording (LSI/FT: lot slip vs OIS, loaded program/test flow vs OIS; EDS: E-lotslip vs machine wafer display, E-lotslip vs tester program loaded/flow).
+- The 11 shared revised labels cover low-yield investigation in a certain channel (multi-channel only), A-Disk/system version, tester CPU change/repair/virus scanning, conditional picture evidence if yes, external equipment address/settings, last test number, TELEKO evidence, tester-board history, BOX change before/after, TESTER change before/after, and the No IC failure check with evidence. EDS also includes Overdrive before/after; FT/LSI does not. That is 13 revised FT/LSI labels and 14 EDS labels (27 total).
+- Removed the visible manual fill-out lines/boxes and obsolete validators, including EDS Overdrive before/after. Existing server control IDs, stored values and load/save paths remain; previously entered values are not erased or replaced with fabricated data. Judgment, production and approval controls remain.
+- EDS and FT select their own preformatted `TE-EDS-BM.xlsx` / `TE-FT-BM.xlsx` in `BMPrint`; both Excel/PDF use the same bindings. Other processes retain their legacy template behavior. Superseded the runtime layout/merge approach in #45 with native Excel templates in #46. Historical Check Values is always available as a separate worksheet for the revised templates.
+
+Reference: PRs [#20](https://github.com/juanskieee/TEEmaintenance/pull/20), [#21](https://github.com/juanskieee/TEEmaintenance/pull/21), [#43](https://github.com/juanskieee/TEEmaintenance/pull/43), [#44](https://github.com/juanskieee/TEEmaintenance/pull/44), [#45](https://github.com/juanskieee/TEEmaintenance/pull/45), [#46](https://github.com/juanskieee/TEEmaintenance/pull/46), [#77](https://github.com/juanskieee/TEEmaintenance/pull/77).
+
+### Encountered defects and final corrections
+
+| Finding | Correction / final behavior | PR |
+| --- | --- | --- |
+| Legacy wording, visible obsolete input lines and clipped sentences | Native label ranges widened/merged; revised UI wording copied to both templates. Historical values retained separately. | #20–21, #43–46, #77 |
+| Six practically invisible labels (shrink-to-fit in narrow cells) | Restored missing C:AB merged label ranges: FT C59/C66/C67; EDS C60/C67/C68. Part 5 confirmed all 27 labels readable. | #78 |
+| Stray developer source notes in EDS workbooks | Removed 16 code lines and their row numbers from BK59:BL74 in both original EDS-CSP and revised EDS templates; no active report code changed. | #47 |
+| FT Lot Monitoring label missing | Restore literal at the named `TE Template!C72`; initial follow-up wrote into the current accessories sheet because `ws` had been reassigned. EDS intentionally omits this item. | #79–80 |
+| Pin/Probe request and Checked by omitted | Restored actual `Probe` and `ProbeGL` from the BM record. FT C85:U85 and V85:Y85; EDS C86:U86 and V86:Y86. Saved unselected 0 becomes blank; no invented judgment/checker. | #83 |
+| EDS first low-yield line offset | Left-align C60 with zero indent; no legacy alignment writes inside its merged range. | #83 |
+| Orphan PD/TE judgment under Tester Network Connection | Skip unlabeled legacy Memory Device judgment at AC72/AE72 for revised EDS only. Stored data and CSP/legacy behavior remain. | #83 |
+| Unnecessary blank-row dividers and inconsistent timing borders | Removed surplus internal EDS checklist and unused PD borders, normalized timing-row boundaries, preserving outer sections and approval highlight. | #83–84 |
+| Requested removal of further PD/TE horizontal borders | Attempted isolated template fix #86; reverted by #87 after unsatisfactory export. Owner marked this item completed for now; do not claim #86 remains applied or reopen it without new direction. | #86–87 |
+| FT and EDS Work Details / Evidence TESTBOARD page sizes | Explicit portrait A4, one-page fit in relevant native templates and runtime print settings; remove inconsistent legacy printer associations. | #83–84 |
+| Excess commas in Bin Category, DUT, legacy Box Number and combined PM ID | Remove empty comma-separated entries only when displaying the exported report (K16, AA18, V19, AK4). Preserve stored positional values, order and valid punctuation such as C/3 and N/A. | #85 |
+| Supporting pages mismatched with first page | Arial Narrow, gray headings, shaded historical labels, thin borders, top-aligned accessories; retain all ten work blocks, FT Account No., dates and values. | #88 |
+| Page 1/2 left-right margins and small fonts | Consistent 0.55-inch horizontal margins and portrait A4 one-page fit. Widened main grid, increased regular and Work Details text while retaining long notes. | #89 |
+| EDS subtitle off-center, page 3/4 tables too large or narrow | Center EDS subtitle beneath Maintenance Record (B5:S8 → B5:P8); widen accessories table and compact rows/type on pages 3/4 to match the other pages. | #90 |
+| Added page-3 title shifted data rows | Both BM writers now bind updated templates to rows 3–7, not 2–6; both native print areas are A1:D7. Preserve legacy row 2–6 bindings. | [#91](https://github.com/juanskieee/TEEmaintenance/pull/91) |
+
+### Current BM page contract
+
+| Visible page | Sheet | Required behavior |
+| --- | --- | --- |
+| 1 | TE Template | Maintenance record, process-specific checklist, original production/PD/TE judgment and actual Pin/Probe values. |
+| 2 | Work Details | All 10 blocks, account and start/end date/time values; readable long notes. |
+| 3 | External Accessories - Quality | Merged title A1:D1, headers A2:D2 (A, B, Production, Judgement); accessories A3:B3, four extra A/B pairs A4:B7, production/judgment C3:D3; print area A1:D7. |
+| 4 | Historical Check Values | BM ID B2; saved manual values B4:B16 (FT) or B4:B18 (EDS). Never rewrite historical values. |
+
+`Action Taken` is the existing hidden sheet; keep it hidden. Four visible A4 pages are expected in normal revised BM output. `BMPrint` selects sheet 0 for the main form, sheet 4 for historical fields, named Work Details, then sheet 3 for accessories; do not write a main-sheet label to the last assigned `ws`. Keep the EDS/CSP and standard process-specific exporters and existing legacy mappings intact.
+
+### Evidence export corrections
+
+| Finding | Final behavior | PR |
+| --- | --- | --- |
+| Missing / invalid historical machine stop time | Waiting + repair minutes retained. Missing/non-numeric components render N/A instead of failing export. | #44 |
+| TESTBOARD overflow created an unnecessary horizontal third page | Name-based FORMAT, TESTBOARD and hidden Sheet1 selection; fit both visible legacy sheets to a single portrait A4 page each. CN5–CN8 occupy the existing TESTBOARD page. | #78, #84 |
+| Missing pictures / image loader | Shared validated loader for 52 legacy slots, existing server share then current site upload directory, image aspect ratio preserved. Recorded inaccessible pictures use unavailable-image placeholders and path-free warnings; unassigned slots stay blank. Actual file/share availability is a separate runtime check. | #78, #80 |
+| Mixed AM/PM with 24-hour timestamps | Both evidence timestamps use invariant 12-hour `hh:mm:ss tt`. | #78 |
+| Duplicate CN3 label / spelling and clipping | FORMAT D49 is CN4 (Before; L49 After), TELEKO CHECKING at B69, JUDGEMENT fitted at G71. H20 is a stored PHENOMENON remark; spelling in saved records must not be rewritten. | #78 |
+| Confusing generated file labels | Export format already selects the correct .xlsx or .pdf extension; swapped Part 2 labels and extra filename suffixes were evidence-file naming issues, not a generator defect. | #78 |
+| Unwanted printed sheet name/file name | Removed FORMAT left/center footer fields. | #80 |
+| Legacy quality pictures overlapped TESTBOARD or were routed to hidden Sheet1 | Populated Before/After/Ideal Quality Condition records with image references or remarks go to their own visible Quality Conditions sheet. No empty appendix. Existing Quality Check Evidence appendix remains separate. | #80 |
+| Multiple CN1 uploads overlaid each other | Reserve explicit CN1–CN8 assignments per Before/After side first; choose primary by populated reference then lowest evidence ID. Fill remaining same-side CN1–CN8 slots (including page 2) with duplicates. Preserve original CN9 for overall TESTBOARD; only true overflow, duplicates of CN9 or unmapped records go to Additional Test Board Evidence. Remove TOP 20 limit, do not alter stored connector assignments; log reassignment. | #81–82 |
+
+Normal Evidence output has two legacy pages (FORMAT and TESTBOARD); further visible pages are intentional only when populated legacy quality, QC or board overflow data warrants them. Empty optional slots are not proof of missing required data. A placeholder is never evidence of a real uploaded photo.
+
+### Test history and closure
+
+- Dec 14, Test 1 Parts 1/2: 8/8 exports generated and opened; 19 intended Excel label changes verified (10 EDS, 9 FT); expected evidence stop-time calculation 468 min (EDS) and 285 min (FT) matched stored test results. Lot and remarks were populated, but exact equality was not independently verified. Visual clipping and obsolete manual lines remained before the native-template redesign. Reference: [Part 2 verification](https://github.com/juanskieee/TEEmaintenance/issues/25#issuecomment-7689130257).
+- Dec 15, Part 4: eight exports inspected, 14 PDF pages rendered at 300 DPI; 27/27 labels present, 21/27 legible; six invisible labels, horizontal TESTBOARD overflow, image availability and secondary formatting defects recorded.
+- Dec 15, Part 5 after #78: eight exports inspected, 12 PDF pages rendered at 300 DPI; 13/13 FT and 14/14 EDS labels readable, Evidence PDFs reduced from three to two pages; AM/PM, CN4, TELEKO and JUDGEMENT fixed. Missing FT Lot Monitoring, footer, board overlap, Pin/Probe and A4/line findings were addressed in #79–84. Server-share photo validation excluded from local test.
+- Dec 18: after #85, both PDFs confirmed the expected comma cleanup (FT Bin 9 / DUT C/3; EDS Bin N/A / DUT blank) and all eight BM PDF pages A4. Owner confirmed width styling after #89; latest reviewed native PDFs before #90 had matching 516.15 pt widths on pages 1/2/4. #90 and #91 then corrected the subtitle/table sizing and the new title's row offsets. #91 static binding/package checks passed. Owner confirmed all FROM → TO changes fixed on Dec 18; this is the final acceptance statement for the requested workstream.
+
+All prior test records and reports are retained in the [pre-cleanup Git history](https://github.com/juanskieee/TEEmaintenance/tree/cf8e130eff0b0c8ba3ca2de1e76e7fb5a6f26165/Documentation/Test-Evidence); no need to keep generated PDFs/XLSX on the active branch. Do not post sensitive production data or photos in the public repository.
+
+## 3. Quality Check evidence workflow and outstanding functional regression
+
+Implemented by PRs #20–22/#24 (the alternative PR #23 was closed unmerged). The shared BEFORE/AFTER forms use a separate QUALITY CHECK category with the actual checklist item title; existing seven evidence categories, legacy evidence counters and approval routes remain.
+
+- Applicable Device, Program/test flow, A-Disk/system version, CPU (when Yes), External equipment, Last test number and No IC checks require AFTER evidence. Applicable BOX/TESTER change and EDS-only Overdrive require BEFORE and AFTER pictures. Unchanged BOX/TESTER require explicit AFTER N/A and reason, with empty image path; conflicting N/A and change pictures are rejected.
+- New/replaced QC pictures validate JPEG/PNG content, item, condition and remarks length. Save BM Details remains a draft save; End Repair checks matching stored items and actual accessible pictures only where the existing QC and AFTER panels are editable. Do not add extra TELEKO/board-history gates, change returned-repair status 5 gates or PE-specific completion.
+- Dedicated parameterized QC INSERT/UPDATE does not call legacy BM-wide TELEKO/defect updates; shared metadata loader ignores QC rows. Scope row edit/delete to BM and condition, respect existing enabled panels, handle paging independently, preserve unrelated categories and historical records. Old generated N/A paths remain supported.
+- Reference schema limits: category/title varchar(50), description/image path varchar(100), condition varchar(10), uploader varchar(20). Existing evidence views support all categories. Verify deployed table INSERT/UPDATE permissions and procedure compatibility before rollout; the historical AFTER procedure snapshot lacks the @QualityDefect parameter supplied by the legacy call. This pre-existing compatibility question is not resolved by documentation.
+- QC Evidence appendix shows item, condition, remarks, photo or explicit missing/N/A status. Existing records without QC rows retain their original export layout.
+
+### Development acceptance checklist (Tests 2 and 3, last result not recorded)
+
+Use disposable, authorized development BM fixtures and development evidence storage only. Do not change the status or assignment of the historical reports used for Test 1.
+
+1. Create a dedicated EDS request as OP, approve/proceed as GL (status 1 → 2), accept as TE (status 2 → 3); verify CurrentTE assignment. Only use a genuine FT request for FT/LSI; a TE-process OP does not automatically create FT.
+2. Enter the four existing BEFORE evidence entries (PHENOMENON, MACHINE COUNTER AND VISUAL BIN, PROGRAM LOADED, TEST BOARD); confirm QC/AFTER panels unlock under existing rules.
+3. Exercise both processes: obsolete inputs hidden, approved wording and judgments present, historical values survive CPU selection/postback/save/reopen. Overdrive required only for applicable EDS.
+4. Upload valid JPEG/PNG, reject invalid image/missing item/remarks or oversize remarks. Verify item/condition/current BM and legacy TELEKO fields. Test edit/replace/delete, >30-row paging, other BM scope and read-only roles.
+5. Save draft with missing applicable evidence. End Repair must block with missing picture, invalid N/A, unavailable/deleted file; supply valid pictures or allowed N/A/reason, then complete through the existing workflow. Validate changed BOX/TESTER pairs, CPU Yes/No, applicable EDS Overdrive, No IC and status-5/PE/GL/accreditor/AOPEN gates. Do not fabricate historical BEFORE evidence.
+6. Export both BM and Evidence XLSX/PDF; verify visible required photos, categories, existing records without appendix, and conditional QC appendices. On authorized IIS, test known valid CN1–CN9 Before/After, duplicate uploads, >8 per side, >20 total, unassigned/unknown connectors and missing references. Confirm no overlap, count against records, correct optional additional pages and actual source file permissions.
+7. Compare saved values, native Excel Print Preview, and GemBox PDF in deployed development build; verify installed GemBox license. Do not claim production image acceptance or functional release until these checks are actually performed.
+
+## 4. Dashboard, Home and Maintenance History
+
+### TE Dashboard (PRs #26–42, #52–54)
+
+- FIND BM recognizes positive integer BMID along with legacy text/numeric search; existing selected process/location/dates/status/classification still narrow results. Corrected empty `BMStatusID IN ()` for roles without a default (including PM/PMI), safely handle unavailable dropdown values. BoxNo and ReqTestNoNG now included in the grid; no request permission changes.
+- Compact Bootstrap toolbar, readable 12px records font, higher filter contrast, aligned Quality checkbox, RAW DATA menu beside TE ANDON. ACTION first (Select/folder, TE-only Settings/cog) and BMID second; existing row colors, selection and permissions retained.
+- Six equal-width live approval/status cards use the existing operational predicates; SQL errors show N/A, not fake zero. Dashboard OP TO GL blinking removed (#36), retaining live counts and links. Earlier null-DOM errors resolved in #2–3 on Home/dashboard by actual client IDs and guards.
+- Quality is independent `Priority = 'QUALITY BM'`, intersecting selected filters; toggling does not reset status. Existing role defaults/statistic shortcut scope remains until explicit status/classification selection. 24 composite statuses = six classification IDs 7–12 × Waiting (2), Ongoing (3), On-Hold (21/22), Done (4/11/12/13/14).
+- Raw-data CSV category/Done BM mapping and export scope synchronized; category 8 requested FYI Investigation but legacy raw label YIELD GROUP — verify actual deployed lookup. Distinct names: `TE_RawData_<CATEGORY>_<PROCESS>_<LOCATION>_<YYYYMMDD>_to_<YYYYMMDD>.csv`. Ordinary/composite category exports include Quality and are not truncated to displayed page; category raw-data view lacks BMID/text-search fields, while special-device grid export retains grid search. Other category filters retained.
+- Filter/page-size change resets to page 1; refresh/settings save preserves filters and clamps page index. One result selection per grid bind; Web Forms in-memory paging, not SQL server-side paging. Page sizes 10 (default), 50, 100, selector after Classification, before Quality. Detached pager below horizontal scroll shows range/total and First/Previous/up to five numeric pages/Next/Last, disabled on zero results; centered empty state with headers retained. No client-posted SQL hidden fields.
+- Regression: test real OP/GL/TE/TEI/PM/PMI scopes, exact/missing BMID, Quality on/off, combinations, dates, shortcut, CSV/category and special-device exports, range counts, empty state, horizontal scrolling and narrow pager. No database migration for these changes.
+
+### TE Home and account navigation (PRs #61–75)
+
+- Home mirrors the dashboard table and six card UI but BMID is plain text using row color/weight, no Action column. Default Process, Location, Status and Classification are All; default date range first day of current month through today. Both dates required (valid inclusive range).
+- Shared `TECardStatistics.vb` retains signed-in scope; guest cards count all supported processes/locations independently of table filters. Card totals are operational, not necessarily equal to the date/search-filtered grid. Cards clickable; shared status shortcuts (1 with return-field distinction, 2/3/21/22 pending, 4 repair done, 12/13 accreditation returns), scope persists during paging/search/Quality/date changes; explicit status/classification replaces shortcut. Counts refresh at load and five-minute timer, signed-in process/location changes as applicable. Manual refresh button removed.
+- Anonymous root → Home, signed-in root and successful login → TE Dashboard, logout → Home. Anonymous navigation Home and Help/guide plus account links; authenticated navigation dashboard/request/reports/settings/role controls. Preserve app-relative URLs and active navigation.
+- Centered responsive Login/Register shared page-specific CSS/JS; employee-number login, existing controls and validation, password visibility toggles default hidden, clickable Remember Me and reciprocal links. Original facility background retained in project (#70 restored by #74); #71 corporate restyling reverted #72. Simplified card headers/subtitle (#75). No new auth provider or schema.
+- Runtime regression: guest and signed-in counts, all card scopes and navigation, default dates, row coloring, registration/login/password toggle/responsiveness and logout under site root and virtual directory.
+
+### Maintenance History (PRs #41–42)
+
+- Shared 16-column requested header order; removed duplicate Tester Number, Test Flow and Package Name. Repaired By maps RepairedByEnd; Date/Time maps TimeOfRequest.
+- Single parameterized machine-scoped `gridTEMachineHistory_ver2` query (hidden bmID key); full-width horizontal scrolling, 20-row paging, correct reset/clamp, empty history, one paging binding.
+- Full-history CSV (all matching rows, not only visible page), same grid column definitions, quoting/date format and UTF-8 signature for Excel. Reported retest of FT and EDS header/width/paging/CSV passed; existing tab placement, visibility and workflow unchanged.
+
+## 5. Code, deployment and maintenance notes
+
+### Current source map
+
+The active solution is `eMaintenanceSystem.sln`, VB.NET ASP.NET Web Forms (.NET Framework). Work in `eMaintenanceSystem/`, not historical `Backups/` or duplicate root `TE/` files.
+
+- `Process/TE/eRequest.aspx`, designer and `eRequest.aspx.vb`: one `eRequest_TE` class; all 20 supporting partial modules under `Process/TE/RequestModules/` compile into that same class.
+- Modules (prefix `eRequest.`, extension `.vb`): Access, Access.TE; RequestForm, RequestData, RecordLoading, Lookups, MachineScanning; Workflow.Engineering, Workflow.Production, Workflow.Repair, RepairPersistence; Quality, Evidence, Countermeasures, WorkDetails, MaintenanceHistory; Reports, Reports.BM.EdsCsp, Reports.BM.Standard, Reports.Evidence.
+- BM and PM report entry point is Reports; EDS/CSP and Standard contain their distinct workbook bindings; Reports.Evidence owns CWC and evidence appendices. Native workbook assets in `Templates/`; never change unrelated process mappings or lose project Content entries.
+- `TEDashBoard.aspx(.vb)`, `TEHome/Default_TE.aspx(.vb)`, `Process/TE/TECardStatistics.vb`: active dashboard/Home and shared counters. `Process/Account/`: active account pages; `Assets/CSS/Account.css` and `Assets/JS/Account.js` cover account UI.
+
+### Completed cleanup and troubleshooting
+
+| Area | Finding / retained change |
+| --- | --- |
+| Request modules (#49–50) | Split 15,848-line page into partial files, consolidated 26 to 20 modules. Removed 1,873 obsolete commented statements, combined 40 identical date/time handlers preserving all original control events and UpdateRFVStatus then DateTimeEnable. Historical total code line count 16,142 → 13,441; maintainability, not benchmarked speed. Retain responsibilities and compile entries. |
+| Account (#51) | Moved all 46 files to Process/Account, kept names/designers/Web.config authorizations. Redirect old known GET/HEAD URLs preserving query strings, do not replay old POST or redirect unknown links. Updated Forms Auth/OWIN, navigation, BM submission and Identity callbacks. Employee `validate` stored procedure/ticket retained; parameterized skill lookups and disposed readers; PE lookup reads MCType. Nonexistent legacy 2FA Error target returns to login. Legacy registration/reset/2FA not newly enabled or certified. |
+| AJAX/asset failures (#48) | Framework-managed embedded ASP.NET AJAX/WebForms scripts replace duplicate/obsolete registrations; local jQuery resource mapping and logo/Home URLs corrected, deployed project entries verified. Retain AjaxControlToolkit and existing vendor assets. Check actual failing Network URL and IIS root if 404/Sys errors recur. |
+| Duplicate AJAX extender IDs (#55, #59) | Four treatment and ten lot-sample extender tags corrected; individual NG/Untested targets and unique BehaviorIDs retained. CSS migration #55–58 otherwise reverted by #59; do not restore or repeat that migration automatically. |
+| IIS publish unload warning (#76) | Temporary same-origin unload compatibility header in Debug/Release publish transforms, not base config. Check inherited Permissions-Policy; retain other directives and verify response headers/console/postbacks/browser navigation. Not a permanent lifecycle migration and can reduce back/forward cache eligibility. |
+
+Earlier IMP-02 evidence-specific and folder-structure phases (#6–8, #10–14) were rolled back (#9, #15); #19 restored the merged #3 baseline, including undoing the earlier DEV role and AFTER evidence fix. Later approved QUALITY CHECK and targeted module/account changes listed here are the current retained implementations. Reverts are history, not pending work.
+
+### Development / release routine
+
+```powershell
+# From the repository root. Keep intentional local config and upload data.
+git status --short
+git switch main
+git config --local alias.sync "pull --ff-only --no-rebase origin main"
+git sync
+git status --short
+```
+
+Stop IIS Express, restore NuGet packages, clean/rebuild in Visual Studio 2022, restart and hard refresh. Verify the correct template assets publish with the code. Use test IIS before production, retain local config and existing uploads/evidence folders, and never overwrite them during publish.
+
+- Run source/build and role-specific smoke tests: login/skill map, request approval and repair workflow, QR scanning, all work-detail dates/times and RFV updates, Maintenance History, QC validation, PM checksheets, BM/Evidence Excel/PDF. Review actual console/Network errors and capture the full debugger call stack if failures persist.
+- If image retrieval fails, check stored references, expected file existence, IIS identity read permission and shared folder accessibility locally. Diagnose with approved test files; do not publish paths, credentials or production photos. Do not treat absent images in local development as proof of a production bug.
+- Keep server controls/designer/authorization/workflow and project entries aligned; do not remove empty event handlers without checking markup bindings. Keep targeted code readable and beginner/debug-friendly; no broad refactors or database tuning without an agreed scope.
+
+## 6. Reference and record retention
+
+- `Documentation/Database/eMaintenanceSystemDB.sql` is the historical database reference snapshot, not a migration or a setup script. **Do not execute it on development or production** without a separately reviewed plan. All FROM → TO fixes use existing schema/stored data. Validate the deployed schema/permissions when relevant.
+- Keep original PPT/concern workbooks and the active application Help guide, templates, backups and stored upload/evidence assets intact. This cleanup removes generated test-export artifacts and superseded Markdown reports only. It does not delete live database records or any files from the server evidence share.
+- Prior detailed Markdown reports and test files remain accessible in the [pinned pre-cleanup Documentation tree](https://github.com/juanskieee/TEEmaintenance/tree/cf8e130eff0b0c8ba3ca2de1e76e7fb5a6f26165/Documentation). This is a normal forward Git commit, not a history purge. For future testing, keep sanitized artifacts outside the public repository and update this single document with the result, date, PR/commit and any limitations.
+- Post lengthy SQL/debug/test procedures in the official discussion if needed, label read-only vs writes and the intended environment. No production data, passwords, connection strings or unapproved DB writes; always use development fixtures where testing writes are required.
