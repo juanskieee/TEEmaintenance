@@ -173,7 +173,7 @@ Partial Public Class eRequest_TE
                 ws.Cells("K13").Value = DR("TestNoNG").ToString
                 ws.Cells("K14").Value = DR("LotNG").ToString
                 ws.Cells("K15").Value = DR("KeepSample").ToString
-                ws.Cells("K16").Value = DR("BinCat").ToString
+                ws.Cells("K16").Value = RemoveEmptyReportListItems(DR("BinCat").ToString)
 
                 ws.Cells("BD12").Value = DR("TesterNo").ToString
                 ws.Cells("AW12").Value = DR("MCNo").ToString
@@ -182,8 +182,8 @@ Partial Public Class eRequest_TE
                 ws.Cells("Z20").Value = DR("PKGName").ToString
                 ws.Cells("AS18").Value = DR("LOTNo").ToString
 
-                ws.Cells("AA18").Value = DR("DUT").ToString
-                ws.Cells("V19").Value = DR("BoxNo").ToString
+                ws.Cells("AA18").Value = RemoveEmptyReportListItems(DR("DUT").ToString)
+                ws.Cells("V19").Value = RemoveEmptyReportListItems(DR("BoxNo").ToString)
                 ws.Cells("AG19").Value = DR("SubDUT").ToString
                 ws.Cells("Z21").Value = DR("Freq").ToString
 
@@ -225,7 +225,7 @@ Partial Public Class eRequest_TE
                 If (DR("PMConfirmGLOPReqBy").ToString = DR("RepairedByEnd").ToString) Then
                     ws.Cells("AK4").Value = DR("PMConfirmGLOPReqBy").ToString()  'PM ID No.
                 Else
-                    ws.Cells("AK4").Value = DR("PMConfirmGLOPReqBy").ToString() & ", " & DR("RepairedByEnd").ToString()
+                    ws.Cells("AK4").Value = RemoveEmptyReportListItems(DR("PMConfirmGLOPReqBy").ToString() & ", " & DR("RepairedByEnd").ToString())
                 End If
 
                 'Temporary remove due to adjustment with the TEReport rev 05/04/2022

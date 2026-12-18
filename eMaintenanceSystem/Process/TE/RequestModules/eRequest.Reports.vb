@@ -49,6 +49,11 @@ Partial Public Class eRequest_TE
         oConn.Close()
 
     End Sub
+    Private Function RemoveEmptyReportListItems(value As String) As String
+        ' Keep stored checkbox positions intact; omit empty entries only in the report.
+        Return String.Join(",", value.Split(","c).Where(Function(item) Not String.IsNullOrWhiteSpace(item))).Trim()
+    End Function
+
     Private Function getProcCodes(procCodeID As String, tableName As String, procCodeIDCrit As String, retValue As String) As String
         Dim oConn As New SqlConnection
         Dim pCodes As String = "0"
