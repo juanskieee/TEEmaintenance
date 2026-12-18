@@ -9,11 +9,21 @@ Imports System.Drawing
 
 Partial Public Class eRequest_TE
 
+    Private Sub UpdatePMCheckSheetVisibility()
+        tbPMCheckSheet.Visible = String.Equals(inRole, "TE", StringComparison.OrdinalIgnoreCase) AndAlso
+            ddlOPClassification.SelectedValue = "7"
+    End Sub
+
+    Protected Sub ddlOPClassification_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlOPClassification.SelectedIndexChanged
+        UpdatePMCheckSheetVisibility()
+        If tbPMCheckSheet.Visible Then GetExcelFiles()
+    End Sub
+
     Private Sub enabledPanelsTE()
 
-        If ddlOPClassification.SelectedValue = 7 Then
-            tbPMCheckSheet.Visible = True
-        End If
+        ' Only TE keeps the existing permission to view PM checksheets.
+        ddlOPClassification.AutoPostBack = True
+        UpdatePMCheckSheetVisibility()
 
         If Me.lblBMStatusID.Text = "0" Then
             Me.cbtnPMApproveGLOPReq.Visible = False
