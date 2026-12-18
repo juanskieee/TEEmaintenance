@@ -967,36 +967,37 @@ Partial Public Class eRequest_TE
 
                 End Try
                 ws = wb.Worksheets(3)
+                'The revised EDS/FT templates have a title row above the column headers.
                 Try
 
-                    ws.Cells("A2").Value = DR("ExternalAccessories").ToString
-                    ws.Cells("B2").Value = DR("ExternalAccessories_B").ToString
+                    ws.Cells(If(updatedTemplate, "A3", "A2")).Value = DR("ExternalAccessories").ToString
+                    ws.Cells(If(updatedTemplate, "B3", "B2")).Value = DR("ExternalAccessories_B").ToString
 
                     Dim arrCPData1() As String = DR("ExternalAccessoriesData").ToString.Split("|")
                     If arrCPData1.Length <> 0 Then
 
                         Dim arrCPDataVal2() As String = arrCPData1(0).Split(",")
                         If arrCPDataVal2.Length <> 0 Then
-                            ws.Cells("A3").Value = arrCPDataVal2(0)
-                            ws.Cells("B3").Value = arrCPDataVal2(1)
+                            ws.Cells(If(updatedTemplate, "A4", "A3")).Value = arrCPDataVal2(0)
+                            ws.Cells(If(updatedTemplate, "B4", "B3")).Value = arrCPDataVal2(1)
                         End If
 
                         Dim arrCPDataVal3() As String = arrCPData1(1).Split(",")
                         If arrCPDataVal3.Length <> 0 Then
-                            ws.Cells("A4").Value = arrCPDataVal3(0)
-                            ws.Cells("B4").Value = arrCPDataVal3(1)
+                            ws.Cells(If(updatedTemplate, "A5", "A4")).Value = arrCPDataVal3(0)
+                            ws.Cells(If(updatedTemplate, "B5", "B4")).Value = arrCPDataVal3(1)
                         End If
 
                         Dim arrCPDataVal4() As String = arrCPData1(2).Split(",")
                         If arrCPDataVal4.Length <> 0 Then
-                            ws.Cells("A5").Value = arrCPDataVal4(0)
-                            ws.Cells("B5").Value = arrCPDataVal4(1)
+                            ws.Cells(If(updatedTemplate, "A6", "A5")).Value = arrCPDataVal4(0)
+                            ws.Cells(If(updatedTemplate, "B6", "B5")).Value = arrCPDataVal4(1)
                         End If
 
                         Dim arrCPDataVa5() As String = arrCPData1(3).Split(",")
                         If arrCPDataVal4.Length <> 0 Then
-                            ws.Cells("A6").Value = arrCPDataVa5(0)
-                            ws.Cells("B6").Value = arrCPDataVa5(1)
+                            ws.Cells(If(updatedTemplate, "A7", "A6")).Value = arrCPDataVa5(0)
+                            ws.Cells(If(updatedTemplate, "B7", "B6")).Value = arrCPDataVa5(1)
                         End If
 
                     End If
@@ -1004,8 +1005,8 @@ Partial Public Class eRequest_TE
                     Dim arr() As String = DR("QualityCheckData").ToString.Split("|")
                     If arr.Length <> 0 Then
                         Dim arrCPDataVal7() As String = arr(6).Split(",")
-                        ws.Cells("C2").Value = arrCPDataVal7(0)
-                        ws.Cells("D2").Value = arrCPDataVal7(1)
+                        ws.Cells(If(updatedTemplate, "C3", "C2")).Value = arrCPDataVal7(0)
+                        ws.Cells(If(updatedTemplate, "D3", "D2")).Value = arrCPDataVal7(1)
                     End If
 
                 Catch ex As Exception
