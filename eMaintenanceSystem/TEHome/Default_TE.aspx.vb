@@ -183,6 +183,9 @@ Public Class _Default_TE
                     If Integer.TryParse(ddlBmClass.SelectedValue, categoryId) AndAlso categoryId > 0 Then
                         command.CommandText &= " AND PMCategoryID = @Category"
                         command.Parameters.Add("@Category", SqlDbType.Int).Value = categoryId
+                    Else
+                        ' Match the ordinary TE Dashboard list; keep unclassified requests.
+                        command.CommandText &= " AND (PMCategoryID IS NULL OR PMCategoryID NOT IN ('7','8','9','10','11','12'))"
                     End If
                 End If
 
