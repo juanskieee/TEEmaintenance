@@ -930,6 +930,26 @@ Partial Public Class eRequest_TE
 
     End Sub
 
+    ' Managers may edit only their own remarks; accreditation data is read-only.
+    Private Sub EnableManagerRemarks(sectionManager As Boolean)
+        tbxAccreditorRemarks.Enabled = False
+        tbxSectRemarks.Enabled = sectionManager
+        tbxDeptManager.Enabled = Not sectionManager
+        tbxAccreditorPMReply.Enabled = False
+        ddlAccreditorI4MID.Enabled = False
+        ddlAcceditorBMCategory.Enabled = False
+        ddlAccBMContentID.Enabled = False
+        ddlAccRequestItem.Enabled = False
+        ddlACCBMUnitID.Enabled = False
+        ddlBMUnitSpciID.Enabled = False
+        ddlBMACCPointID.Enabled = False
+        ddlBMACCWorkContentID.Enabled = False
+        ddlBMACCCauseID.Enabled = False
+        ddlBMACCCauseSpeciID.Enabled = False
+        ddlACCPrevMeasureID.Enabled = False
+        ddlAcredINSPN.Enabled = False
+    End Sub
+
     Private Sub enabledPanelsPMIncharge()
         TabContainer1.ActiveTabIndex = 13
         If Me.lblBMStatusID.Text = "0" Then
@@ -1000,10 +1020,7 @@ Partial Public Class eRequest_TE
                     Me.btnSMIReturnToTE.Visible = True
                     Me.btnDMIConfirm.Visible = False
 
-                    Me.tbxAccreditorRemarks.Enabled = False
-                    Me.tbxSectRemarks.Enabled = True
-                    Me.tbxDeptManager.Enabled = False
-                    tbxAccreditorPMReply.Enabled = False
+                    EnableManagerRemarks(True)
 
                 Else
                     EnabledSystemTabPanel(False, False, False, False, False, False, False, False, False, False, False, False)
@@ -1110,44 +1127,17 @@ Partial Public Class eRequest_TE
             Me.btnPrintEMExcel.Visible = True
 
         ElseIf Me.lblBMStatusID.Text = "14" Then
-            'Visble/Enabled/Disabled System Tab
+            ' Closed BMs permit only the respective manager's additional comment.
             VisibleSystemTab(True, True, True, True, True, True, True, True, If(tpTSC.Visible = True, True, False), True, True, True)
 
-            If Me.userData_Position.Text = "TE" Or Me.userData_Position.Text = "TEI" Or Me.userData_Position.Text = "TES" Then
-                EnabledSystemTabPanel(False, False, False, False, False, False, True, False, False, True, False, False)
-            ElseIf Me.userData_Position.Text = "TED"
-                EnabledSystemTabPanel(True, False, False, False, False, False, True, False, False, True, True, False)
-                Me.tbxDeptManager.Enabled = True
-                Me.btnDMIConfirm.Visible = True
-            Else
+            Dim sectionManager As Boolean = (inRole = "TES")
+            Dim departmentManager As Boolean = (inRole = "TED")
+            EnabledSystemTabPanel(False, False, False, False, False, False, True, False, False, True, sectionManager OrElse departmentManager, False)
 
-                tbxAccreditorRemarks.Enabled = False
-                Me.btnSaveComment.Visible = True
-                EnabledSystemTabPanel(False, False, False, False, False, False, True, False, False, True, True, False)
-                ddlAccreditorI4MID.Enabled = False
-                tbxAccreditorPMReply.Enabled = False
-                Me.ddlAcceditorBMCategory.Enabled = False
-                Me.ddlAccRequestItem.Enabled = False
-                Me.ddlACCBMUnitID.Enabled = False
-                Me.ddlBMUnitSpciID.Enabled = False
-                Me.ddlBMACCPointID.Enabled = False
-                Me.ddlBMACCWorkContentID.Enabled = False
-                Me.ddlBMACCCauseID.Enabled = False
-                Me.ddlBMACCCauseSpeciID.Enabled = False
-                Me.ddlACCPrevMeasureID.Enabled = False
-                Me.ddlAcredINSPN.Enabled = False
-
-                If Me.userData_Position.Text = "TED" Then
-                    tbxSectRemarks.Enabled = False
-                    tbxDeptManager.Enabled = True
-
-                ElseIf Me.userData_Position.Text = "TES" Then
-
-                    tbxSectRemarks.Enabled = True
-                    tbxDeptManager.Enabled = False
-                Else
-                    EnabledSystemTabPanel(False, False, False, False, False, False, True, False, False, True, False, False)
-                End If
+            If sectionManager OrElse departmentManager Then
+                EnableManagerRemarks(sectionManager)
+                Me.btnSaveComment.Visible = sectionManager
+                Me.btnDMIConfirm.Visible = departmentManager
             End If
 
             tpEvidenceMakingAfter.Visible = True
