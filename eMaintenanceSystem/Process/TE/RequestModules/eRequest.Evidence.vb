@@ -9,27 +9,78 @@ Imports System.Drawing
 
 Partial Public Class eRequest_TE
 
-    Private Function CheckBeforeEvidence() As Boolean
-        Dim _ComUpload As Integer = 0
-        Dim oConn As New SqlConnection(connStr)
-        Dim oCmd1 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'PHENOMENON' AND Condition = 'BEFORE'", oConn)
-        Dim oCmd2 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'MACHINE COUNTER AND VISUAL BIN' AND Condition = 'BEFORE'", oConn)
-        Dim oCmd3 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'PROGRAM LOADED' AND Condition = 'BEFORE'", oConn)
-        Dim oCmd4 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TEST BOARD' AND Condition = 'BEFORE'", oConn)
-        oConn.Open()
-        _ComUpload += oCmd1.ExecuteScalar()
-        _ComUpload += oCmd2.ExecuteScalar()
-        _ComUpload += oCmd3.ExecuteScalar()
-        _ComUpload += oCmd4.ExecuteScalar()
-        oConn.Close()
+    ' Quotation slides 17-18, in item-number order. Existing categories preserve the report mappings.
+    ' Columns: displayed item, legacy category, stored title (within varchar(50)).
+    Private Shared ReadOnly EvidenceItems As String(,) = {
+        {"Problem Points / NG Condition / Quality Condition", "PHENOMENON", "Problem Points / NG / Quality Condition"},
+        {"Danger Tag Evidence", "OTHER EVIDENCE", "Danger Tag Evidence"},
+        {"(FT) Machine Counter / (EDS) Wafer Map", "MACHINE COUNTER AND VISUAL BIN", "Machine Counter / Wafer Map"},
+        {"Program Loaded (Include Tester Version Serial)", "PROGRAM LOADED", "Program Loaded / Tester Version Serial"},
+        {"Testbox / Testboard Name and Number", "TEST BOARD", "Testbox / Testboard Name and Number"},
+        {"(FT) FTOIS / (EDS) Base on E-lot slip", "OTHER EVIDENCE", "FTOIS / E-lot slip"},
+        {"(FT) Lot Slip / (EDS) Base on E-lot slip", "OTHER EVIDENCE", "Lot Slip / E-lot slip"},
+        {"Color Coding Matching and Label Matching Testbox / Testboard CN / Bridge Cable color coding", "TEST BOARD", "Testbox / Testboard CN / Bridge Cable"},
+        {"Color Coding Matching and Label Matching Tester Cable color coding", "TEST CABLE", "Tester Cable Color / Label Matching"},
+        {"Color Coding Matching and Label Matching Tester Boards (ICT2000, ICT8000, ICT90XX Pinele)", "TEST BOARD", "Tester Boards Color / Label Matching"},
+        {"External Power Supply and Current setting Value", "OTHER EVIDENCE", "External equipment settings"},
+        {"When TE Member Use Golden Sample", "OTHER EVIDENCE", "Golden Sample"},
+        {"TE Visual Bin with chigiri (For FL, FT, Mems)", "MACHINE COUNTER AND VISUAL BIN", "TE Visual Bin with chigiri"},
+        {"Last Test Number Check Evidence", "QUALITY CHECK", "Last test number"},
+        {"No IC Check Evidence", "QUALITY CHECK", "No IC check"},
+        {"Tester Boards History (If tester board was change)", "OTHER EVIDENCE", "Tester Boards History"},
+        {"Manual TELEKO Check", "TELEKO EVIDENCE", "Manual TELEKO Check"},
+        {"Other Evidence - Please specify", "OTHER EVIDENCE", ""},
+        {"Uploading of Files (Excel, PDF, text, Word, etc.)", "", ""},
+        {"Additional Quality Check evidence", "QUALITY CHECK", ""}
+    }
 
-        If (_ComUpload >= 4) Then
-            lblEvidenc_AfterRef.Text = "1"
-            Return True
-        Else
-            lblEvidenc_AfterRef.Text = "0"
-            Return False
+    Private Shared ReadOnly LegacyEvidenceCategories As String() = {
+        "PHENOMENON", "MACHINE COUNTER AND VISUAL BIN", "PROGRAM LOADED",
+        "TEST BOARD", "TEST CABLE", "TELEKO EVIDENCE", "OTHER EVIDENCE"
+    }
+
+    Private Function EvidenceItemAvailable(item As Integer, condition As String) As Boolean
+        If item < 1 OrElse item > EvidenceItems.GetLength(0) OrElse item = 19 Then Return False
+        If condition = "BEFORE" Then Return item < 13 OrElse item > 17
+        Return condition = "AFTER" AndAlso item <> 2 AndAlso Not (item = 13 AndAlso txtReqProc.Text = "EDS")
+    End Function
+
+    Private Function EvidenceCategory(item As Integer, condition As String) As String
+        ' The AFTER power supply photo also fulfills the corresponding existing Quality Check item.
+        If item = 11 AndAlso condition = "AFTER" Then Return QualityEvidenceCategory
+        Return EvidenceItems(item - 1, 1)
+    End Function
+
+    Private Function EvidenceHeading(item As Integer, condition As String) As String
+        If item = 19 Then Return EvidenceItems(item - 1, 0) & " (Phase 2 - pending)"
+        If condition = "AFTER" AndAlso item = 2 Then Return "N/A - Danger Tag Evidence (BEFORE only)"
+        If condition = "BEFORE" AndAlso item >= 13 AndAlso item <= 17 Then Return "— (AFTER only)"
+        If condition = "AFTER" AndAlso item = 13 AndAlso txtReqProc.Text = "EDS" Then Return EvidenceItems(item - 1, 0) & " - N/A for EDS"
+        Return EvidenceItems(item - 1, 0)
+    End Function
+
+    Private Function CheckBeforeEvidence() As Boolean
+        Dim complete As Boolean = CountEvidenceCategories(lblbmID.Text, "BEFORE", True) = 4
+        lblEvidenc_AfterRef.Text = If(complete, "1", "0")
+        Return complete
+    End Function
+
+    Private Function CountEvidenceCategories(bmID As String, condition As String, firstFourOnly As Boolean) As Integer
+        Dim sql As String = "SELECT COUNT(DISTINCT BMEvidence_Category) FROM TEBMEvidenceMaking WHERE bmID=@bmID AND Condition=@condition AND BMEvidence_Category IN ('PHENOMENON','MACHINE COUNTER AND VISUAL BIN','PROGRAM LOADED','TEST BOARD'"
+        If Not firstFourOnly Then
+            sql &= ",'TEST CABLE','OTHER EVIDENCE'"
+            ' Slide 18 places manual TELEKO only on the AFTER side.
+            If condition = "AFTER" Then sql &= ",'TELEKO EVIDENCE'"
         End If
+        sql &= ")"
+        Using connection As New SqlConnection(connStr)
+            Using command As New SqlCommand(sql, connection)
+                command.Parameters.Add("@bmID", SqlDbType.Int).Value = Integer.Parse(bmID)
+                command.Parameters.Add("@condition", SqlDbType.VarChar, 10).Value = condition
+                connection.Open()
+                Return Convert.ToInt32(command.ExecuteScalar())
+            End Using
+        End Using
     End Function
 
     Private Sub LoadEvidenceData(bmID As String)
@@ -102,294 +153,270 @@ Partial Public Class eRequest_TE
     End Sub
 
     Private Sub LoadEvidenceMaking(bmID As String)
-
-        '===== ONLINE SERVER rev 03/23/2022 ===================================================================================
-
-        Using oConn As New SqlConnection(connStr)
-            Using oCmd As New SqlCommand("SELECT * FROM gridTEBMEvidenceMaking WHERE bmID='" + bmID + "' AND Condition='BEFORE' ORDER BY BMEvidenceID", oConn)
-                oConn.Open()
-                Dim sda As SqlDataAdapter = New SqlDataAdapter(oCmd)
-                Dim dt As DataTable = New DataTable
-                sda.Fill(dt)
-                GridView2.DataSource = dt
-                GridView2.DataBind()
-                oConn.Close()
-            End Using
-        End Using
-        '=====================================================================================================================
-
-        '===== LOCAL SERVER rev 03/23/2022 ===================================================================================
-
-        ''Added additional condition to separate the BEFORE and AFTER Evidence Making 9-3-2021
-
-        '====================================================================================================================
-
-        If getTOp6EMaking(bmID) >= 7 Then
-            BMEvidence_RCount.Text = "1"
-        Else
-            BMEvidence_RCount.Text = "0"
-        End If
-
+        LoadEvidenceTable(bmID, "BEFORE", GridView2)
+        BMEvidence_RCount.Text = If(CountEvidenceCategories(bmID, "BEFORE", False) = 6, "1", "0")
     End Sub
+
     Private Sub LoadEvidenceMaking_After(bmID As String)
+        LoadEvidenceTable(bmID, "AFTER", GridView6)
+        BMEvidence_RCount_After.Text = If(CountEvidenceCategories(bmID, "AFTER", False) = 7, "1", "0")
+    End Sub
 
-        '===== ONLINE SERVER rev 03/23/2022 ===================================================================================
-
-        Using oConn As New SqlConnection(connStr)
-            Using oCmd As New SqlCommand("SELECT * FROM gridTEBMEvidenceMaking WHERE bmID='" + bmID + "' AND Condition='AFTER' ORDER BY BMEvidenceID", oConn)
-                oConn.Open()
-                Dim sda As SqlDataAdapter = New SqlDataAdapter(oCmd)
-                Dim dt As DataTable = New DataTable
-                sda.Fill(dt)
-                GridView6.DataSource = dt
-                GridView6.DataBind()
-                oConn.Close()
+    ' The headings are display rows only. The database continues to store actual evidence rows.
+    Private Sub LoadEvidenceTable(bmID As String, condition As String, grid As GridView)
+        Dim saved As New DataTable()
+        Using connection As New SqlConnection(connStr)
+            Using command As New SqlCommand("SELECT BMEvidenceID, BMEvidence_Category, BMEvidence_Title, BMEvidence_Desc, BMEvidence_DateTime, BMEvidence_UploadedBy, BMEvidence_ImgFile, CN FROM gridTEBMEvidenceMaking WHERE bmID=@bmID AND Condition=@condition ORDER BY BMEvidenceID", connection)
+                command.Parameters.Add("@bmID", SqlDbType.Int).Value = Integer.Parse(bmID)
+                command.Parameters.Add("@condition", SqlDbType.VarChar, 10).Value = condition
+                Using adapter As New SqlDataAdapter(command)
+                    adapter.Fill(saved)
+                End Using
             End Using
         End Using
 
-        If getTOp6EMaking_After(bmID) >= 7 Then
-            BMEvidence_RCount_After.Text = "1"
+        Dim display As New DataTable()
+        display.Columns.Add("BMEvidenceID", GetType(Integer))
+        For Each column As String In {"Slot", "Number", "Item", "Remarks", "CN", "Uploaded", "Uploader", "Image"}
+            display.Columns.Add(column, GetType(String))
+        Next
+        display.Columns.Add("IsHeading", GetType(Boolean))
+        display.Columns.Add("CanEdit", GetType(Boolean))
+        For item As Integer = 1 To EvidenceItems.GetLength(0)
+            Dim allowed As Boolean = EvidenceItemAvailable(item, condition)
+            display.Rows.Add(-item, item.ToString(), If(item <= 19, item.ToString(), ""), EvidenceHeading(item, condition),
+                             "", "", "", "", "", True, allowed)
+            For Each row As DataRow In saved.Rows
+                If EvidenceSlot(row("BMEvidence_Category").ToString(), row("BMEvidence_Title").ToString(), condition) = item Then
+                    AppendEvidenceDisplayRow(display, row, item, allowed)
+                End If
+            Next
+        Next
+        ' Unmapped historical categories are still visible, without inventing an editing route.
+        For Each row As DataRow In saved.Rows
+            If EvidenceSlot(row("BMEvidence_Category").ToString(), row("BMEvidence_Title").ToString(), condition) = 0 Then
+                AppendEvidenceDisplayRow(display, row, 0, False)
+            End If
+        Next
+        grid.PageIndex = Math.Min(grid.PageIndex, Math.Max(0, (display.Rows.Count - 1) \ grid.PageSize))
+        grid.DataSource = display
+        grid.DataBind()
+    End Sub
+
+    Private Function EvidenceSlot(category As String, title As String, condition As String) As Integer
+        ' New titles identify the exact numbered item. Existing ambiguous rows use their legacy category.
+        For item As Integer = 1 To 17
+            If category = EvidenceCategory(item, condition) AndAlso String.Equals(title, EvidenceItems(item - 1, 2), StringComparison.OrdinalIgnoreCase) Then Return item
+        Next
+        Select Case category
+            Case "PHENOMENON" : Return 1
+            Case "MACHINE COUNTER AND VISUAL BIN" : Return 3
+            Case "PROGRAM LOADED" : Return 4
+            Case "TEST BOARD" : Return 5
+            Case "TEST CABLE" : Return 9
+            Case "TELEKO EVIDENCE" : Return 17
+            Case "OTHER EVIDENCE" : Return 18
+            Case QualityEvidenceCategory : Return 20
+        End Select
+        Return 0
+    End Function
+
+    Protected Function SelectedEvidenceLabel(condition As String, category As String, title As String) As String
+        Dim item As Integer = EvidenceSlot(category, title, condition)
+        If item = 0 Then Return "SELECT"
+        Return If(item <= 19, item.ToString() & ". ", "") & EvidenceHeading(item, condition)
+    End Function
+
+    Private Sub AppendEvidenceDisplayRow(display As DataTable, row As DataRow, item As Integer, canEdit As Boolean)
+        Dim title As String = row("BMEvidence_Title").ToString()
+        If String.IsNullOrWhiteSpace(title) Then title = row("BMEvidence_Category").ToString()
+        Dim cn As String = row("CN").ToString()
+        If cn = "0" OrElse row("BMEvidence_Category").ToString() <> "TEST BOARD" Then cn = ""
+        display.Rows.Add(row("BMEvidenceID"), item.ToString(), "", title, row("BMEvidence_Desc").ToString(), cn,
+                         row("BMEvidence_DateTime").ToString(), row("BMEvidence_UploadedBy").ToString(),
+                         row("BMEvidence_ImgFile").ToString(), False, canEdit)
+    End Sub
+
+    Private Function MayEditEvidence(condition As String) As Boolean
+        Dim before As Boolean = condition = "BEFORE"
+        Dim panel As Panel = If(before, pnlEvidenceMaking, pnlEvidenceMaking_After)
+        Dim category As DropDownList = If(before, tbxBMEvidence_Category, tbxBMEvidence_Category_After)
+        If Not panel.Enabled OrElse Not panel.Visible OrElse Not category.Enabled Then Return False
+        ' Approval panels may be enabled to VIEW images; closed BMs and manager approval roles cannot edit evidence.
+        If lblBMStatusID.Text = "14" OrElse inRole = "TEI" OrElse inRole = "TES" OrElse inRole = "TED" Then Return False
+        ' The existing TE assignment is CurrentTE (also used by TEAccept).
+        If inRole = "TE" AndAlso (lblBMStatusID.Text = "3" OrElse lblBMStatusID.Text = "12") AndAlso tbxCurrentPM.Text <> inAccountNo Then Return False
+        Return True
+    End Function
+
+    Private Sub StartEvidenceEntry(condition As String, slot As String)
+        Dim item As Integer
+        If Not Integer.TryParse(slot, item) OrElse Not MayEditEvidence(condition) OrElse Not EvidenceItemAvailable(item, condition) Then Exit Sub
+        Dim before As Boolean = condition = "BEFORE"
+        Dim category As DropDownList = If(before, tbxBMEvidence_Category, tbxBMEvidence_Category_After)
+        category.SelectedValue = EvidenceCategory(item, condition)
+        Dim title As TextBox = If(before, tbxBMEvidence_Title, tbxBMEvidence_Title_After)
+        Dim remarks As TextBox = If(before, tbxBMEvidence_Desc, tbxBMEvidence_Desc_After)
+        Dim side As DropDownList = If(before, ddlECondition, ddlECondition_After)
+        Dim cn As DropDownList = If(before, ddlCN, ddlCN_after)
+        Dim id As HiddenField = If(before, hfBMEvidenceID, hfBMEvidenceID_After)
+        Dim path As HiddenField = If(before, hfBMEvidence_ImgFile, hfBMEvidence_ImgFile_After)
+        Dim uploader As HiddenField = If(before, hfBMEvidence_UploadedBy, hfBMEvidence_UploadedBy_After)
+        Dim na As CheckBox = If(before, chbE_NA, chbE_NA_After)
+        title.Text = EvidenceItems(item - 1, 2)
+        remarks.Text = ""
+        side.SelectedValue = condition
+        cn.SelectedIndex = 0
+        id.Value = ""
+        path.Value = ""
+        uploader.Value = ""
+        na.Checked = False
+        FocusEvidenceEditor(condition)
+    End Sub
+
+    Private Sub FocusEvidenceEditor(condition As String)
+        Dim field As TextBox = If(condition = "BEFORE", tbxBMEvidence_Title, tbxBMEvidence_Title_After)
+        ScriptManager.RegisterStartupScript(Me, Me.GetType(), "EvidenceEditor", "var field = document.getElementById('" & field.ClientID & "'); if (field) field.scrollIntoView({block:'center'});", True)
+    End Sub
+
+    Protected Sub EvidenceTable_PreRender(sender As Object, e As EventArgs) Handles Me.PreRender
+        ConfigureEvidenceEditor("BEFORE", GridView2, tbxBMEvidence_Category, tbxBMEvidence_Title, tbxBMEvidence_Desc, ddlCN, ddlECondition, oFile, chbE_NA, hfBMEvidenceID, btnUpload, btnUpdateEMaking)
+        ConfigureEvidenceEditor("AFTER", GridView6, tbxBMEvidence_Category_After, tbxBMEvidence_Title_After, tbxBMEvidence_Desc_After, ddlCN_after, ddlECondition_After, oFile_After, chbE_NA_After, hfBMEvidenceID_After, btnUpload_After, btnUpdateEMaking_After)
+    End Sub
+
+    Private Sub ConfigureEvidenceEditor(condition As String, grid As GridView, category As DropDownList, title As TextBox, remarks As TextBox, cn As DropDownList, side As DropDownList, upload As FileUpload, na As CheckBox, id As HiddenField, add As Button, update As Button)
+        Dim allowed As Boolean = MayEditEvidence(condition)
+        Dim active As Boolean = allowed AndAlso category.SelectedValue <> "0"
+        Dim editing As Boolean = id.Value <> ""
+        category.Style("display") = "none"
+        side.Style("display") = "none"
+        title.Enabled = active
+        Dim item As Integer = EvidenceSlot(category.SelectedValue, title.Text, condition)
+        ' Fixed titles identify their numbered row on reopen; OTHER and supplemental QC remain editable.
+        title.ReadOnly = item >= 1 AndAlso item <= 17 AndAlso String.Equals(title.Text, EvidenceItems(item - 1, 2), StringComparison.OrdinalIgnoreCase)
+        remarks.Enabled = active
+        cn.Enabled = active AndAlso category.SelectedValue = "TEST BOARD"
+        upload.Enabled = active
+        upload.Attributes("accept") = "image/jpeg,image/png"
+        upload.Attributes("onchange") = "autoUploadEvidence(" & If(condition = "AFTER", "true", "false") & ");"
+        upload.Attributes("onclick") = "if (!evidenceCameraPick) this.removeAttribute('capture');"
+        If condition = "BEFORE" Then
+            tr_CN.Visible = active AndAlso category.SelectedValue = "TEST BOARD"
         Else
-            BMEvidence_RCount_After.Text = "0"
+            tr2.Visible = active AndAlso category.SelectedValue = "TEST BOARD"
         End If
-
+        na.Enabled = active
+        add.Enabled = active AndAlso Not editing
+        update.Enabled = active AndAlso editing
+        For Each row As GridViewRow In grid.Rows
+            If Convert.ToInt32(grid.DataKeys(row.RowIndex).Value) < 0 Then row.CssClass = "evidence-heading"
+            Dim addLink As LinkButton = TryCast(row.FindControl("AddEvidence"), LinkButton)
+            Dim editLink As LinkButton = TryCast(row.FindControl("LinkButton2"), LinkButton)
+            Dim deleteLink As LinkButton = TryCast(row.FindControl("LinkButton1"), LinkButton)
+            If addLink IsNot Nothing Then addLink.Enabled = allowed
+            If editLink IsNot Nothing Then editLink.Enabled = allowed
+            If deleteLink IsNot Nothing Then deleteLink.Enabled = allowed AndAlso lblBMStatusID.Text = "3"
+        Next
     End Sub
 
-    '    'Me.Page.Controls.Add(SqlDataSource1_EvidenceMaking)
-
-    '    '===== ONLINE SERVER rev 03/23/2022 ===================================================================================
-    '    ''Added additional condition to separate the BEFORE and AFTER Evidence Making 9-3-2021
-    '    '======================================================================================================================
-
-    '    '===== LOCAL SERVER rev 03/23/2022 ====================================================================================
-    '    'Added additional condition to separate the BEFORE and AFTER Evidence Making 9-3-2021
-    '    'SqlDataSource1_EvidenceMaking.SelectCommand = "SELECT * FROM TEBMEvidenceMaking WHERE bmID='" + bmID + "' AND Condition='AFTER' ORDER BY BMEvidenceID"
-    '    '======================================================================================================================
-
-    Private Function getTOp6EMaking(bmID_ As String) As Integer
-        Dim totRec As Integer = 0
-
-        Dim oConn As New SqlConnection(connStr)
-        Dim oBCmd1 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'PHENOMENON' AND Condition = 'BEFORE'", oConn)
-        Dim oBCmd2 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'MACHINE COUNTER AND VISUAL BIN' AND Condition = 'BEFORE'", oConn)
-        Dim oBCmd3 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'PROGRAM LOADED' AND Condition = 'BEFORE'", oConn)
-        Dim oBCmd4 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TEST BOARD' AND Condition = 'BEFORE'", oConn)
-        Dim oBCmd5 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TEST CABLE' AND Condition = 'BEFORE'", oConn)
-        Dim oBCmd6 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TELEKO EVIDENCE' AND Condition = 'BEFORE'", oConn)
-        Dim oBCmd7 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'OTHER EVIDENCE' AND Condition = 'BEFORE'", oConn)
-
-        oConn.Open()
-        totRec += oBCmd1.ExecuteScalar()
-        totRec += oBCmd2.ExecuteScalar()
-        totRec += oBCmd3.ExecuteScalar()
-        totRec += oBCmd4.ExecuteScalar()
-        totRec += oBCmd5.ExecuteScalar()
-        totRec += oBCmd6.ExecuteScalar()
-        totRec += oBCmd7.ExecuteScalar()
-
-        oConn.Close()
-
-        Return totRec
-
+    Private Function ValidateLegacyEvidenceInput(category As String, title As String, remarks As String, notApplicable As Boolean, upload As FileUpload, Optional existingPath As String = "") As Boolean
+        If Array.IndexOf(LegacyEvidenceCategories, category) < 0 Then
+            ShowQualityEvidenceMessage("Select an evidence item using ADD or EDIT.")
+            Return False
+        End If
+        If title.Trim().Length > 50 OrElse (category = "OTHER EVIDENCE" AndAlso String.IsNullOrWhiteSpace(title)) Then
+            ShowQualityEvidenceMessage("Specify OTHER evidence (maximum 50 characters).")
+            Return False
+        End If
+        If remarks.Trim().Length > 100 OrElse ((category <> "TELEKO EVIDENCE" OrElse notApplicable) AndAlso String.IsNullOrWhiteSpace(remarks)) Then
+            ShowQualityEvidenceMessage("Enter evidence remarks or an N/A reason (maximum 100 characters).")
+            Return False
+        End If
+        If (notApplicable AndAlso upload.HasFile) OrElse (Not notApplicable AndAlso Not upload.HasFile AndAlso String.IsNullOrWhiteSpace(existingPath)) OrElse (upload.HasFile AndAlso Not ValidQualityPicture(upload)) Then
+            ShowQualityEvidenceMessage("Choose a JPEG/PNG picture or mark the item N/A, not both.")
+            Return False
+        End If
+        Return True
     End Function
-    Private Function getTOp6EMaking_After(bmID_ As String) As Integer
-        Dim totRec As Integer = 0
 
-        Dim oConn As New SqlConnection(connStr)
+    Private Function UpdateLegacyEvidence(condition As String, category As String, title As String, remarks As String, notApplicable As Boolean, upload As FileUpload, evidenceIdText As String, cn As String) As Boolean
+        Dim bmID As Integer
+        Dim evidenceID As Integer
+        If Not Integer.TryParse(lblbmID.Text, bmID) OrElse Not Integer.TryParse(evidenceIdText, evidenceID) OrElse evidenceID <= 0 Then Return False
+        Try
+            Using connection As New SqlConnection(connStr)
+                connection.Open()
+                Dim oldPath As String
+                Dim oldUploader As String
+                Using command As New SqlCommand("SELECT BMEvidence_ImgFile, BMEvidence_UploadedBy FROM TEBMEvidenceMaking WHERE bmID=@bmID AND BMEvidenceID=@id AND Condition=@condition AND BMEvidence_Category=@category", connection)
+                    command.Parameters.AddWithValue("@bmID", bmID)
+                    command.Parameters.AddWithValue("@id", evidenceID)
+                    command.Parameters.AddWithValue("@condition", condition)
+                    command.Parameters.AddWithValue("@category", category)
+                    Using reader As SqlDataReader = command.ExecuteReader()
+                        If Not reader.Read() Then
+                            ShowQualityEvidenceMessage("The selected evidence no longer belongs to this BM, condition and category.")
+                            Return False
+                        End If
+                        oldPath = reader("BMEvidence_ImgFile").ToString()
+                        oldUploader = reader("BMEvidence_UploadedBy").ToString()
+                    End Using
+                End Using
+                If Not ValidateLegacyEvidenceInput(category, title, remarks, notApplicable, upload, oldPath) Then Return False
 
-        Dim _oACmd1 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'PHENOMENON' AND Condition = 'AFTER'", oConn)
-        Dim _oACmd2 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'MACHINE COUNTER AND VISUAL BIN' AND Condition = 'AFTER'", oConn)
-        Dim _oACmd3 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'PROGRAM LOADED' AND Condition = 'AFTER'", oConn)
-        Dim _oACmd4 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TEST BOARD' AND Condition = 'AFTER'", oConn)
-        Dim _oACmd5 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TEST CABLE' AND Condition = 'AFTER'", oConn)
-        Dim _oACmd6 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'TELEKO EVIDENCE' AND Condition = 'AFTER'", oConn)
-        Dim _oACmd7 As New SqlCommand("SELECT count(bmID) FROM TEBMEvidenceMaking WHERE bmID = '" + lblbmID.Text + "' AND BMEvidence_Category = 'OTHER EVIDENCE' AND Condition = 'AFTER'", oConn)
-        oConn.Open()
-
-        totRec += _oACmd1.ExecuteScalar()
-        totRec += _oACmd2.ExecuteScalar()
-        totRec += _oACmd3.ExecuteScalar()
-        totRec += _oACmd4.ExecuteScalar()
-        totRec += _oACmd5.ExecuteScalar()
-        totRec += _oACmd6.ExecuteScalar()
-        totRec += _oACmd7.ExecuteScalar()
-        oConn.Close()
-
-        Return totRec
-
+                Dim imagePath As String = If(notApplicable, "", oldPath)
+                If upload.HasFile Then
+                    Dim filename As String = Guid.NewGuid().ToString() & ".jpg"
+                    upload.PostedFile.SaveAs("//172.26.220.161/TEeMaintenanceSystem" & QualityEvidenceFolder & filename)
+                    imagePath = "~" & QualityEvidenceFolder & filename
+                End If
+                ' Never reassign a historical row's category/condition or touch BM-wide metadata.
+                Dim changedImage As Boolean = upload.HasFile OrElse notApplicable
+                Using command As New SqlCommand("UPDATE TEBMEvidenceMaking SET BMEvidence_Title=@title, BMEvidence_Desc=@remarks, BMEvidence_ImgFile=@image, BMEvidence_DateTime=@updated, BMEvidence_UploadedBy=@account, CN=CASE WHEN BMEvidence_Category='TEST BOARD' THEN @cn ELSE CN END, TelekoEvidence=CASE WHEN BMEvidence_Category='TELEKO EVIDENCE' AND @changedImage=1 THEN @image ELSE TelekoEvidence END WHERE bmID=@bmID AND BMEvidenceID=@id AND Condition=@condition AND BMEvidence_Category=@category", connection)
+                    command.Parameters.AddWithValue("@title", title.Trim())
+                    command.Parameters.AddWithValue("@remarks", remarks.Trim())
+                    command.Parameters.AddWithValue("@image", imagePath)
+                    command.Parameters.AddWithValue("@updated", DateTime.Now)
+                    command.Parameters.AddWithValue("@account", If(changedImage, inAccountNo, oldUploader))
+                    command.Parameters.AddWithValue("@cn", If(category = "TEST BOARD", cn, "0"))
+                    command.Parameters.AddWithValue("@changedImage", changedImage)
+                    command.Parameters.AddWithValue("@bmID", bmID)
+                    command.Parameters.AddWithValue("@id", evidenceID)
+                    command.Parameters.AddWithValue("@condition", condition)
+                    command.Parameters.AddWithValue("@category", category)
+                    If command.ExecuteNonQuery() <> 1 Then
+                        ShowQualityEvidenceMessage("The selected evidence was not updated. Reload the BM and try again.")
+                        Return False
+                    End If
+                End Using
+            End Using
+        Catch ex As Exception
+            ShowQualityEvidenceMessage("Evidence could not be updated. Check the evidence list before retrying, or contact support.")
+            Return False
+        End Try
+        Return True
     End Function
+
     Protected Sub btnUpdateEMaking_Click(sender As Object, e As EventArgs) Handles btnUpdateEMaking.Click
-        If HandleQualityEvidenceUpdate("BEFORE", tbxBMEvidence_Category.SelectedValue, tbxBMEvidence_Title.Text.Trim(), tbxBMEvidence_Desc.Text.Trim(), chbE_NA.Checked, oFile, hfBMEvidenceID.Value, pnlEvidenceMaking.Enabled AndAlso btnUpdateEMaking.Enabled AndAlso btnUpdateEMaking.Visible) Then Exit Sub
-        Dim strFileName As String
-        Dim strFilePath As String = ""
-        Dim strFolder As String
-        Dim strFileServer As String ' for migration of path folder 02232021
-
-        strFileServer = "//172.26.220.161/TEeMaintenanceSystem" ' for migration of path folder 02232021
-
-        strFolder = "/Upload/Evidence/TE/"
-
-        'Get the name of the file that is posted.
-        strFileName = oFile.PostedFile.FileName
-        strFileName = Guid.NewGuid().ToString()  'Path.GetFileName(strFileName)
-
-        'Create the directory if it does not exist.
-        If (Not Directory.Exists(strFolder)) Then
+        If Not MayEditEvidence("BEFORE") OrElse Not btnUpdateEMaking.Enabled OrElse Not btnUpdateEMaking.Visible Then Exit Sub
+        If HandleQualityEvidenceUpdate("BEFORE", tbxBMEvidence_Category.SelectedValue, tbxBMEvidence_Title.Text.Trim(), tbxBMEvidence_Desc.Text.Trim(), chbE_NA.Checked, oFile, hfBMEvidenceID.Value, True) Then Exit Sub
+        If UpdateLegacyEvidence("BEFORE", tbxBMEvidence_Category.SelectedValue, tbxBMEvidence_Title.Text, tbxBMEvidence_Desc.Text, chbE_NA.Checked, oFile, hfBMEvidenceID.Value, ddlCN.SelectedValue) Then
+            ResetQualityEvidenceForm("BEFORE", "Evidence updated.")
+            LoadEvidenceTeleko(lblbmID.Text)
         End If
-
-        '===== REMOTE SERVER VERSION rev 03/23/2022=====================================================================
-        If oFile.HasFile = True Then
-            'Save the uploaded file to the server.
-            strFilePath = strFolder & strFileName & ".jpg"
-
-            If File.Exists(strFileServer & strFilePath) Then
-                lblUploadResult.Text = strFileName & " already exists on the server!"
-            Else
-                oFile.PostedFile.SaveAs(strFileServer & strFilePath)
-                lblUploadResult.Text = strFileName & " has been successfully uploaded."
-            End If
-        End If
-        '==============================================================================================================
-
-        '===== LOCAL VERSION rev 03/23/2022=====================================================================
-        '    'Save the uploaded file to the server.
-
-        '======================================================================================================
-
-        'Display the result of the upload.
-        frmConfirmation.Visible = True
-
-        Using oConn As New SqlConnection(Me.connStr)
-            Using oCmd As New SqlCommand("spTEUpdateEvidence_Ver2", oConn)
-
-                oCmd.CommandType = CommandType.StoredProcedure
-
-                oCmd.Parameters.AddWithValue("bmID", Me.lblbmID.Text)
-                oCmd.Parameters.AddWithValue("BMEvidenceID", Me.hfBMEvidenceID.Value)
-                oCmd.Parameters.AddWithValue("BMEvidence_Title", tbxBMEvidence_Title.Text)
-                oCmd.Parameters.AddWithValue("BMEvidence_Desc", tbxBMEvidence_Desc.Text)
-                oCmd.Parameters.AddWithValue("BMEvidence_Category", tbxBMEvidence_Category.SelectedValue)
-                oCmd.Parameters.AddWithValue("BMEvidence_DateTime", DateTime.Now)
-                oCmd.Parameters.AddWithValue("CN", ddlCN.SelectedValue())
-                oCmd.Parameters.AddWithValue("Condition", ddlECondition.SelectedValue())
-                oCmd.Parameters.AddWithValue("QualityDefect", ddlQualityDefect.SelectedValue())
-                If oFile.HasFile = True Then
-                    oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", "~" + strFilePath)
-                    oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", Me.inAccountNo)
-                Else
-                    oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", hfBMEvidence_ImgFile.Value)
-                    oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", hfBMEvidence_UploadedBy.Value)
-                End If
-
-                oCmd.Parameters.AddWithValue("Process", inProc)
-                oConn.Open()
-
-                oCmd.ExecuteNonQuery()
-
-                oConn.Close()
-
-            End Using
-        End Using
-
-        tbxBMEvidence_Title.Text = ""
-        tbxBMEvidence_Desc.Text = ""
-        tbxBMEvidence_Category.SelectedIndex = 0
-        oFile.Attributes.Clear()
-
-        hfBMEvidence_UploadedBy.Value = ""
-        hfBMEvidence_ImgFile.Value = ""
-        hfBMEvidenceID.Value = ""
-
-        btnUpdateEMaking.Enabled = False
-        btnUpload.Enabled = True
-
-        Me.LoadEvidenceMaking(Me.lblbmID.Text)
-        Me.LoadEvidenceMaking_After(Me.lblbmID.Text)
-        Me.LoadEvidenceData(Me.lblbmID.Text)
     End Sub
+
     Protected Sub btnUpdateEMaking_After_Click(sender As Object, e As EventArgs) Handles btnUpdateEMaking_After.Click
-        If HandleQualityEvidenceUpdate("AFTER", tbxBMEvidence_Category_After.SelectedValue, tbxBMEvidence_Title_After.Text.Trim(), tbxBMEvidence_Desc_After.Text.Trim(), chbE_NA_After.Checked, oFile_After, hfBMEvidenceID_After.Value, pnlEvidenceMaking_After.Enabled AndAlso btnUpdateEMaking_After.Enabled AndAlso btnUpdateEMaking_After.Visible) Then Exit Sub
-        Dim strFileName As String
-        Dim strFilePath As String = ""
-        Dim strFolder As String
-        Dim strFileServer As String ' for migration of path folder 02232021
-
-        strFileServer = "//172.26.220.161/TEeMaintenanceSystem" ' for migration of path folder 02232021
-
-        strFolder = "/Upload/Evidence/TE/"
-
-        'Get the name of the file that is posted.
-        strFileName = oFile_After.PostedFile.FileName
-        strFileName = Guid.NewGuid().ToString()  'Path.GetFileName(strFileName)
-
-        'Create the directory if it does not exist.
-        If (Not Directory.Exists(strFolder)) Then
+        If Not MayEditEvidence("AFTER") OrElse Not btnUpdateEMaking_After.Enabled OrElse Not btnUpdateEMaking_After.Visible Then Exit Sub
+        If HandleQualityEvidenceUpdate("AFTER", tbxBMEvidence_Category_After.SelectedValue, tbxBMEvidence_Title_After.Text.Trim(), tbxBMEvidence_Desc_After.Text.Trim(), chbE_NA_After.Checked, oFile_After, hfBMEvidenceID_After.Value, True) Then Exit Sub
+        If UpdateLegacyEvidence("AFTER", tbxBMEvidence_Category_After.SelectedValue, tbxBMEvidence_Title_After.Text, tbxBMEvidence_Desc_After.Text, chbE_NA_After.Checked, oFile_After, hfBMEvidenceID_After.Value, ddlCN_after.SelectedValue) Then
+            ResetQualityEvidenceForm("AFTER", "Evidence updated.")
+            LoadEvidenceTeleko(lblbmID.Text)
         End If
-
-        If oFile_After.HasFile = True Then
-            'Save the uploaded file to the server.
-            strFilePath = strFolder & strFileName & ".jpg"
-
-            If File.Exists(strFileServer & strFilePath) Then
-                lblUploadResult_After.Text = strFileName & " already exists on the server!"
-            Else
-                oFile_After.PostedFile.SaveAs(strFileServer & strFilePath)
-                lblUploadResult_After.Text = strFileName & " has been successfully uploaded."
-            End If
-        End If
-
-        frmConfirmation_After.Visible = True
-
-        Using oConn As New SqlConnection(Me.connStr)
-            Using oCmd As New SqlCommand("spTEUpdateEvidence", oConn)
-
-                oCmd.CommandType = CommandType.StoredProcedure
-
-                oCmd.Parameters.AddWithValue("bmID", Me.lblbmID.Text)
-                oCmd.Parameters.AddWithValue("BMEvidenceID", Me.hfBMEvidenceID_After.Value)
-                oCmd.Parameters.AddWithValue("BMEvidence_Title", tbxBMEvidence_Title_After.Text)
-                oCmd.Parameters.AddWithValue("BMEvidence_Desc", tbxBMEvidence_Desc_After.Text)
-                oCmd.Parameters.AddWithValue("BMEvidence_Category", tbxBMEvidence_Category_After.SelectedValue)
-                oCmd.Parameters.AddWithValue("BMEvidence_DateTime", DateTime.Now)
-                oCmd.Parameters.AddWithValue("CN", ddlCN_after.SelectedValue())
-                oCmd.Parameters.AddWithValue("Condition", ddlECondition_After.SelectedValue())
-
-                If oFile_After.HasFile = True Then
-                    oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", "~" + strFilePath)
-                    oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", Me.inAccountNo)
-                Else
-                    oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", hfBMEvidence_ImgFile_After.Value)
-                    oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", hfBMEvidence_UploadedBy_After.Value)
-                End If
-
-                oCmd.Parameters.AddWithValue("Process", inProc)
-                oConn.Open()
-
-                oCmd.ExecuteNonQuery()
-
-                oConn.Close()
-
-            End Using
-        End Using
-
-        tbxBMEvidence_Title_After.Text = ""
-        tbxBMEvidence_Desc_After.Text = ""
-        tbxBMEvidence_Category_After.SelectedIndex = 0
-        oFile_After.Attributes.Clear()
-
-        hfBMEvidence_UploadedBy_After.Value = ""
-        hfBMEvidence_ImgFile_After.Value = ""
-        hfBMEvidenceID_After.Value = ""
-
-        btnUpdateEMaking_After.Enabled = False
-        btnUpload_After.Enabled = True
-
-        Me.LoadEvidenceMaking(Me.lblbmID.Text)
-        Me.LoadEvidenceMaking_After(Me.lblbmID.Text)
-        Me.LoadEvidenceData(Me.lblbmID.Text)
     End Sub
 
     Protected Sub btnUpload_Click(sender As Object, e As EventArgs) Handles btnUpload.Click
+        If Not MayEditEvidence("BEFORE") OrElse Not btnUpload.Enabled OrElse Not btnUpload.Visible Then Exit Sub
         If tbxBMEvidence_Category.SelectedValue = QualityEvidenceCategory Then
             If Not pnlEvidenceMaking.Enabled OrElse Not pnlEvidenceMaking.Visible OrElse Not btnUpload.Enabled OrElse Not btnUpload.Visible Then Exit Sub
             If SaveQualityEvidence("BEFORE", tbxBMEvidence_Title.Text.Trim(), tbxBMEvidence_Desc.Text.Trim(), chbE_NA.Checked, oFile) Then
@@ -397,6 +424,7 @@ Partial Public Class eRequest_TE
             End If
             Exit Sub
         End If
+        If Not ValidateLegacyEvidenceInput(tbxBMEvidence_Category.SelectedValue, tbxBMEvidence_Title.Text, tbxBMEvidence_Desc.Text, chbE_NA.Checked, oFile) Then Exit Sub
         Dim strFileName As String
         Dim strFilePath As String
         Dim strFolder As String
@@ -409,7 +437,6 @@ Partial Public Class eRequest_TE
         strFolder = "/Upload/Evidence/TE/"
 
         'Get the name of the file that is posted.
-        strFileName = oFile.PostedFile.FileName
         strFileName = Guid.NewGuid().ToString()  'Path.GetFileName(strFileName)
 
         'Create the directory if it does not exist.
@@ -444,22 +471,21 @@ Partial Public Class eRequest_TE
         'Display the result of the upload.
         frmConfirmation.Visible = True
 
+        Dim imagePath As String = If(chbE_NA.Checked, "", "~" & strFilePath)
         If tbxBMEvidence_Category.SelectedValue = "TELEKO EVIDENCE" Then
 
-            Dim TeleCon As String = ddlECondition.SelectedValue
-
-            'for simulation Before and After Data additional for Teleko Evidence rev 10/22/2020
-            If ddlECondition.SelectedValue = "0" Then
-                TeleCon = "BEFORE"
-            End If
-            Using oConn As New SqlConnection(connStr)
-                oConn.Open()
-                Using oCmd As New SqlCommand("Insert into TEBMEvidenceMaking (bmID, TelekoEvidence, BMEvidence_Category, Condition, BMEvidence_ImgFile) values ('" + lblbmID.Text + "', '" + "~" + strFilePath + "', 'TELEKO EVIDENCE', '" + TeleCon + "', '" + "~" + strFilePath + "' )", oConn)
-
-                    oCmd.ExecuteNonQuery()
-
+            Using connection As New SqlConnection(connStr)
+                Using command As New SqlCommand("INSERT INTO TEBMEvidenceMaking (bmID, TelekoEvidence, BMEvidence_Category, Condition, BMEvidence_ImgFile, BMEvidence_Title, BMEvidence_Desc, BMEvidence_DateTime, BMEvidence_UploadedBy) VALUES (@bmID,@image,'TELEKO EVIDENCE',@condition,@image,@title,@remarks,@uploaded,@account)", connection)
+                    command.Parameters.AddWithValue("@bmID", Integer.Parse(lblbmID.Text))
+                    command.Parameters.AddWithValue("@image", imagePath)
+                    command.Parameters.AddWithValue("@condition", "BEFORE")
+                    command.Parameters.AddWithValue("@title", tbxBMEvidence_Title.Text.Trim())
+                    command.Parameters.AddWithValue("@remarks", tbxBMEvidence_Desc.Text.Trim())
+                    command.Parameters.AddWithValue("@uploaded", DateTime.Now)
+                    command.Parameters.AddWithValue("@account", inAccountNo)
+                    connection.Open()
+                    command.ExecuteNonQuery()
                 End Using
-                oConn.Close()
             End Using
         Else
             If tbxBMEvidence_Category.SelectedValue = "REQUEST CONTENT" Then
@@ -473,7 +499,7 @@ Partial Public Class eRequest_TE
                     oConn.Close()
                 End Using
             Else
-                Dim eCon As String = ddlECondition.SelectedValue
+                Dim eCon As String = "BEFORE"
                 Dim eCN As String = ddlCN.SelectedValue
 
                 If tbxBMEvidence_Category.SelectedValue = "TEST BOARD" Then
@@ -497,7 +523,7 @@ Partial Public Class eRequest_TE
                         oCmd.Parameters.AddWithValue("BMEvidence_Title", tbxBMEvidence_Title.Text)
                         oCmd.Parameters.AddWithValue("BMEvidence_Desc", tbxBMEvidence_Desc.Text)
                         oCmd.Parameters.AddWithValue("BMEvidence_Category", tbxBMEvidence_Category.SelectedValue)
-                        oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", "~" + strFilePath)
+                        oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", imagePath)
                         oCmd.Parameters.AddWithValue("BMEvidence_DateTime", DateTime.Now)
                         oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", Me.inAccountNo)
                         oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm1", "")
@@ -523,9 +549,13 @@ Partial Public Class eRequest_TE
             End If
         End If
 
+        lblUploadResult.Text = If(chbE_NA.Checked, "N/A evidence saved.", "Evidence uploaded.")
         tbxBMEvidence_Title.Text = ""
         tbxBMEvidence_Desc.Text = ""
         tbxBMEvidence_Category.SelectedIndex = 0
+        hfBMEvidenceID.Value = ""
+        hfBMEvidence_ImgFile.Value = ""
+        hfBMEvidence_UploadedBy.Value = ""
         ddlQualityDefect.SelectedIndex = 0
         oFile.Attributes.Clear()
         chbE_NA.Checked = False
@@ -536,10 +566,11 @@ Partial Public Class eRequest_TE
         Me.LoadEvidenceData(Me.lblbmID.Text)
         Me.LoadEvidenceTeleko(Me.lblbmID.Text)
         ddlECondition.SelectedIndex = 0
-        enabledPanelsTE()
+        setPanelAccess(inRole)
 
     End Sub
     Protected Sub btnUpload_After_Click(sender As Object, e As EventArgs) Handles btnUpload_After.Click
+        If Not MayEditEvidence("AFTER") OrElse Not btnUpload_After.Enabled OrElse Not btnUpload_After.Visible Then Exit Sub
         If tbxBMEvidence_Category_After.SelectedValue = QualityEvidenceCategory Then
             If Not pnlEvidenceMaking_After.Enabled OrElse Not pnlEvidenceMaking_After.Visible OrElse Not btnUpload_After.Enabled OrElse Not btnUpload_After.Visible Then Exit Sub
             If SaveQualityEvidence("AFTER", tbxBMEvidence_Title_After.Text.Trim(), tbxBMEvidence_Desc_After.Text.Trim(), chbE_NA_After.Checked, oFile_After) Then
@@ -547,6 +578,7 @@ Partial Public Class eRequest_TE
             End If
             Exit Sub
         End If
+        If Not ValidateLegacyEvidenceInput(tbxBMEvidence_Category_After.SelectedValue, tbxBMEvidence_Title_After.Text, tbxBMEvidence_Desc_After.Text, chbE_NA_After.Checked, oFile_After) Then Exit Sub
         Dim strFileName As String
         Dim strFilePath As String
         Dim strFolder As String
@@ -559,7 +591,6 @@ Partial Public Class eRequest_TE
         strFolder = "/Upload/Evidence/TE/"
 
         'Get the name of the file that is posted.
-        strFileName = oFile_After.PostedFile.FileName
         strFileName = Guid.NewGuid().ToString()  'Path.GetFileName(strFileName)
 
         'Create the directory if it does not exist.
@@ -587,22 +618,21 @@ Partial Public Class eRequest_TE
 
         frmConfirmation_After.Visible = True
 
+        Dim imagePath As String = If(chbE_NA_After.Checked, "", "~" & strFilePath)
         If tbxBMEvidence_Category_After.SelectedValue = "TELEKO EVIDENCE" Then
 
-            Dim TeleCon As String = ddlECondition_After.SelectedValue
-
-            'for simulation Before and After Data additional for Teleko Evidence rev 10/22/2020
-            If ddlECondition_After.SelectedValue = "0" Then
-                TeleCon = "BEFORE"
-            End If
-            Using oConn As New SqlConnection(connStr)
-                oConn.Open()
-                Using oCmd As New SqlCommand("Insert into TEBMEvidenceMaking (bmID, TelekoEvidence, BMEvidence_Category, Condition, BMEvidence_ImgFile) values ('" + lblbmID.Text + "', '" + "~" + strFilePath + "', 'TELEKO EVIDENCE', '" + TeleCon + "', '" + "~" + strFilePath + "' )", oConn)
-
-                    oCmd.ExecuteNonQuery()
-
+            Using connection As New SqlConnection(connStr)
+                Using command As New SqlCommand("INSERT INTO TEBMEvidenceMaking (bmID, TelekoEvidence, BMEvidence_Category, Condition, BMEvidence_ImgFile, BMEvidence_Title, BMEvidence_Desc, BMEvidence_DateTime, BMEvidence_UploadedBy) VALUES (@bmID,@image,'TELEKO EVIDENCE',@condition,@image,@title,@remarks,@uploaded,@account)", connection)
+                    command.Parameters.AddWithValue("@bmID", Integer.Parse(lblbmID.Text))
+                    command.Parameters.AddWithValue("@image", imagePath)
+                    command.Parameters.AddWithValue("@condition", "AFTER")
+                    command.Parameters.AddWithValue("@title", tbxBMEvidence_Title_After.Text.Trim())
+                    command.Parameters.AddWithValue("@remarks", tbxBMEvidence_Desc_After.Text.Trim())
+                    command.Parameters.AddWithValue("@uploaded", DateTime.Now)
+                    command.Parameters.AddWithValue("@account", inAccountNo)
+                    connection.Open()
+                    command.ExecuteNonQuery()
                 End Using
-                oConn.Close()
             End Using
         Else
             If tbxBMEvidence_Category_After.SelectedValue = "REQUEST CONTENT" Then
@@ -616,7 +646,7 @@ Partial Public Class eRequest_TE
                     oConn.Close()
                 End Using
             Else
-                Dim eCon As String = ddlECondition_After.SelectedValue
+                Dim eCon As String = "AFTER"
                 Dim eCN As String = ddlCN_after.SelectedValue
 
                 If tbxBMEvidence_Category_After.SelectedValue = "TEST BOARD" Then
@@ -638,7 +668,7 @@ Partial Public Class eRequest_TE
                         oCmd.Parameters.AddWithValue("BMEvidence_Title", tbxBMEvidence_Title_After.Text)
                         oCmd.Parameters.AddWithValue("BMEvidence_Desc", tbxBMEvidence_Desc_After.Text)
                         oCmd.Parameters.AddWithValue("BMEvidence_Category", tbxBMEvidence_Category_After.SelectedValue)
-                        oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", "~" + strFilePath)
+                        oCmd.Parameters.AddWithValue("BMEvidence_ImgFile", imagePath)
                         oCmd.Parameters.AddWithValue("BMEvidence_DateTime", DateTime.Now)
                         oCmd.Parameters.AddWithValue("BMEvidence_UploadedBy", Me.inAccountNo)
                         oCmd.Parameters.AddWithValue("BMEvidence_TCConfirm1", "")
@@ -663,9 +693,13 @@ Partial Public Class eRequest_TE
             End If
         End If
 
+        lblUploadResult_After.Text = If(chbE_NA_After.Checked, "N/A evidence saved.", "Evidence uploaded.")
         tbxBMEvidence_Title_After.Text = ""
         tbxBMEvidence_Desc_After.Text = ""
         tbxBMEvidence_Category_After.SelectedIndex = 0
+        hfBMEvidenceID_After.Value = ""
+        hfBMEvidence_ImgFile_After.Value = ""
+        hfBMEvidence_UploadedBy_After.Value = ""
         oFile_After.Attributes.Clear()
         chbE_NA_After.Checked = False
         ddlCN_after.SelectedIndex = 0
@@ -675,7 +709,7 @@ Partial Public Class eRequest_TE
         Me.LoadEvidenceData(Me.lblbmID.Text)
         Me.LoadEvidenceTeleko(Me.lblbmID.Text)
         ddlECondition_After.SelectedIndex = 0
-        enabledPanelsTE()
+        setPanelAccess(inRole)
 
     End Sub
 
@@ -711,9 +745,10 @@ Partial Public Class eRequest_TE
 
         'Make IfElse statment for filtering the delete image for status=3 only rev 10/22/2020
         e.Cancel = True
-        If Not pnlEvidenceMaking.Enabled OrElse Not pnlEvidenceMaking.Visible Then Exit Sub
+        If Not MayEditEvidence("BEFORE") Then Exit Sub
         If (lblBMStatusID.Text = "3") Then
             Dim BMEvidenceID As Integer = Convert.ToInt32(GridView2.DataKeys(e.RowIndex).Values(0))
+            If BMEvidenceID <= 0 Then Exit Sub
             Using oConn As New SqlConnection(Me.connStr)
                 Dim strSQL As String = "DELETE FROM TEBMEvidenceMaking WHERE BMEvidenceID=@id AND bmID=@bmID AND Condition='BEFORE'"
                 Using oCmd As New SqlCommand(strSQL, oConn)
@@ -739,11 +774,15 @@ Partial Public Class eRequest_TE
         tbxBMEvidence_Title.Text = ""
         tbxBMEvidence_Desc.Text = ""
         tbxBMEvidence_Category.SelectedIndex = 0
+        hfBMEvidenceID.Value = ""
+        hfBMEvidence_ImgFile.Value = ""
+        hfBMEvidence_UploadedBy.Value = ""
         ddlECondition.SelectedIndex = 0
         ddlCN.SelectedIndex = 0
         oFile.Attributes.Clear()
         chbE_NA.Checked = False
         lblUploadResult.Text = ""
+        If inRole = "TE" AndAlso lblBMStatusID.Text = "3" Then setPanelAccess(inRole)
 
     End Sub
 
@@ -751,9 +790,10 @@ Partial Public Class eRequest_TE
 
         'Make IfElse statment for filtering the delete image for status=3 only rev 10/22/2020
         e.Cancel = True
-        If Not pnlEvidenceMaking_After.Enabled OrElse Not pnlEvidenceMaking_After.Visible Then Exit Sub
+        If Not MayEditEvidence("AFTER") Then Exit Sub
         If (lblBMStatusID.Text = "3") Then
             Dim BMEvidenceID As Integer = Convert.ToInt32(GridView6.DataKeys(e.RowIndex).Values(0))
+            If BMEvidenceID <= 0 Then Exit Sub
             Using oConn As New SqlConnection(Me.connStr)
                 Dim strSQL As String = "DELETE FROM TEBMEvidenceMaking WHERE BMEvidenceID=@id AND bmID=@bmID AND Condition='AFTER'"
                 Using oCmd As New SqlCommand(strSQL, oConn)
@@ -770,6 +810,7 @@ Partial Public Class eRequest_TE
                 End Using
 
                 Me.LoadEvidenceMaking_After(Me.lblbmID.Text)
+                LoadEvidenceTeleko(lblbmID.Text)
                 btnUpdateEMaking_After.Enabled = False
             End Using
         End If
@@ -778,6 +819,9 @@ Partial Public Class eRequest_TE
         tbxBMEvidence_Title_After.Text = ""
         tbxBMEvidence_Desc_After.Text = ""
         tbxBMEvidence_Category_After.SelectedIndex = 0
+        hfBMEvidenceID_After.Value = ""
+        hfBMEvidence_ImgFile_After.Value = ""
+        hfBMEvidence_UploadedBy_After.Value = ""
         ddlECondition_After.SelectedIndex = 0
         ddlCN_after.SelectedIndex = 0
         oFile_After.Attributes.Clear()
@@ -793,16 +837,18 @@ Partial Public Class eRequest_TE
 
     Protected Sub GridView2_RowCommand(sender As Object, e As GridViewCommandEventArgs) Handles GridView2.RowCommand
 
-        If (e.CommandName = "ZoomImage") Then
+        If e.CommandName = "AddEvidence" Then
+            StartEvidenceEntry("BEFORE", e.CommandArgument.ToString())
+        ElseIf (e.CommandName = "ZoomImage") Then
             mdlImageEM.ImageUrl = e.CommandArgument.ToString()
             ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "ShowFull();", True)
 
             'check on error on deleting teleko image in the gridview2 lower table rev 10/23/2020
-        ElseIf e.CommandName = "Select" Then
-            If Not pnlEvidenceMaking.Enabled OrElse Not pnlEvidenceMaking.Visible Then Exit Sub
+        ElseIf e.CommandName = "EditEvidence" Then
+            If Not MayEditEvidence("BEFORE") Then Exit Sub
 
-            Dim ass As String = e.CommandArgument.ToString
-            Dim BMEvidenceID As Integer = Convert.ToInt32(e.CommandArgument)
+            Dim BMEvidenceID As Integer
+            If Not Integer.TryParse(e.CommandArgument.ToString(), BMEvidenceID) OrElse BMEvidenceID <= 0 Then Exit Sub
             Dim SqlDataSource1 As New SqlDataSource()
 
             SqlDataSource1.ID = "SqlDataSource1"
@@ -816,22 +862,24 @@ Partial Public Class eRequest_TE
             For Each drv As DataRowView In dv
                 'DETAILS OF REQUEST
                 tbxBMEvidence_Title.Text = drv("BMEvidence_Title").ToString
-                chbE_NA.Checked = drv("BMEvidence_Category").ToString = QualityEvidenceCategory AndAlso IsQualityNotApplicable(tbxBMEvidence_Title.Text)
+                chbE_NA.Checked = If(drv("BMEvidence_Category").ToString() = QualityEvidenceCategory, IsQualityNotApplicable(tbxBMEvidence_Title.Text) OrElse String.IsNullOrWhiteSpace(drv("BMEvidence_ImgFile").ToString()), String.IsNullOrWhiteSpace(drv("BMEvidence_ImgFile").ToString()))
                 tbxBMEvidence_Desc.Text = drv("BMEvidence_Desc").ToString
+                If tbxBMEvidence_Category.Items.FindByValue(drv("BMEvidence_Category").ToString()) Is Nothing Then Exit Sub
                 tbxBMEvidence_Category.SelectedValue = drv("BMEvidence_Category").ToString
                 hfBMEvidence_ImgFile.Value = drv("BMEvidence_ImgFile").ToString
                 hfBMEvidence_UploadedBy.Value = drv("BMEvidence_UploadedBy").ToString
                 hfBMEvidenceID.Value = BMEvidenceID.ToString
 
-                If tbxBMEvidence_Category.SelectedValue <> "TELEKO EVIDENCE" Then
-                    ddlCN.SelectedValue = drv("CN").ToString
+                ddlCN.SelectedIndex = 0
+                If tbxBMEvidence_Category.SelectedValue = "TEST BOARD" Then
+                    If ddlCN.Items.FindByValue(drv("CN").ToString()) IsNot Nothing Then ddlCN.SelectedValue = drv("CN").ToString()
                 Else
                 End If
 
                 ddlECondition.SelectedValue = drv("Condition").ToString
             Next
 
-            btnUpdateEMaking.Enabled = True
+            FocusEvidenceEditor("BEFORE")
         End If
 
     End Sub
@@ -843,16 +891,18 @@ Partial Public Class eRequest_TE
 
     Protected Sub GridView6_RowCommand(sender As Object, e As GridViewCommandEventArgs) Handles GridView6.RowCommand
 
-        If (e.CommandName = "ZoomImage") Then
+        If e.CommandName = "AddEvidence" Then
+            StartEvidenceEntry("AFTER", e.CommandArgument.ToString())
+        ElseIf (e.CommandName = "ZoomImage") Then
             mdlImageEM.ImageUrl = e.CommandArgument.ToString()
             ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "ShowFull();", True)
 
             'check on error on deleting teleko image in the gridview2 lower table rev 10/23/2020
-        ElseIf e.CommandName = "Select" Then
-            If Not pnlEvidenceMaking_After.Enabled OrElse Not pnlEvidenceMaking_After.Visible Then Exit Sub
+        ElseIf e.CommandName = "EditEvidence" Then
+            If Not MayEditEvidence("AFTER") Then Exit Sub
 
-            Dim ass As String = e.CommandArgument.ToString
-            Dim BMEvidenceID As Integer = Convert.ToInt32(e.CommandArgument)
+            Dim BMEvidenceID As Integer
+            If Not Integer.TryParse(e.CommandArgument.ToString(), BMEvidenceID) OrElse BMEvidenceID <= 0 Then Exit Sub
             Dim SqlDataSource1 As New SqlDataSource()
 
             SqlDataSource1.ID = "SqlDataSource1"
@@ -866,22 +916,24 @@ Partial Public Class eRequest_TE
             For Each drv As DataRowView In dv
                 'DETAILS OF REQUEST
                 tbxBMEvidence_Title_After.Text = drv("BMEvidence_Title").ToString
-                chbE_NA_After.Checked = drv("BMEvidence_Category").ToString = QualityEvidenceCategory AndAlso IsQualityNotApplicable(tbxBMEvidence_Title_After.Text)
+                chbE_NA_After.Checked = If(drv("BMEvidence_Category").ToString() = QualityEvidenceCategory, IsQualityNotApplicable(tbxBMEvidence_Title_After.Text) OrElse String.IsNullOrWhiteSpace(drv("BMEvidence_ImgFile").ToString()), String.IsNullOrWhiteSpace(drv("BMEvidence_ImgFile").ToString()))
                 tbxBMEvidence_Desc_After.Text = drv("BMEvidence_Desc").ToString
+                If tbxBMEvidence_Category_After.Items.FindByValue(drv("BMEvidence_Category").ToString()) Is Nothing Then Exit Sub
                 tbxBMEvidence_Category_After.SelectedValue = drv("BMEvidence_Category").ToString
                 hfBMEvidence_ImgFile_After.Value = drv("BMEvidence_ImgFile").ToString
                 hfBMEvidence_UploadedBy_After.Value = drv("BMEvidence_UploadedBy").ToString
                 hfBMEvidenceID_After.Value = BMEvidenceID.ToString
 
-                If tbxBMEvidence_Category_After.SelectedValue <> "TELEKO EVIDENCE" Then
-                    ddlCN_after.SelectedValue = drv("CN").ToString
+                ddlCN_after.SelectedIndex = 0
+                If tbxBMEvidence_Category_After.SelectedValue = "TEST BOARD" Then
+                    If ddlCN_after.Items.FindByValue(drv("CN").ToString()) IsNot Nothing Then ddlCN_after.SelectedValue = drv("CN").ToString()
                 Else
                 End If
 
                 ddlECondition_After.SelectedValue = drv("Condition").ToString
             Next
 
-            btnUpdateEMaking_After.Enabled = True
+            FocusEvidenceEditor("AFTER")
         End If
 
     End Sub
@@ -927,10 +979,15 @@ Partial Public Class eRequest_TE
         If e.CommandName = "ZoomImage" Then
             mdlImageEM.ImageUrl = e.CommandArgument.ToString()
             ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "ShowFull();", True)
-        ElseIf e.CommandName = "_Delete" And lblBMStatusID.Text = "3" Then
+        ElseIf e.CommandName = "_Delete" AndAlso lblBMStatusID.Text = "3" AndAlso MayEditEvidence("BEFORE") Then
             Using oConn As New SqlConnection(connStr)
                 oConn.Open()
-                Using oCmd As New SqlCommand("Delete from TEBMEvidenceMaking WHERE BMEvidenceID = '" + e.CommandArgument.ToString() + "'", oConn)
+                Using oCmd As New SqlCommand("DELETE FROM TEBMEvidenceMaking WHERE BMEvidenceID=@id AND bmID=@bmID AND BMEvidence_Category='TELEKO EVIDENCE' AND (Condition='BEFORE' OR (@afterAllowed=1 AND Condition='AFTER'))", oConn)
+                    Dim id As Integer
+                    If Not Integer.TryParse(e.CommandArgument.ToString(), id) OrElse id <= 0 Then Exit Sub
+                    oCmd.Parameters.AddWithValue("@id", id)
+                    oCmd.Parameters.AddWithValue("@bmID", lblbmID.Text)
+                    oCmd.Parameters.AddWithValue("@afterAllowed", MayEditEvidence("AFTER"))
 
                     oCmd.ExecuteNonQuery()
 
@@ -940,174 +997,13 @@ Partial Public Class eRequest_TE
         End If
         LoadEvidenceTeleko(lblbmID.Text)
         Me.LoadEvidenceMaking(Me.lblbmID.Text)
+        Me.LoadEvidenceMaking_After(Me.lblbmID.Text)
     End Sub
 
     Private Sub btnUploadEvidence_Click(sender As Object, e As EventArgs) Handles btnUploadEvidence.Click
 
     End Sub
 
-    Protected Sub tbxBMEvidence_Category_SelectedIndexChanged(sender As Object, e As EventArgs)
-        'tbxBMEvidence combo box selected items rev 10/21/2020
-        If tbxBMEvidence_Category.SelectedValue = "REQUEST CONTENT" Then
-
-            Me.ddlECondition.Enabled = True
-            Me.ddlCN.Enabled = False
-            Me.tbxBMEvidence_Desc.Enabled = True
-            oFile.Enabled = True
-            btnUpload.Enabled = True
-            btnUpdateEMaking.Enabled = True
-
-        ElseIf tbxBMEvidence_Category.SelectedValue = "TEST BOARD" Then
-
-            Me.ddlECondition.Enabled = True
-            Me.ddlCN.Enabled = True
-            Me.tbxBMEvidence_Desc.Enabled = True
-            oFile.Enabled = True
-            btnUpload.Enabled = True
-            btnUpdateEMaking.Enabled = True
-
-        ElseIf tbxBMEvidence_Category.SelectedValue = "TELEKO EVIDENCE" Then
-
-            ''add condition for the before and after remarks rev 10/21/2020
-
-            Me.ddlECondition.Enabled = True
-            Me.ddlCN.Enabled = False
-            Me.tbxBMEvidence_Desc.Enabled = False
-            oFile.Enabled = True
-            btnUpload.Enabled = True
-            btnUpdateEMaking.Enabled = True
-
-        ElseIf tbxBMEvidence_Category.SelectedValue = "0" Then
-            Me.ddlECondition.Enabled = False
-            Me.ddlCN.Enabled = False
-            Me.tbxBMEvidence_Desc.Enabled = False
-            oFile.Enabled = False
-            btnUpload.Enabled = False
-            btnUpdateEMaking.Enabled = True
-        Else
-
-            If tbxBMEvidence_Category.SelectedValue = "BEFORE QUALITY CONDITION" Then
-                Me.ddlECondition.Enabled = False
-                Me.ddlECondition.SelectedValue = "BEFORE"
-                Me.ddlQualityDefect.Enabled = True
-                Me.tbxBMEvidence_Desc.Enabled = True
-                oFile.Enabled = True
-                btnUpload.Enabled = True
-                btnUpdateEMaking.Enabled = True
-                Me.ddlCN.Enabled = False
-            ElseIf tbxBMEvidence_Category.SelectedValue = "AFTER QUALITY CONDITION" Then
-                Me.ddlECondition.Enabled = False
-                Me.ddlECondition.SelectedValue = "AFTER"
-                Me.ddlQualityDefect.Enabled = True
-                Me.tbxBMEvidence_Desc.Enabled = True
-                oFile.Enabled = True
-                btnUpload.Enabled = True
-                btnUpdateEMaking.Enabled = True
-                Me.ddlCN.Enabled = False
-            ElseIf tbxBMEvidence_Category.SelectedValue = "IDEAL QUALITY CONDITION" Then
-                Me.ddlECondition.Enabled = False
-                Me.ddlECondition.SelectedValue = "AFTER"
-                Me.ddlQualityDefect.Enabled = True
-                Me.tbxBMEvidence_Desc.Enabled = True
-                oFile.Enabled = True
-                btnUpload.Enabled = True
-                btnUpdateEMaking.Enabled = True
-                Me.ddlCN.Enabled = False
-            Else
-                Me.ddlQualityDefect.Enabled = False
-                Me.ddlECondition.Enabled = True
-                Me.ddlECondition.SelectedValue = "0"
-                Me.ddlCN.Enabled = False
-                Me.tbxBMEvidence_Desc.Enabled = True
-                oFile.Enabled = True
-                btnUpload.Enabled = True
-                btnUpdateEMaking.Enabled = True
-            End If
-
-        End If
-
-    End Sub
-    Protected Sub tbxBMEvidence_Category_After_SelectedIndexChanged(sender As Object, e As EventArgs)
-        'tbxBMEvidence combo box selected items rev 10/21/2020
-        If tbxBMEvidence_Category_After.SelectedValue = "REQUEST CONTENT" Then
-
-            Me.ddlECondition_After.Enabled = True
-            Me.ddlCN_after.Enabled = False
-            Me.tbxBMEvidence_Desc_After.Enabled = True
-            oFile_After.Enabled = True
-            btnUpload_After.Enabled = True
-            btnUpdateEMaking_After.Enabled = True
-
-        ElseIf tbxBMEvidence_Category_After.SelectedValue = "TEST BOARD" Then
-
-            Me.ddlECondition_After.Enabled = True
-            Me.ddlCN_after.Enabled = True
-            Me.tbxBMEvidence_Desc_After.Enabled = True
-            oFile_After.Enabled = True
-            btnUpload_After.Enabled = True
-            btnUpdateEMaking_After.Enabled = True
-
-        ElseIf tbxBMEvidence_Category_After.SelectedValue = "TELEKO EVIDENCE" Then
-
-            ''add condition for the before and after remarks rev 10/21/2020
-
-            Me.ddlECondition_After.Enabled = True
-            Me.ddlCN_after.Enabled = False
-            Me.tbxBMEvidence_Desc_After.Enabled = False
-            oFile_After.Enabled = True
-            btnUpload_After.Enabled = True
-            btnUpdateEMaking_After.Enabled = True
-
-        ElseIf tbxBMEvidence_Category_After.SelectedValue = "0" Then
-            Me.ddlECondition_After.Enabled = False
-            Me.ddlCN_after.Enabled = False
-            Me.tbxBMEvidence_Desc_After.Enabled = False
-            oFile_After.Enabled = False
-            btnUpload_After.Enabled = False
-            btnUpdateEMaking_After.Enabled = True
-        Else
-            If tbxBMEvidence_Category.SelectedValue = "BEFORE QUALITY CONDITION" Then
-                Me.ddlECondition_After.Enabled = False
-                Me.ddlECondition_After.SelectedValue = "BEFORE"
-
-                Me.tbxBMEvidence_Desc_After.Enabled = True
-                oFile_After.Enabled = True
-                btnUpload_After.Enabled = True
-                btnUpdateEMaking_After.Enabled = True
-                Me.ddlCN_after.Enabled = False
-            ElseIf tbxBMEvidence_Category.SelectedValue = "AFTER QUALITY CONDITION" Then
-                Me.ddlECondition_After.Enabled = False
-                Me.ddlECondition_After.SelectedValue = "AFTER"
-
-                Me.tbxBMEvidence_Desc_After.Enabled = True
-                oFile_After.Enabled = True
-                btnUpload_After.Enabled = True
-                btnUpdateEMaking_After.Enabled = True
-                Me.ddlCN_after.Enabled = False
-            ElseIf tbxBMEvidence_Category.SelectedValue = "IDEAL QUALITY CONDITION" Then
-                Me.ddlECondition_After.Enabled = False
-                Me.ddlECondition_After.SelectedValue = "AFTER"
-
-                Me.tbxBMEvidence_Desc_After.Enabled = True
-                oFile_After.Enabled = True
-                btnUpload_After.Enabled = True
-                btnUpdateEMaking_After.Enabled = True
-                Me.ddlCN_after.Enabled = False
-            Else
-
-                Me.ddlECondition_After.Enabled = True
-                Me.ddlECondition_After.SelectedValue = "0"
-                Me.ddlCN_after.Enabled = False
-                Me.tbxBMEvidence_Desc_After.Enabled = True
-                oFile_After.Enabled = True
-                btnUpload_After.Enabled = True
-                btnUpdateEMaking_After.Enabled = True
-
-            End If
-
-        End If
-
-    End Sub
     Protected Sub UploadButton_Click(sender As Object, e As EventArgs) Handles UploadButton.Click
         'Jovie Oct 7 2024 - Upload evidence to server folder
         Dim strFolder As String = "~/TEUpload/Evidence/TE/"

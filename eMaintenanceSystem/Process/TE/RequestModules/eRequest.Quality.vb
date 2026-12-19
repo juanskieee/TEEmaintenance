@@ -347,6 +347,14 @@ Partial Public Class eRequest_TE
                 ShowQualityEvidenceMessage("An unchanged BOX or TESTER requires its - N/A item, the N/A checkbox, a reason and no picture.")
                 Return False
             End If
+        ElseIf notApplicable AndAlso condition = "AFTER" AndAlso
+            ((item = "External equipment settings" AndAlso ddlQJudgement6.SelectedValue = "N/A") OrElse
+             (item = "Last test number" AndAlso ddlQJudgement7.SelectedValue = "N/A") OrElse
+             (item = "No IC check" AndAlso ddlQItemsYN4.SelectedValue = "N/A")) Then
+            If upload.HasFile OrElse QualityPictureExists(existingPath) Then
+                ShowQualityEvidenceMessage("N/A requires a reason and no picture.")
+                Return False
+            End If
         ElseIf notApplicable OrElse (upload.HasFile AndAlso Not ValidQualityPicture(upload)) OrElse (Not upload.HasFile AndAlso Not QualityPictureExists(existingPath)) Then
             ShowQualityEvidenceMessage("This Quality Check item requires an actual JPEG or PNG picture. N/A is not picture evidence.")
             Return False
