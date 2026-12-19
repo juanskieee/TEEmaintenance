@@ -30,13 +30,7 @@
 
     <asp:ValidationSummary runat="server" ShowMessageBox="true" ShowSummary="false" />
     <style type="text/css">
-        .evidence-table { width: 100%; }
-        .evidence-table th { background: #25476b; color: white; }
-        .evidence-table td { vertical-align: middle !important; white-space: normal; }
-        .evidence-table .evidence-heading td { background: #e7eef6; font-weight: bold; }
-        .evidence-delete { margin-left: 8px; color: #a32222; }
-        .evidence-entry { width: 100%; border: 1px solid #cbd5e1; margin-top: 12px; }
-        .evidence-entry td { padding: 5px 8px; }
+        .evidence-heading td { font-weight: bold; }
         .evidence-hidden { display: none !important; }
 
         input[type=”text”] {
@@ -2802,24 +2796,32 @@ function validateGLQuality(valNo) {
                                     <div style="text-align: left">
                                         <asp:Panel ID="Panel5" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center">
                                             <div style="text-align: left">
-                                                <asp:GridView ID="GridView2" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-bordered evidence-table" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview2_RowDeleting" OnRowCommand="GridView2_RowCommand" PageSize="50">
+                                                <asp:GridView ID="GridView2" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview2_RowDeleting" OnRowCommand="GridView2_RowCommand" PageSize="50">
                                                     <Columns>
                                                         <asp:BoundField DataField="Number" HeaderText="NO." />
                                                         <asp:TemplateField HeaderText="ACTION">
+                                                            <ItemStyle Wrap="False" />
                                                             <ItemTemplate>
                                                                 <asp:LinkButton ID="AddEvidence" runat="server" Text="ADD" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
                                                                 <asp:LinkButton ID="LinkButton2" runat="server" Text="EDIT" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
-                                                                <asp:LinkButton ID="LinkButton1" runat="server" Text="DELETE" CssClass="evidence-delete" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');" />
+                                                                <asp:Label runat="server" Text=" | " Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
+                                                                <asp:LinkButton ID="LinkButton1" runat="server" Text="DELETE" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');" />
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
-                                                        <asp:BoundField DataField="Item" HeaderText="ITEM" />
-                                                        <asp:BoundField DataField="Remarks" HeaderText="REMARKS" />
+                                                        <asp:BoundField DataField="Item" HeaderText="ITEM">
+                                                            <ItemStyle Wrap="True" HorizontalAlign="Left" />
+                                                        </asp:BoundField>
+                                                        <asp:BoundField DataField="Remarks" HeaderText="REMARKS">
+                                                            <ItemStyle Wrap="True" />
+                                                        </asp:BoundField>
                                                         <asp:BoundField DataField="CN" HeaderText="CN" />
-                                                        <asp:BoundField DataField="Uploaded" HeaderText="DATE/TIME" />
+                                                        <asp:BoundField DataField="Uploaded" HeaderText="DATE/TIME">
+                                                            <ItemStyle Wrap="False" />
+                                                        </asp:BoundField>
                                                         <asp:BoundField DataField="Uploader" HeaderText="UPLOADED BY" />
                                                         <asp:TemplateField HeaderText="IMAGE">
                                                             <ItemTemplate>
-                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" Width="64px" AlternateText="View evidence image" CommandArgument='<%# Eval("Image") %>' ImageUrl='<%# Eval("Image") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
+                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" AlternateText="View evidence image" CommandArgument='<%# Eval("Image") %>' ImageUrl='<%# Eval("Image") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
                                                                 <asp:Label runat="server" Text="N/A / no image" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
@@ -2836,9 +2838,9 @@ function validateGLQuality(valNo) {
                             </tr>
                             <tr>
                                 <td>
-                                    <table class="evidence-entry">
+                                    <table class="css-table">
                                         <tr>
-                                            <td colspan="2"><strong>Evidence entry</strong> – choose ADD or EDIT in the table.
+                                            <td colspan="2">Choose ADD or EDIT in the evidence table.
 
                                                 <asp:Panel ID="frmConfirmation" Visible="False" runat="server">
                                                     <asp:Label ID="lblUploadResult" runat="server" />
@@ -2846,7 +2848,7 @@ function validateGLQuality(valNo) {
                                                 <asp:TextBox ID="BMEvidence_RCount" runat="server" CssClass="css-nocolor"></asp:TextBox></td>
                                         </tr>
                                         <tr>
-                                            <td>Selected item:</td>
+                                            <td class="css-td20percent">Selected item:</td>
                                             <td>
                                                 <asp:DropDownList ID="tbxBMEvidence_Category" runat="server" CssClass="css-input90" Style="display: none">
                                                     <asp:ListItem Value="0">SELECT</asp:ListItem>
@@ -2912,12 +2914,12 @@ function validateGLQuality(valNo) {
                                                     <tr>
                                                         <td>
                                                             <asp:FileUpload ID="oFile" runat="server" accept="image/jpeg,image/png" />
-                                                            <% If oFile.Enabled Then %><button type="button" onclick="chooseEvidenceCamera(false)">Camera</button>
-                                                            <small>Choosing a photo uploads it automatically once the required fields are filled.</small><% End If %></td>
+                                                            <% If oFile.Enabled Then %><button type="button" style="height: 26px" onclick="chooseEvidenceCamera(false)">Camera</button><% End If %></td>
                                                         <td>
                                                             <asp:CheckBox ID="chbE_NA" runat="server" Text="N/A" /></td>
                                                     </tr>
                                                 </table>
+                                                <% If oFile.Enabled Then %><small>Choosing a photo uploads it automatically once the required fields are filled.</small><% End If %>
                                                 <asp:HiddenField runat="server" ID="hfBMEvidence_ImgFile" />
                                                 <asp:HiddenField runat="server" ID="hfBMEvidence_UploadedBy" />
                                                 <asp:HiddenField runat="server" ID="hfBMEvidenceID" />
@@ -5380,24 +5382,32 @@ function validateGLQuality(valNo) {
                                     <div style="text-align: left">
                                         <asp:Panel ID="Panel2" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center">
                                             <div style="text-align: left">
-                                                <asp:GridView ID="GridView6" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-bordered evidence-table" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview6_RowDeleting" OnRowCommand="GridView6_RowCommand" PageSize="50">
+                                                <asp:GridView ID="GridView6" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview6_RowDeleting" OnRowCommand="GridView6_RowCommand" PageSize="50">
                                                     <Columns>
                                                         <asp:BoundField DataField="Number" HeaderText="NO." />
                                                         <asp:TemplateField HeaderText="ACTION">
+                                                            <ItemStyle Wrap="False" />
                                                             <ItemTemplate>
                                                                 <asp:LinkButton ID="AddEvidence" runat="server" Text="ADD" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
                                                                 <asp:LinkButton ID="LinkButton2" runat="server" Text="EDIT" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
-                                                                <asp:LinkButton ID="LinkButton1" runat="server" Text="DELETE" CssClass="evidence-delete" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');" />
+                                                                <asp:Label runat="server" Text=" | " Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
+                                                                <asp:LinkButton ID="LinkButton1" runat="server" Text="DELETE" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');" />
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
-                                                        <asp:BoundField DataField="Item" HeaderText="ITEM" />
-                                                        <asp:BoundField DataField="Remarks" HeaderText="REMARKS" />
+                                                        <asp:BoundField DataField="Item" HeaderText="ITEM">
+                                                            <ItemStyle Wrap="True" HorizontalAlign="Left" />
+                                                        </asp:BoundField>
+                                                        <asp:BoundField DataField="Remarks" HeaderText="REMARKS">
+                                                            <ItemStyle Wrap="True" />
+                                                        </asp:BoundField>
                                                         <asp:BoundField DataField="CN" HeaderText="CN" />
-                                                        <asp:BoundField DataField="Uploaded" HeaderText="DATE/TIME" />
+                                                        <asp:BoundField DataField="Uploaded" HeaderText="DATE/TIME">
+                                                            <ItemStyle Wrap="False" />
+                                                        </asp:BoundField>
                                                         <asp:BoundField DataField="Uploader" HeaderText="UPLOADED BY" />
                                                         <asp:TemplateField HeaderText="IMAGE">
                                                             <ItemTemplate>
-                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" Width="64px" AlternateText="View evidence image" CommandArgument='<%# Eval("Image") %>' ImageUrl='<%# Eval("Image") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
+                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" AlternateText="View evidence image" CommandArgument='<%# Eval("Image") %>' ImageUrl='<%# Eval("Image") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
                                                                 <asp:Label runat="server" Text="N/A / no image" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
@@ -5414,9 +5424,9 @@ function validateGLQuality(valNo) {
                             </tr>
                             <tr>
                                 <td>
-                                    <table class="evidence-entry">
+                                    <table class="css-table">
                                         <tr>
-                                            <td colspan="2"><strong>Evidence entry</strong> – choose ADD or EDIT in the table.
+                                            <td colspan="2">Choose ADD or EDIT in the evidence table.
 
                                                 <asp:Panel ID="frmConfirmation_After" Visible="False" runat="server">
                                                     <asp:Label ID="lblUploadResult_After" runat="server" />
@@ -5424,7 +5434,7 @@ function validateGLQuality(valNo) {
                                                 <asp:TextBox ID="BMEvidence_RCount_After" runat="server" CssClass="css-nocolor"></asp:TextBox></td>
                                         </tr>
                                         <tr>
-                                            <td>Selected item:</td>
+                                            <td class="css-td20percent">Selected item:</td>
                                             <td>
                                                 <asp:DropDownList ID="tbxBMEvidence_Category_After" runat="server" CssClass="css-input90" Style="display: none">
                                                     <asp:ListItem Value="0">SELECT</asp:ListItem>
@@ -5499,12 +5509,12 @@ function validateGLQuality(valNo) {
                                                     <tr>
                                                         <td>
                                                             <asp:FileUpload ID="oFile_After" runat="server" accept="image/jpeg,image/png" />
-                                                            <% If oFile_After.Enabled Then %><button type="button" onclick="chooseEvidenceCamera(true)">Camera</button>
-                                                            <small>Choosing a photo uploads it automatically once the required fields are filled.</small><% End If %></td>
+                                                            <% If oFile_After.Enabled Then %><button type="button" style="height: 26px" onclick="chooseEvidenceCamera(true)">Camera</button><% End If %></td>
                                                         <td>
                                                             <asp:CheckBox ID="chbE_NA_After" runat="server" Text="N/A" /></td>
                                                     </tr>
                                                 </table>
+                                                <% If oFile_After.Enabled Then %><small>Choosing a photo uploads it automatically once the required fields are filled.</small><% End If %>
                                                 <asp:HiddenField runat="server" ID="hfBMEvidence_ImgFile_After" />
                                                 <asp:HiddenField runat="server" ID="hfBMEvidence_UploadedBy_After" />
                                                 <asp:HiddenField runat="server" ID="hfBMEvidenceID_After" />
