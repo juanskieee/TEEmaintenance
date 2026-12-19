@@ -250,10 +250,10 @@ Partial Public Class eRequest_TE
                     WriteEvidenceSide(sheet, row + j, 4, right, rightLabel, rightEntry, j = 0))
                 sheet.Rows(row + j).Height = Math.Max(sheet.Rows(row + j).Height, height)
                 If leftEntry IsNot Nothing AndAlso leftEntry.Picture <> "" Then
-                    AddEvidencePicture(sheet, leftEntry.Picture, "D" & (row + j + 1).ToString(), 1.2, 0.95, "//172.26.220.161/TEeMaintenanceSystem", "~/Assets/Images/noimage.png")
+                    AddEvidencePicture(sheet, leftEntry.Picture, row + j, 3)
                 End If
                 If rightEntry IsNot Nothing AndAlso rightEntry.Picture <> "" Then
-                    AddEvidencePicture(sheet, rightEntry.Picture, "H" & (row + j + 1).ToString(), 1.2, 0.95, "//172.26.220.161/TEeMaintenanceSystem", "~/Assets/Images/noimage.png")
+                    AddEvidencePicture(sheet, rightEntry.Picture, row + j, 7)
                 End If
             Next
             row += count
@@ -304,13 +304,12 @@ Partial Public Class eRequest_TE
     End Function
 
     'Only resolve references in the existing TE evidence upload folder.
-    Private Sub AddEvidencePicture(sheet As ExcelWorksheet, reference As String, anchor As String, width As Double, height As Double, storageRoot As String, placeholder As String, Optional showPlaceholderForEmpty As Boolean = False)
-        If String.IsNullOrWhiteSpace(reference) Then
-            If showPlaceholderForEmpty Then sheet.Pictures.Add(Server.MapPath(placeholder), anchor, width, height, LengthUnit.Inch)
-            Exit Sub
-        End If
+    Private Sub AddEvidencePicture(sheet As ExcelWorksheet, reference As String, row As Integer, column As Integer)
+        If String.IsNullOrWhiteSpace(reference) Then Exit Sub
+        Dim cell As ExcelCell = sheet.Cells(row, column)
         Try
             Const uploadPrefix As String = "/Upload/Evidence/TE/"
+            Const storageRoot As String = "//172.26.220.161/TEeMaintenanceSystem"
             Dim relative As String = reference.Trim().Replace("\", "/")
             If relative.StartsWith("~/", StringComparison.Ordinal) Then relative = relative.Substring(1)
             If Not relative.StartsWith(uploadPrefix, StringComparison.OrdinalIgnoreCase) Then Throw New IOException("Unexpected evidence reference format.")
@@ -323,18 +322,28 @@ Partial Public Class eRequest_TE
                 If Not File.Exists(localPath) Then Throw New FileNotFoundException("Evidence source unavailable.")
                 fullPath = localPath
             End If
-            Dim pictureWidth As Double
-            Dim pictureHeight As Double
-            Using picture As System.Drawing.Image = System.Drawing.Image.FromFile(fullPath)
-                Dim scale As Double = Math.Min(width / picture.Width, height / picture.Height)
-                pictureWidth = picture.Width * scale
-                pictureHeight = picture.Height * scale
-            End Using
-            sheet.Pictures.Add(fullPath, anchor, pictureWidth, pictureHeight, LengthUnit.Inch)
+            AddFittedEvidencePicture(sheet, cell, fullPath)
         Catch ex As Exception
-            System.Diagnostics.Trace.TraceWarning("TE evidence export: image unavailable at {0}!{1} ({2}).", sheet.Name, anchor, ex.GetType().Name)
-            sheet.Pictures.Add(Server.MapPath(placeholder), anchor, width, height, LengthUnit.Inch)
+            System.Diagnostics.Trace.TraceWarning("TE evidence export: image unavailable at {0}, row {1}, column {2} ({3}).", sheet.Name, row + 1, column + 1, ex.GetType().Name)
+            AddFittedEvidencePicture(sheet, cell, Server.MapPath("~/Assets/Images/noimage.png"))
         End Try
+    End Sub
+
+    Private Sub AddFittedEvidencePicture(sheet As ExcelWorksheet, cell As ExcelCell, filePath As String)
+        ' Fit the original aspect ratio inside the final cell, leaving the borders visible.
+        Const padding As Double = 4 ' Points on each edge.
+        Dim cellWidth As Double = cell.Column.GetWidth(LengthUnit.Point)
+        Dim cellHeight As Double = cell.Row.GetHeight(LengthUnit.Point)
+        If cellWidth <= padding * 2 OrElse cellHeight <= padding * 2 Then Throw New InvalidOperationException(EvidenceReportTemplateMessage)
+        Dim pictureWidth As Double
+        Dim pictureHeight As Double
+        Using picture As System.Drawing.Image = System.Drawing.Image.FromFile(filePath)
+            Dim scale As Double = Math.Min((cellWidth - padding * 2) / picture.Width, (cellHeight - padding * 2) / picture.Height)
+            pictureWidth = picture.Width * scale
+            pictureHeight = picture.Height * scale
+        End Using
+        Dim position As New AnchorCell(cell.Column, cell.Row, (cellWidth - pictureWidth) / 2, (cellHeight - pictureHeight) / 2, LengthUnit.Point)
+        sheet.Pictures.Add(filePath, position, pictureWidth, pictureHeight, LengthUnit.Point)
     End Sub
 
     Protected Sub btnEMPrintPDF_Click(sender As Object, e As EventArgs) Handles btnEMPrintPDF.Click
