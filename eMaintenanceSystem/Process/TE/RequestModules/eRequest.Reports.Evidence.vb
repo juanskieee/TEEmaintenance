@@ -8,6 +8,7 @@ Partial Public Class eRequest_TE
 
     ' The project uses GemBox Free mode. Never silently discard evidence at its limits.
     Private Const EvidenceReportRowsPerSheet As Integer = 150
+    Private Const EvidenceReportItemCount As Integer = 19
     Private Const EvidenceReportTemplateMessage As String = "CWC template number/order does not match the evidence mapping. Check the deployed CWC.xlsx."
     Private Const EvidenceReportLimitMessage As String = "The combined CWC report exceeds the current GemBox 150-row limit. No partial report was generated."
 
@@ -80,7 +81,7 @@ Partial Public Class eRequest_TE
                     sheet.Rows(9).Height = Math.Max(sheet.Rows(9).Height, ReportTextHeight(opRemarks, 45))
                 End Using
             End Using
-            Using command As New SqlCommand("SELECT BMEvidenceID, Condition, BMEvidence_Category, BMEvidence_Title, BMEvidence_Desc, BMEvidence_ImgFile, TelekoEvidence, TelekoCheckingData, Ideas, WaferNo, CN, BMEvidence_DateTime, BMEvidence_UploadedBy FROM dbo.TEBMEvidenceMaking WHERE bmID=@bmID ORDER BY BMEvidenceID", connection)
+            Using command As New SqlCommand("SELECT BMEvidenceID, Condition, BMEvidence_Category, BMEvidence_Title, BMEvidence_Desc, BMEvidence_ImgFile, TelekoEvidence, WaferNo, CN, BMEvidence_DateTime, BMEvidence_UploadedBy FROM dbo.TEBMEvidenceMaking WHERE bmID=@bmID ORDER BY BMEvidenceID", connection)
                 command.Parameters.Add("@bmID", SqlDbType.Int).Value = bmNumber
                 Using adapter As New SqlDataAdapter(command)
                     adapter.Fill(photos)
@@ -137,7 +138,7 @@ Partial Public Class eRequest_TE
 
     Private Function BuildEvidenceGroups(photos As DataTable, files As DataTable, condition As String, canListFiles As Boolean) As Dictionary(Of Integer, EvidenceReportGroup)
         Dim result As New Dictionary(Of Integer, EvidenceReportGroup)
-        For item As Integer = 1 To EvidenceItems.GetLength(0)
+        For item As Integer = 1 To EvidenceReportItemCount
             If Not EvidenceItemVisible(item, condition) Then Continue For
             Dim heading As String = ""
             If item = 19 AndAlso Not AttachmentTableReady() Then heading = "DATABASE SETUP PENDING"
@@ -159,8 +160,10 @@ Partial Public Class eRequest_TE
             Else
                 For Each saved As DataRow In photos.Rows
                     If saved("Condition").ToString().Trim().ToUpperInvariant() <> condition Then Continue For
-                    If EvidenceSlot(saved("BMEvidence_Category").ToString(), saved("BMEvidence_Title").ToString(), condition) = item Then
-                        AddNumberedPhotoRows(details, saved, False)
+                    Dim slot As Integer = EvidenceSlot(saved("BMEvidence_Category").ToString(), saved("BMEvidence_Title").ToString(), condition)
+                    ' Additional Quality Check stays on its original side under item 18 in the report.
+                    If slot = item OrElse (item = 18 AndAlso slot = 20) Then
+                        AddNumberedPhotoRows(details, saved, slot = 20)
                     End If
                 Next
             End If
@@ -170,52 +173,11 @@ Partial Public Class eRequest_TE
             result.Add(item, New EvidenceReportGroup With {.Status = heading, .Details = details})
         Next
 
-        ' Omit opposite-side placeholders, but retain actual saved history under its own heading.
-        Dim historical As New List(Of NumberedEvidenceRow)
-        For Each saved As DataRow In photos.Rows
-            If saved("Condition").ToString().Trim().ToUpperInvariant() <> condition Then Continue For
-            Dim slot As Integer = EvidenceSlot(saved("BMEvidence_Category").ToString(), saved("BMEvidence_Title").ToString(), condition)
-            If slot = 0 OrElse Not EvidenceItemVisible(slot, condition) Then AddNumberedPhotoRows(historical, saved, True)
-        Next
-        If condition = "AFTER" Then
-            ' Preserve records with a missing/unknown condition, labeled with the actual saved condition.
-            For Each saved As DataRow In photos.Rows
-                Dim savedSide As String = saved("Condition").ToString().Trim().ToUpperInvariant()
-                If savedSide <> "BEFORE" AndAlso savedSide <> "AFTER" Then AddNumberedPhotoRows(historical, saved, True)
-            Next
-        End If
-        result.Add(21, New EvidenceReportGroup With {.Details = historical})
-
-        If condition = "AFTER" Then
-            ' Preserve the old CWC's wafer, ideas and manual TELEKO checking fields.
-            Dim formDetails As New List(Of NumberedEvidenceRow)
-            Dim seen As New HashSet(Of String)(StringComparer.Ordinal)
-            For Each saved As DataRow In photos.Rows
-                For Each field As String In {"WaferNo", "Ideas", "TelekoCheckingData"}
-                    Dim value As String = saved(field).ToString().Trim()
-                    If value = "" OrElse Not seen.Add(field & "|" & value) Then Continue For
-                    If field = "TelekoCheckingData" Then
-                        For Each line As String In value.Split("|"c)
-                            Dim values As String() = line.Split(","c)
-                            If values.Length = 4 Then
-                                If String.IsNullOrWhiteSpace(values(0) & values(1) & values(2) & values(3)) Then Continue For
-                                formDetails.Add(New NumberedEvidenceRow With {.Title = "TELEKO checking", .Remarks =
-                                    "DUT #: " & values(0) & vbLf & "Sample IC: " & values(1) & vbLf & "Result: " & values(2) & vbLf & "Judgement: " & values(3)})
-                            ElseIf Not String.IsNullOrWhiteSpace(line) Then
-                                formDetails.Add(New NumberedEvidenceRow With {.Title = "Historical TELEKO checking", .Remarks = line})
-                            End If
-                        Next
-                    Else
-                        formDetails.Add(New NumberedEvidenceRow With {.Title = If(field = "WaferNo", "Wafer No.", "Ideas / proposed countermeasures"), .Remarks = value})
-                    End If
-                Next
-            Next
-            result.Add(22, New EvidenceReportGroup With {.Details = formDetails})
-        End If
+        ' Unmapped/out-of-side legacy rows and old form fields remain stored, but are not exported.
         Return result
     End Function
 
-    Private Sub AddNumberedPhotoRows(rows As List(Of NumberedEvidenceRow), saved As DataRow, historical As Boolean)
+    Private Sub AddNumberedPhotoRows(rows As List(Of NumberedEvidenceRow), saved As DataRow, additionalQualityCheck As Boolean)
         Dim category As String = saved("BMEvidence_Category").ToString()
         Dim title As String = saved("BMEvidence_Title").ToString()
         Dim remarks As String = saved("BMEvidence_Desc").ToString()
@@ -235,11 +197,7 @@ Partial Public Class eRequest_TE
             If reference <> "" Then title &= vbLf & "N/A with picture reference - verify"
         End If
         If String.IsNullOrWhiteSpace(title) Then title = category
-        If historical Then
-            Dim side As String = saved("Condition").ToString()
-            title = "Condition: " & If(String.IsNullOrWhiteSpace(side), "Not recorded", side) & vbLf &
-                "Category: " & category & vbLf & title
-        End If
+        If additionalQualityCheck Then title = "Quality Check: " & title
         Dim cn As String = If(category = "TEST BOARD", saved("CN").ToString(), "")
         If cn = "0" Then cn = ""
         rows.Add(New NumberedEvidenceRow With {
@@ -257,10 +215,10 @@ Partial Public Class eRequest_TE
     End Sub
 
     Private Sub WritePairedEvidence(sheet As ExcelWorksheet, before As Dictionary(Of Integer, EvidenceReportGroup), after As Dictionary(Of Integer, EvidenceReportGroup))
-        ' FORMAT has 13 header rows, then one template row per numbered or optional group.
+        ' FORMAT has 13 header rows, then one template row per numbered item.
         ' Both sides expand together using the larger photo/file count for that item.
         Dim requiredRows As Integer = 13
-        For item As Integer = 1 To 22
+        For item As Integer = 1 To EvidenceReportItemCount
             Dim left As EvidenceReportGroup = Nothing
             Dim right As EvidenceReportGroup = Nothing
             before.TryGetValue(item, left)
@@ -270,30 +228,19 @@ Partial Public Class eRequest_TE
         If requiredRows > EvidenceReportRowsPerSheet Then Throw New InvalidOperationException(EvidenceReportLimitMessage)
 
         Dim row As Integer = 13
-        For item As Integer = 1 To 22
+        For item As Integer = 1 To EvidenceReportItemCount
             Dim left As EvidenceReportGroup = Nothing
             Dim right As EvidenceReportGroup = Nothing
             before.TryGetValue(item, left)
             after.TryGetValue(item, right)
             Dim leftLabel As String = Convert.ToString(sheet.Cells(row, 0).Value)
             Dim rightLabel As String = Convert.ToString(sheet.Cells(row, 4).Value)
-            If item <= 19 Then
-                If Not ValidEvidenceLabel(leftLabel, left, item) OrElse Not ValidEvidenceLabel(rightLabel, right, item) Then
-                    Throw New InvalidOperationException(EvidenceReportTemplateMessage)
-                End If
+            If Not ValidEvidenceLabel(leftLabel, left, item) OrElse Not ValidEvidenceLabel(rightLabel, right, item) Then
+                Throw New InvalidOperationException(EvidenceReportTemplateMessage)
             End If
             Dim leftCount As Integer = GroupCount(left)
             Dim rightCount As Integer = GroupCount(right)
-            Dim count As Integer = Math.Max(leftCount, rightCount)
-            If item > 19 AndAlso count = 0 Then
-                sheet.Rows.Remove(row)
-                Continue For
-            End If
-            If item > 19 AndAlso leftCount = 0 Then left = Nothing
-            If item > 19 AndAlso rightCount = 0 Then right = Nothing
-
-            count = Math.Max(1, count)
-            sheet.Rows(row).Hidden = False
+            Dim count As Integer = Math.Max(1, Math.Max(leftCount, rightCount))
             If count > 1 Then sheet.Rows.InsertCopy(row + 1, count - 1, sheet.Rows(row))
             For j As Integer = 0 To count - 1
                 Dim leftEntry As NumberedEvidenceRow = If(j < leftCount, left.Details(j), Nothing)
