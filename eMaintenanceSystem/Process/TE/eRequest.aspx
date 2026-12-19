@@ -78,7 +78,12 @@
         .evidence-image-modal .modal-content { border: 0; border-radius: 0; box-shadow: none; }
         .evidence-image-modal .modal-body { padding: 10px; }
         .evidence-image-controls { display: flex; align-items: center; gap: 6px; }
-        .evidence-image-controls .btn { min-width: 32px; }
+        .evidence-image-controls .btn {
+            min-width: 48px;
+            height: 46px;
+            padding: 10px 14px;
+            font-size: 18px;
+        }
         .evidence-image-viewport {
             width: 100%;
             height: 70vh;
