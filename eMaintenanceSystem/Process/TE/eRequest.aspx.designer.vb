@@ -9606,16 +9606,6 @@ Partial Public Class eRequest_TE
     Protected WithEvents btnPrintEMExcel As Global.System.Web.UI.WebControls.Button
 
     '''<summary>
-    '''btnLegacyEvidencePDF control.
-    '''</summary>
-    Protected WithEvents btnLegacyEvidencePDF As Global.System.Web.UI.WebControls.Button
-
-    '''<summary>
-    '''btnLegacyEvidenceExcel control.
-    '''</summary>
-    Protected WithEvents btnLegacyEvidenceExcel As Global.System.Web.UI.WebControls.Button
-
-    '''<summary>
     '''btnAccRetPM control.
     '''</summary>
     '''<remarks>

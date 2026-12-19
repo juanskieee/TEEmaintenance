@@ -6395,8 +6395,6 @@ function validateGLQuality(valNo) {
         <asp:Button ID="btnPrintExcel" runat="server" CssClass="roundCorner" Text="Print BM as Excel" Width="164px" Visible="False" CausesValidation="False" OnClick="btnPrintExcel_Click" />
         <asp:Button ID="btnPrintEMPDF" runat="server" CssClass="roundCorner" Text="Print Evidence as PDF" Width="164px" Visible="False" CausesValidation="False" OnClick="btnPrintEMPDF_Click" />
         <asp:Button ID="btnPrintEMExcel" runat="server" CssClass="roundCorner" Text="Print Evidence as Excel" Width="164px" Visible="False" CausesValidation="False" OnClick="btnPrintEMExcel_Click" />
-        <asp:Button ID="btnLegacyEvidencePDF" runat="server" CssClass="roundCorner" Text="Legacy Evidence PDF" Width="164px" Visible="False" CausesValidation="False" />
-        <asp:Button ID="btnLegacyEvidenceExcel" runat="server" CssClass="roundCorner" Text="Legacy Evidence Excel" Width="164px" Visible="False" CausesValidation="False" />
 
         <asp:Button ID="btnAccRetPM" runat="server" CssClass="roundcorner" Text="Return to TE" Width="164px" Visible="False" OnClientClick="return Validate();" CausesValidation="False" />
         <asp:Button ID="btnPMRetAcc" runat="server" CssClass="roundcorner" Text="Return to Accreditor" Width="164px" Visible="False" OnClientClick="return Validate();" CausesValidation="False" />

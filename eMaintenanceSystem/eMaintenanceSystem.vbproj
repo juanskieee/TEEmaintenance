@@ -597,9 +597,6 @@
     <Compile Include="Process\TE\RequestModules\eRequest.Reports.Evidence.vb">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="Process\TE\RequestModules\eRequest.Reports.Evidence.Numbered.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="Site.Master.designer.vb">
       <DependentUpon>Site.Master</DependentUpon>
     </Compile>
