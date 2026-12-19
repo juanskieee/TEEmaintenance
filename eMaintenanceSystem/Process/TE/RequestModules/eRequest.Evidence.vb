@@ -39,10 +39,14 @@ Partial Public Class eRequest_TE
         "TEST BOARD", "TEST CABLE", "TELEKO EVIDENCE", "OTHER EVIDENCE"
     }
 
+    Private Function EvidenceItemVisible(item As Integer, condition As String) As Boolean
+        If condition = "BEFORE" Then Return item < 13 OrElse item > 17
+        Return condition = "AFTER" AndAlso item <> 2
+    End Function
+
     Private Function EvidenceItemAvailable(item As Integer, condition As String) As Boolean
         If item < 1 OrElse item > EvidenceItems.GetLength(0) OrElse item = 19 Then Return False
-        If condition = "BEFORE" Then Return item < 13 OrElse item > 17
-        Return condition = "AFTER" AndAlso item <> 2 AndAlso Not (item = 13 AndAlso txtReqProc.Text = "EDS")
+        Return EvidenceItemVisible(item, condition) AndAlso Not (condition = "AFTER" AndAlso item = 13 AndAlso txtReqProc.Text = "EDS")
     End Function
 
     Private Function EvidenceCategory(item As Integer, condition As String) As String
@@ -53,8 +57,6 @@ Partial Public Class eRequest_TE
 
     Private Function EvidenceHeading(item As Integer, condition As String) As String
         If item = 19 Then Return EvidenceItems(item - 1, 0) & " (Phase 2 - pending)"
-        If condition = "AFTER" AndAlso item = 2 Then Return "N/A - Danger Tag Evidence (BEFORE only)"
-        If condition = "BEFORE" AndAlso item >= 13 AndAlso item <= 17 Then Return "— (AFTER only)"
         If condition = "AFTER" AndAlso item = 13 AndAlso txtReqProc.Text = "EDS" Then Return EvidenceItems(item - 1, 0) & " - N/A for EDS"
         Return EvidenceItems(item - 1, 0)
     End Function
@@ -183,6 +185,7 @@ Partial Public Class eRequest_TE
         display.Columns.Add("IsHeading", GetType(Boolean))
         display.Columns.Add("CanEdit", GetType(Boolean))
         For item As Integer = 1 To EvidenceItems.GetLength(0)
+            If Not EvidenceItemVisible(item, condition) Then Continue For
             Dim allowed As Boolean = EvidenceItemAvailable(item, condition)
             display.Rows.Add(-item, item.ToString(), If(item <= 19, item.ToString(), ""), EvidenceHeading(item, condition),
                              "", "", "", "", "", True, allowed)
