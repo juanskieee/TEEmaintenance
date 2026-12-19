@@ -52,6 +52,10 @@ Partial Public Class eRequest_TE
                         Else
                             sheet.Cells(row, 3).Value = "N/A (reason recorded)"
                         End If
+                    ElseIf String.IsNullOrWhiteSpace(path) AndAlso
+                        (title = "External equipment settings" OrElse title = "Last test number" OrElse title = "No IC check") AndAlso
+                        Not String.IsNullOrWhiteSpace(reader("BMEvidence_Desc").ToString()) Then
+                        sheet.Cells(row, 3).Value = "N/A / no picture (reason recorded)"
                     ElseIf QualityPictureExists(path) Then
                         Dim fullPath As String = "//172.26.220.161/TEeMaintenanceSystem" & path.Substring(1)
                         Try

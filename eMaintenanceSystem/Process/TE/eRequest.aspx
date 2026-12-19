@@ -2802,11 +2802,12 @@ function validateGLQuality(valNo) {
                                     <div style="text-align: left">
                                         <asp:Panel ID="Panel5" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center">
                                             <div style="text-align: left">
-                                                <asp:GridView ID="GridView2" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-bordered evidence-table" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview2_RowDeleting" OnRowCommand="GridView2_RowCommand" PageSize="30">
+                                                <asp:GridView ID="GridView2" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-bordered evidence-table" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview2_RowDeleting" OnRowCommand="GridView2_RowCommand" PageSize="50">
                                                     <Columns>
+                                                        <asp:BoundField DataField="Number" HeaderText="NO." />
                                                         <asp:TemplateField HeaderText="ACTION">
                                                             <ItemTemplate>
-                                                                <asp:LinkButton ID="AddEvidence" runat="server" Text="ADD" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) %>' />
+                                                                <asp:LinkButton ID="AddEvidence" runat="server" Text="ADD" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
                                                                 <asp:LinkButton ID="LinkButton2" runat="server" Text="EDIT" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
                                                                 <asp:LinkButton ID="LinkButton1" runat="server" Text="DELETE" CssClass="evidence-delete" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');" />
                                                             </ItemTemplate>
@@ -2858,7 +2859,7 @@ function validateGLQuality(valNo) {
                                                     <asp:ListItem Value="OTHER EVIDENCE">OTHER EVIDENCE</asp:ListItem>
                                                     <asp:ListItem Value="QUALITY CHECK">QUALITY CHECK</asp:ListItem>
                                                 </asp:DropDownList>
-                                                <strong><%= Server.HtmlEncode(If(tbxBMEvidence_Title.Text = "Danger Tag Evidence" AndAlso tbxBMEvidence_Category.SelectedValue = "OTHER EVIDENCE", "Danger Tag Evidence", tbxBMEvidence_Category.SelectedItem.Text)) %></strong>
+                                                <strong><%= Server.HtmlEncode(SelectedEvidenceLabel("BEFORE", tbxBMEvidence_Category.SelectedValue, tbxBMEvidence_Title.Text)) %></strong>
 
                                             </td>
                                         </tr>
@@ -5379,11 +5380,12 @@ function validateGLQuality(valNo) {
                                     <div style="text-align: left">
                                         <asp:Panel ID="Panel2" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center">
                                             <div style="text-align: left">
-                                                <asp:GridView ID="GridView6" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-bordered evidence-table" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview6_RowDeleting" OnRowCommand="GridView6_RowCommand" PageSize="30">
+                                                <asp:GridView ID="GridView6" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-bordered evidence-table" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview6_RowDeleting" OnRowCommand="GridView6_RowCommand" PageSize="50">
                                                     <Columns>
+                                                        <asp:BoundField DataField="Number" HeaderText="NO." />
                                                         <asp:TemplateField HeaderText="ACTION">
                                                             <ItemTemplate>
-                                                                <asp:LinkButton ID="AddEvidence" runat="server" Text="ADD" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) %>' />
+                                                                <asp:LinkButton ID="AddEvidence" runat="server" Text="ADD" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
                                                                 <asp:LinkButton ID="LinkButton2" runat="server" Text="EDIT" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
                                                                 <asp:LinkButton ID="LinkButton1" runat="server" Text="DELETE" CssClass="evidence-delete" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');" />
                                                             </ItemTemplate>
@@ -5435,7 +5437,7 @@ function validateGLQuality(valNo) {
                                                     <asp:ListItem Value="OTHER EVIDENCE">OTHER EVIDENCE</asp:ListItem>
                                                     <asp:ListItem Value="QUALITY CHECK">QUALITY CHECK</asp:ListItem>
                                                 </asp:DropDownList>
-                                                <strong><%= Server.HtmlEncode(If(tbxBMEvidence_Title_After.Text = "Danger Tag Evidence" AndAlso tbxBMEvidence_Category_After.SelectedValue = "OTHER EVIDENCE", "Danger Tag Evidence", tbxBMEvidence_Category_After.SelectedItem.Text)) %></strong>
+                                                <strong><%= Server.HtmlEncode(SelectedEvidenceLabel("AFTER", tbxBMEvidence_Category_After.SelectedValue, tbxBMEvidence_Title_After.Text)) %></strong>
 
                                             </td>
                                         </tr>

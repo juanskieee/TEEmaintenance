@@ -9,12 +9,55 @@ Imports System.Drawing
 
 Partial Public Class eRequest_TE
 
-    ' Keep the stored categories: reports and the existing approval gates depend on them.
-    Private Shared ReadOnly EvidenceSlots As String() = {
-        "PHENOMENON", "DANGER TAG", "MACHINE COUNTER AND VISUAL BIN", "PROGRAM LOADED",
-        "TEST BOARD", "TEST CABLE", "TELEKO EVIDENCE", "QUALITY CHECK", "OTHER EVIDENCE"
+    ' Quotation slides 17-18, in item-number order. Existing categories preserve the report mappings.
+    ' Columns: displayed item, legacy category, stored title (within varchar(50)).
+    Private Shared ReadOnly EvidenceItems As String(,) = {
+        {"Problem Points / NG Condition / Quality Condition", "PHENOMENON", "Problem Points / NG / Quality Condition"},
+        {"Danger Tag Evidence", "OTHER EVIDENCE", "Danger Tag Evidence"},
+        {"(FT) Machine Counter / (EDS) Wafer Map", "MACHINE COUNTER AND VISUAL BIN", "Machine Counter / Wafer Map"},
+        {"Program Loaded (Include Tester Version Serial)", "PROGRAM LOADED", "Program Loaded / Tester Version Serial"},
+        {"Testbox / Testboard Name and Number", "TEST BOARD", "Testbox / Testboard Name and Number"},
+        {"(FT) FTOIS / (EDS) Base on E-lot slip", "OTHER EVIDENCE", "FTOIS / E-lot slip"},
+        {"(FT) Lot Slip / (EDS) Base on E-lot slip", "OTHER EVIDENCE", "Lot Slip / E-lot slip"},
+        {"Color Coding Matching and Label Matching Testbox / Testboard CN / Bridge Cable color coding", "TEST BOARD", "Testbox / Testboard CN / Bridge Cable"},
+        {"Color Coding Matching and Label Matching Tester Cable color coding", "TEST CABLE", "Tester Cable Color / Label Matching"},
+        {"Color Coding Matching and Label Matching Tester Boards (ICT2000, ICT8000, ICT90XX Pinele)", "TEST BOARD", "Tester Boards Color / Label Matching"},
+        {"External Power Supply and Current setting Value", "OTHER EVIDENCE", "External equipment settings"},
+        {"When TE Member Use Golden Sample", "OTHER EVIDENCE", "Golden Sample"},
+        {"TE Visual Bin with chigiri (For FL, FT, Mems)", "MACHINE COUNTER AND VISUAL BIN", "TE Visual Bin with chigiri"},
+        {"Last Test Number Check Evidence", "QUALITY CHECK", "Last test number"},
+        {"No IC Check Evidence", "QUALITY CHECK", "No IC check"},
+        {"Tester Boards History (If tester board was change)", "OTHER EVIDENCE", "Tester Boards History"},
+        {"Manual TELEKO Check", "TELEKO EVIDENCE", "Manual TELEKO Check"},
+        {"Other Evidence - Please specify", "OTHER EVIDENCE", ""},
+        {"Uploading of Files (Excel, PDF, text, Word, etc.)", "", ""},
+        {"Additional Quality Check evidence", "QUALITY CHECK", ""}
     }
-    Private Const DangerTagTitle As String = "Danger Tag Evidence"
+
+    Private Shared ReadOnly LegacyEvidenceCategories As String() = {
+        "PHENOMENON", "MACHINE COUNTER AND VISUAL BIN", "PROGRAM LOADED",
+        "TEST BOARD", "TEST CABLE", "TELEKO EVIDENCE", "OTHER EVIDENCE"
+    }
+
+    Private Function EvidenceItemAvailable(item As Integer, condition As String) As Boolean
+        If item < 1 OrElse item > EvidenceItems.GetLength(0) OrElse item = 19 Then Return False
+        If condition = "BEFORE" Then Return item < 13 OrElse item > 17
+        Return condition = "AFTER" AndAlso item <> 2 AndAlso Not (item = 13 AndAlso txtReqProc.Text = "EDS")
+    End Function
+
+    Private Function EvidenceCategory(item As Integer, condition As String) As String
+        ' The AFTER power supply photo also fulfills the corresponding existing Quality Check item.
+        If item = 11 AndAlso condition = "AFTER" Then Return QualityEvidenceCategory
+        Return EvidenceItems(item - 1, 1)
+    End Function
+
+    Private Function EvidenceHeading(item As Integer, condition As String) As String
+        If item = 19 Then Return EvidenceItems(item - 1, 0) & " (Phase 2 - pending)"
+        If condition = "AFTER" AndAlso item = 2 Then Return "N/A - Danger Tag Evidence (BEFORE only)"
+        If condition = "BEFORE" AndAlso item >= 13 AndAlso item <= 17 Then Return "— (AFTER only)"
+        If condition = "AFTER" AndAlso item = 13 AndAlso txtReqProc.Text = "EDS" Then Return EvidenceItems(item - 1, 0) & " - N/A for EDS"
+        Return EvidenceItems(item - 1, 0)
+    End Function
 
     Private Function CheckBeforeEvidence() As Boolean
         Dim complete As Boolean = CountEvidenceCategories(lblbmID.Text, "BEFORE", True) = 4
@@ -24,7 +67,11 @@ Partial Public Class eRequest_TE
 
     Private Function CountEvidenceCategories(bmID As String, condition As String, firstFourOnly As Boolean) As Integer
         Dim sql As String = "SELECT COUNT(DISTINCT BMEvidence_Category) FROM TEBMEvidenceMaking WHERE bmID=@bmID AND Condition=@condition AND BMEvidence_Category IN ('PHENOMENON','MACHINE COUNTER AND VISUAL BIN','PROGRAM LOADED','TEST BOARD'"
-        If Not firstFourOnly Then sql &= ",'TEST CABLE','TELEKO EVIDENCE','OTHER EVIDENCE'"
+        If Not firstFourOnly Then
+            sql &= ",'TEST CABLE','OTHER EVIDENCE'"
+            ' Slide 18 places manual TELEKO only on the AFTER side.
+            If condition = "AFTER" Then sql &= ",'TELEKO EVIDENCE'"
+        End If
         sql &= ")"
         Using connection As New SqlConnection(connStr)
             Using command As New SqlCommand(sql, connection)
@@ -107,7 +154,7 @@ Partial Public Class eRequest_TE
 
     Private Sub LoadEvidenceMaking(bmID As String)
         LoadEvidenceTable(bmID, "BEFORE", GridView2)
-        BMEvidence_RCount.Text = If(CountEvidenceCategories(bmID, "BEFORE", False) = 7, "1", "0")
+        BMEvidence_RCount.Text = If(CountEvidenceCategories(bmID, "BEFORE", False) = 6, "1", "0")
     End Sub
 
     Private Sub LoadEvidenceMaking_After(bmID As String)
@@ -130,44 +177,62 @@ Partial Public Class eRequest_TE
 
         Dim display As New DataTable()
         display.Columns.Add("BMEvidenceID", GetType(Integer))
-        For Each column As String In {"Slot", "Item", "Remarks", "CN", "Uploaded", "Uploader", "Image"}
+        For Each column As String In {"Slot", "Number", "Item", "Remarks", "CN", "Uploaded", "Uploader", "Image"}
             display.Columns.Add(column, GetType(String))
         Next
         display.Columns.Add("IsHeading", GetType(Boolean))
         display.Columns.Add("CanEdit", GetType(Boolean))
-        For i As Integer = 0 To EvidenceSlots.Length - 1
-            Dim slot As String = EvidenceSlots(i)
-            Dim heading As String = slot
-            If slot = "PHENOMENON" Then heading = "PHENOMENON - Problem Points / NG Condition / Quality Condition"
-            If slot = "DANGER TAG" Then heading = DangerTagTitle
-            If slot = "OTHER EVIDENCE" Then heading = "OTHER - Please specify"
-            display.Rows.Add(-(i + 1), slot, heading, "", "", "", "", "", True, True)
+        For item As Integer = 1 To EvidenceItems.GetLength(0)
+            Dim allowed As Boolean = EvidenceItemAvailable(item, condition)
+            display.Rows.Add(-item, item.ToString(), If(item <= 19, item.ToString(), ""), EvidenceHeading(item, condition),
+                             "", "", "", "", "", True, allowed)
             For Each row As DataRow In saved.Rows
-                If EvidenceSlot(row) = slot Then AppendEvidenceDisplayRow(display, row, slot, True)
+                If EvidenceSlot(row("BMEvidence_Category").ToString(), row("BMEvidence_Title").ToString(), condition) = item Then
+                    AppendEvidenceDisplayRow(display, row, item, allowed)
+                End If
             Next
         Next
-        ' Unknown historical categories are still visible, without inventing a new editing route.
+        ' Unmapped historical categories are still visible, without inventing an editing route.
         For Each row As DataRow In saved.Rows
-            Dim slot As String = EvidenceSlot(row)
-            If Array.IndexOf(EvidenceSlots, slot) < 0 Then AppendEvidenceDisplayRow(display, row, slot, False)
+            If EvidenceSlot(row("BMEvidence_Category").ToString(), row("BMEvidence_Title").ToString(), condition) = 0 Then
+                AppendEvidenceDisplayRow(display, row, 0, False)
+            End If
         Next
         grid.PageIndex = Math.Min(grid.PageIndex, Math.Max(0, (display.Rows.Count - 1) \ grid.PageSize))
         grid.DataSource = display
         grid.DataBind()
     End Sub
 
-    Private Function EvidenceSlot(row As DataRow) As String
-        Dim category As String = row("BMEvidence_Category").ToString()
-        If category = "OTHER EVIDENCE" AndAlso String.Equals(row("BMEvidence_Title").ToString(), DangerTagTitle, StringComparison.OrdinalIgnoreCase) Then Return "DANGER TAG"
-        Return category
+    Private Function EvidenceSlot(category As String, title As String, condition As String) As Integer
+        ' New titles identify the exact numbered item. Existing ambiguous rows use their legacy category.
+        For item As Integer = 1 To 17
+            If category = EvidenceCategory(item, condition) AndAlso String.Equals(title, EvidenceItems(item - 1, 2), StringComparison.OrdinalIgnoreCase) Then Return item
+        Next
+        Select Case category
+            Case "PHENOMENON" : Return 1
+            Case "MACHINE COUNTER AND VISUAL BIN" : Return 3
+            Case "PROGRAM LOADED" : Return 4
+            Case "TEST BOARD" : Return 5
+            Case "TEST CABLE" : Return 9
+            Case "TELEKO EVIDENCE" : Return 17
+            Case "OTHER EVIDENCE" : Return 18
+            Case QualityEvidenceCategory : Return 20
+        End Select
+        Return 0
     End Function
 
-    Private Sub AppendEvidenceDisplayRow(display As DataTable, row As DataRow, slot As String, canEdit As Boolean)
+    Protected Function SelectedEvidenceLabel(condition As String, category As String, title As String) As String
+        Dim item As Integer = EvidenceSlot(category, title, condition)
+        If item = 0 Then Return "SELECT"
+        Return If(item <= 19, item.ToString() & ". ", "") & EvidenceHeading(item, condition)
+    End Function
+
+    Private Sub AppendEvidenceDisplayRow(display As DataTable, row As DataRow, item As Integer, canEdit As Boolean)
         Dim title As String = row("BMEvidence_Title").ToString()
         If String.IsNullOrWhiteSpace(title) Then title = row("BMEvidence_Category").ToString()
         Dim cn As String = row("CN").ToString()
         If cn = "0" OrElse row("BMEvidence_Category").ToString() <> "TEST BOARD" Then cn = ""
-        display.Rows.Add(row("BMEvidenceID"), slot, title, row("BMEvidence_Desc").ToString(), cn,
+        display.Rows.Add(row("BMEvidenceID"), item.ToString(), "", title, row("BMEvidence_Desc").ToString(), cn,
                          row("BMEvidence_DateTime").ToString(), row("BMEvidence_UploadedBy").ToString(),
                          row("BMEvidence_ImgFile").ToString(), False, canEdit)
     End Sub
@@ -185,10 +250,11 @@ Partial Public Class eRequest_TE
     End Function
 
     Private Sub StartEvidenceEntry(condition As String, slot As String)
-        If Not MayEditEvidence(condition) OrElse Array.IndexOf(EvidenceSlots, slot) < 0 Then Exit Sub
+        Dim item As Integer
+        If Not Integer.TryParse(slot, item) OrElse Not MayEditEvidence(condition) OrElse Not EvidenceItemAvailable(item, condition) Then Exit Sub
         Dim before As Boolean = condition = "BEFORE"
         Dim category As DropDownList = If(before, tbxBMEvidence_Category, tbxBMEvidence_Category_After)
-        category.SelectedValue = If(slot = "DANGER TAG", "OTHER EVIDENCE", slot)
+        category.SelectedValue = EvidenceCategory(item, condition)
         Dim title As TextBox = If(before, tbxBMEvidence_Title, tbxBMEvidence_Title_After)
         Dim remarks As TextBox = If(before, tbxBMEvidence_Desc, tbxBMEvidence_Desc_After)
         Dim side As DropDownList = If(before, ddlECondition, ddlECondition_After)
@@ -197,7 +263,7 @@ Partial Public Class eRequest_TE
         Dim path As HiddenField = If(before, hfBMEvidence_ImgFile, hfBMEvidence_ImgFile_After)
         Dim uploader As HiddenField = If(before, hfBMEvidence_UploadedBy, hfBMEvidence_UploadedBy_After)
         Dim na As CheckBox = If(before, chbE_NA, chbE_NA_After)
-        title.Text = If(slot = "DANGER TAG", DangerTagTitle, "")
+        title.Text = EvidenceItems(item - 1, 2)
         remarks.Text = ""
         side.SelectedValue = condition
         cn.SelectedIndex = 0
@@ -225,6 +291,9 @@ Partial Public Class eRequest_TE
         category.Style("display") = "none"
         side.Style("display") = "none"
         title.Enabled = active
+        Dim item As Integer = EvidenceSlot(category.SelectedValue, title.Text, condition)
+        ' Fixed titles identify their numbered row on reopen; OTHER and supplemental QC remain editable.
+        title.ReadOnly = item >= 1 AndAlso item <= 17 AndAlso String.Equals(title.Text, EvidenceItems(item - 1, 2), StringComparison.OrdinalIgnoreCase)
         remarks.Enabled = active
         cn.Enabled = active AndAlso category.SelectedValue = "TEST BOARD"
         upload.Enabled = active
@@ -251,7 +320,7 @@ Partial Public Class eRequest_TE
     End Sub
 
     Private Function ValidateLegacyEvidenceInput(category As String, title As String, remarks As String, notApplicable As Boolean, upload As FileUpload, Optional existingPath As String = "") As Boolean
-        If Array.IndexOf(EvidenceSlots, category) < 0 OrElse category = "DANGER TAG" OrElse category = QualityEvidenceCategory Then
+        If Array.IndexOf(LegacyEvidenceCategories, category) < 0 Then
             ShowQualityEvidenceMessage("Select an evidence item using ADD or EDIT.")
             Return False
         End If
@@ -793,7 +862,7 @@ Partial Public Class eRequest_TE
             For Each drv As DataRowView In dv
                 'DETAILS OF REQUEST
                 tbxBMEvidence_Title.Text = drv("BMEvidence_Title").ToString
-                chbE_NA.Checked = If(drv("BMEvidence_Category").ToString() = QualityEvidenceCategory, IsQualityNotApplicable(tbxBMEvidence_Title.Text), String.IsNullOrWhiteSpace(drv("BMEvidence_ImgFile").ToString()))
+                chbE_NA.Checked = If(drv("BMEvidence_Category").ToString() = QualityEvidenceCategory, IsQualityNotApplicable(tbxBMEvidence_Title.Text) OrElse String.IsNullOrWhiteSpace(drv("BMEvidence_ImgFile").ToString()), String.IsNullOrWhiteSpace(drv("BMEvidence_ImgFile").ToString()))
                 tbxBMEvidence_Desc.Text = drv("BMEvidence_Desc").ToString
                 If tbxBMEvidence_Category.Items.FindByValue(drv("BMEvidence_Category").ToString()) Is Nothing Then Exit Sub
                 tbxBMEvidence_Category.SelectedValue = drv("BMEvidence_Category").ToString
@@ -847,7 +916,7 @@ Partial Public Class eRequest_TE
             For Each drv As DataRowView In dv
                 'DETAILS OF REQUEST
                 tbxBMEvidence_Title_After.Text = drv("BMEvidence_Title").ToString
-                chbE_NA_After.Checked = If(drv("BMEvidence_Category").ToString() = QualityEvidenceCategory, IsQualityNotApplicable(tbxBMEvidence_Title_After.Text), String.IsNullOrWhiteSpace(drv("BMEvidence_ImgFile").ToString()))
+                chbE_NA_After.Checked = If(drv("BMEvidence_Category").ToString() = QualityEvidenceCategory, IsQualityNotApplicable(tbxBMEvidence_Title_After.Text) OrElse String.IsNullOrWhiteSpace(drv("BMEvidence_ImgFile").ToString()), String.IsNullOrWhiteSpace(drv("BMEvidence_ImgFile").ToString()))
                 tbxBMEvidence_Desc_After.Text = drv("BMEvidence_Desc").ToString
                 If tbxBMEvidence_Category_After.Items.FindByValue(drv("BMEvidence_Category").ToString()) Is Nothing Then Exit Sub
                 tbxBMEvidence_Category_After.SelectedValue = drv("BMEvidence_Category").ToString
