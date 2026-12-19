@@ -938,7 +938,6 @@ Partial Public Class eRequest_TE
         tbxAccreditorPMReply.Enabled = False
         ddlAccreditorI4MID.Enabled = False
         ddlAcceditorBMCategory.Enabled = False
-        ddlAccBMContentID.Enabled = False
         ddlAccRequestItem.Enabled = False
         ddlACCBMUnitID.Enabled = False
         ddlBMUnitSpciID.Enabled = False
