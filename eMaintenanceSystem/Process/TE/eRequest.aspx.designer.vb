@@ -8825,6 +8825,31 @@ Partial Public Class eRequest_TE
     Protected WithEvents ddlAcredINSPN As Global.System.Web.UI.WebControls.DropDownList
 
     '''<summary>
+    '''lblAttachmentTitle control.
+    '''</summary>
+    Protected WithEvents lblAttachmentTitle As Global.System.Web.UI.WebControls.Label
+
+    '''<summary>
+    '''fileEvidenceAttachment control.
+    '''</summary>
+    Protected WithEvents fileEvidenceAttachment As Global.System.Web.UI.WebControls.FileUpload
+
+    '''<summary>
+    '''txtAttachmentRemarks control.
+    '''</summary>
+    Protected WithEvents txtAttachmentRemarks As Global.System.Web.UI.WebControls.TextBox
+
+    '''<summary>
+    '''lblAttachmentResult control.
+    '''</summary>
+    Protected WithEvents lblAttachmentResult As Global.System.Web.UI.WebControls.Label
+
+    '''<summary>
+    '''btnSaveAttachment control.
+    '''</summary>
+    Protected WithEvents btnSaveAttachment As Global.System.Web.UI.WebControls.LinkButton
+
+    '''<summary>
     '''mpeGLInvalidOPReq control.
     '''</summary>
     '''<remarks>

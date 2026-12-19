@@ -39,16 +39,18 @@
         .evidence-table th,
         .evidence-table td,
         .evidence-table a,
-        .evidence-table span {
+        .evidence-table span:not(.glyphicon) {
             font-family: inherit;
             font-size: 12px;
         }
         .evidence-table .btn-xs { font-size: 11px; }
+        .evidence-table .glyphicon { font-size: inherit; }
         .evidence-table td { vertical-align: middle !important; }
         .evidence-table .evidence-edit-delete {
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            gap: 4px;
             vertical-align: middle;
         }
 
@@ -2066,13 +2068,6 @@ function validateGLQuality(valNo) {
                                                             <asp:TextBox ID="txtProbeRngAfter" runat="server" CssClass="auto-style29" Width="140px"></asp:TextBox></td>
                                                     </tr>
                                                 </table>
-                                                            </div>
-                                                            <div class="modal-footer">
-                                                                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
                                             </td>
                                         </tr>
                                         <tr>
@@ -2837,8 +2832,9 @@ function validateGLQuality(valNo) {
                                                             <ItemStyle Wrap="False" HorizontalAlign="Center" />
                                                             <ItemTemplate>
                                                                 <asp:LinkButton ID="AddEvidence" runat="server" CssClass="btn btn-primary btn-xs" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-plus" aria-hidden="true"></span> Add</asp:LinkButton>
-                                                                <asp:LinkButton ID="LinkButton2" runat="server" CssClass="btn btn-default btn-xs evidence-edit-delete" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-edit" aria-hidden="true"></span> Edit</asp:LinkButton>
-                                                                <asp:LinkButton ID="LinkButton1" runat="server" CssClass="btn btn-default btn-xs evidence-edit-delete" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span> Delete</asp:LinkButton>
+                                                                <asp:LinkButton ID="LinkButton2" runat="server" CssClass="btn btn-default btn-xs evidence-edit-delete" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# CInt(Eval("AttachmentID")) = 0 AndAlso Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-edit" aria-hidden="true"></span> Edit</asp:LinkButton>
+                                                                <asp:LinkButton ID="LinkButton1" runat="server" CssClass="btn btn-default btn-xs evidence-edit-delete" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# CInt(Eval("AttachmentID")) = 0 AndAlso Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span> Delete</asp:LinkButton>
+                                                                <asp:LinkButton ID="DeleteAttachment" runat="server" CssClass="btn btn-default btn-xs evidence-edit-delete" CommandName="DeleteAttachment" CommandArgument='<%# Eval("AttachmentID") %>' CausesValidation="False" Visible='<%# CInt(Eval("AttachmentID")) > 0 %>' OnClientClick="return confirm('Delete this attachment?');"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span> Delete</asp:LinkButton>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
                                                         <asp:BoundField DataField="Item" HeaderText="ITEM">
@@ -2854,8 +2850,9 @@ function validateGLQuality(valNo) {
                                                         <asp:BoundField DataField="Uploader" HeaderText="UPLOADED BY" />
                                                         <asp:TemplateField HeaderText="IMAGE">
                                                             <ItemTemplate>
-                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" AlternateText="View evidence image" CommandArgument='<%# Eval("Image") %>' ImageUrl='<%# Eval("Image") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
-                                                                <asp:Label runat="server" Text="N/A / no image" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
+                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" AlternateText="View evidence image" CommandArgument='<%# Eval("Image") %>' ImageUrl='<%# Eval("Image") %>' CausesValidation="False" Visible='<%# CInt(Eval("AttachmentID")) = 0 AndAlso Not CBool(Eval("IsHeading")) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
+                                                                <asp:Label runat="server" Text="N/A / no image" Visible='<%# CInt(Eval("AttachmentID")) = 0 AndAlso Not CBool(Eval("IsHeading")) AndAlso String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
+                                                                <asp:LinkButton ID="DownloadAttachment" runat="server" CssClass="btn btn-default btn-xs" CommandName="DownloadAttachment" CommandArgument='<%# Eval("AttachmentID") %>' CausesValidation="False" Visible='<%# CInt(Eval("AttachmentID")) > 0 %>'><span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span> Download</asp:LinkButton>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
                                                     </Columns>
@@ -5437,8 +5434,9 @@ function validateGLQuality(valNo) {
                                                             <ItemStyle Wrap="False" HorizontalAlign="Center" />
                                                             <ItemTemplate>
                                                                 <asp:LinkButton ID="AddEvidence" runat="server" CssClass="btn btn-primary btn-xs" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-plus" aria-hidden="true"></span> Add</asp:LinkButton>
-                                                                <asp:LinkButton ID="LinkButton2" runat="server" CssClass="btn btn-default btn-xs evidence-edit-delete" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-edit" aria-hidden="true"></span> Edit</asp:LinkButton>
-                                                                <asp:LinkButton ID="LinkButton1" runat="server" CssClass="btn btn-default btn-xs evidence-edit-delete" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span> Delete</asp:LinkButton>
+                                                                <asp:LinkButton ID="LinkButton2" runat="server" CssClass="btn btn-default btn-xs evidence-edit-delete" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# CInt(Eval("AttachmentID")) = 0 AndAlso Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-edit" aria-hidden="true"></span> Edit</asp:LinkButton>
+                                                                <asp:LinkButton ID="LinkButton1" runat="server" CssClass="btn btn-default btn-xs evidence-edit-delete" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# CInt(Eval("AttachmentID")) = 0 AndAlso Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span> Delete</asp:LinkButton>
+                                                                <asp:LinkButton ID="DeleteAttachment" runat="server" CssClass="btn btn-default btn-xs evidence-edit-delete" CommandName="DeleteAttachment" CommandArgument='<%# Eval("AttachmentID") %>' CausesValidation="False" Visible='<%# CInt(Eval("AttachmentID")) > 0 %>' OnClientClick="return confirm('Delete this attachment?');"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span> Delete</asp:LinkButton>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
                                                         <asp:BoundField DataField="Item" HeaderText="ITEM">
@@ -5454,8 +5452,9 @@ function validateGLQuality(valNo) {
                                                         <asp:BoundField DataField="Uploader" HeaderText="UPLOADED BY" />
                                                         <asp:TemplateField HeaderText="IMAGE">
                                                             <ItemTemplate>
-                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" AlternateText="View evidence image" CommandArgument='<%# Eval("Image") %>' ImageUrl='<%# Eval("Image") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
-                                                                <asp:Label runat="server" Text="N/A / no image" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
+                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" AlternateText="View evidence image" CommandArgument='<%# Eval("Image") %>' ImageUrl='<%# Eval("Image") %>' CausesValidation="False" Visible='<%# CInt(Eval("AttachmentID")) = 0 AndAlso Not CBool(Eval("IsHeading")) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
+                                                                <asp:Label runat="server" Text="N/A / no image" Visible='<%# CInt(Eval("AttachmentID")) = 0 AndAlso Not CBool(Eval("IsHeading")) AndAlso String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
+                                                                <asp:LinkButton ID="DownloadAttachment" runat="server" CssClass="btn btn-default btn-xs" CommandName="DownloadAttachment" CommandArgument='<%# Eval("AttachmentID") %>' CausesValidation="False" Visible='<%# CInt(Eval("AttachmentID")) > 0 %>'><span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span> Download</asp:LinkButton>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
                                                     </Columns>
@@ -6076,6 +6075,35 @@ function validateGLQuality(valNo) {
 
 
     </ajaxToolkit:TabContainer>
+
+    <div class="modal fade evidence-editor-modal" id="evidenceAttachmentModal" tabindex="-1" role="dialog" aria-labelledby="evidenceAttachmentTitle">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button>
+                    <h4 class="modal-title" id="evidenceAttachmentTitle"><asp:Label ID="lblAttachmentTitle" runat="server" /></h4>
+                </div>
+                <div class="modal-body">
+                    <table class="css-table">
+                        <tr>
+                            <td class="css-td20percent">File:</td>
+                            <td><asp:FileUpload ID="fileEvidenceAttachment" runat="server" accept=".pdf,.xlsx,.xls,.docx,.doc,.pptx,.ppt,.txt,.csv" />
+                                <small>Excel, Word, PDF, PowerPoint or text/CSV. Maximum 10 MB.</small></td>
+                        </tr>
+                        <tr>
+                            <td>Remarks:</td>
+                            <td><asp:TextBox ID="txtAttachmentRemarks" runat="server" CssClass="css-input90" MaxLength="100" /></td>
+                        </tr>
+                        <tr><td colspan="2"><asp:Label ID="lblAttachmentResult" runat="server" ForeColor="Red" /></td></tr>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <asp:LinkButton ID="btnSaveAttachment" runat="server" CssClass="btn btn-primary btn-sm" CausesValidation="False"><span class="glyphicon glyphicon-upload" aria-hidden="true"></span> Upload</asp:LinkButton>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
 
 
