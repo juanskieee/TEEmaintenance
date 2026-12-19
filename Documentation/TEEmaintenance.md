@@ -13,7 +13,7 @@ This is the single maintained Markdown reference for completed changes, importan
 | Test 1 — development BM and Evidence Excel/PDF generation and layout | Completed for the requested FROM → TO scope; earlier measured results and follow-up fixes below. |
 | Maintenance History — headers, width, paging and CSV | Passed the reported development retest. |
 | TE Home counts/navigation, dashboard changes | Implemented; owner confirmed the Home follow-up after #67. Other role/data combinations still need routine regression testing. |
-| BEFORE/AFTER evidence-table — Phase 1 | Code implemented; native Windows build and authorized development retest pending. Phase 2 attachments implemented in source (database setup and retest pending); Phase 3 report layouts deferred. |
+| BEFORE/AFTER evidence-table — Phases 1–3 | Phases 1 and 2 merged; attachment metadata DDL completed successfully (owner query, 2026-12-19 13:17). Phase 3 numbered evidence reports implemented in source; Windows build, IIS uploads/downloads and actual revised CWC report verification pending. |
 | Test 2 — create/approve dedicated request and unlock Quality Check | Last documented as not started; no later acceptance recorded. |
 | Test 3 — Quality Check upload/save/End Repair and appendices | Last documented as not started; depends on Test 2 and accessible evidence storage. |
 | Actual server-hosted photographs | Excluded from local development acceptance because the server share is unavailable there; verify on authorized IIS. |
@@ -78,7 +78,7 @@ Reference: PRs [#20](https://github.com/juanskieee/TEEmaintenance/pull/20), [#21
 | Legacy quality pictures overlapped TESTBOARD or were routed to hidden Sheet1 | Populated Before/After/Ideal Quality Condition records with image references or remarks go to their own visible Quality Conditions sheet. No empty appendix. Existing Quality Check Evidence appendix remains separate. | #80 |
 | Multiple CN1 uploads overlaid each other | Reserve explicit CN1–CN8 assignments per Before/After side first; choose primary by populated reference then lowest evidence ID. Fill remaining same-side CN1–CN8 slots (including page 2) with duplicates. Preserve original CN9 for overall TESTBOARD; only true overflow, duplicates of CN9 or unmapped records go to Additional Test Board Evidence. Remove TOP 20 limit, do not alter stored connector assignments; log reassignment. | #81–82 |
 
-Normal Evidence output has two legacy pages (FORMAT and TESTBOARD); further visible pages are intentional only when populated legacy quality, QC or board overflow data warrants them. Empty optional slots are not proof of missing required data. A placeholder is never evidence of a real uploaded photo.
+The earlier accepted CWC used FORMAT and TESTBOARD pages plus conditional appendices. Phase 3 replaces those fixed grids in CWC.xlsx with the numbered BEFORE/AFTER report described below. Historic records remain visible when populated. A placeholder is never evidence of a real uploaded photo.
 
 ### Test history and closure
 
@@ -113,7 +113,7 @@ Use disposable, authorized development BM fixtures and development evidence stor
 
 ### BEFORE/AFTER evidence-table improvement (Phase 1, 2026-12-19)
 
-**Status: Phase 1 and Phase 2 implemented in source; native Windows build and development acceptance pending. Phase 2 requires the new attachment table below. Phase 3 (output regression/new format) remains outstanding.** Slides 15–18 request replacing the current evidence-entry format for both LSI/FT and EDS with BEFORE/AFTER tables, predefined and addable/deletable evidence rows, one-click photo upload, N/A handling, a required specification for OTHER, and upload/retrieval of general attachments.
+**Status: Phases 1 and 2 merged; the owner reported successful execution of the Phase 2 metadata-only CREATE script. Phase 3 is implemented in source. Native Windows build, development acceptance of attachments and actual report output remain pending.** Slides 15–18 request replacing the current evidence-entry format for both LSI/FT and EDS with BEFORE/AFTER tables, predefined and addable/deletable evidence rows, one-click photo upload, N/A handling, a required specification for OTHER, and upload/retrieval of general attachments.
 
 - **Scope:** the shared TE request form, not the dashboard. The BEFORE and AFTER grids show fixed item headings with ADD, and actual stored evidence underneath in evidence-ID order. EDIT opens the same entry form, DELETE is restricted to status 3 and the existing permission gates, and existing images can be enlarged. Group headings are display-only, never stored. No new database columns, procedures, project dependencies or templates.
 - **Item mapping (quotation slides 17–18):** the original 1–19 item numbers are retained, but opposite-side-only groups are omitted: BEFORE shows 1–12, 18–19; AFTER shows 1, 3–19. An unnumbered supplemental Quality Check heading remains on both tabs. The numbered items are:
@@ -145,7 +145,7 @@ Use disposable, authorized development BM fixtures and development evidence stor
 - **Deployed save procedure preflight:** the returned parameter inventory confirms the BEFORE `spTESaveEvidence_Ver1` takes `@QualityDefect` and AFTER `spTESaveEvidence` does not. Both existing calls match their deployed signatures; no procedure change needed. Verify deployed view/row update permissions and native Windows Clean/Rebuild, IIS development share and live workflow tests before release.
 ### Phase 2 — General file attachments (item 19, both sides)
 
-**Status:** implementation ready for development deployment; the checked-in historical schema contains no dedicated attachment table. No database has been changed by this PR. The existing photo grid, category counters, stored procedures and XLSX/PDF exports are untouched.
+**Status:** PR #101 merged. The owner reported successful metadata-only CREATE TABLE execution on 2026-12-19 at 13:17 (Official Chat #60). The historical schema dump remains the pre-change baseline. No other database changes were executed by the PR; authorized runtime upload/download/delete checks are pending.
 
 - Item 19 opens a separate upload modal using the original form styles. Each file appears under its BEFORE or AFTER heading with original filename, optional remarks (100 characters), date/time and uploader. Download uses its own action; Delete uses the existing status-3 permission gate. Both sides retain their original numbers. File attachments are not photos and cannot satisfy any required photo/QC category.
 - Allow one file per upload, 10 MiB maximum (10,485,760 bytes), .pdf, .xlsx, .xls, .docx, .doc, .pptx, .ppt, .txt and .csv. Server checks extension, size, and basic PDF/Office signatures; this is not malware scanning. Files are delivered as downloads only, never executed or exposed as public URLs.
@@ -201,7 +201,33 @@ WHERE bmID = @BMID
 ORDER BY Condition, AttachmentID;
 ```
 
-- **Phase 3:** validate existing GemBox BM/Evidence XLSX/PDF, legacy visibility and conditional QC/TESTBOARD appendices; implement the requested revised evidence-report formats separately. Legacy exports have fixed slots; do not claim all new extra rows can be printed yet.
+### Phase 3 — Numbered CWC Evidence Excel/PDF reports
+
+**Status:** revised in PR #102 to use the original template-based architecture. Native Windows build and actual export/print inspection are still required. The BM confirmation report generators and templates are unchanged.
+
+- The existing evidence print buttons load `Templates/CWC.xlsx`. The revised workbook replaces the old fixed FORMAT/TESTBOARD grids with BEFORE and AFTER sheets, preserving the CWC title, Arial typography and bordered report styling. It stores the actual numbered labels, section headers, widths, row heights and print layout in Excel. The unused hidden sample sheet and outdated external workbook links from the old CWC are not part of the revised template. No separate legacy export or extra print buttons.
+- Both sheets use the quotation item order and UI visibility rules; BEFORE omits 13–17, AFTER omits 2, and item 13 is marked N/A for EDS AFTER. Gray group headings and white detail rows are built into the template. Rows 1–6 are the report header; from row 7 every group has a heading and a blank styled detail row. The exporter verifies the item order and copies template detail rows for multiple records, removes unused blank rows, adds only saved photos/metadata, and sets the final print area; the template defines A4 landscape and repeated header rows. Edit the layout in CWC rather than in code; preserve sheet names, columns and numbered row-pair order unless updating the matching mapping.
+- Use the same `EvidenceSlot` mapping as Phase 1 and a parameterized BMID read without TOP limits. All photos retain CN assignment and original order. Additional Quality Check, old quality conditions and historical/unmapped records are retained when populated. Unknown conditions are labeled with their saved condition in the historical section on AFTER; distinct TELEKO image references are included. Historic wafer numbers, ideas and manual TELEKO checking data are retained under legacy form details. Missing/empty images are labeled or use the existing unavailable-picture placeholder; these are not valid evidence.
+- Item 19 lists original attachment filenames, byte counts, remarks, uploader and timestamp for authorized sides; no embedded documents or public paths. Download files through the authenticated Phase 2 UI.
+- The GemBox Free license is unchanged; each template sheet is limited to 150 rows including group/header rows. If either side exceeds the limit, show a clear refusal before the response is saved (no truncation). To keep the template and mapping simple, no continuation sheets are created. Larger reports require a separately approved licensing or pagination enhancement.
+- Filename: `BM-<BMID>-Evidence.xlsx` / `.pdf`. Only the template and existing evidence export module change; no new VB module, test files, database or procedure changes.
+
+**Development retest:** use a disposable assigned EDS and genuine authorized FT/LSI request from Phase 2; use an authorized historical BM only for read-only verification.
+
+1. Save multiple photos under the same numbered item (including more than three on one side), multiple TEST BOARD images with original CN values, QC #11/#14/#15, an N/A reason, custom OTHER remarks and BEFORE/AFTER file attachments.
+2. Print PDF and Excel via the existing buttons. Verify numbered sides, every actual image/record and historical fallback, image-unavailable placeholders, CN/date/uploader/remarks, file metadata, readable A4 pagination and repeated headers. Confirm legacy TELEKO checking values, wafer/ideas and old quality records are retained. Inspect every PDF page and the XLSX in Excel.
+3. Print both EDS and FT BM confirmation reports to confirm they remain unaffected. Verify authorized read-only and closed-BM printing. On a disposable high-count BM, verify a clear refusal rather than partial output. No Python tests or generated testing evidence are committed.
+
+```sql
+-- Read-only: compare saved counts and titles against the numbered report for the actual disposable BM.
+DECLARE @BMID int = 0;
+SELECT Condition, BMEvidence_Category, BMEvidence_Title, COUNT(*) AS SavedRecords
+FROM dbo.TEBMEvidenceMaking WHERE bmID=@BMID
+GROUP BY Condition, BMEvidence_Category, BMEvidence_Title
+ORDER BY Condition, BMEvidence_Category, BMEvidence_Title;
+SELECT AttachmentID, Condition, FileName, FileBytes, Remarks, UploadedAt, UploadedBy
+FROM dbo.TEBMAttachment WHERE bmID=@BMID ORDER BY Condition, AttachmentID;
+```
 
 ## 4. Dashboard, Home and Maintenance History
 
@@ -271,7 +297,7 @@ The active solution is `eMaintenanceSystem.sln`, VB.NET ASP.NET Web Forms (.NET 
 
 - `Process/TE/eRequest.aspx`, designer and `eRequest.aspx.vb`: one `eRequest_TE` class; all 20 supporting partial modules under `Process/TE/RequestModules/` compile into that same class.
 - Modules (prefix `eRequest.`, extension `.vb`): Access, Access.TE; RequestForm, RequestData, RecordLoading, Lookups, MachineScanning; Workflow.Engineering, Workflow.Production, Workflow.Repair, RepairPersistence; Quality, Evidence, Countermeasures, WorkDetails, MaintenanceHistory; Reports, Reports.BM.EdsCsp, Reports.BM.Standard, Reports.Evidence.
-- BM and PM report entry point is Reports; EDS/CSP and Standard contain their distinct workbook bindings; Reports.Evidence owns CWC and evidence appendices. Native workbook assets in `Templates/`; never change unrelated process mappings or lose project Content entries.
+- BM and PM report entry point is Reports; EDS/CSP and Standard contain their distinct workbook bindings; Reports.Evidence loads and fills the revised CWC template for both evidence formats. Native workbook assets in `Templates/`; never change unrelated process mappings or lose project Content entries.
 - `TEDashBoard.aspx(.vb)`, `TEHome/Default_TE.aspx(.vb)`, `Process/TE/TECardStatistics.vb`: active dashboard/Home and shared counters. `Process/Account/`: active account pages; `Assets/CSS/Account.css` and `Assets/JS/Account.js` cover account UI.
 
 ### Completed cleanup and troubleshooting

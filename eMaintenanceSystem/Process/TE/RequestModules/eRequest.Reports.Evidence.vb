@@ -1,93 +1,314 @@
-﻿
-Imports System.Data.SqlClient
+﻿Imports System.Data.SqlClient
 Imports System.IO
+Imports System.Collections.Generic
+Imports System.Globalization
 Imports GemBox.Spreadsheet
-Imports Newtonsoft.Json.Linq
-Imports eMaintenanceViewer.ViewerData
-Imports GemBox.Pdf
-Imports System.Drawing
 
 Partial Public Class eRequest_TE
 
-    Protected Sub btnEMPrintPDF_Click(sender As Object, e As EventArgs) Handles btnEMPrintPDF.Click
-        Me.EMakingPrint(Me.lblbmID.Text, True)
+    ' The project uses GemBox Free mode. Never silently discard evidence at its limits.
+    Private Const EvidenceReportRowsPerSheet As Integer = 150
+    Private Const EvidenceReportTemplateMessage As String = "CWC template number/order does not match the evidence mapping. Check the deployed CWC.xlsx."
+    Private Const EvidenceReportLimitMessage As String = "The evidence report exceeds 150 rows on one side under the current GemBox license. No partial report was generated."
+
+    Private Class NumberedEvidenceRow
+        Public ItemNumber As String = ""
+        Public Title As String = ""
+        Public Remarks As String = ""
+        Public CN As String = ""
+        Public Uploaded As String = ""
+        Public Uploader As String = ""
+        Public Picture As String = ""
+        Public FileStatus As String = ""
+        Public IsHeading As Boolean
+    End Class
+
+    ' All existing evidence print actions now use the numbered report.
+    Private Sub EMakingPrint(bmID As String, isPdf As Boolean)
+        If Not IsSelectedAttachmentBM(bmID) Then Exit Sub
+        Dim bmNumber As Integer = Integer.Parse(bmID)
+        Dim photos As New DataTable()
+        Dim files As New DataTable()
+        Dim machine As String = ""
+        Dim detailsLine As String = ""
+        Dim contextLine As String = ""
+        Dim timingLine As String = ""
+        Dim showBeforeFiles As Boolean = MayViewAttachment("BEFORE")
+        Dim showAfterFiles As Boolean = MayViewAttachment("AFTER")
+        Dim attachmentsReady As Boolean = AttachmentTableReady()
+
+        Using connection As New SqlConnection(connStr)
+            connection.Open()
+            Using command As New SqlCommand("SELECT MCNo, TesterNo, DeviceName, LOTNo, [Process], StartOfRepair, EndOfRepair, WaitingTime1, RepairTime1, OPRemarks, PMConfirmGLOPReqBy, RepairedByEnd FROM dbo.ViewTEData_Test WHERE bmID=@bmID", connection)
+                command.Parameters.Add("@bmID", SqlDbType.Int).Value = bmNumber
+                Using reader As SqlDataReader = command.ExecuteReader()
+                    If Not reader.Read() Then Exit Sub
+                    machine = reader("MCNo").ToString()
+                    contextLine = "Process: " & reader("Process").ToString() & "   |   Machine: " & machine &
+                        "   |   Tester: " & reader("TesterNo").ToString() & "   |   Device: " & reader("DeviceName").ToString() &
+                        "   |   Lot: " & reader("LOTNo").ToString()
+                    Dim waiting As Decimal
+                    Dim repair As Decimal
+                    Dim stopTime As String = "N/A"
+                    If Decimal.TryParse(reader("WaitingTime1").ToString(), waiting) AndAlso Decimal.TryParse(reader("RepairTime1").ToString(), repair) Then
+                        stopTime = (waiting + repair).ToString() & " mins."
+                    End If
+                    Dim inCharge As String = reader("PMConfirmGLOPReqBy").ToString()
+                    Dim repairedBy As String = reader("RepairedByEnd").ToString()
+                    If repairedBy <> "" AndAlso repairedBy <> inCharge Then inCharge &= If(inCharge = "", "", ", ") & repairedBy
+                    detailsLine = "In charge: " & inCharge & "   |   NG mode: " & tbxTestNoNG.Text & "   |   OP remarks: " & reader("OPRemarks").ToString()
+                    timingLine = "Start repair: " & EvidenceReportDate(reader("StartOfRepair")) & "   |   End repair: " &
+                        EvidenceReportDate(reader("EndOfRepair")) & "   |   Total stop time: " & stopTime
+                End Using
+            End Using
+            Using command As New SqlCommand("SELECT BMEvidenceID, Condition, BMEvidence_Category, BMEvidence_Title, BMEvidence_Desc, BMEvidence_ImgFile, TelekoEvidence, TelekoCheckingData, Ideas, WaferNo, CN, BMEvidence_DateTime, BMEvidence_UploadedBy FROM dbo.TEBMEvidenceMaking WHERE bmID=@bmID ORDER BY BMEvidenceID", connection)
+                command.Parameters.Add("@bmID", SqlDbType.Int).Value = bmNumber
+                Using adapter As New SqlDataAdapter(command)
+                    adapter.Fill(photos)
+                End Using
+            End Using
+            If attachmentsReady AndAlso (showBeforeFiles OrElse showAfterFiles) Then
+                Using command As New SqlCommand("SELECT Condition, FileName, FileBytes, Remarks, UploadedAt, UploadedBy FROM dbo.TEBMAttachment WHERE bmID=@bmID AND ((Condition='BEFORE' AND @before=1) OR (Condition='AFTER' AND @after=1)) ORDER BY AttachmentID", connection)
+                    command.Parameters.Add("@bmID", SqlDbType.Int).Value = bmNumber
+                    command.Parameters.Add("@before", SqlDbType.Bit).Value = showBeforeFiles
+                    command.Parameters.Add("@after", SqlDbType.Bit).Value = showAfterFiles
+                    Using adapter As New SqlDataAdapter(command)
+                        adapter.Fill(files)
+                    End Using
+                End Using
+            End If
+        End Using
+
+        SpreadsheetInfo.SetLicense("FREE-LIMITED-KEY")
+        ' CWC.xlsx defines the report layout, headers, number order, dimensions and styles.
+        Dim workbook As ExcelFile = ExcelFile.Load(Server.MapPath("~/Templates/CWC.xlsx"))
+        Try
+            For Each condition As String In {"BEFORE", "AFTER"}
+                Dim rows As List(Of NumberedEvidenceRow) = BuildNumberedEvidenceRows(photos, files, condition,
+                    attachmentsReady AndAlso If(condition = "BEFORE", showBeforeFiles, showAfterFiles))
+                WriteEvidenceSheet(workbook.Worksheets(condition), condition, bmID, contextLine, timingLine, detailsLine, rows)
+            Next
+        Catch ex As InvalidOperationException When ex.Message = EvidenceReportLimitMessage OrElse ex.Message = EvidenceReportTemplateMessage
+            ShowQualityEvidenceMessage(ex.Message)
+            Exit Sub
+        End Try
+
+        Dim fileName As String = "BM-" & bmID & "-Evidence"
+        If isPdf Then
+            Dim options As New GemBox.Spreadsheet.PdfSaveOptions()
+            options.ImageDpi = 220
+            options.SelectionType = SelectionType.EntireFile
+            workbook.Save(Response, fileName & ".pdf", options)
+        Else
+            Dim options As New XlsxSaveOptions()
+            options.ImageDpi = 220
+            workbook.Save(Response, fileName & ".xlsx", options)
+        End If
     End Sub
 
-    'The legacy CWC template has a fixed number of category image slots.
-    'Keep those pages intact and append a separate sheet only when Quality Check evidence exists.
-    Private Sub AppendQualityEvidenceReport(workbook As ExcelFile, connection As SqlConnection, bmId As String)
-        Using command As New SqlCommand("SELECT BMEvidence_Title, Condition, BMEvidence_Desc, BMEvidence_ImgFile FROM TEBMEvidenceMaking WHERE bmID=@bmID AND BMEvidence_Category=@category ORDER BY CASE WHEN Condition='BEFORE' THEN 0 ELSE 1 END, BMEvidenceID", connection)
-            command.Parameters.AddWithValue("@bmID", bmId)
-            command.Parameters.AddWithValue("@category", QualityEvidenceCategory)
-            Using reader As SqlDataReader = command.ExecuteReader()
-                If Not reader.HasRows Then Exit Sub
-                Dim sheet As ExcelWorksheet = workbook.Worksheets.Add("Quality Check Evidence")
-                sheet.Columns(0).Width = 12 * 256
-                sheet.Columns(1).Width = 29 * 256
-                sheet.Columns(2).Width = 33 * 256
-                sheet.Columns(3).Width = 37 * 256
-                sheet.Cells("A1").Value = "QUALITY CHECK EVIDENCE"
-                sheet.Cells("A2").Value = "BM ID: " & bmId
-                sheet.Cells("A3").Value = "CONDITION"
-                sheet.Cells("B3").Value = "CHECK ITEM"
-                sheet.Cells("C3").Value = "REMARKS"
-                sheet.Cells("D3").Value = "PICTURE"
-                For column As Integer = 0 To 3
-                    sheet.Cells(2, column).Style.Font.Weight = ExcelFont.BoldWeight
-                Next
+    Private Function EvidenceReportDate(value As Object) As String
+        Dim result As DateTime
+        If DateTime.TryParse(Convert.ToString(value), result) Then Return result.ToString("MM-dd-yyyy hh:mm:ss tt", CultureInfo.InvariantCulture)
+        Return "N/A"
+    End Function
 
-                Dim row As Integer = 3
-                While reader.Read()
-                    Dim title As String = reader("BMEvidence_Title").ToString()
-                    Dim path As String = reader("BMEvidence_ImgFile").ToString()
-                    sheet.Cells(row, 0).Value = reader("Condition").ToString()
-                    sheet.Cells(row, 1).Value = title
-                    sheet.Cells(row, 2).Value = reader("BMEvidence_Desc").ToString()
-                    sheet.Cells(row, 1).Style.WrapText = True
-                    sheet.Cells(row, 2).Style.WrapText = True
-                    sheet.Rows(row).Height = 3300
-                    If IsQualityNotApplicable(title) Then
-                        If String.IsNullOrWhiteSpace(reader("BMEvidence_Desc").ToString()) OrElse QualityPictureExists(path) Then
-                            sheet.Cells(row, 3).Value = "Invalid N/A evidence"
-                        Else
-                            sheet.Cells(row, 3).Value = "N/A (reason recorded)"
-                        End If
-                    ElseIf String.IsNullOrWhiteSpace(path) AndAlso
-                        (title = "External equipment settings" OrElse title = "Last test number" OrElse title = "No IC check") AndAlso
-                        Not String.IsNullOrWhiteSpace(reader("BMEvidence_Desc").ToString()) Then
-                        sheet.Cells(row, 3).Value = "N/A / no picture (reason recorded)"
-                    ElseIf QualityPictureExists(path) Then
-                        Dim fullPath As String = "//172.26.220.161/TEeMaintenanceSystem" & path.Substring(1)
-                        Try
-                            Dim width As Double
-                            Dim height As Double
-                            Using picture As System.Drawing.Image = System.Drawing.Image.FromFile(fullPath)
-                                Dim scale As Double = Math.Min(235.0 / picture.Width, 205.0 / picture.Height)
-                                width = picture.Width * scale
-                                height = picture.Height * scale
-                            End Using
-                            sheet.Pictures.Add(fullPath, "D" & (row + 1).ToString(), width, height, LengthUnit.Pixel)
-                        Catch
-                            sheet.Cells(row, 3).Value = "Picture could not be loaded"
-                        End Try
-                    Else
-                        sheet.Cells(row, 3).Value = "Picture unavailable"
+    Private Function BuildNumberedEvidenceRows(photos As DataTable, files As DataTable, condition As String, canListFiles As Boolean) As List(Of NumberedEvidenceRow)
+        Dim result As New List(Of NumberedEvidenceRow)
+        For item As Integer = 1 To EvidenceItems.GetLength(0)
+            If Not EvidenceItemVisible(item, condition) Then Continue For
+            Dim number As String = If(item <= 19, item.ToString(), "")
+            Dim heading As String = ""
+            If item = 19 AndAlso Not AttachmentTableReady() Then heading = " - DATABASE SETUP PENDING"
+            If item = 13 AndAlso condition = "AFTER" AndAlso txtReqProc.Text = "EDS" Then heading = " - N/A FOR EDS"
+            Dim details As New List(Of NumberedEvidenceRow)
+            If item = 19 Then
+                If canListFiles Then
+                    For Each attachment As DataRow In files.Rows
+                        If attachment("Condition").ToString().Trim().ToUpperInvariant() <> condition Then Continue For
+                        details.Add(New NumberedEvidenceRow With {
+                            .ItemNumber = number, .Title = attachment("FileName").ToString(),
+                            .Remarks = attachment("Remarks").ToString(), .Uploaded = EvidenceReportDate(attachment("UploadedAt")),
+                            .Uploader = attachment("UploadedBy").ToString(), .FileStatus = "Attached file (" & attachment("FileBytes").ToString() & " bytes)"
+                        })
+                    Next
+                ElseIf AttachmentTableReady() Then
+                    heading &= " - attachment listing not available for this access"
+                End If
+            Else
+                For Each saved As DataRow In photos.Rows
+                    If saved("Condition").ToString().Trim().ToUpperInvariant() <> condition Then Continue For
+                    If EvidenceSlot(saved("BMEvidence_Category").ToString(), saved("BMEvidence_Title").ToString(), condition) = item Then
+                        AddNumberedPhotoRows(details, saved, number, False)
                     End If
-                    row += 1
-                End While
-                sheet.PrintOptions.PaperType = PaperType.A4
-                sheet.PrintOptions.Portrait = False
-                sheet.PrintOptions.FitToPage = True
-                sheet.PrintOptions.FitWorksheetWidthToPages = 1
-                sheet.PrintOptions.FitWorksheetHeightToPages = 0
-                sheet.PrintOptions.HorizontalCentered = True
-            End Using
-        End Using
+                Next
+            End If
+            If details.Count = 0 AndAlso (item <> 19 OrElse canListFiles) AndAlso EvidenceItemAvailable(item, condition) Then
+                heading &= " - NO EVIDENCE RECORDED"
+            End If
+            result.Add(New NumberedEvidenceRow With {.ItemNumber = number, .Title = heading, .IsHeading = True})
+            result.AddRange(details)
+        Next
+
+        ' Omit opposite-side placeholders, but retain actual saved history under its own heading.
+        Dim historical As New List(Of NumberedEvidenceRow)
+        For Each saved As DataRow In photos.Rows
+            If saved("Condition").ToString().Trim().ToUpperInvariant() <> condition Then Continue For
+            Dim slot As Integer = EvidenceSlot(saved("BMEvidence_Category").ToString(), saved("BMEvidence_Title").ToString(), condition)
+            If slot = 0 OrElse Not EvidenceItemVisible(slot, condition) Then AddNumberedPhotoRows(historical, saved, "", True)
+        Next
+        If condition = "AFTER" Then
+            ' Preserve records with a missing/unknown condition, labeled with the actual saved condition.
+            For Each saved As DataRow In photos.Rows
+                Dim savedSide As String = saved("Condition").ToString().Trim().ToUpperInvariant()
+                If savedSide <> "BEFORE" AndAlso savedSide <> "AFTER" Then AddNumberedPhotoRows(historical, saved, "", True)
+            Next
+        End If
+        result.Add(New NumberedEvidenceRow With {.IsHeading = True})
+        result.AddRange(historical)
+
+        If condition = "AFTER" Then
+            ' Preserve the old CWC's wafer, ideas and manual TELEKO checking fields.
+            result.Add(New NumberedEvidenceRow With {.IsHeading = True})
+            Dim seen As New HashSet(Of String)(StringComparer.Ordinal)
+            For Each saved As DataRow In photos.Rows
+                For Each field As String In {"WaferNo", "Ideas", "TelekoCheckingData"}
+                    Dim value As String = saved(field).ToString().Trim()
+                    If value = "" OrElse Not seen.Add(field & "|" & value) Then Continue For
+                    If field = "TelekoCheckingData" Then
+                        For Each line As String In value.Split("|"c)
+                            Dim values As String() = line.Split(","c)
+                            If values.Length = 4 Then
+                                If String.IsNullOrWhiteSpace(values(0) & values(1) & values(2) & values(3)) Then Continue For
+                                result.Add(New NumberedEvidenceRow With {.Title = "TELEKO checking", .Remarks =
+                                    "DUT #: " & values(0) & vbLf & "Sample IC: " & values(1) & vbLf & "Result: " & values(2) & vbLf & "Judgement: " & values(3)})
+                            ElseIf Not String.IsNullOrWhiteSpace(line) Then
+                                result.Add(New NumberedEvidenceRow With {.Title = "Historical TELEKO checking", .Remarks = line})
+                            End If
+                        Next
+                    Else
+                        result.Add(New NumberedEvidenceRow With {.Title = If(field = "WaferNo", "Wafer No.", "Ideas / proposed countermeasures"), .Remarks = value})
+                    End If
+                Next
+            Next
+        End If
+        Return result
+    End Function
+
+    Private Sub AddNumberedPhotoRows(rows As List(Of NumberedEvidenceRow), saved As DataRow, number As String, historical As Boolean)
+        Dim category As String = saved("BMEvidence_Category").ToString()
+        Dim title As String = saved("BMEvidence_Title").ToString()
+        Dim remarks As String = saved("BMEvidence_Desc").ToString()
+        Dim reference As String = saved("BMEvidence_ImgFile").ToString().Trim()
+        If reference = "~" Then reference = ""
+        Dim teleko As String = If(category = "TELEKO EVIDENCE", saved("TelekoEvidence").ToString().Trim(), "")
+        If teleko = "~" Then teleko = ""
+        If reference = "" Then reference = teleko
+        Dim noPicture As String = If(String.IsNullOrWhiteSpace(remarks), "No picture recorded", "N/A / no picture (see remarks)")
+        If category = QualityEvidenceCategory AndAlso IsQualityNotApplicable(title) Then
+            If String.IsNullOrWhiteSpace(remarks) Then
+                noPicture = "Invalid N/A - reason missing"
+                title &= vbLf & "N/A reason missing"
+            ElseIf reference = "" Then
+                noPicture = "N/A (reason recorded)"
+            End If
+            If reference <> "" Then title &= vbLf & "N/A with picture reference - verify"
+        End If
+        If String.IsNullOrWhiteSpace(title) Then title = category
+        If historical Then
+            Dim side As String = saved("Condition").ToString()
+            title = "Condition: " & If(String.IsNullOrWhiteSpace(side), "Not recorded", side) & vbLf &
+                "Category: " & category & vbLf & title
+        End If
+        Dim cn As String = If(category = "TEST BOARD", saved("CN").ToString(), "")
+        If cn = "0" Then cn = ""
+        rows.Add(New NumberedEvidenceRow With {
+            .ItemNumber = number, .Title = title, .Remarks = remarks, .CN = cn,
+            .Uploaded = EvidenceReportDate(saved("BMEvidence_DateTime")), .Uploader = saved("BMEvidence_UploadedBy").ToString(),
+            .Picture = reference, .FileStatus = noPicture
+        })
+        If teleko <> "" AndAlso Not String.Equals(reference, teleko, StringComparison.OrdinalIgnoreCase) Then
+            rows.Add(New NumberedEvidenceRow With {
+                .ItemNumber = number, .Title = title & vbLf & "Additional TELEKO picture", .Remarks = remarks,
+                .Uploaded = EvidenceReportDate(saved("BMEvidence_DateTime")), .Uploader = saved("BMEvidence_UploadedBy").ToString(),
+                .Picture = teleko
+            })
+        End If
+    End Sub
+
+    Private Sub WriteEvidenceSheet(sheet As ExcelWorksheet, condition As String, bmID As String, contextLine As String, timingLine As String, detailsLine As String, rows As List(Of NumberedEvidenceRow))
+        ' The two CWC sheets each contain six header rows and one heading/detail pair per group.
+        ' Count BEFORE inserting rows so the GemBox free license cannot silently drop evidence.
+        Dim requiredRows As Integer = 6 + rows.Count
+        For i As Integer = 0 To rows.Count - 1
+            If rows(i).IsHeading AndAlso (i = rows.Count - 1 OrElse rows(i + 1).IsHeading) Then requiredRows += 1
+        Next
+        If requiredRows > EvidenceReportRowsPerSheet Then Throw New InvalidOperationException(EvidenceReportLimitMessage)
+
+        sheet.Cells("A2").Value = condition & " CONDITION / BM ID: " & bmID
+        sheet.Cells("A3").Value = contextLine
+        sheet.Cells("A4").Value = timingLine
+        sheet.Cells("A5").Value = detailsLine
+        sheet.Rows(4).Height = Math.Max(sheet.Rows(4).Height, CInt(Math.Ceiling(detailsLine.Length / 125.0)) * 270 + 120)
+
+        Dim row As Integer = 6
+        Dim iRow As Integer = 0
+        While iRow < rows.Count
+            Dim heading As NumberedEvidenceRow = rows(iRow)
+            Dim firstDetail As Integer = iRow + 1
+            iRow = firstDetail
+            While iRow < rows.Count AndAlso Not rows(iRow).IsHeading
+                iRow += 1
+            End While
+            Dim count As Integer = iRow - firstDetail
+            Dim templateNumber As String = Convert.ToString(sheet.Cells(row, 0).Value)
+            Dim templateHeading As String = Convert.ToString(sheet.Cells(row, 1).Value)
+            If templateNumber <> heading.ItemNumber OrElse String.IsNullOrWhiteSpace(templateHeading) Then
+                Throw New InvalidOperationException(EvidenceReportTemplateMessage)
+            End If
+            ' Remove optional historical/form groups when empty. Numbered groups always remain.
+            If count = 0 AndAlso heading.ItemNumber = "" Then
+                sheet.Rows.Remove(row, 2)
+                Continue While
+            End If
+
+            sheet.Cells(row, 1).Value = templateHeading & heading.Title
+            If count = 0 Then
+                sheet.Rows.Remove(row + 1)
+                row += 1
+            Else
+                ' Copy the actual Excel detail row, including borders, font, wrapping and height.
+                If count > 1 Then sheet.Rows.InsertCopy(row + 2, count - 1, sheet.Rows(row + 1))
+                For j As Integer = 0 To count - 1
+                    WriteNumberedEvidenceRow(sheet, row + 1 + j, rows(firstDetail + j))
+                Next
+                row += 1 + count
+            End If
+        End While
+        sheet.NamedRanges.SetPrintArea(sheet.Cells.GetSubrange("A1", "G" & row.ToString()))
+    End Sub
+
+    Private Sub WriteNumberedEvidenceRow(sheet As ExcelWorksheet, row As Integer, entry As NumberedEvidenceRow)
+        sheet.Cells(row, 0).Value = entry.ItemNumber
+        sheet.Cells(row, 1).Value = entry.Title
+        sheet.Cells(row, 2).Value = entry.Remarks
+        sheet.Cells(row, 3).Value = entry.CN
+        sheet.Cells(row, 4).Value = entry.Uploaded
+        sheet.Cells(row, 5).Value = entry.Uploader
+        ' The template provides the normal picture height. Grow only when actual text needs it.
+        Dim titleLines As Integer = CInt(Math.Ceiling(entry.Title.Length / 26.0)) + entry.Title.Split(ChrW(10)).Length - 1
+        Dim remarkLines As Integer = CInt(Math.Ceiling(entry.Remarks.Length / 24.0)) + entry.Remarks.Split(ChrW(10)).Length - 1
+        Dim textHeight As Integer = Math.Min(7800, Math.Max(500, (Math.Max(titleLines, remarkLines) + 2) * 280))
+        If entry.Picture <> "" Then
+            sheet.Rows(row).Height = Math.Max(sheet.Rows(row).Height, textHeight)
+            AddEvidencePicture(sheet, entry.Picture, "G" & (row + 1).ToString(), 2.3, 1.6, "//172.26.220.161/TEeMaintenanceSystem", "~/Assets/Images/noimage.png")
+        Else
+            sheet.Rows(row).Height = textHeight
+            sheet.Cells(row, 6).Value = entry.FileStatus
+        End If
     End Sub
 
     'Only resolve references in the existing TE evidence upload folder.
-    'Unassigned slots stay blank; existing TEST BOARD records retain the legacy placeholder.
-    Private Sub AddLegacyEvidencePicture(sheet As ExcelWorksheet, reference As String, anchor As String, width As Double, height As Double, storageRoot As String, placeholder As String, Optional showPlaceholderForEmpty As Boolean = False)
+    Private Sub AddEvidencePicture(sheet As ExcelWorksheet, reference As String, anchor As String, width As Double, height As Double, storageRoot As String, placeholder As String, Optional showPlaceholderForEmpty As Boolean = False)
         If String.IsNullOrWhiteSpace(reference) Then
             If showPlaceholderForEmpty Then sheet.Pictures.Add(Server.MapPath(placeholder), anchor, width, height, LengthUnit.Inch)
             Exit Sub
@@ -120,538 +341,8 @@ Partial Public Class eRequest_TE
         End Try
     End Sub
 
-    'Legacy Quality Condition pictures are not TEST BOARD connectors. Export populated records
-    'on their own visible sheet rather than the unrelated hidden Sheet1 or the CN5-CN8 grid.
-    Private Sub AppendLegacyQualityConditionReport(workbook As ExcelFile, connection As SqlConnection, bmId As String, storageRoot As String, placeholder As String)
-        Const sql As String = "SELECT BMEvidence_Category, BMEvidence_Desc, BMEvidence_ImgFile FROM TEBMEvidenceMaking WHERE bmID=@bmID AND BMEvidence_Category IN ('BEFORE QUALITY CONDITION','AFTER QUALITY CONDITION','IDEAL QUALITY CONDITION') ORDER BY CASE BMEvidence_Category WHEN 'BEFORE QUALITY CONDITION' THEN 0 WHEN 'AFTER QUALITY CONDITION' THEN 1 ELSE 2 END, BMEvidenceID"
-        Using command As New SqlCommand(sql, connection)
-            command.Parameters.AddWithValue("@bmID", bmId)
-            Using reader As SqlDataReader = command.ExecuteReader()
-                Dim sheet As ExcelWorksheet = Nothing
-                Dim row As Integer = 3
-                While reader.Read()
-                    Dim reference As String = reader("BMEvidence_ImgFile").ToString()
-                    Dim remarks As String = reader("BMEvidence_Desc").ToString()
-                    If String.IsNullOrWhiteSpace(reference) AndAlso String.IsNullOrWhiteSpace(remarks) Then Continue While
-                    If sheet Is Nothing Then
-                        sheet = workbook.Worksheets.Add("Quality Conditions")
-                        sheet.Columns(0).Width = 30 * 256
-                        sheet.Columns(1).Width = 36 * 256
-                        sheet.Columns(2).Width = 42 * 256
-                        sheet.Cells("A1").Value = "QUALITY CONDITIONS"
-                        sheet.Cells("A2").Value = "BM ID: " & bmId
-                        sheet.Cells("A3").Value = "CONDITION"
-                        sheet.Cells("B3").Value = "REMARKS"
-                        sheet.Cells("C3").Value = "PICTURE"
-                        For column As Integer = 0 To 2
-                            sheet.Cells(2, column).Style.Font.Weight = ExcelFont.BoldWeight
-                        Next
-                        sheet.PrintOptions.PaperType = PaperType.A4
-                        sheet.PrintOptions.Portrait = False
-                        sheet.PrintOptions.FitToPage = True
-                        sheet.PrintOptions.FitWorksheetWidthToPages = 1
-                        sheet.PrintOptions.FitWorksheetHeightToPages = 0
-                        sheet.PrintOptions.HorizontalCentered = True
-                    End If
-                    sheet.Cells(row, 0).Value = reader("BMEvidence_Category").ToString()
-                    sheet.Cells(row, 1).Value = remarks
-                    sheet.Cells(row, 0).Style.WrapText = True
-                    sheet.Cells(row, 1).Style.WrapText = True
-                    sheet.Rows(row).Height = 3300
-                    If String.IsNullOrWhiteSpace(reference) Then
-                        sheet.Cells(row, 2).Value = "No image reference"
-                    Else
-                        AddLegacyEvidencePicture(sheet, reference, "C" & (row + 1).ToString(), 2.8, 2.1, storageRoot, placeholder)
-                    End If
-                    row += 1
-                End While
-            End Using
-        End Using
-    End Sub
-
-    'CN1-CN8 are picture positions. Reserve explicit assignments before filling empty slots.
-    'CN9 remains the whole-board picture; overflow beyond available slots is retained separately.
-    Private Sub AppendTestBoardEvidence(workbook As ExcelFile, mainSheet As ExcelWorksheet, boardSheet As ExcelWorksheet, connection As SqlConnection, bmId As String, storageRoot As String, placeholder As String)
-        Dim beforeAnchors As String() = {"B45", "D45", "B49", "D49", "A3", "C3", "A7", "C7", "F45"}
-        Dim afterAnchors As String() = {"J45", "L45", "J49", "L49", "G3", "I3", "G7", "I7", "N45"}
-        Dim usedSlots As New System.Collections.Generic.HashSet(Of String)(StringComparer.Ordinal)
-        Dim appendix As ExcelWorksheet = Nothing
-        Dim row As Integer = 3
-        'Process the first record for every explicit slot before any repeated uploads.
-        'Prefer populated references over empty legacy records, then use evidence ID order.
-        Const sql As String = "WITH BoardRows AS (" &
-            "SELECT BMEvidenceID, Condition, CN, BMEvidence_Title, BMEvidence_Desc, BMEvidence_ImgFile, " &
-            "CASE WHEN LTRIM(RTRIM(ISNULL(BMEvidence_ImgFile,''))) IN ('','~') THEN 1 ELSE 0 END AS EmptyReference, " &
-            "ROW_NUMBER() OVER (PARTITION BY UPPER(LTRIM(RTRIM(ISNULL(Condition,'')))), UPPER(LTRIM(RTRIM(ISNULL(CN,'')))) " &
-            "ORDER BY CASE WHEN LTRIM(RTRIM(ISNULL(BMEvidence_ImgFile,''))) IN ('','~') THEN 1 ELSE 0 END, BMEvidenceID) AS SlotRank " &
-            "FROM TEBMEvidenceMaking WHERE bmID=@bmID AND BMEvidence_Category='TEST BOARD') " &
-            "SELECT * FROM BoardRows ORDER BY CASE WHEN SlotRank=1 THEN 0 ELSE 1 END, EmptyReference, BMEvidenceID"
-        Using command As New SqlCommand(sql, connection)
-            command.Parameters.AddWithValue("@bmID", bmId)
-            Using reader As SqlDataReader = command.ExecuteReader()
-                While reader.Read()
-                    Dim condition As String = reader("Condition").ToString().Trim().ToUpperInvariant()
-                    Dim connector As String = reader("CN").ToString().Trim().ToUpperInvariant()
-                    Dim reference As String = reader("BMEvidence_ImgFile").ToString()
-                    Dim connectorIndex As Integer
-                    Dim destination As Integer = 0
-                    If (condition = "BEFORE" OrElse condition = "AFTER") AndAlso
-                        connector.Length = 3 AndAlso connector.StartsWith("CN", StringComparison.Ordinal) AndAlso
-                        Integer.TryParse(connector.Substring(2), connectorIndex) AndAlso
-                        connectorIndex >= 1 AndAlso connectorIndex <= 9 Then
-                        If usedSlots.Add(condition & ":" & connector) Then
-                            destination = connectorIndex
-                        ElseIf connectorIndex <= 8 Then
-                            'All explicitly assigned positions have already been reserved by the query.
-                            'Use the first free picture position on the same side; never borrow CN9.
-                            For candidate As Integer = 1 To 8
-                                If usedSlots.Add(condition & ":CN" & candidate.ToString()) Then
-                                    destination = candidate
-                                    Exit For
-                                End If
-                            Next
-                        End If
-                    End If
-                    If destination > 0 Then
-                        Dim sheet As ExcelWorksheet = If(destination >= 5 AndAlso destination <= 8, boardSheet, mainSheet)
-                        Dim anchor As String = If(condition = "BEFORE", beforeAnchors(destination - 1), afterAnchors(destination - 1))
-                        Dim width As Double = If(destination = 9, 1.46, If(destination >= 5 AndAlso destination <= 8, 1.26, 1.27))
-                        Dim height As Double = If(destination = 9, 1.66, If(destination >= 5 AndAlso destination <= 8, 0.88, 0.8))
-                        AddLegacyEvidencePicture(sheet, reference, anchor, width, height, storageRoot, placeholder, True)
-                        If destination <> connectorIndex Then
-                            System.Diagnostics.Trace.TraceInformation("TE evidence export: board evidence {0}, {1} {2} displayed in CN{3}.", reader("BMEvidenceID"), condition, connector, destination)
-                        End If
-                        Continue While
-                    End If
-
-                    'Only capacity overflow, repeated CN9 or unmapped records require the appendix.
-                    If appendix Is Nothing Then
-                        appendix = workbook.Worksheets.Add("Additional Test Board Evidence")
-                        appendix.Columns(0).Width = 14 * 256
-                        appendix.Columns(1).Width = 15 * 256
-                        appendix.Columns(2).Width = 19 * 256
-                        appendix.Columns(3).Width = 37 * 256
-                        appendix.Columns(4).Width = 42 * 256
-                        appendix.Cells("A1").Value = "ADDITIONAL TEST BOARD EVIDENCE"
-                        appendix.Cells("A2").Value = "BM ID: " & bmId
-                        appendix.Cells("A3").Value = "EVIDENCE ID"
-                        appendix.Cells("B3").Value = "CONDITION"
-                        appendix.Cells("C3").Value = "CONNECTOR"
-                        appendix.Cells("D3").Value = "TITLE / REMARKS"
-                        appendix.Cells("E3").Value = "PICTURE"
-                        For column As Integer = 0 To 4
-                            appendix.Cells(2, column).Style.Font.Weight = ExcelFont.BoldWeight
-                        Next
-                        appendix.PrintOptions.PaperType = PaperType.A4
-                        appendix.PrintOptions.Portrait = False
-                        appendix.PrintOptions.FitToPage = True
-                        appendix.PrintOptions.FitWorksheetWidthToPages = 1
-                        appendix.PrintOptions.FitWorksheetHeightToPages = 0
-                        appendix.PrintOptions.HorizontalCentered = True
-                    End If
-                    appendix.Cells(row, 0).Value = reader("BMEvidenceID").ToString()
-                    appendix.Cells(row, 1).Value = reader("Condition").ToString()
-                    appendix.Cells(row, 2).Value = reader("CN").ToString()
-                    appendix.Cells(row, 3).Value = (reader("BMEvidence_Title").ToString() & vbLf & reader("BMEvidence_Desc").ToString()).Trim()
-                    For column As Integer = 0 To 3
-                        appendix.Cells(row, column).Style.WrapText = True
-                    Next
-                    appendix.Rows(row).Height = 3300
-                    AddLegacyEvidencePicture(appendix, reference, "E" & (row + 1).ToString(), 2.8, 2.1, storageRoot, placeholder, True)
-                    row += 1
-                End While
-            End Using
-        End Using
-    End Sub
-
-    Private Sub EMakingPrint(bmID As String, isPdf As Boolean)
-        SpreadsheetInfo.SetLicense("FREE-LIMITED-KEY")
-        Dim wb As ExcelFile = ExcelFile.Load(Server.MapPath("~/Templates/CWC.xlsx"))
-        Dim ws As ExcelWorksheet = wb.Worksheets("FORMAT")
-        Dim ws_2 As ExcelWorksheet = wb.Worksheets("TESTBOARD")
-        Dim noImage As String = "~/Assets/Images/noimage.png"
-        Dim Filename As String = ""
-        Dim strFolder As String = "//172.26.220.161/TEeMaintenanceSystem"
-        'The legacy print footer contains &A (worksheet name) and &F (file name).
-        ws.HeadersFooters.DefaultPage.Footer.LeftSection.Content = String.Empty
-        ws.HeadersFooters.DefaultPage.Footer.CenterSection.Content = String.Empty
-        ws.Cells("D49").Value = "CN4"
-        ws.Cells("B69").Value = "TELEKO CHECKING"
-        ws.Cells("G71").Style.WrapText = False
-        ws.Cells("G71").Style.ShrinkToFit = True
-        Dim oConn As New SqlConnection
-        Dim ooConn As New SqlConnection
-        oConn = New SqlConnection(Me.connStr)
-        oConn.Open()
-
-        Dim mSQLStr1_A As String = "SELECT TOP 6 * From TEBMEvidenceMaking Where BMEvidence_Category = 'PHENOMENON' AND bmID=" & bmID & "  ORDER BY BMEvidenceID "
-        Dim mSQLStr2_A As String = "Select TOP 6 * From TEBMEvidenceMaking Where BMEvidence_Category = 'MACHINE COUNTER AND VISUAL BIN' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
-        Dim mSQLStr3_A As String = "Select TOP 6 * From TEBMEvidenceMaking Where BMEvidence_Category = 'PROGRAM LOADED' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
-        Dim mSQLStr5_A As String = "Select TOP 6 * From TEBMEvidenceMaking Where BMEvidence_Category = 'TEST CABLE' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
-        Dim mSQLStr6_A As String = "Select TOP 6 * From TEBMEvidenceMaking Where BMEvidence_Category = 'OTHER EVIDENCE' and bmID=" & bmID & "  ORDER BY BMEvidenceID "
-        Dim mSQLStr7_A As String = "SELECT TOP 4 * FROM TEBMEvidenceMaking where bmID = " & bmID & " and BMEvidence_Category='TELEKO EVIDENCE' and TelekoEvidence <> '' AND TelekoEvidence is not null"
-
-        Dim mSQLStr_Data As String = "Select Distinct TelekoCheckingData, TelekoEvidence, Ideas, Remarks, WaferNo,QualityDefect From TEBMEvidenceMaking Where bmID=" & bmID & " AND (BMEvidence_Category IS NULL OR BMEvidence_Category <> 'QUALITY CHECK') GROUP BY TelekoCheckingData, TelekoEvidence, Ideas, Remarks, WaferNo,QualityDefect"
-        Dim mSQLStr_Cat_Remarks As String = "select Distinct BMEvidence_Category, Condition, BMEvidence_Desc from TEBMEvidenceMaking where bmID = " & bmID & "  and BMEvidence_Category <> 'TELEKO EVIDENCE' AND BMEvidence_Desc <> ''"
-        Dim emCatR As New SqlCommand(mSQLStr_Cat_Remarks, oConn)
-        Dim emDRCat As SqlDataReader = (emCatR.ExecuteReader)
-
-        Do While emDRCat.Read
-            If emDRCat("BMEvidence_Category").ToString = "PHENOMENON" And emDRCat("Condition").ToString = "BEFORE" Then
-                ws.Cells("H20").Value = emDRCat("BMEvidence_Desc").ToString
-            ElseIf emDRCat("BMEvidence_Category").ToString = "PHENOMENON" And emDRCat("Condition").ToString = "AFTER" Then
-                ws.Cells("P20").Value = emDRCat("BMEvidence_Desc").ToString
-            ElseIf emDRCat("BMEvidence_Category").ToString = "MACHINE COUNTER AND VISUAL BIN" And emDRCat("Condition").ToString = "BEFORE" Then
-                ws.Cells("H31").Value = emDRCat("BMEvidence_Desc").ToString
-            ElseIf emDRCat("BMEvidence_Category").ToString = "MACHINE COUNTER AND VISUAL BIN" And emDRCat("Condition").ToString = "AFTER" Then
-                ws.Cells("P31").Value = emDRCat("BMEvidence_Desc").ToString
-            ElseIf emDRCat("BMEvidence_Category").ToString = "PROGRAM LOADED" And emDRCat("Condition").ToString = "BEFORE" Then
-                ws.Cells("H36").Value = emDRCat("BMEvidence_Desc").ToString
-            ElseIf emDRCat("BMEvidence_Category").ToString = "PROGRAM LOADED" And emDRCat("Condition").ToString = "AFTER" Then
-                ws.Cells("P36").Value = emDRCat("BMEvidence_Desc").ToString
-            ElseIf emDRCat("BMEvidence_Category").ToString = "TEST BOARD" And emDRCat("Condition").ToString = "BEFORE" Then
-                ws.Cells("H45").Value = emDRCat("BMEvidence_Desc").ToString
-            ElseIf emDRCat("BMEvidence_Category").ToString = "TEST BOARD" And emDRCat("Condition").ToString = "AFTER" Then
-                ws.Cells("P45").Value = emDRCat("BMEvidence_Desc").ToString
-            ElseIf emDRCat("BMEvidence_Category").ToString = "TEST CABLE" And emDRCat("Condition").ToString = "BEFORE" Then
-                ws.Cells("H54").Value = emDRCat("BMEvidence_Desc").ToString
-            ElseIf emDRCat("BMEvidence_Category").ToString = "TEST CABLE" And emDRCat("Condition").ToString = "AFTER" Then
-                ws.Cells("P54").Value = emDRCat("BMEvidence_Desc").ToString
-            ElseIf emDRCat("BMEvidence_Category").ToString = "OTHER EVIDENCE" And emDRCat("Condition").ToString = "BEFORE" Then
-                ws.Cells("H62").Value = emDRCat("BMEvidence_Desc").ToString
-            ElseIf emDRCat("BMEvidence_Category").ToString = "OTHER EVIDENCE" And emDRCat("Condition").ToString = "AFTER" Then
-                ws.Cells("P62").Value = emDRCat("BMEvidence_Desc").ToString
-            End If
-        Loop
-        emDRCat.Close()
-        ws.Cells("N12").Value = GetTEAssign(bmID)
-        Dim emDC1 As New SqlCommand(mSQLStr1_A, oConn)
-        Dim emDR1 As SqlDataReader = (emDC1.ExecuteReader)
-        Dim imagesDat1_A(5) As String
-        Dim imagesDat1_B(5) As String
-
-        imagesDat1_A(0) = ""
-        imagesDat1_A(1) = ""
-        imagesDat1_A(2) = ""
-        imagesDat1_A(3) = ""
-
-        imagesDat1_B(0) = ""
-        imagesDat1_B(1) = ""
-        imagesDat1_B(2) = ""
-        imagesDat1_B(3) = ""
-
-        Dim iCnt1A As Integer = 0
-        Dim iCnt1B As Integer = 0
-        Do While emDR1.Read
-
-            If (emDR1("Condition").ToString) = "BEFORE" Then
-                imagesDat1_A(iCnt1A) = emDR1("BMEvidence_ImgFile").ToString
-                iCnt1A += 1
-            Else
-                imagesDat1_B(iCnt1B) = emDR1("BMEvidence_ImgFile").ToString
-                iCnt1B += 1
-            End If
-
-        Loop
-        emDR1.Close()
-
-        AddLegacyEvidencePicture(ws, imagesDat1_A(0).ToString(), "B20", 1.3, 1.61, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat1_A(1).ToString(), "D20", 1.46, 1.61, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat1_A(2).ToString(), "F20", 1.52, 1.61, strFolder, noImage)
-
-        AddLegacyEvidencePicture(ws, imagesDat1_B(0).ToString(), "J20", 1.3, 1.61, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat1_B(1).ToString(), "L20", 1.46, 1.61, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat1_B(2).ToString(), "N20", 1.52, 1.61, strFolder, noImage)
-
-        Dim emDC2 As New SqlCommand(mSQLStr2_A, oConn)
-        Dim emDR2 As SqlDataReader = (emDC2.ExecuteReader)
-        Dim imagesDat2_A(5) As String
-        Dim imagesDat2_B(5) As String
-
-        imagesDat2_A(0) = ""
-        imagesDat2_A(1) = ""
-        imagesDat2_A(2) = ""
-        imagesDat2_A(3) = ""
-
-        imagesDat2_B(0) = ""
-        imagesDat2_B(1) = ""
-        imagesDat2_B(2) = ""
-        imagesDat2_B(3) = ""
-
-        Dim iCnt2A As Integer = 0
-        Dim iCnt2B As Integer = 0
-        Do While emDR2.Read
-
-            If (emDR2("Condition").ToString) = "BEFORE" Then
-                imagesDat2_A(iCnt2A) = emDR2("BMEvidence_ImgFile").ToString
-                iCnt2A += 1
-            Else
-                imagesDat2_B(iCnt2B) = emDR2("BMEvidence_ImgFile").ToString
-                iCnt2B += 1
-            End If
-
-        Loop
-        emDR2.Close()
-
-        AddLegacyEvidencePicture(ws, imagesDat2_A(0).ToString(), "B31", 1.29, 1.44, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat2_A(1).ToString(), "D31", 1.44, 1.44, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat2_A(2).ToString(), "F31", 1.48, 1.44, strFolder, noImage)
-
-        AddLegacyEvidencePicture(ws, imagesDat2_B(0).ToString(), "J31", 1.27, 1.44, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat2_B(1).ToString(), "L31", 1.48, 1.44, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat2_B(2).ToString(), "N31", 1.52, 1.44, strFolder, noImage)
-
-        Dim emDC3 As New SqlCommand(mSQLStr3_A, oConn)
-        Dim emDR3 As SqlDataReader = (emDC3.ExecuteReader)
-        Dim imagesDat3_A(5) As String
-        Dim imagesDat3_B(5) As String
-
-        imagesDat3_A(0) = ""
-        imagesDat3_A(1) = ""
-        imagesDat3_A(2) = ""
-        imagesDat3_A(3) = ""
-
-        imagesDat3_B(0) = ""
-        imagesDat3_B(1) = ""
-        imagesDat3_B(2) = ""
-        imagesDat3_B(3) = ""
-
-        Dim iCnt3A As Integer = 0
-        Dim iCnt3B As Integer = 0
-        Do While emDR3.Read
-            If (emDR3("Condition").ToString) = "BEFORE" Then
-                imagesDat3_A(iCnt3A) = emDR3("BMEvidence_ImgFile").ToString
-                iCnt3A += 1
-            Else
-                imagesDat3_B(iCnt3B) = emDR3("BMEvidence_ImgFile").ToString
-                iCnt3B += 1
-            End If
-        Loop
-        emDR3.Close()
-
-        AddLegacyEvidencePicture(ws, imagesDat3_A(0).ToString(), "B36", 1.27, 1.66, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat3_A(1).ToString(), "D36", 1.46, 1.66, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat3_A(2).ToString(), "F36", 1.46, 1.66, strFolder, noImage)
-
-        AddLegacyEvidencePicture(ws, imagesDat3_B(0).ToString(), "J36", 1.26, 1.66, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat3_B(1).ToString(), "L36", 1.46, 1.66, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat3_B(2).ToString(), "N36", 1.52, 1.66, strFolder, noImage)
-
-        AppendTestBoardEvidence(wb, ws, ws_2, oConn, bmID, strFolder, noImage)
-
-        Dim emDC5 As New SqlCommand(mSQLStr5_A, oConn)
-        Dim emDR5 As SqlDataReader = (emDC5.ExecuteReader)
-        Dim imagesDat5_A(5) As String
-        Dim imagesDat5_B(5) As String
-
-        imagesDat5_A(0) = ""
-        imagesDat5_A(1) = ""
-        imagesDat5_A(2) = ""
-        imagesDat5_A(3) = ""
-
-        imagesDat5_B(0) = ""
-        imagesDat5_B(1) = ""
-        imagesDat5_B(2) = ""
-        imagesDat5_B(3) = ""
-
-        Dim iCnt5A As Integer = 0
-        Dim iCnt5B As Integer = 0
-        Do While emDR5.Read
-            If (emDR5("Condition").ToString) = "BEFORE" Then
-                imagesDat5_A(iCnt5A) = emDR5("BMEvidence_ImgFile").ToString
-                iCnt5A += 1
-            Else
-                imagesDat5_B(iCnt5B) = emDR5("BMEvidence_ImgFile").ToString
-                iCnt5B += 1
-            End If
-
-        Loop
-        emDR5.Close()
-
-        AddLegacyEvidencePicture(ws, imagesDat5_A(0).ToString(), "B54", 1.27, 1.42, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat5_A(1).ToString(), "D54", 1.46, 1.42, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat5_A(2).ToString(), "F54", 1.46, 1.42, strFolder, noImage)
-
-        AddLegacyEvidencePicture(ws, imagesDat5_B(0).ToString(), "J54", 1.27, 1.42, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat5_B(1).ToString(), "L54", 1.46, 1.42, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat5_B(2).ToString(), "N54", 1.53, 1.42, strFolder, noImage)
-
-        Dim emDC6 As New SqlCommand(mSQLStr6_A, oConn)
-        Dim emDR6 As SqlDataReader = (emDC6.ExecuteReader)
-        Dim imagesDat6_A(10) As String
-        Dim imagesDat6_B(10) As String
-
-        imagesDat6_A(0) = ""
-        imagesDat6_A(1) = ""
-        imagesDat6_A(2) = ""
-        imagesDat6_A(3) = ""
-
-        imagesDat6_B(0) = ""
-        imagesDat6_B(1) = ""
-        imagesDat6_B(2) = ""
-        imagesDat6_B(3) = ""
-
-        Dim iCnt6A As Integer = 0
-        Dim iCnt6B As Integer = 0
-        Do While emDR6.Read
-            If (emDR6("Condition").ToString) = "BEFORE" Then
-                imagesDat6_A(iCnt6A) = emDR6("BMEvidence_ImgFile").ToString
-                iCnt6A += 1
-            Else
-                imagesDat6_B(iCnt6B) = emDR6("BMEvidence_ImgFile").ToString
-                iCnt6B += 1
-            End If
-
-        Loop
-        emDR6.Close()
-
-        AddLegacyEvidencePicture(ws, imagesDat6_A(0).ToString(), "B62", 1.27, 1.42, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat6_A(1).ToString(), "D62", 1.46, 1.42, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat6_A(2).ToString(), "F62", 1.46, 1.42, strFolder, noImage)
-
-        AddLegacyEvidencePicture(ws, imagesDat6_B(0).ToString(), "J62", 1.26, 1.42, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat6_B(1).ToString(), "L62", 1.46, 1.42, strFolder, noImage)
-        AddLegacyEvidencePicture(ws, imagesDat6_B(2).ToString(), "N62", 1.52, 1.42, strFolder, noImage)
-
-        Dim tsc1 As String = ""
-        Dim tsc2 As String = ""
-        Dim tsc3 As String = ""
-
-        Dim arrTeleko() As String = {"H", "J", "M", "O"} '
-        Dim intTeleko As Int32 = 0
-
-        Dim emDC_DataTeleko As New SqlCommand(mSQLStr7_A, oConn)
-        Dim emDR_DataTeleko As SqlDataReader = (emDC_DataTeleko.ExecuteReader)
-
-        Do While emDR_DataTeleko.Read
-            AddLegacyEvidencePicture(ws, emDR_DataTeleko("TelekoEvidence").ToString(), arrTeleko(intTeleko) + "70", 1.54, 1.4, strFolder, noImage)
-            intTeleko += 1
-        Loop
-        emDR_DataTeleko.Close()
-
-        Dim emDC_Data As New SqlCommand(mSQLStr_Data, oConn)
-        Dim emDR_Data As SqlDataReader = (emDC_Data.ExecuteReader)
-
-        Do While emDR_Data.Read
-            ws.Cells("B78").Value = emDR_Data("Ideas").ToString
-
-            ws.Cells("M7").Value = emDR_Data("WaferNo").ToString
-
-            Dim UProdLot As String = emDR_Data("TelekoCheckingData").ToString
-            If UProdLot <> "" Then
-                Dim arrQCData() As String = UProdLot.Split("|")
-                If arrQCData.Length = 5 Then
-                    Dim arrQCDataVal1() As String = arrQCData(0).Split(",")
-                    ws.Cells("B72").Value = arrQCDataVal1(0)
-                    ws.Cells("C72").Value = arrQCDataVal1(1)
-                    ws.Cells("E72").Value = arrQCDataVal1(2)
-                    ws.Cells("G72").Value = arrQCDataVal1(3)
-
-                    Dim arrQCDataVal2() As String = arrQCData(1).Split(",")
-                    ws.Cells("B73").Value = arrQCDataVal2(0)
-                    ws.Cells("C73").Value = arrQCDataVal2(1)
-                    ws.Cells("E73").Value = arrQCDataVal2(2)
-                    ws.Cells("G73").Value = arrQCDataVal2(3)
-
-                    Dim arrQCDataVal3() As String = arrQCData(2).Split(",")
-                    ws.Cells("B74").Value = arrQCDataVal3(0)
-                    ws.Cells("C74").Value = arrQCDataVal3(1)
-                    ws.Cells("E74").Value = arrQCDataVal3(2)
-                    ws.Cells("G74").Value = arrQCDataVal3(3)
-
-                    Dim arrQCDataVal4() As String = arrQCData(3).Split(",")
-                    ws.Cells("B75").Value = arrQCDataVal4(0)
-                    ws.Cells("C75").Value = arrQCDataVal4(1)
-                    ws.Cells("E75").Value = arrQCDataVal4(2)
-                    ws.Cells("G75").Value = arrQCDataVal4(3)
-
-                    Dim arrQCDataVal5() As String = arrQCData(4).Split(",")
-                    ws.Cells("B76").Value = arrQCDataVal5(0)
-                    ws.Cells("C76").Value = arrQCDataVal5(1)
-                    ws.Cells("E76").Value = arrQCDataVal5(2)
-                    ws.Cells("G76").Value = arrQCDataVal5(3)
-
-                End If
-            End If
-        Loop
-        emDR_Data.Close()
-
-        AppendLegacyQualityConditionReport(wb, oConn, bmID, strFolder, noImage)
-        AppendQualityEvidenceReport(wb, oConn, bmID)
-
-        Dim Sql As String = "SELECT * FROM ViewTEData_Test Where bmID ='" & bmID & "'"
-        Dim DC As New SqlCommand(Sql, oConn)
-        Dim DR = (DC.ExecuteReader)
-
-        Do While DR.Read
-            ws.Cells("M4").Value = DR("MCNo").ToString 'Mc no
-            ws.Cells("P4").Value = DR("TesterNo").ToString 'Mc no
-            ws.Cells("M6").Value = DR("DeviceName").ToString 'Device Name
-            ws.Cells("M8").Value = DR("LOTNo").ToString 'Lot No
-            ws.Cells("B5").Value = tbxTestNoNG.Text
-            ' Match the BM report's total machine stop time (waiting + repair).
-            ' Do not treat unavailable historical values as zero or fail the export.
-            Dim waitingMinutes As Decimal
-            Dim repairMinutes As Decimal
-            If Decimal.TryParse(DR("WaitingTime1").ToString, waitingMinutes) AndAlso
-               Decimal.TryParse(DR("RepairTime1").ToString, repairMinutes) Then
-                ws.Cells("Q10").Value = (waitingMinutes + repairMinutes).ToString() & " Mins."
-            Else
-                ws.Cells("Q10").Value = "N/A"
-            End If
-            ws.Cells("M14").Value = DR("OPRemarks").ToString
-
-            If (DR("StartOfRepair").ToString <> "") Then
-                Dim dts As DateTime = Convert.ToDateTime(DR("StartOfRepair").ToString)
-                ws.Cells("M10").Value = dts.ToString("MM-dd-yyyy") 'Start Date
-                ws.Cells("M11").Value = dts.ToString("hh:mm:ss tt", System.Globalization.CultureInfo.InvariantCulture) 'Start Time
-            End If
-
-            If (DR("EndOfRepair").ToString <> "") Then
-                Dim dte As DateTime = Convert.ToDateTime(DR("EndOfRepair").ToString)
-                ws.Cells("O10").Value = dte.ToString("MM-dd-yyyy") 'End Date
-                ws.Cells("O11").Value = dte.ToString("hh:mm:ss tt", System.Globalization.CultureInfo.InvariantCulture) 'End Time
-            End If
-
-            ws.PrintOptions.BottomMargin = (0)
-            ws.PrintOptions.LeftMargin = 0
-            ws.PrintOptions.TopMargin = 0
-            ws.PrintOptions.RightMargin = (0)
-            ws.PrintOptions.FitToPage = True
-            ws.PrintOptions.FitWorksheetWidthToPages = 1
-            ws.PrintOptions.FitWorksheetHeightToPages = 1
-            ws.PrintOptions.PaperType = PaperType.A4
-            ws.PrintOptions.HorizontalCentered = True
-            ws.PrintOptions.VerticalCentered = True
-            ws.PrintOptions.Portrait = True
-
-            ws_2.PrintOptions.BottomMargin = (0)
-            ws_2.PrintOptions.LeftMargin = 0
-            ws_2.PrintOptions.TopMargin = 0
-            ws_2.PrintOptions.RightMargin = (0)
-            ws_2.PrintOptions.FitToPage = True
-            ws_2.PrintOptions.FitWorksheetWidthToPages = 1
-            ws_2.PrintOptions.FitWorksheetHeightToPages = 1
-            ws_2.PrintOptions.PaperType = PaperType.A4
-            ws_2.PrintOptions.HorizontalCentered = True
-            ws_2.PrintOptions.VerticalCentered = True
-            ws_2.PrintOptions.Portrait = True
-
-            Dim response As HttpResponse = Me.Response
-            Dim ExcelSaveOptions = New XlsxSaveOptions()
-            ExcelSaveOptions.ImageDpi = 220
-            Dim PDFSaveOptions = New GemBox.Spreadsheet.PdfSaveOptions()
-            PDFSaveOptions.ImageDpi = 220
-            PDFSaveOptions.SelectionType = SelectionType.EntireFile
-
-            If isPdf = True Then
-                wb.Save(response, DR("MCNo") + "-" + DR("MCType") + ".pdf", PDFSaveOptions)
-            Else
-                wb.Save(response, DR("MCNo") + "-" + DR("MCType") + ".xlsx", ExcelSaveOptions)
-            End If
-        Loop
-        oConn.Close()
-
+    Protected Sub btnEMPrintPDF_Click(sender As Object, e As EventArgs) Handles btnEMPrintPDF.Click
+        Me.EMakingPrint(Me.lblbmID.Text, True)
     End Sub
 
     Protected Sub btnPrintEMPDF_Click(sender As Object, e As EventArgs) Handles btnPrintEMPDF.Click
