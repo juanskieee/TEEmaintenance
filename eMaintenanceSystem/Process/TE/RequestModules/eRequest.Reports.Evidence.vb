@@ -225,19 +225,13 @@ Partial Public Class eRequest_TE
                         sheet.Cells(row, 3).Value = "NO NEED"
                     Else
                         Dim path As String = QualityIdealReference(testerType, QualityIdealFiles(mode))
-                        Dim referenceStatus As String = ""
-                        If path = "" Then
-                            path = Server.MapPath("~/Assets/Images/noimage.png")
-                            referenceStatus = "Reference image not configured." & vbLf
-                        End If
                         Try
                             AddFittedEvidencePicture(sheet, sheet.Cells(row, 3), path)
                         Catch ex As Exception
                             AddFittedEvidencePicture(sheet, sheet.Cells(row, 3), Server.MapPath("~/Assets/Images/noimage.png"))
-                            referenceStatus = "Reference image unavailable." & vbLf
                         End Try
-                        sheet.Cells(row + 1, 3).Value = referenceStatus & note
-                        sheet.Rows(row + 1).Height = Math.Max(sheet.Rows(row + 1).Height, ReportTextHeight(referenceStatus & note, 28))
+                        sheet.Cells(row + 1, 3).Value = note
+                        sheet.Rows(row + 1).Height = Math.Max(sheet.Rows(row + 1).Height, ReportTextHeight(note, 28))
                     End If
                 End If
             Next
@@ -277,7 +271,7 @@ Partial Public Class eRequest_TE
                 Dim path As String = Server.MapPath("~/Templates/QualityIdealCondition/" & testerType & "/" & filename)
                 If File.Exists(path) Then Return path
         End Select
-        Return ""
+        Return Server.MapPath("~/Assets/Images/noimage.png")
     End Function
 
     Private Function EvidenceReportDate(value As Object, Optional format As String = "MM-dd-yyyy hh:mm:ss tt") As String
