@@ -13,7 +13,7 @@ This is the single maintained Markdown reference for completed changes, importan
 | Test 1 — development BM and Evidence Excel/PDF generation and layout | Completed for the requested FROM → TO scope; earlier measured results and follow-up fixes below. |
 | Maintenance History — headers, width, paging and CSV | Passed the reported development retest. |
 | TE Home counts/navigation, dashboard changes | Implemented; owner confirmed the Home follow-up after #67. Other role/data combinations still need routine regression testing. |
-| BEFORE/AFTER evidence-table — Phase 1 | Code implemented; native Windows build and authorized development retest pending. General attachments and revised report layouts deferred. |
+| BEFORE/AFTER evidence-table — Phase 1 | Code implemented; native Windows build and authorized development retest pending. Phase 2 attachments implemented in source (database setup and retest pending); Phase 3 report layouts deferred. |
 | Test 2 — create/approve dedicated request and unlock Quality Check | Last documented as not started; no later acceptance recorded. |
 | Test 3 — Quality Check upload/save/End Repair and appendices | Last documented as not started; depends on Test 2 and accessible evidence storage. |
 | Actual server-hosted photographs | Excluded from local development acceptance because the server share is unavailable there; verify on authorized IIS. |
@@ -113,7 +113,7 @@ Use disposable, authorized development BM fixtures and development evidence stor
 
 ### BEFORE/AFTER evidence-table improvement (Phase 1, 2026-12-19)
 
-**Status: Phase 1 implemented in source; development acceptance and Windows build pending. Phase 2 (general attachments) and Phase 3 (output regression/new format) remain outstanding.** Slides 15–18 request replacing the current evidence-entry format for both LSI/FT and EDS with BEFORE/AFTER tables, predefined and addable/deletable evidence rows, one-click photo upload, N/A handling, a required specification for OTHER, and upload/retrieval of general attachments.
+**Status: Phase 1 and Phase 2 implemented in source; native Windows build and development acceptance pending. Phase 2 requires the new attachment table below. Phase 3 (output regression/new format) remains outstanding.** Slides 15–18 request replacing the current evidence-entry format for both LSI/FT and EDS with BEFORE/AFTER tables, predefined and addable/deletable evidence rows, one-click photo upload, N/A handling, a required specification for OTHER, and upload/retrieval of general attachments.
 
 - **Scope:** the shared TE request form, not the dashboard. The BEFORE and AFTER grids show fixed item headings with ADD, and actual stored evidence underneath in evidence-ID order. EDIT opens the same entry form, DELETE is restricted to status 3 and the existing permission gates, and existing images can be enlarged. Group headings are display-only, never stored. No new database columns, procedures, project dependencies or templates.
 - **Item mapping (quotation slides 17–18):** the original 1–19 item numbers are retained, but opposite-side-only groups are omitted: BEFORE shows 1–12, 18–19; AFTER shows 1, 3–19. An unnumbered supplemental Quality Check heading remains on both tabs. The numbered items are:
@@ -135,15 +135,72 @@ Use disposable, authorized development BM fixtures and development evidence stor
   16. Tester Boards History, if changed (AFTER only)
   17. Manual TELEKO Check (AFTER only)
   18. Other Evidence (specification required)
-  19. Uploading of Files (both sides; visible but not enabled until Phase 2)
+  19. Uploading of Files (both sides; enabled once the Phase 2 table is deployed)
 
   New fixed items use short stable titles within the existing 50-character title field and existing legacy categories; labels show the full requested item. Additional photos are separate records under the item heading, with remarks per photo. Existing unlabeled legacy records still map to their original category's default item. Opposite-side-only groups and their saved rows are omitted from the grid without deleting or changing historical records; same-side process-inapplicable rows (such as item 13 on EDS AFTER) remain visible as N/A. Test Board retains CN selection. AFTER slots 11, 14, 15 reuse the existing QC items External equipment settings, Last test number and No IC check; N/A for those slots is allowed only when the corresponding QC judgment is N/A and the reason is entered, so a required picture cannot be bypassed.
 - **Upload:** ADD/EDIT selects the item and opens the shared entry form; fill remarks (OTHER and supplemental QC require an item, N/A requires a reason), then choose a JPEG/PNG or use Camera. Selecting a file automatically submits when validation passes; manual Upload / Save N/A or Update remains available. Camera is browser/device-dependent; file picker remains available. New legacy N/A entries use an empty image path instead of generating a fictitious file. Legacy generated paths are not rewritten.
 - **Validation and permissions:** server validates title/remarks limits, required OTHER, photo-or-N/A and JPEG/PNG contents. EDIT is a parameterized row-only UPDATE scoped to BMID, evidence ID, condition and category; TELEKO replacement updates its corresponding image reference too. Existing normal INSERT stored-procedure paths and associated legacy metadata are preserved. The four-category BEFORE unlock remains distinct-category based; the completion counters check six distinct legacy BEFORE categories (manual TELEKO is AFTER-only per slide 18) and all seven AFTER categories. This retains the category-based workflow rather than inventing new per-item mandatory gates. No historical BM data is changed by the PR itself.
-- **Styling consistency:** BEFORE/AFTER grids use the existing bordered GridView with gray, bold item-header rows only and white evidence rows (no alternating stripes or row-hover shading). ADD uses the dashboard Select button style; EDIT and DELETE use the Settings button style, with the existing Bootstrap plus, pencil and trash glyphicons on the left. Compact request-form fields and original thumbnail borders remain. No workflow, database, export or template changes; verify the rendered layout on the development site.
+- **Styling consistency:** BEFORE/AFTER grids use the existing bordered GridView with gray, bold item-header rows only and white evidence rows (no alternating stripes or row-hover shading). ADD uses the dashboard Select button style; EDIT and DELETE use the Settings button style, with the existing Bootstrap plus, edit and trash glyphicons on the left. Owner commit 59f1576 introduced photo-entry modals, uppercase headings and compact table typography; exclude glyphicons from the inherited span font rule. Remove the stray modal footer in the probe-ring section and preserve the canonical case-sensitive Quality Check titles for items 11, 14 and 15. Compact request-form fields and original thumbnail borders remain. No workflow, database, export or template changes; verify the rendered layout on the development site.
 - **Phase 1 retest:** the owner query returned no assigned status-3 test BMs. Create an authorized disposable EDS request via TESTEDSOP → TESTEDSGL → TESTEDSTE, and a genuine FT/LSI request via authorized FT accounts. Verify the original item numbering and opposite-side groups omitted, item 13 marked N/A on EDS AFTER, gray item-header rows only, icon buttons and their action permissions, fixed-row identity after reload, multiple custom OTHER rows, required specification and remarks, N/A with reason and empty path, JPEG/PNG checks, camera/file-picker fallback, edit/delete/reopen, correct four-category gate and six/seven category completion, QC applicability and legacy export regression. Do not write to historical BMs. No Python tests or test-generated files are included; use the normal Windows build and authorized development checks.
 - **Deployed save procedure preflight:** the returned parameter inventory confirms the BEFORE `spTESaveEvidence_Ver1` takes `@QualityDefect` and AFTER `spTESaveEvidence` does not. Both existing calls match their deployed signatures; no procedure change needed. Verify deployed view/row update permissions and native Windows Clean/Rebuild, IIS development share and live workflow tests before release.
-- **Phase 2:** general attachment upload/list/download requires a separate attachment record associated with the BM/evidence row, generated storage filenames, permitted type/size, and authorization on upload and download; confirm deployed schema before choosing implementation. No migration in this phase.
+### Phase 2 — General file attachments (item 19, both sides)
+
+**Status:** implementation ready for development deployment; the checked-in historical schema contains no dedicated attachment table. No database has been changed by this PR. The existing photo grid, category counters, stored procedures and XLSX/PDF exports are untouched.
+
+- Item 19 opens a separate upload modal using the original form styles. Each file appears under its BEFORE or AFTER heading with original filename, optional remarks (100 characters), date/time and uploader. Download uses its own action; Delete uses the existing status-3 permission gate. Both sides retain their original numbers. File attachments are not photos and cannot satisfy any required photo/QC category.
+- Allow one file per upload, 10 MiB maximum (10,485,760 bytes), .pdf, .xlsx, .xls, .docx, .doc, .pptx, .ppt, .txt and .csv. Server checks extension, size, and basic PDF/Office signatures; this is not malware scanning. Files are delivered as downloads only, never executed or exposed as public URLs.
+- Storage (revised before merging PR #101): actual files live under the same shared system root used by photo evidence, in `Upload/TEAttachments/`. Filename on disk is a unique GUID plus the permitted original extension; downloads restore the original filename. The metadata-only `dbo.TEBMAttachment` table records BMID, side, original/stored filename, file size, remarks, uploader and date. No binary file contents are stored in SQL.
+- The application creates the attachment subfolder on the existing evidence share when first used; grant the IIS application identity create/write/read/delete access on that subfolder. Do not configure a public virtual directory pointing directly to it. The application Web.config hides the `TEAttachments` URL segment; validate direct URL requests are denied on the deployed IIS site, while authenticated in-app downloads work. Include this folder alongside existing Upload assets in backups and preserve it during publish.
+- Files are saved before metadata insert; a confirmed rejected insert attempts to remove its new file. An uncertain SQL/network failure can leave a recoverable unused file; reopen the BM before retrying. Delete removes the authorized metadata record then attempts physical deletion; if storage deletion fails the user receives a cleanup warning. An administrator can reconcile the folder against StoredFileName records, never delete unmatched files automatically.
+- Existing evidence records are unchanged. Item 19 stays DATABASE SETUP PENDING until the metadata table has the required StoredFileName and FileBytes columns.
+- Reuse authenticated dashboard-session BM selection and the existing visible/editable evidence panels. Download/delete are scoped to BMID, side and attachment ID. Upload/delete recheck the BM status and TE assignment in SQL. Read-only roles with access to the evidence tab may download; they cannot upload/delete.
+
+**Development database setup — run manually after confirming the database name and schema.** Do not run on production until development acceptance and database-owner approval. The historical schema dump remains the baseline; this metadata-only DDL supersedes the earlier unmerged binary-storage proposal. If the earlier draft table was already created, stop and inspect its rows/columns before any schema change; do not drop it or run a destructive conversion automatically.
+
+```sql
+-- Read-only preflight: confirm the BM master and whether the attachment table already exists.
+SELECT DB_NAME() AS DatabaseName,
+       OBJECT_ID(N'dbo.TEBMMaintenance', N'U') AS BMTableID,
+       OBJECT_ID(N'dbo.TEBMAttachment', N'U') AS AttachmentTableID,
+       COL_LENGTH(N'dbo.TEBMAttachment', N'StoredFileName') AS StoredFileNameBytes,
+       COL_LENGTH(N'dbo.TEBMAttachment', N'FileBytes') AS FileBytesColumnLength;
+
+-- Development only: create the separate attachment table if missing.
+IF OBJECT_ID(N'dbo.TEBMAttachment', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.TEBMAttachment (
+        AttachmentID int IDENTITY(1,1) NOT NULL PRIMARY KEY,
+        bmID int NOT NULL,
+        Condition varchar(10) NOT NULL,
+        FileName nvarchar(255) NOT NULL,
+        Remarks nvarchar(100) NOT NULL DEFAULT N'',
+        UploadedAt datetime NOT NULL DEFAULT GETDATE(),
+        UploadedBy varchar(20) NOT NULL,
+        StoredFileName varchar(50) NOT NULL UNIQUE,
+        FileBytes int NOT NULL,
+        CONSTRAINT FK_TEBMAttachment_BM FOREIGN KEY (bmID) REFERENCES dbo.TEBMMaintenance(bmID),
+        CONSTRAINT CK_TEBMAttachment_Condition CHECK (Condition IN ('BEFORE','AFTER')),
+        CONSTRAINT CK_TEBMAttachment_Size CHECK (FileBytes BETWEEN 1 AND 10485760)
+    );
+    CREATE INDEX IX_TEBMAttachment_BM_Side ON dbo.TEBMAttachment (bmID, Condition, AttachmentID);
+END;
+-- Confirm application DB identity has SELECT, INSERT and DELETE on this table.
+-- If the table already exists without StoredFileName/FileBytes, stop and inspect it;
+-- this script intentionally does not drop or alter an existing table.
+```
+
+**Retest:** use a disposable assigned status-3 EDS request (TESTEDSOP → TESTEDSGL → TESTEDSTE); repeat with a genuine authorized FT/LSI request. Upload distinct permitted files with remarks to both sides; check physical files in Upload/TEAttachments and original/stored filenames and sizes in the metadata query; reload, download and compare filename/bytes. Verify cross-side separation, invalid type/oversized rejection, unique names on duplicate original filenames, direct URL denial, proper message if storage is unavailable, delete confirmation and only status-3 authorized delete (both row and physical file removed). Test read-only access to this same fixture with an authorized read-only account (not a historical BM), and confirm absence of new required photo categories or report changes. Test items 11/14/15 with their canonical QC titles and both photo modals. No Python tests or generated test files.
+
+```sql
+-- Read-only: replace with the actual disposable development BMID.
+DECLARE @BMID int = 0;
+SELECT AttachmentID, bmID, Condition, FileName, StoredFileName, FileBytes,
+       Remarks, UploadedAt, UploadedBy
+FROM dbo.TEBMAttachment
+WHERE bmID = @BMID
+ORDER BY Condition, AttachmentID;
+```
+
 - **Phase 3:** validate existing GemBox BM/Evidence XLSX/PDF, legacy visibility and conditional QC/TESTBOARD appendices; implement the requested revised evidence-report formats separately. Legacy exports have fixed slots; do not claim all new extra rows can be printed yet.
 
 ## 4. Dashboard, Home and Maintenance History

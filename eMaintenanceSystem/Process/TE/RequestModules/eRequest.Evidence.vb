@@ -22,11 +22,11 @@ Partial Public Class eRequest_TE
     {"COLOR CODING MATCHING AND LABEL MATCHING TESTBOX / TESTBOARD CN / BRIDGE CABLE COLOR CODING", "TEST BOARD", "TESTBOX / TESTBOARD CN / BRIDGE CABLE"},
     {"COLOR CODING MATCHING AND LABEL MATCHING TESTER CABLE COLOR CODING", "TEST CABLE", "TESTER CABLE COLOR / LABEL MATCHING"},
     {"COLOR CODING MATCHING AND LABEL MATCHING TESTER BOARDS (ICT2000, ICT8000, ICT90XX PINELE)", "TEST BOARD", "TESTER BOARDS COLOR / LABEL MATCHING"},
-    {"EXTERNAL POWER SUPPLY AND CURRENT SETTING VALUE", "OTHER EVIDENCE", "EXTERNAL EQUIPMENT SETTINGS"},
+    {"EXTERNAL POWER SUPPLY AND CURRENT SETTING VALUE", "OTHER EVIDENCE", "External equipment settings"},
     {"WHEN TE MEMBER USE GOLDEN SAMPLE", "OTHER EVIDENCE", "GOLDEN SAMPLE"},
     {"TE VISUAL BIN WITH CHIGIRI (FOR FL, FT, MEMS)", "MACHINE COUNTER AND VISUAL BIN", "TE VISUAL BIN WITH CHIGIRI"},
-    {"LAST TEST NUMBER CHECK EVIDENCE", "QUALITY CHECK", "LAST TEST NUMBER"},
-    {"NO IC CHECK EVIDENCE", "QUALITY CHECK", "NO IC CHECK"},
+    {"LAST TEST NUMBER CHECK EVIDENCE", "QUALITY CHECK", "Last test number"},
+    {"NO IC CHECK EVIDENCE", "QUALITY CHECK", "No IC check"},
     {"TESTER BOARDS HISTORY (IF TESTER BOARD WAS CHANGE)", "OTHER EVIDENCE", "TESTER BOARDS HISTORY"},
     {"MANUAL TELEKO CHECK", "TELEKO EVIDENCE", "MANUAL TELEKO CHECK"},
     {"OTHER EVIDENCE - PLEASE SPECIFY", "OTHER EVIDENCE", ""},
@@ -46,7 +46,8 @@ Partial Public Class eRequest_TE
     End Function
 
     Private Function EvidenceItemAvailable(item As Integer, condition As String) As Boolean
-        If item < 1 OrElse item > EvidenceItems.GetLength(0) OrElse item = 19 Then Return False
+        If item < 1 OrElse item > EvidenceItems.GetLength(0) Then Return False
+        If item = 19 Then Return AttachmentTableReady()
         Return EvidenceItemVisible(item, condition) AndAlso Not (condition = "AFTER" AndAlso item = 13 AndAlso txtReqProc.Text = "EDS")
     End Function
 
@@ -57,7 +58,7 @@ Partial Public Class eRequest_TE
     End Function
 
     Private Function EvidenceHeading(item As Integer, condition As String) As String
-        If item = 19 Then Return EvidenceItems(item - 1, 0) & " (Phase 2 - pending)"
+        If item = 19 AndAlso Not AttachmentTableReady() Then Return EvidenceItems(item - 1, 0) & " (DATABASE SETUP PENDING)"
         If condition = "AFTER" AndAlso item = 13 AndAlso txtReqProc.Text = "EDS" Then Return EvidenceItems(item - 1, 0) & " - N/A for EDS"
         Return EvidenceItems(item - 1, 0)
     End Function
@@ -185,11 +186,16 @@ Partial Public Class eRequest_TE
         Next
         display.Columns.Add("IsHeading", GetType(Boolean))
         display.Columns.Add("CanEdit", GetType(Boolean))
+        display.Columns.Add("AttachmentID", GetType(Integer)).DefaultValue = 0
         For item As Integer = 1 To EvidenceItems.GetLength(0)
             If Not EvidenceItemVisible(item, condition) Then Continue For
             Dim allowed As Boolean = EvidenceItemAvailable(item, condition)
             display.Rows.Add(-item, item.ToString(), If(item <= 19, item.ToString(), ""), EvidenceHeading(item, condition),
-                             "", "", "", "", "", True, allowed)
+                             "", "", "", "", "", True, allowed, 0)
+            If item = 19 Then
+                AppendAttachmentRows(display, bmID, condition)
+                Continue For
+            End If
             For Each row As DataRow In saved.Rows
                 If EvidenceSlot(row("BMEvidence_Category").ToString(), row("BMEvidence_Title").ToString(), condition) = item Then
                     AppendEvidenceDisplayRow(display, row, item, allowed)
@@ -238,7 +244,7 @@ Partial Public Class eRequest_TE
         If cn = "0" OrElse row("BMEvidence_Category").ToString() <> "TEST BOARD" Then cn = ""
         display.Rows.Add(row("BMEvidenceID"), item.ToString(), "", title, row("BMEvidence_Desc").ToString(), cn,
                          row("BMEvidence_DateTime").ToString(), row("BMEvidence_UploadedBy").ToString(),
-                         row("BMEvidence_ImgFile").ToString(), False, canEdit)
+                         row("BMEvidence_ImgFile").ToString(), False, canEdit, 0)
     End Sub
 
     Private Function MayEditEvidence(condition As String) As Boolean
@@ -256,6 +262,10 @@ Partial Public Class eRequest_TE
     Private Sub StartEvidenceEntry(condition As String, slot As String)
         Dim item As Integer
         If Not Integer.TryParse(slot, item) OrElse Not MayEditEvidence(condition) OrElse Not EvidenceItemAvailable(item, condition) Then Exit Sub
+        If item = 19 Then
+            OpenAttachmentEditor(condition)
+            Exit Sub
+        End If
         Dim before As Boolean = condition = "BEFORE"
         Dim category As DropDownList = If(before, tbxBMEvidence_Category, tbxBMEvidence_Category_After)
         category.SelectedValue = EvidenceCategory(item, condition)
@@ -322,6 +332,8 @@ Partial Public Class eRequest_TE
             If addLink IsNot Nothing Then addLink.Enabled = allowed
             If editLink IsNot Nothing Then editLink.Enabled = allowed
             If deleteLink IsNot Nothing Then deleteLink.Enabled = allowed AndAlso lblBMStatusID.Text = "3"
+            Dim attachmentDelete As LinkButton = TryCast(row.FindControl("DeleteAttachment"), LinkButton)
+            If attachmentDelete IsNot Nothing Then attachmentDelete.Enabled = allowed AndAlso lblBMStatusID.Text = "3"
         Next
     End Sub
 
@@ -847,6 +859,10 @@ Partial Public Class eRequest_TE
 
         If e.CommandName = "AddEvidence" Then
             StartEvidenceEntry("BEFORE", e.CommandArgument.ToString())
+        ElseIf e.CommandName = "DownloadAttachment" Then
+            DownloadEvidenceAttachment("BEFORE", e.CommandArgument.ToString())
+        ElseIf e.CommandName = "DeleteAttachment" Then
+            DeleteEvidenceAttachment("BEFORE", e.CommandArgument.ToString())
         ElseIf (e.CommandName = "ZoomImage") Then
             mdlImageEM.ImageUrl = e.CommandArgument.ToString()
             ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "ShowFull();", True)
@@ -901,6 +917,10 @@ Partial Public Class eRequest_TE
 
         If e.CommandName = "AddEvidence" Then
             StartEvidenceEntry("AFTER", e.CommandArgument.ToString())
+        ElseIf e.CommandName = "DownloadAttachment" Then
+            DownloadEvidenceAttachment("AFTER", e.CommandArgument.ToString())
+        ElseIf e.CommandName = "DeleteAttachment" Then
+            DeleteEvidenceAttachment("AFTER", e.CommandArgument.ToString())
         ElseIf (e.CommandName = "ZoomImage") Then
             mdlImageEM.ImageUrl = e.CommandArgument.ToString()
             ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "ShowFull();", True)

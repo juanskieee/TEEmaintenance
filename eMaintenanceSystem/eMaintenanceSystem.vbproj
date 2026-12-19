@@ -555,6 +555,9 @@
     <Compile Include="Process\TE\RequestModules\eRequest.Evidence.vb">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="Process\TE\RequestModules\eRequest.Attachments.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="Process\TE\RequestModules\eRequest.RecordLoading.vb">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
