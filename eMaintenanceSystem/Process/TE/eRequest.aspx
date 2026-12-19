@@ -30,7 +30,7 @@
 
     <asp:ValidationSummary runat="server" ShowMessageBox="true" ShowSummary="false" />
     <style type="text/css">
-        .evidence-heading td { font-weight: bold; }
+        .evidence-heading td { background-color: #e6e6e6; font-weight: bold; }
         .evidence-hidden { display: none !important; }
 
         input[type=”text”] {
@@ -2796,16 +2796,15 @@ function validateGLQuality(valNo) {
                                     <div style="text-align: left">
                                         <asp:Panel ID="Panel5" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center">
                                             <div style="text-align: left">
-                                                <asp:GridView ID="GridView2" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview2_RowDeleting" OnRowCommand="GridView2_RowCommand" PageSize="50">
+                                                <asp:GridView ID="GridView2" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-bordered" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview2_RowDeleting" OnRowCommand="GridView2_RowCommand" PageSize="50">
                                                     <Columns>
                                                         <asp:BoundField DataField="Number" HeaderText="NO." />
                                                         <asp:TemplateField HeaderText="ACTION">
                                                             <ItemStyle Wrap="False" />
                                                             <ItemTemplate>
-                                                                <asp:LinkButton ID="AddEvidence" runat="server" Text="ADD" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
-                                                                <asp:LinkButton ID="LinkButton2" runat="server" Text="EDIT" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
-                                                                <asp:Label runat="server" Text=" | " Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
-                                                                <asp:LinkButton ID="LinkButton1" runat="server" Text="DELETE" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');" />
+                                                                <asp:LinkButton ID="AddEvidence" runat="server" CssClass="btn btn-primary btn-xs" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-plus" aria-hidden="true"></span> ADD</asp:LinkButton>
+                                                                <asp:LinkButton ID="LinkButton2" runat="server" CssClass="btn btn-default btn-xs" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-pencil" aria-hidden="true"></span> EDIT</asp:LinkButton>
+                                                                <asp:LinkButton ID="LinkButton1" runat="server" CssClass="btn btn-default btn-xs" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span> DELETE</asp:LinkButton>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
                                                         <asp:BoundField DataField="Item" HeaderText="ITEM">
@@ -5382,16 +5381,15 @@ function validateGLQuality(valNo) {
                                     <div style="text-align: left">
                                         <asp:Panel ID="Panel2" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center">
                                             <div style="text-align: left">
-                                                <asp:GridView ID="GridView6" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview6_RowDeleting" OnRowCommand="GridView6_RowCommand" PageSize="50">
+                                                <asp:GridView ID="GridView6" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-bordered" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview6_RowDeleting" OnRowCommand="GridView6_RowCommand" PageSize="50">
                                                     <Columns>
                                                         <asp:BoundField DataField="Number" HeaderText="NO." />
                                                         <asp:TemplateField HeaderText="ACTION">
                                                             <ItemStyle Wrap="False" />
                                                             <ItemTemplate>
-                                                                <asp:LinkButton ID="AddEvidence" runat="server" Text="ADD" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
-                                                                <asp:LinkButton ID="LinkButton2" runat="server" Text="EDIT" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
-                                                                <asp:Label runat="server" Text=" | " Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
-                                                                <asp:LinkButton ID="LinkButton1" runat="server" Text="DELETE" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');" />
+                                                                <asp:LinkButton ID="AddEvidence" runat="server" CssClass="btn btn-primary btn-xs" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-plus" aria-hidden="true"></span> ADD</asp:LinkButton>
+                                                                <asp:LinkButton ID="LinkButton2" runat="server" CssClass="btn btn-default btn-xs" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-pencil" aria-hidden="true"></span> EDIT</asp:LinkButton>
+                                                                <asp:LinkButton ID="LinkButton1" runat="server" CssClass="btn btn-default btn-xs" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span> DELETE</asp:LinkButton>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
                                                         <asp:BoundField DataField="Item" HeaderText="ITEM">
