@@ -12,27 +12,28 @@ Partial Public Class eRequest_TE
     ' Quotation slides 17-18, in item-number order. Existing categories preserve the report mappings.
     ' Columns: displayed item, legacy category, stored title (within varchar(50)).
     Private Shared ReadOnly EvidenceItems As String(,) = {
-        {"Problem Points / NG Condition / Quality Condition", "PHENOMENON", "Problem Points / NG / Quality Condition"},
-        {"Danger Tag Evidence", "OTHER EVIDENCE", "Danger Tag Evidence"},
-        {"(FT) Machine Counter / (EDS) Wafer Map", "MACHINE COUNTER AND VISUAL BIN", "Machine Counter / Wafer Map"},
-        {"Program Loaded (Include Tester Version Serial)", "PROGRAM LOADED", "Program Loaded / Tester Version Serial"},
-        {"Testbox / Testboard Name and Number", "TEST BOARD", "Testbox / Testboard Name and Number"},
-        {"(FT) FTOIS / (EDS) Base on E-lot slip", "OTHER EVIDENCE", "FTOIS / E-lot slip"},
-        {"(FT) Lot Slip / (EDS) Base on E-lot slip", "OTHER EVIDENCE", "Lot Slip / E-lot slip"},
-        {"Color Coding Matching and Label Matching Testbox / Testboard CN / Bridge Cable color coding", "TEST BOARD", "Testbox / Testboard CN / Bridge Cable"},
-        {"Color Coding Matching and Label Matching Tester Cable color coding", "TEST CABLE", "Tester Cable Color / Label Matching"},
-        {"Color Coding Matching and Label Matching Tester Boards (ICT2000, ICT8000, ICT90XX Pinele)", "TEST BOARD", "Tester Boards Color / Label Matching"},
-        {"External Power Supply and Current setting Value", "OTHER EVIDENCE", "External equipment settings"},
-        {"When TE Member Use Golden Sample", "OTHER EVIDENCE", "Golden Sample"},
-        {"TE Visual Bin with chigiri (For FL, FT, Mems)", "MACHINE COUNTER AND VISUAL BIN", "TE Visual Bin with chigiri"},
-        {"Last Test Number Check Evidence", "QUALITY CHECK", "Last test number"},
-        {"No IC Check Evidence", "QUALITY CHECK", "No IC check"},
-        {"Tester Boards History (If tester board was change)", "OTHER EVIDENCE", "Tester Boards History"},
-        {"Manual TELEKO Check", "TELEKO EVIDENCE", "Manual TELEKO Check"},
-        {"Other Evidence - Please specify", "OTHER EVIDENCE", ""},
-        {"Uploading of Files (Excel, PDF, text, Word, etc.)", "", ""},
-        {"Additional Quality Check evidence", "QUALITY CHECK", ""}
+    {"PROBLEM POINTS / NG CONDITION / QUALITY CONDITION", "PHENOMENON", "PROBLEM POINTS / NG / QUALITY CONDITION"},
+    {"DANGER TAG EVIDENCE", "OTHER EVIDENCE", "DANGER TAG EVIDENCE"},
+    {"(FT) MACHINE COUNTER / (EDS) WAFER MAP", "MACHINE COUNTER AND VISUAL BIN", "MACHINE COUNTER / WAFER MAP"},
+    {"PROGRAM LOADED (INCLUDE TESTER VERSION SERIAL)", "PROGRAM LOADED", "PROGRAM LOADED / TESTER VERSION SERIAL"},
+    {"TESTBOX / TESTBOARD NAME AND NUMBER", "TEST BOARD", "TESTBOX / TESTBOARD NAME AND NUMBER"},
+    {"(FT) FTOIS / (EDS) BASE ON E-LOT SLIP", "OTHER EVIDENCE", "FTOIS / E-LOT SLIP"},
+    {"(FT) LOT SLIP / (EDS) BASE ON E-LOT SLIP", "OTHER EVIDENCE", "LOT SLIP / E-LOT SLIP"},
+    {"COLOR CODING MATCHING AND LABEL MATCHING TESTBOX / TESTBOARD CN / BRIDGE CABLE COLOR CODING", "TEST BOARD", "TESTBOX / TESTBOARD CN / BRIDGE CABLE"},
+    {"COLOR CODING MATCHING AND LABEL MATCHING TESTER CABLE COLOR CODING", "TEST CABLE", "TESTER CABLE COLOR / LABEL MATCHING"},
+    {"COLOR CODING MATCHING AND LABEL MATCHING TESTER BOARDS (ICT2000, ICT8000, ICT90XX PINELE)", "TEST BOARD", "TESTER BOARDS COLOR / LABEL MATCHING"},
+    {"EXTERNAL POWER SUPPLY AND CURRENT SETTING VALUE", "OTHER EVIDENCE", "EXTERNAL EQUIPMENT SETTINGS"},
+    {"WHEN TE MEMBER USE GOLDEN SAMPLE", "OTHER EVIDENCE", "GOLDEN SAMPLE"},
+    {"TE VISUAL BIN WITH CHIGIRI (FOR FL, FT, MEMS)", "MACHINE COUNTER AND VISUAL BIN", "TE VISUAL BIN WITH CHIGIRI"},
+    {"LAST TEST NUMBER CHECK EVIDENCE", "QUALITY CHECK", "LAST TEST NUMBER"},
+    {"NO IC CHECK EVIDENCE", "QUALITY CHECK", "NO IC CHECK"},
+    {"TESTER BOARDS HISTORY (IF TESTER BOARD WAS CHANGE)", "OTHER EVIDENCE", "TESTER BOARDS HISTORY"},
+    {"MANUAL TELEKO CHECK", "TELEKO EVIDENCE", "MANUAL TELEKO CHECK"},
+    {"OTHER EVIDENCE - PLEASE SPECIFY", "OTHER EVIDENCE", ""},
+    {"UPLOADING OF FILES (EXCEL, PDF, TEXT, WORD, ETC.)", "", ""},
+    {"ADDITIONAL QUALITY CHECK EVIDENCE", "QUALITY CHECK", ""}
     }
+
 
     Private Shared ReadOnly LegacyEvidenceCategories As String() = {
         "PHENOMENON", "MACHINE COUNTER AND VISUAL BIN", "PROGRAM LOADED",
@@ -279,7 +280,9 @@ Partial Public Class eRequest_TE
 
     Private Sub FocusEvidenceEditor(condition As String)
         Dim field As TextBox = If(condition = "BEFORE", tbxBMEvidence_Title, tbxBMEvidence_Title_After)
-        ScriptManager.RegisterStartupScript(Me, Me.GetType(), "EvidenceEditor", "var field = document.getElementById('" & field.ClientID & "'); if (field) field.scrollIntoView({block:'center'});", True)
+        Dim script As String = "showEvidenceModal(" & If(condition = "AFTER", "true", "false") & ");" &
+                              "setTimeout(function(){ var field = document.getElementById('" & field.ClientID & "'); if (field) field.focus(); }, 300);"
+        ScriptManager.RegisterStartupScript(Me, Me.GetType(), "EvidenceEditor" & condition, script, True)
     End Sub
 
     Protected Sub EvidenceTable_PreRender(sender As Object, e As EventArgs) Handles Me.PreRender
@@ -570,6 +573,7 @@ Partial Public Class eRequest_TE
         Me.LoadEvidenceTeleko(Me.lblbmID.Text)
         ddlECondition.SelectedIndex = 0
         setPanelAccess(inRole)
+        ScriptManager.RegisterStartupScript(Me, Me.GetType(), "CloseEvidenceBeforeUpload", "closeEvidenceModal(false);", True)
 
     End Sub
     Protected Sub btnUpload_After_Click(sender As Object, e As EventArgs) Handles btnUpload_After.Click
@@ -713,6 +717,7 @@ Partial Public Class eRequest_TE
         Me.LoadEvidenceTeleko(Me.lblbmID.Text)
         ddlECondition_After.SelectedIndex = 0
         setPanelAccess(inRole)
+        ScriptManager.RegisterStartupScript(Me, Me.GetType(), "CloseEvidenceAfterUpload", "closeEvidenceModal(true);", True)
 
     End Sub
 

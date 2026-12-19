@@ -414,6 +414,7 @@ Partial Public Class eRequest_TE
             lblUploadResult.Text = result
             frmConfirmation.Visible = True
             LoadEvidenceMaking(lblbmID.Text)
+            ScriptManager.RegisterStartupScript(Me, Me.GetType(), "CloseEvidenceBefore", "closeEvidenceModal(false);", True)
         Else
             tbxBMEvidence_Title_After.Text = ""
             tbxBMEvidence_Desc_After.Text = ""
@@ -428,6 +429,7 @@ Partial Public Class eRequest_TE
             lblUploadResult_After.Text = result
             frmConfirmation_After.Visible = True
             LoadEvidenceMaking_After(lblbmID.Text)
+            ScriptManager.RegisterStartupScript(Me, Me.GetType(), "CloseEvidenceAfter", "closeEvidenceModal(true);", True)
         End If
     End Sub
 

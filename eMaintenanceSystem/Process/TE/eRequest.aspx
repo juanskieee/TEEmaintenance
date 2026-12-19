@@ -1,4 +1,4 @@
-﻿<%@ Page Title="eRequest" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="eRequest.aspx.vb" Inherits="eMaintenanceSystem.eRequest_TE" EnableEventValidation="false" %>
+<%@ Page Title="eRequest" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="eRequest.aspx.vb" Inherits="eMaintenanceSystem.eRequest_TE" EnableEventValidation="false" %>
 
 <%@ Import Namespace="eMaintenanceSystem" %>
 <%@ Import Namespace="Microsoft.AspNet.Identity" %>
@@ -30,8 +30,27 @@
 
     <asp:ValidationSummary runat="server" ShowMessageBox="true" ShowSummary="false" />
     <style type="text/css">
-        .evidence-heading td { background-color: #e6e6e6; font-weight: bold; }
+        .evidence-heading td { background-color: #f5f5f5; font-weight: bold; }
         .evidence-hidden { display: none !important; }
+        .evidence-editor-modal .modal-dialog { width: 760px; max-width: 95%; }
+        .evidence-editor-modal .modal-body { max-height: 70vh; overflow-y: auto; }
+        .evidence-editor-modal .css-table { width: 100%; }
+        .evidence-table,
+        .evidence-table th,
+        .evidence-table td,
+        .evidence-table a,
+        .evidence-table span {
+            font-family: inherit;
+            font-size: 12px;
+        }
+        .evidence-table .btn-xs { font-size: 11px; }
+        .evidence-table td { vertical-align: middle !important; }
+        .evidence-table .evidence-edit-delete {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            vertical-align: middle;
+        }
 
         input[type=”text”] {
             max-width: 1000px;
@@ -558,6 +577,14 @@
         function ShowFull() {
             $('#modalImage').modal('show');
 
+        }
+
+        function showEvidenceModal(after) {
+            $('#evidenceModal' + (after ? 'After' : 'Before')).modal('show');
+        }
+
+        function closeEvidenceModal(after) {
+            $('#evidenceModal' + (after ? 'After' : 'Before')).modal('hide');
         }
 
         function pageLoad() {
@@ -2039,6 +2066,13 @@ function validateGLQuality(valNo) {
                                                             <asp:TextBox ID="txtProbeRngAfter" runat="server" CssClass="auto-style29" Width="140px"></asp:TextBox></td>
                                                     </tr>
                                                 </table>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </td>
                                         </tr>
                                         <tr>
@@ -2796,15 +2830,15 @@ function validateGLQuality(valNo) {
                                     <div style="text-align: left">
                                         <asp:Panel ID="Panel5" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center">
                                             <div style="text-align: left">
-                                                <asp:GridView ID="GridView2" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-bordered" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview2_RowDeleting" OnRowCommand="GridView2_RowCommand" PageSize="50">
+                                                <asp:GridView ID="GridView2" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-bordered evidence-table" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview2_RowDeleting" OnRowCommand="GridView2_RowCommand" PageSize="50">
                                                     <Columns>
                                                         <asp:BoundField DataField="Number" HeaderText="NO." />
                                                         <asp:TemplateField HeaderText="ACTION">
-                                                            <ItemStyle Wrap="False" />
+                                                            <ItemStyle Wrap="False" HorizontalAlign="Center" />
                                                             <ItemTemplate>
-                                                                <asp:LinkButton ID="AddEvidence" runat="server" CssClass="btn btn-primary btn-xs" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-plus" aria-hidden="true"></span> ADD</asp:LinkButton>
-                                                                <asp:LinkButton ID="LinkButton2" runat="server" CssClass="btn btn-default btn-xs" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-pencil" aria-hidden="true"></span> EDIT</asp:LinkButton>
-                                                                <asp:LinkButton ID="LinkButton1" runat="server" CssClass="btn btn-default btn-xs" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span> DELETE</asp:LinkButton>
+                                                                <asp:LinkButton ID="AddEvidence" runat="server" CssClass="btn btn-primary btn-xs" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-plus" aria-hidden="true"></span> Add</asp:LinkButton>
+                                                                <asp:LinkButton ID="LinkButton2" runat="server" CssClass="btn btn-default btn-xs evidence-edit-delete" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-edit" aria-hidden="true"></span> Edit</asp:LinkButton>
+                                                                <asp:LinkButton ID="LinkButton1" runat="server" CssClass="btn btn-default btn-xs evidence-edit-delete" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span> Delete</asp:LinkButton>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
                                                         <asp:BoundField DataField="Item" HeaderText="ITEM">
@@ -2826,9 +2860,9 @@ function validateGLQuality(valNo) {
                                                         </asp:TemplateField>
                                                     </Columns>
                                                     <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
-                                                    <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
-                                                    <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
-                                                    <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="Small" />
+                                                    <HeaderStyle HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
+                                                    <PagerStyle VerticalAlign="Middle" />
+                                                    <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
                                                 </asp:GridView>
                                             </div>
                                         </asp:Panel>
@@ -2837,6 +2871,14 @@ function validateGLQuality(valNo) {
                             </tr>
                             <tr>
                                 <td>
+                                    <div class="modal fade evidence-editor-modal" id="evidenceModalBefore" tabindex="-1" role="dialog" aria-labelledby="evidenceModalBeforeTitle">
+                                        <div class="modal-dialog" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                    <h4 class="modal-title" id="evidenceModalBeforeTitle">(BEFORE) Evidence Details</h4>
+                                                </div>
+                                                <div class="modal-body">
                                     <table class="css-table">
                                         <tr>
                                             <td colspan="2">Choose ADD or EDIT in the evidence table.
@@ -2938,6 +2980,13 @@ function validateGLQuality(valNo) {
                                             </td>
                                         </tr>
                                     </table>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                     <br />
                                     <table class="css-table">
                                         <tr>
@@ -5381,15 +5430,15 @@ function validateGLQuality(valNo) {
                                     <div style="text-align: left">
                                         <asp:Panel ID="Panel2" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center">
                                             <div style="text-align: left">
-                                                <asp:GridView ID="GridView6" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-bordered" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview6_RowDeleting" OnRowCommand="GridView6_RowCommand" PageSize="50">
+                                                <asp:GridView ID="GridView6" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-bordered evidence-table" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview6_RowDeleting" OnRowCommand="GridView6_RowCommand" PageSize="50">
                                                     <Columns>
                                                         <asp:BoundField DataField="Number" HeaderText="NO." />
                                                         <asp:TemplateField HeaderText="ACTION">
-                                                            <ItemStyle Wrap="False" />
+                                                            <ItemStyle Wrap="False" HorizontalAlign="Center" />
                                                             <ItemTemplate>
-                                                                <asp:LinkButton ID="AddEvidence" runat="server" CssClass="btn btn-primary btn-xs" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-plus" aria-hidden="true"></span> ADD</asp:LinkButton>
-                                                                <asp:LinkButton ID="LinkButton2" runat="server" CssClass="btn btn-default btn-xs" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-pencil" aria-hidden="true"></span> EDIT</asp:LinkButton>
-                                                                <asp:LinkButton ID="LinkButton1" runat="server" CssClass="btn btn-default btn-xs" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span> DELETE</asp:LinkButton>
+                                                                <asp:LinkButton ID="AddEvidence" runat="server" CssClass="btn btn-primary btn-xs" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-plus" aria-hidden="true"></span> Add</asp:LinkButton>
+                                                                <asp:LinkButton ID="LinkButton2" runat="server" CssClass="btn btn-default btn-xs evidence-edit-delete" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>'><span class="glyphicon glyphicon-edit" aria-hidden="true"></span> Edit</asp:LinkButton>
+                                                                <asp:LinkButton ID="LinkButton1" runat="server" CssClass="btn btn-default btn-xs evidence-edit-delete" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span> Delete</asp:LinkButton>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
                                                         <asp:BoundField DataField="Item" HeaderText="ITEM">
@@ -5411,9 +5460,9 @@ function validateGLQuality(valNo) {
                                                         </asp:TemplateField>
                                                     </Columns>
                                                     <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
-                                                    <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
-                                                    <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
-                                                    <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="Small" />
+                                                    <HeaderStyle HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
+                                                    <PagerStyle VerticalAlign="Middle" />
+                                                    <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
                                                 </asp:GridView>
                                             </div>
                                         </asp:Panel>
@@ -5422,6 +5471,14 @@ function validateGLQuality(valNo) {
                             </tr>
                             <tr>
                                 <td>
+                                    <div class="modal fade evidence-editor-modal" id="evidenceModalAfter" tabindex="-1" role="dialog" aria-labelledby="evidenceModalAfterTitle">
+                                        <div class="modal-dialog" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                    <h4 class="modal-title" id="evidenceModalAfterTitle">(AFTER) Evidence Details</h4>
+                                                </div>
+                                                <div class="modal-body">
                                     <table class="css-table">
                                         <tr>
                                             <td colspan="2">Choose ADD or EDIT in the evidence table.
@@ -5532,6 +5589,13 @@ function validateGLQuality(valNo) {
                                             </td>
                                         </tr>
                                     </table>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
 
                                     <br />
                                 </td>
