@@ -2972,8 +2972,8 @@ function validateGLQuality(valNo) {
                                                 <asp:Button runat="server" Text="Upload / Save N/A" ID="btnUpload" CausesValidation="False" OnClientClick="return validateEvidence(false, false);" Style="height: 26px" />
                                                 <asp:Button runat="server" Text="Update" ID="btnUpdateEMaking" Enabled="False" CausesValidation="False" OnClientClick="return validateEvidence(false, true);" />
                                                 <asp:Button ID="btnPreview" runat="server" Visible="False" Style="height: 26px" Text="Preview" />
-                                                <asp:Button ID="btnEMPrintPDF" runat="server" Text="Print to PDF" />
-                                                <asp:Button ID="btnEMPrintExcell" runat="server" OnClick="btnEMPrintExcell_Click" Text="Print to Excel" />
+                                                <asp:Button ID="btnEMPrintPDF" runat="server" Text="Print to PDF" CausesValidation="False" />
+                                                <asp:Button ID="btnEMPrintExcell" runat="server" OnClick="btnEMPrintExcell_Click" Text="Print to Excel" CausesValidation="False" />
                                             </td>
                                         </tr>
                                     </table>
@@ -6395,6 +6395,8 @@ function validateGLQuality(valNo) {
         <asp:Button ID="btnPrintExcel" runat="server" CssClass="roundCorner" Text="Print BM as Excel" Width="164px" Visible="False" CausesValidation="False" OnClick="btnPrintExcel_Click" />
         <asp:Button ID="btnPrintEMPDF" runat="server" CssClass="roundCorner" Text="Print Evidence as PDF" Width="164px" Visible="False" CausesValidation="False" OnClick="btnPrintEMPDF_Click" />
         <asp:Button ID="btnPrintEMExcel" runat="server" CssClass="roundCorner" Text="Print Evidence as Excel" Width="164px" Visible="False" CausesValidation="False" OnClick="btnPrintEMExcel_Click" />
+        <asp:Button ID="btnLegacyEvidencePDF" runat="server" CssClass="roundCorner" Text="Legacy Evidence PDF" Width="164px" Visible="False" CausesValidation="False" />
+        <asp:Button ID="btnLegacyEvidenceExcel" runat="server" CssClass="roundCorner" Text="Legacy Evidence Excel" Width="164px" Visible="False" CausesValidation="False" />
 
         <asp:Button ID="btnAccRetPM" runat="server" CssClass="roundcorner" Text="Return to TE" Width="164px" Visible="False" OnClientClick="return Validate();" CausesValidation="False" />
         <asp:Button ID="btnPMRetAcc" runat="server" CssClass="roundcorner" Text="Return to Accreditor" Width="164px" Visible="False" OnClientClick="return Validate();" CausesValidation="False" />

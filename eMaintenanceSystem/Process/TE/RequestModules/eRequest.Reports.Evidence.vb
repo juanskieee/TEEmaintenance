@@ -264,7 +264,7 @@ Partial Public Class eRequest_TE
         End Using
     End Sub
 
-    Private Sub EMakingPrint(bmID As String, isPdf As Boolean)
+    Private Sub LegacyEMakingPrint(bmID As String, isPdf As Boolean)
         SpreadsheetInfo.SetLicense("FREE-LIMITED-KEY")
         Dim wb As ExcelFile = ExcelFile.Load(Server.MapPath("~/Templates/CWC.xlsx"))
         Dim ws As ExcelWorksheet = wb.Worksheets("FORMAT")
