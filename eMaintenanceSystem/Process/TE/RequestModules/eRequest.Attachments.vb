@@ -49,7 +49,7 @@ Partial Public Class eRequest_TE
                     While reader.Read()
                         ' A file is not a photo and must never use its evidence ID, editor or delete command.
                         display.Rows.Add(0, "19", "", reader("FileName").ToString(), reader("Remarks").ToString(), "",
-                                         reader("UploadedAt").ToString(), reader("UploadedBy").ToString(), "", False, True,
+                                         reader("UploadedAt").ToString(), reader("UploadedBy").ToString(), "", False, True, False,
                                          Convert.ToInt32(reader("AttachmentID")))
                     End While
                 End Using

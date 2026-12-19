@@ -46,6 +46,63 @@
         .evidence-table .btn-xs { font-size: 11px; }
         .evidence-table .glyphicon { font-size: inherit; }
         .evidence-table td { vertical-align: middle !important; }
+        .evidence-table .evidence-empty-state > td {
+            height: 64px;
+            padding: 8px !important;
+            text-align: center;
+        }
+        .evidence-table .evidence-empty-content {
+            display: flex;
+            min-height: 64px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: #777;
+        }
+        .evidence-table .evidence-empty-content .glyphicon { font-size: 20px; }
+        .evidence-table .evidence-image-trigger { cursor: zoom-in; }
+        .evidence-image-modal .modal-dialog {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 96%;
+            max-width: 1100px;
+            margin: 0;
+        }
+        .evidence-image-modal.fade .modal-dialog,
+        .evidence-image-modal.in .modal-dialog {
+            -webkit-transform: translate(-50%, -50%);
+            transform: translate(-50%, -50%);
+        }
+        .evidence-image-modal .modal-content { border: 0; border-radius: 0; box-shadow: none; }
+        .evidence-image-modal .modal-body { padding: 10px; }
+        .evidence-image-controls { display: flex; align-items: center; gap: 6px; }
+        .evidence-image-controls .btn { min-width: 32px; }
+        .evidence-image-viewport {
+            width: 100%;
+            height: 70vh;
+            min-height: 280px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #222;
+            touch-action: none;
+        }
+        .evidence-image-viewport img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            border: 0 !important;
+            outline: 0 !important;
+            box-shadow: none !important;
+            transform: translate(0, 0) scale(1);
+            transform-origin: center center;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
         .evidence-table .evidence-edit-delete {
             display: inline-flex;
             align-items: center;
@@ -576,9 +633,101 @@
             $find('<%=TabContainer1.ClientID%>').set_activeTabIndex(+cPage + 1);
         }
 
-        function ShowFull() {
-            $('#modalImage').modal('show');
+        var evidenceImageScale = 1;
+        var evidenceImagePanX = 0;
+        var evidenceImagePanY = 0;
+        var evidenceImageDragging = false;
+        var evidenceImageLastX = 0;
+        var evidenceImageLastY = 0;
 
+        function showEvidenceImage(trigger) {
+            var preview = document.getElementById('<%= mdlImageEM.ClientID %>');
+            var source = trigger.currentSrc || trigger.src;
+            resetEvidenceImageView();
+            preview.onload = function () {
+                clampEvidenceImagePan();
+                updateEvidenceImageView();
+            };
+            preview.src = source;
+            $('#modalImage').modal('show');
+            return false;
+        }
+
+        function zoomEvidenceImage(amount) {
+            evidenceImageScale = Math.max(1, Math.min(5, evidenceImageScale + amount));
+            if (evidenceImageScale === 1) {
+                evidenceImagePanX = 0;
+                evidenceImagePanY = 0;
+            }
+            clampEvidenceImagePan();
+            updateEvidenceImageView();
+        }
+
+        function resetEvidenceImageView() {
+            evidenceImageScale = 1;
+            evidenceImagePanX = 0;
+            evidenceImagePanY = 0;
+            evidenceImageDragging = false;
+            updateEvidenceImageView();
+        }
+
+        function updateEvidenceImageView() {
+            var preview = document.getElementById('<%= mdlImageEM.ClientID %>');
+            var viewport = document.getElementById('evidenceImageViewport');
+            var zoomLabel = document.getElementById('evidenceImageZoom');
+            if (preview) {
+                preview.style.transform = 'translate(' + evidenceImagePanX + 'px, ' + evidenceImagePanY + 'px) scale(' + evidenceImageScale + ')';
+            }
+            if (viewport) {
+                viewport.style.cursor = evidenceImageDragging ? 'grabbing' : (evidenceImageScale > 1 ? 'grab' : 'default');
+            }
+            if (zoomLabel) {
+                zoomLabel.textContent = Math.round(evidenceImageScale * 100) + '%';
+            }
+        }
+
+        function clampEvidenceImagePan() {
+            var preview = document.getElementById('<%= mdlImageEM.ClientID %>');
+            var viewport = document.getElementById('evidenceImageViewport');
+            if (!preview || !viewport) return;
+            var maxX = Math.max(0, (preview.offsetWidth * evidenceImageScale - viewport.clientWidth) / 2);
+            var maxY = Math.max(0, (preview.offsetHeight * evidenceImageScale - viewport.clientHeight) / 2);
+            evidenceImagePanX = Math.max(-maxX, Math.min(maxX, evidenceImagePanX));
+            evidenceImagePanY = Math.max(-maxY, Math.min(maxY, evidenceImagePanY));
+        }
+
+        function handleEvidenceImageWheel(event) {
+            if (event.deltaY !== 0) zoomEvidenceImage(event.deltaY < 0 ? 0.2 : -0.2);
+            event.preventDefault();
+            return false;
+        }
+
+        function startEvidenceImageDrag(event) {
+            if (evidenceImageScale <= 1 || (event.pointerType === 'mouse' && event.button !== 0)) return;
+            evidenceImageDragging = true;
+            evidenceImageLastX = event.clientX;
+            evidenceImageLastY = event.clientY;
+            if (event.currentTarget.setPointerCapture) event.currentTarget.setPointerCapture(event.pointerId);
+            updateEvidenceImageView();
+            event.preventDefault();
+        }
+
+        function moveEvidenceImage(event) {
+            if (!evidenceImageDragging) return;
+            evidenceImagePanX += event.clientX - evidenceImageLastX;
+            evidenceImagePanY += event.clientY - evidenceImageLastY;
+            evidenceImageLastX = event.clientX;
+            evidenceImageLastY = event.clientY;
+            clampEvidenceImagePan();
+            updateEvidenceImageView();
+        }
+
+        function endEvidenceImageDrag(event) {
+            evidenceImageDragging = false;
+            if (event.currentTarget.hasPointerCapture && event.currentTarget.hasPointerCapture(event.pointerId)) {
+                event.currentTarget.releasePointerCapture(event.pointerId);
+            }
+            updateEvidenceImageView();
         }
 
         function showEvidenceModal(after) {
@@ -2827,7 +2976,12 @@ function validateGLQuality(valNo) {
                                             <div style="text-align: left">
                                                 <asp:GridView ID="GridView2" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-bordered evidence-table" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview2_RowDeleting" OnRowCommand="GridView2_RowCommand" PageSize="50">
                                                     <Columns>
-                                                        <asp:BoundField DataField="Number" HeaderText="NO." />
+                                                        <asp:TemplateField HeaderText="NO.">
+                                                            <ItemTemplate>
+                                                                <asp:Label runat="server" Text='<%# Eval("Number") %>' Visible='<%# Not CBool(Eval("IsPlaceholder")) %>' />
+                                                                <asp:Panel runat="server" CssClass="evidence-empty-content" Visible='<%# CBool(Eval("IsPlaceholder")) %>'><span class="glyphicon glyphicon-inbox" aria-hidden="true"></span><span>No Content Available Yet.</span></asp:Panel>
+                                                            </ItemTemplate>
+                                                        </asp:TemplateField>
                                                         <asp:TemplateField HeaderText="ACTION">
                                                             <ItemStyle Wrap="False" HorizontalAlign="Center" />
                                                             <ItemTemplate>
@@ -2850,8 +3004,8 @@ function validateGLQuality(valNo) {
                                                         <asp:BoundField DataField="Uploader" HeaderText="UPLOADED BY" />
                                                         <asp:TemplateField HeaderText="IMAGE">
                                                             <ItemTemplate>
-                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" AlternateText="View evidence image" CommandArgument='<%# Eval("Image") %>' ImageUrl='<%# Eval("Image") %>' CausesValidation="False" Visible='<%# CInt(Eval("AttachmentID")) = 0 AndAlso Not CBool(Eval("IsHeading")) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
-                                                                <asp:Label runat="server" Text="N/A / no image" Visible='<%# CInt(Eval("AttachmentID")) = 0 AndAlso Not CBool(Eval("IsHeading")) AndAlso String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
+                                                                <asp:ImageButton ID="Image1" runat="server" CssClass="evidence-image-trigger" OnClientClick="showEvidenceImage(this); return false;" Height="64px" Width="64px" AlternateText="View evidence image" ImageUrl='<%# Eval("Image") %>' CausesValidation="False" Visible='<%# CInt(Eval("AttachmentID")) = 0 AndAlso Not CBool(Eval("IsHeading")) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
+                                                                <asp:Label runat="server" Text="N/A / no image" Visible='<%# CInt(Eval("AttachmentID")) = 0 AndAlso Not CBool(Eval("IsHeading")) AndAlso Not CBool(Eval("IsPlaceholder")) AndAlso String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
                                                                 <asp:LinkButton ID="DownloadAttachment" runat="server" CssClass="btn btn-default btn-xs" CommandName="DownloadAttachment" CommandArgument='<%# Eval("AttachmentID") %>' CausesValidation="False" Visible='<%# CInt(Eval("AttachmentID")) > 0 %>'><span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span> Download</asp:LinkButton>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
@@ -3157,7 +3311,7 @@ function validateGLQuality(valNo) {
 
                                                         <asp:TemplateField HeaderText="IMAGE">
                                                             <ItemTemplate>
-                                                                <asp:ImageButton ID="TelkoImage1" runat="server" CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" CommandArgument='<%# Eval("TelekoEvidence") %>' ImageUrl='<%# Eval("TelekoEvidence") %>' />
+                                                                <asp:ImageButton ID="TelkoImage1" runat="server" CssClass="evidence-image-trigger" OnClientClick="showEvidenceImage(this); return false;" Height="64px" AlternateText="View evidence image" Width="64px" ImageUrl='<%# Eval("TelekoEvidence") %>' CausesValidation="False" />
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
                                                         <asp:BoundField DataField="Condition" HeaderText="CONDITION" />
@@ -5429,7 +5583,12 @@ function validateGLQuality(valNo) {
                                             <div style="text-align: left">
                                                 <asp:GridView ID="GridView6" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-bordered evidence-table" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview6_RowDeleting" OnRowCommand="GridView6_RowCommand" PageSize="50">
                                                     <Columns>
-                                                        <asp:BoundField DataField="Number" HeaderText="NO." />
+                                                        <asp:TemplateField HeaderText="NO.">
+                                                            <ItemTemplate>
+                                                                <asp:Label runat="server" Text='<%# Eval("Number") %>' Visible='<%# Not CBool(Eval("IsPlaceholder")) %>' />
+                                                                <asp:Panel runat="server" CssClass="evidence-empty-content" Visible='<%# CBool(Eval("IsPlaceholder")) %>'><span class="glyphicon glyphicon-inbox" aria-hidden="true"></span><span>No Content Available Yet.</span></asp:Panel>
+                                                            </ItemTemplate>
+                                                        </asp:TemplateField>
                                                         <asp:TemplateField HeaderText="ACTION">
                                                             <ItemStyle Wrap="False" HorizontalAlign="Center" />
                                                             <ItemTemplate>
@@ -5452,8 +5611,8 @@ function validateGLQuality(valNo) {
                                                         <asp:BoundField DataField="Uploader" HeaderText="UPLOADED BY" />
                                                         <asp:TemplateField HeaderText="IMAGE">
                                                             <ItemTemplate>
-                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" AlternateText="View evidence image" CommandArgument='<%# Eval("Image") %>' ImageUrl='<%# Eval("Image") %>' CausesValidation="False" Visible='<%# CInt(Eval("AttachmentID")) = 0 AndAlso Not CBool(Eval("IsHeading")) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
-                                                                <asp:Label runat="server" Text="N/A / no image" Visible='<%# CInt(Eval("AttachmentID")) = 0 AndAlso Not CBool(Eval("IsHeading")) AndAlso String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
+                                                                <asp:ImageButton ID="Image1" runat="server" CssClass="evidence-image-trigger" OnClientClick="showEvidenceImage(this); return false;" Height="64px" Width="64px" AlternateText="View evidence image" ImageUrl='<%# Eval("Image") %>' CausesValidation="False" Visible='<%# CInt(Eval("AttachmentID")) = 0 AndAlso Not CBool(Eval("IsHeading")) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
+                                                                <asp:Label runat="server" Text="N/A / no image" Visible='<%# CInt(Eval("AttachmentID")) = 0 AndAlso Not CBool(Eval("IsHeading")) AndAlso Not CBool(Eval("IsPlaceholder")) AndAlso String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
                                                                 <asp:LinkButton ID="DownloadAttachment" runat="server" CssClass="btn btn-default btn-xs" CommandName="DownloadAttachment" CommandArgument='<%# Eval("AttachmentID") %>' CausesValidation="False" Visible='<%# CInt(Eval("AttachmentID")) > 0 %>'><span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span> Download</asp:LinkButton>
                                                             </ItemTemplate>
                                                         </asp:TemplateField>
@@ -6445,22 +6604,29 @@ function validateGLQuality(valNo) {
             Alert("TESTING:   " + selectedValue);
         }
     </script>
-    <div class="modal fade" tabindex="-1" role="dialog" id="modalImage">
+    <div class="modal fade evidence-image-modal" tabindex="-1" role="dialog" id="modalImage">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <div style="float: left">
-                        <h5 class="modal-title"><strong>Evidence Making</strong></h5>
-                    </div>
-                    <div style="float: right">
+                    <div class="evidence-image-controls">
+                        <h5 class="modal-title" style="margin-right: auto"><strong>Evidence Making</strong></h5>
+                        <button type="button" class="btn btn-default btn-xs" aria-label="Zoom out" title="Zoom out" onclick="zoomEvidenceImage(-0.25)">-</button>
+                        <span id="evidenceImageZoom" aria-live="polite">100%</span>
+                        <button type="button" class="btn btn-default btn-xs" aria-label="Zoom in" title="Zoom in" onclick="zoomEvidenceImage(0.25)">+</button>
+                        <button type="button" class="btn btn-default btn-xs" aria-label="Reset zoom" title="Reset zoom" onclick="resetEvidenceImageView()"><span class="glyphicon glyphicon-repeat" aria-hidden="true"></span></button>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
                 </div>
                 <div class="modal-body">
-                    <div style="width: 100%; margin-left: 10px">
-                        <asp:Image ID="mdlImageEM" runat="server" Height="500px" Width="550px" />
+                    <div id="evidenceImageViewport" class="evidence-image-viewport"
+                        onwheel="return handleEvidenceImageWheel(event)"
+                        onpointerdown="startEvidenceImageDrag(event)"
+                        onpointermove="moveEvidenceImage(event)"
+                        onpointerup="endEvidenceImageDrag(event)"
+                        onpointercancel="endEvidenceImageDrag(event)">
+                        <asp:Image ID="mdlImageEM" runat="server" AlternateText="Evidence preview" />
                     </div>
                 </div>
             </div>

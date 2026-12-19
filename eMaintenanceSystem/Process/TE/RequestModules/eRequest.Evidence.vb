@@ -186,21 +186,27 @@ Partial Public Class eRequest_TE
         Next
         display.Columns.Add("IsHeading", GetType(Boolean))
         display.Columns.Add("CanEdit", GetType(Boolean))
+        display.Columns.Add("IsPlaceholder", GetType(Boolean))
         display.Columns.Add("AttachmentID", GetType(Integer)).DefaultValue = 0
         For item As Integer = 1 To EvidenceItems.GetLength(0)
             If Not EvidenceItemVisible(item, condition) Then Continue For
             Dim allowed As Boolean = EvidenceItemAvailable(item, condition)
             display.Rows.Add(-item, item.ToString(), If(item <= 19, item.ToString(), ""), EvidenceHeading(item, condition),
-                             "", "", "", "", "", True, allowed, 0)
+                             "", "", "", "", "", True, allowed, False, 0)
             If item = 19 Then
+                Dim rowCountBeforeAttachments As Integer = display.Rows.Count
                 AppendAttachmentRows(display, bmID, condition)
+                If display.Rows.Count = rowCountBeforeAttachments Then AppendEmptyEvidenceRow(display, item)
                 Continue For
             End If
+            Dim evidenceCount As Integer = 0
             For Each row As DataRow In saved.Rows
                 If EvidenceSlot(row("BMEvidence_Category").ToString(), row("BMEvidence_Title").ToString(), condition) = item Then
                     AppendEvidenceDisplayRow(display, row, item, allowed)
+                    evidenceCount += 1
                 End If
             Next
+            If evidenceCount = 0 Then AppendEmptyEvidenceRow(display, item)
         Next
         ' Unmapped historical categories are still visible, without inventing an editing route.
         For Each row As DataRow In saved.Rows
@@ -211,6 +217,10 @@ Partial Public Class eRequest_TE
         grid.PageIndex = Math.Min(grid.PageIndex, Math.Max(0, (display.Rows.Count - 1) \ grid.PageSize))
         grid.DataSource = display
         grid.DataBind()
+    End Sub
+
+    Private Sub AppendEmptyEvidenceRow(display As DataTable, item As Integer)
+        display.Rows.Add(0, item.ToString(), "", "", "", "", "", "", "", False, False, True, 0)
     End Sub
 
     Private Function EvidenceSlot(category As String, title As String, condition As String) As Integer
@@ -244,7 +254,7 @@ Partial Public Class eRequest_TE
         If cn = "0" OrElse row("BMEvidence_Category").ToString() <> "TEST BOARD" Then cn = ""
         display.Rows.Add(row("BMEvidenceID"), item.ToString(), "", title, row("BMEvidence_Desc").ToString(), cn,
                          row("BMEvidence_DateTime").ToString(), row("BMEvidence_UploadedBy").ToString(),
-                         row("BMEvidence_ImgFile").ToString(), False, canEdit, 0)
+                         row("BMEvidence_ImgFile").ToString(), False, canEdit, False, 0)
     End Sub
 
     Private Function MayEditEvidence(condition As String) As Boolean
@@ -298,6 +308,18 @@ Partial Public Class eRequest_TE
     Protected Sub EvidenceTable_PreRender(sender As Object, e As EventArgs) Handles Me.PreRender
         ConfigureEvidenceEditor("BEFORE", GridView2, tbxBMEvidence_Category, tbxBMEvidence_Title, tbxBMEvidence_Desc, ddlCN, ddlECondition, oFile, chbE_NA, hfBMEvidenceID, btnUpload, btnUpdateEMaking)
         ConfigureEvidenceEditor("AFTER", GridView6, tbxBMEvidence_Category_After, tbxBMEvidence_Title_After, tbxBMEvidence_Desc_After, ddlCN_after, ddlECondition_After, oFile_After, chbE_NA_After, hfBMEvidenceID_After, btnUpload_After, btnUpdateEMaking_After)
+    End Sub
+
+    Protected Sub EvidenceGrid_RowDataBound(sender As Object, e As GridViewRowEventArgs) Handles GridView2.RowDataBound, GridView6.RowDataBound
+        If e.Row.RowType <> DataControlRowType.DataRow Then Return
+        Dim rowView As System.Data.DataRowView = TryCast(e.Row.DataItem, System.Data.DataRowView)
+        If rowView Is Nothing OrElse Not Convert.ToBoolean(rowView("IsPlaceholder")) Then Return
+
+        e.Row.CssClass = "evidence-empty-state"
+        e.Row.Cells(0).ColumnSpan = e.Row.Cells.Count
+        For index As Integer = 1 To e.Row.Cells.Count - 1
+            e.Row.Cells(index).Visible = False
+        Next
     End Sub
 
     Private Sub ConfigureEvidenceEditor(condition As String, grid As GridView, category As DropDownList, title As TextBox, remarks As TextBox, cn As DropDownList, side As DropDownList, upload As FileUpload, na As CheckBox, id As HiddenField, add As Button, update As Button)
@@ -863,11 +885,6 @@ Partial Public Class eRequest_TE
             DownloadEvidenceAttachment("BEFORE", e.CommandArgument.ToString())
         ElseIf e.CommandName = "DeleteAttachment" Then
             DeleteEvidenceAttachment("BEFORE", e.CommandArgument.ToString())
-        ElseIf (e.CommandName = "ZoomImage") Then
-            mdlImageEM.ImageUrl = e.CommandArgument.ToString()
-            ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "ShowFull();", True)
-
-            'check on error on deleting teleko image in the gridview2 lower table rev 10/23/2020
         ElseIf e.CommandName = "EditEvidence" Then
             If Not MayEditEvidence("BEFORE") Then Exit Sub
 
@@ -921,11 +938,6 @@ Partial Public Class eRequest_TE
             DownloadEvidenceAttachment("AFTER", e.CommandArgument.ToString())
         ElseIf e.CommandName = "DeleteAttachment" Then
             DeleteEvidenceAttachment("AFTER", e.CommandArgument.ToString())
-        ElseIf (e.CommandName = "ZoomImage") Then
-            mdlImageEM.ImageUrl = e.CommandArgument.ToString()
-            ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "ShowFull();", True)
-
-            'check on error on deleting teleko image in the gridview2 lower table rev 10/23/2020
         ElseIf e.CommandName = "EditEvidence" Then
             If Not MayEditEvidence("AFTER") Then Exit Sub
 
@@ -1003,11 +1015,7 @@ Partial Public Class eRequest_TE
 
     Protected Sub GridView5_RowCommand(sender As Object, e As GridViewCommandEventArgs) Handles GridView5.RowCommand
 
-        'added zoomimage function in the TELEKO evidence rev 10/21/2020
-        If e.CommandName = "ZoomImage" Then
-            mdlImageEM.ImageUrl = e.CommandArgument.ToString()
-            ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "ShowFull();", True)
-        ElseIf e.CommandName = "_Delete" AndAlso lblBMStatusID.Text = "3" AndAlso MayEditEvidence("BEFORE") Then
+        If e.CommandName = "_Delete" AndAlso lblBMStatusID.Text = "3" AndAlso MayEditEvidence("BEFORE") Then
             Using oConn As New SqlConnection(connStr)
                 oConn.Open()
                 Using oCmd As New SqlCommand("DELETE FROM TEBMEvidenceMaking WHERE BMEvidenceID=@id AND bmID=@bmID AND BMEvidence_Category='TELEKO EVIDENCE' AND (Condition='BEFORE' OR (@afterAllowed=1 AND Condition='AFTER'))", oConn)
