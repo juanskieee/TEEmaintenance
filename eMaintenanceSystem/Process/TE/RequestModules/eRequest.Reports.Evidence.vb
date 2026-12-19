@@ -11,6 +11,7 @@ Partial Public Class eRequest_TE
     Private Const EvidenceReportItemCount As Integer = 19
     Private Const EvidenceReportTemplateMessage As String = "CWC template number/order does not match the evidence mapping. Check the deployed CWC.xlsx."
     Private Const EvidenceReportLimitMessage As String = "The combined CWC report exceeds the current GemBox 150-row limit. No partial report was generated."
+    Private Const QualityIdealReportLimitMessage As String = "The Quality Ideal Condition report exceeds the current GemBox 150-row limit. No partial report was generated."
     Private Const EvidenceReportBeforeNotApplicable As String = "Not Applicable to Before"
     Private Const EvidenceReportAfterNotApplicable As String = "Not Applicable to After"
 
@@ -40,18 +41,20 @@ Partial Public Class eRequest_TE
         Dim attachmentsReady As Boolean = AttachmentTableReady()
         SpreadsheetInfo.SetLicense("FREE-LIMITED-KEY")
         Dim workbook As ExcelFile = ExcelFile.Load(Server.MapPath("~/Templates/CWC.xlsx"))
-        If workbook.Worksheets.Count <> 1 OrElse workbook.Worksheets(0).Name <> "FORMAT" Then
+        If workbook.Worksheets.Count <> 2 OrElse workbook.Worksheets(0).Name <> "FORMAT" OrElse workbook.Worksheets(1).Name <> "Quality Ideal Condition" Then
             ShowQualityEvidenceMessage(EvidenceReportTemplateMessage)
             Exit Sub
         End If
         Dim sheet As ExcelWorksheet = workbook.Worksheets("FORMAT")
+        Dim testerType As String = ""
 
         Using connection As New SqlConnection(connStr)
             connection.Open()
-            Using command As New SqlCommand("SELECT MCNo, TesterNo, DeviceName, LOTNo, [Process], RequestContent, StartOfRepair, EndOfRepair, WaitingTime1, RepairTime1, OPRemarks, PMConfirmGLOPReqBy, RepairedByEnd FROM dbo.ViewTEData_Test WHERE bmID=@bmID", connection)
+            Using command As New SqlCommand("SELECT MCNo, MCType, TesterNo, DeviceName, LOTNo, [Process], RequestContent, StartOfRepair, EndOfRepair, WaitingTime1, RepairTime1, OPRemarks, PMConfirmGLOPReqBy, RepairedByEnd FROM dbo.ViewTEData_Test WHERE bmID=@bmID", connection)
                 command.Parameters.Add("@bmID", SqlDbType.Int).Value = bmNumber
                 Using reader As SqlDataReader = command.ExecuteReader()
                     If Not reader.Read() Then Exit Sub
+                    testerType = reader("MCType").ToString().Trim().ToUpperInvariant()
                     sheet.Cells("A1").Value = "T.E EVIDENCE CONFIRMATION (CWC) — BM ID: " & bmID & " (" & reader("Process").ToString() & ")"
                     Dim requestContent As String = reader("RequestContent").ToString()
                     Dim ngMode As String = tbxTestNoNG.Text.Trim()
@@ -83,7 +86,7 @@ Partial Public Class eRequest_TE
                     sheet.Rows(9).Height = Math.Max(sheet.Rows(9).Height, ReportTextHeight(opRemarks, 45))
                 End Using
             End Using
-            Using command As New SqlCommand("SELECT BMEvidenceID, Condition, BMEvidence_Category, BMEvidence_Title, BMEvidence_Desc, BMEvidence_ImgFile, TelekoEvidence, WaferNo, CN, BMEvidence_DateTime, BMEvidence_UploadedBy FROM dbo.TEBMEvidenceMaking WHERE bmID=@bmID ORDER BY BMEvidenceID", connection)
+            Using command As New SqlCommand("SELECT BMEvidenceID, Condition, BMEvidence_Category, BMEvidence_Title, BMEvidence_Desc, BMEvidence_ImgFile, TelekoEvidence, WaferNo, CN, QualityDefect, BMEvidence_DateTime, BMEvidence_UploadedBy FROM dbo.TEBMEvidenceMaking WHERE bmID=@bmID ORDER BY BMEvidenceID", connection)
                 command.Parameters.Add("@bmID", SqlDbType.Int).Value = bmNumber
                 Using adapter As New SqlDataAdapter(command)
                     adapter.Fill(photos)
@@ -109,12 +112,13 @@ Partial Public Class eRequest_TE
         Dim waferList As String = String.Join(", ", waferNumbers)
         sheet.Cells("F4").Value = waferList
         If waferList.Length > 35 Then sheet.Rows(3).Height = Math.Max(sheet.Rows(3).Height, ReportTextHeight(waferList, 35))
-        ' One FORMAT sheet matches the quotation: original CWC header, BEFORE left, AFTER right.
+        ' Keep the numbered FORMAT report unchanged; slide 19 uses its own printable worksheet.
         Try
             Dim beforeGroups = BuildEvidenceGroups(photos, files, "BEFORE", attachmentsReady AndAlso showBeforeFiles)
             Dim afterGroups = BuildEvidenceGroups(photos, files, "AFTER", attachmentsReady AndAlso showAfterFiles)
             WritePairedEvidence(sheet, beforeGroups, afterGroups)
-        Catch ex As InvalidOperationException When ex.Message = EvidenceReportLimitMessage OrElse ex.Message = EvidenceReportTemplateMessage
+            WriteQualityIdealCondition(workbook.Worksheets("Quality Ideal Condition"), photos, bmID, testerType)
+        Catch ex As InvalidOperationException When ex.Message = EvidenceReportLimitMessage OrElse ex.Message = EvidenceReportTemplateMessage OrElse ex.Message = QualityIdealReportLimitMessage
             ShowQualityEvidenceMessage(ex.Message)
             Exit Sub
         End Try
@@ -131,6 +135,150 @@ Partial Public Class eRequest_TE
             workbook.Save(Response, fileName & ".xlsx", options)
         End If
     End Sub
+
+    ' Slide 19: fixed defect modes, matched by explicit saved defect metadata or evidence type.
+    Private Shared ReadOnly QualityIdealModes As String() = {
+        "TELEKO MIXING", "UNTESTED PRODUCT", "BURNCHIP (HAKAI)", "WRONG USE OF TESTING PROGRAM"
+    }
+    Private Shared ReadOnly QualityIdealFiles As String() = {
+        "teleko-mixing.png", "", "burnchip.png", "testing-program.png"
+    }
+
+    Private Function QualityIdealMode(value As String) As Integer
+        Select Case value.Trim().ToUpperInvariant().Replace(" ", "")
+            Case "TELEKOMIXING", "TELECOMIXING" : Return 0
+            Case "UNTESTEDPRODUCT" : Return 1
+            Case "BURNCHIP(HAKAI)" : Return 2
+            Case "WRONGUSEOFTESTINGPROGRAM" : Return 3
+        End Select
+        Return -1
+    End Function
+
+    Private Sub WriteQualityIdealCondition(sheet As ExcelWorksheet, photos As DataTable, bmID As String, testerType As String)
+        Dim before(3) As List(Of NumberedEvidenceRow)
+        Dim after(3) As List(Of NumberedEvidenceRow)
+        For i As Integer = 0 To QualityIdealModes.Length - 1
+            before(i) = New List(Of NumberedEvidenceRow)
+            after(i) = New List(Of NumberedEvidenceRow)
+        Next
+        Dim unmatched As Integer = 0
+        For Each saved As DataRow In photos.Rows
+            Dim category As String = saved("BMEvidence_Category").ToString().Trim().ToUpperInvariant()
+            Dim side As String = saved("Condition").ToString().Trim().ToUpperInvariant()
+            ' Archived ideal photos are not approved tester-specific reference images.
+            If category = "IDEAL QUALITY CONDITION" Then Continue For
+            If category = "BEFORE QUALITY CONDITION" Then side = "BEFORE"
+            If category = "AFTER QUALITY CONDITION" Then side = "AFTER"
+            Dim mode As Integer = QualityIdealMode(saved("QualityDefect").ToString())
+            If mode < 0 Then mode = QualityIdealMode(saved("BMEvidence_Title").ToString())
+            Dim supportingOnly As Boolean = mode < 0
+            ' Reuse clearly related numbered evidence as supporting evidence, not as a defect verdict.
+            If mode < 0 AndAlso category = "TELEKO EVIDENCE" Then mode = 0
+            If mode < 0 AndAlso category = "PROGRAM LOADED" Then mode = 3
+            If mode < 0 OrElse (side <> "BEFORE" AndAlso side <> "AFTER") Then
+                If category = "BEFORE QUALITY CONDITION" OrElse category = "AFTER QUALITY CONDITION" Then unmatched += 1
+                Continue For
+            End If
+            Dim entries As List(Of NumberedEvidenceRow) = If(side = "BEFORE", before(mode), after(mode))
+            Dim firstEntry As Integer = entries.Count
+            AddNumberedPhotoRows(entries, saved, False)
+            If supportingOnly Then
+                For i As Integer = firstEntry To entries.Count - 1
+                    entries(i).Title = "Supporting evidence: " & entries(i).Title
+                Next
+            End If
+        Next
+
+        Dim requiredRows As Integer = 3 + If(unmatched > 0, 1, 0)
+        For mode As Integer = 0 To QualityIdealModes.Length - 1
+            requiredRows += 2 * Math.Max(1, Math.Max(before(mode).Count, after(mode).Count))
+        Next
+        If requiredRows > EvidenceReportRowsPerSheet Then Throw New InvalidOperationException(QualityIdealReportLimitMessage)
+
+        If Convert.ToString(sheet.Cells("A3").Value) <> "DEFECT MODE" OrElse
+           Convert.ToString(sheet.Cells("D3").Value) <> "IDEAL CONDITION" Then Throw New InvalidOperationException(EvidenceReportTemplateMessage)
+        sheet.Cells("A2").Value = "BM ID: " & bmID & " / Tester type: " & If(testerType = "", "Not recorded", testerType)
+
+        Dim row As Integer = 3
+        For mode As Integer = 0 To QualityIdealModes.Length - 1
+            If Convert.ToString(sheet.Cells(row, 0).Value) <> QualityIdealModes(mode) Then Throw New InvalidOperationException(EvidenceReportTemplateMessage)
+            Dim note As String = Convert.ToString(sheet.Cells(row + 1, 3).Value)
+            Dim count As Integer = Math.Max(1, Math.Max(before(mode).Count, after(mode).Count))
+            ' Copy the blank template pair before inserting any pictures so nothing is duplicated.
+            For j As Integer = 1 To count - 1
+                sheet.Rows.InsertCopy(row + j * 2, 1, sheet.Rows(row))
+                sheet.Rows.InsertCopy(row + j * 2 + 1, 1, sheet.Rows(row + 1))
+            Next
+            For j As Integer = 0 To count - 1
+                If j > 0 Then row += 2
+                sheet.Cells(row, 0).Value = QualityIdealModes(mode)
+                sheet.Cells(row, 3).Value = ""
+                sheet.Cells(row + 1, 3).Value = ""
+                If mode = 1 AndAlso ((j < before(mode).Count AndAlso before(mode)(j).Picture <> "") OrElse
+                                     (j < after(mode).Count AndAlso after(mode)(j).Picture <> "")) Then
+                    sheet.Rows(row).Height = Math.Max(sheet.Rows(row).Height, 2120)
+                End If
+                WriteQualityIdealEvidence(sheet, row, 1, If(j < before(mode).Count, before(mode)(j), Nothing), mode = 1, j = 0)
+                WriteQualityIdealEvidence(sheet, row, 2, If(j < after(mode).Count, after(mode)(j), Nothing), mode = 1, j = 0)
+                If j = 0 Then
+                    If mode = 1 Then
+                        sheet.Cells(row, 3).Value = "NO NEED"
+                    Else
+                        Dim path As String = QualityIdealReference(testerType, QualityIdealFiles(mode))
+                        Dim referenceStatus As String = ""
+                        If path = "" Then
+                            path = Server.MapPath("~/Assets/Images/noimage.png")
+                            referenceStatus = "Reference image not configured." & vbLf
+                        End If
+                        Try
+                            AddFittedEvidencePicture(sheet, sheet.Cells(row, 3), path)
+                        Catch ex As Exception
+                            AddFittedEvidencePicture(sheet, sheet.Cells(row, 3), Server.MapPath("~/Assets/Images/noimage.png"))
+                            referenceStatus = "Reference image unavailable." & vbLf
+                        End Try
+                        sheet.Cells(row + 1, 3).Value = referenceStatus & note
+                        sheet.Rows(row + 1).Height = Math.Max(sheet.Rows(row + 1).Height, ReportTextHeight(referenceStatus & note, 28))
+                    End If
+                End If
+            Next
+            row += 2
+        Next
+        If unmatched > 0 Then
+            sheet.Cells(row, 0).Value = "Unmapped saved Quality Condition records: " & unmatched.ToString()
+            sheet.Cells(row, 0).Style.WrapText = True
+            sheet.Rows(row).Height = ReportTextHeight(Convert.ToString(sheet.Cells(row, 0).Value), 22)
+            row += 1
+        End If
+        sheet.NamedRanges.SetPrintArea(sheet.Cells.GetSubrange("A1", "D" & row.ToString()))
+    End Sub
+
+    Private Sub WriteQualityIdealEvidence(sheet As ExcelWorksheet, row As Integer, column As Integer, entry As NumberedEvidenceRow, noNeed As Boolean, first As Boolean)
+        sheet.Cells(row, column).Value = ""
+        sheet.Cells(row + 1, column).Value = ""
+        If entry Is Nothing Then
+            If first Then sheet.Cells(row, column).Value = If(noNeed, "NO NEED", "NO EVIDENCE RECORDED")
+            Return
+        End If
+        Dim caption As String = entry.Title & vbLf & entry.Remarks & vbLf & entry.Uploaded & " / " & entry.Uploader
+        If entry.CN <> "" Then caption &= vbLf & "CN: " & entry.CN
+        sheet.Cells(row + 1, column).Value = caption
+        sheet.Rows(row + 1).Height = Math.Max(sheet.Rows(row + 1).Height, ReportTextHeight(caption, 28))
+        If entry.Picture = "" Then
+            sheet.Cells(row, column).Value = entry.FileStatus
+        Else
+            AddEvidencePicture(sheet, entry.Picture, row, column)
+        End If
+    End Sub
+
+    Private Function QualityIdealReference(testerType As String, filename As String) As String
+        ' Only approved fixed images under the known tester-type directories may be used.
+        Select Case testerType
+            Case "ICT1800", "ICT8000", "ICT2000", "RSX5000"
+                Dim path As String = Server.MapPath("~/Templates/QualityIdealCondition/" & testerType & "/" & filename)
+                If File.Exists(path) Then Return path
+        End Select
+        Return ""
+    End Function
 
     Private Function EvidenceReportDate(value As Object, Optional format As String = "MM-dd-yyyy hh:mm:ss tt") As String
         Dim result As DateTime
