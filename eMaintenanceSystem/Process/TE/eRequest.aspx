@@ -30,6 +30,15 @@
 
     <asp:ValidationSummary runat="server" ShowMessageBox="true" ShowSummary="false" />
     <style type="text/css">
+        .evidence-table { width: 100%; }
+        .evidence-table th { background: #25476b; color: white; }
+        .evidence-table td { vertical-align: middle !important; white-space: normal; }
+        .evidence-table .evidence-heading td { background: #e7eef6; font-weight: bold; }
+        .evidence-delete { margin-left: 8px; color: #a32222; }
+        .evidence-entry { width: 100%; border: 1px solid #cbd5e1; margin-top: 12px; }
+        .evidence-entry td { padding: 5px 8px; }
+        .evidence-hidden { display: none !important; }
+
         input[type=”text”] {
             max-width: 1000px;
         }
@@ -1721,73 +1730,52 @@ function validateGLQuality(valNo) {
 
 
 
-        function validateEMaking() {
-            if (document.getElementById('<%=tbxBMEvidence_Desc.ClientID%>').value == "" && document.getElementById('<%=tbxBMEvidence_Category.ClientID%>').value != "TELEKO EVIDENCE") {
-                alert("Evidence Remarks field is empty, please try again.");
+        var evidenceAutoUpload = false;
+        var evidenceCameraPick = false;
+
+        function validateEvidence(after, editing) {
+            var category = document.getElementById(after ? '<%=tbxBMEvidence_Category_After.ClientID%>' : '<%=tbxBMEvidence_Category.ClientID%>').value;
+            var title = document.getElementById(after ? '<%=tbxBMEvidence_Title_After.ClientID%>' : '<%=tbxBMEvidence_Title.ClientID%>').value.trim();
+            var remarks = document.getElementById(after ? '<%=tbxBMEvidence_Desc_After.ClientID%>' : '<%=tbxBMEvidence_Desc.ClientID%>').value.trim();
+            var file = document.getElementById(after ? '<%=oFile_After.ClientID%>' : '<%=oFile.ClientID%>');
+            var na = document.getElementById(after ? '<%=chbE_NA_After.ClientID%>' : '<%=chbE_NA.ClientID%>').checked;
+            if (category === '0') {
+                alert('Choose ADD or EDIT on an evidence item first.');
                 return false;
-            } else if (document.getElementById('<%=tbxBMEvidence_Category.ClientID%>').selectedIndex  == 0) {
-                alert("No selected category, please try again.");
+            }
+            if ((category === 'OTHER EVIDENCE' || category === 'QUALITY CHECK') && !title) {
+                alert('Specify the evidence item.');
                 return false;
-            } else if (document.getElementById('<%=oFile.ClientID%>').value == "") {
-                if (document.getElementById('<%=chbE_NA.ClientID%>').checked != true) {
-                    alert("No selected file to upload, please try again.");
-                    return false;
-                }
-            } else {
-                return askConfirm('You are about to Upload Evidence for this BM Request, do you want to continue?');
             }
-}
-
-function validateEMaking_After() {
-    if (document.getElementById('<%=tbxBMEvidence_Desc_After.ClientID%>').value == "" && document.getElementById('<%=tbxBMEvidence_Category_After.ClientID%>').value != "TELEKO EVIDENCE") {
-                  alert("Evidence Remarks field is empty, please try again.");
-                  return false;
-              } else if (document.getElementById('<%=tbxBMEvidence_Category_After.ClientID%>').selectedIndex  == 0) {
-                alert("No selected category, please try again.");
+            if ((category !== 'TELEKO EVIDENCE' || na) && !remarks) {
+                alert('Enter evidence remarks or the N/A reason.');
                 return false;
-            } else if (document.getElementById('<%=oFile_After.ClientID%>').value == "") {
-                if (document.getElementById('<%=chbE_NA_After.ClientID%>').checked != true) {
-                    alert("No selected file to upload, please try again.");
-                    return false;
-                }
-            } else {
-                return askConfirm('You are about to Upload Evidence for this BM Request, do you want to continue?');
             }
-}
-
-function changebtnText() {
-    var chbval = $('.chbE_NA:checked').val();
-    console.log(chbval);
-}
-function changebtnText_After() {
-    var chbval = $('.chbE_NA_After:checked').val();
-    console.log(chbval);
-}
-
-function validateEMakingUpdate() {
-    if (document.getElementById('<%=tbxBMEvidence_Desc.ClientID%>').value == "" && document.getElementById('<%=tbxBMEvidence_Category.ClientID%>').value != "TELEKO EVIDENCE") {
-        alert("Evidence Remarks field is empty, please try again.");
-        return false;
-    } else if (document.getElementById('<%=tbxBMEvidence_Category.ClientID%>').selectedIndex  == 0) {
-                alert("No selected category, please try again.");
-                return false;            
-            } else {
-                return askConfirm('You are about to Update Evidence for this BM Request, do you want to continue?');
+            if ((na && file.value) || (!editing && !na && !file.value)) {
+                alert('Choose a picture or mark the item N/A, not both.');
+                return false;
             }
-    }
-
-    function validateEMakingUpdate_After() {
-        if (document.getElementById('<%=tbxBMEvidence_Desc_After.ClientID%>').value == "" &&
-            document.getElementById('<%=tbxBMEvidence_Category_After.ClientID%>').value != "TELEKO EVIDENCE") {
-            alert("Evidence Remarks field is empty, please try again.");
-            return false;
+            return evidenceAutoUpload || askConfirm(editing ? 'Update this evidence?' : 'Upload this evidence?');
         }
-        if (document.getElementById('<%=tbxBMEvidence_Category_After.ClientID%>').selectedIndex == 0) {
-            alert("No selected category, please try again.");
-            return false;
+
+        function autoUploadEvidence(after) {
+            var file = document.getElementById(after ? '<%=oFile_After.ClientID%>' : '<%=oFile.ClientID%>');
+            if (!file.value) return;
+            var update = document.getElementById(after ? '<%=btnUpdateEMaking_After.ClientID%>' : '<%=btnUpdateEMaking.ClientID%>');
+            var add = document.getElementById(after ? '<%=btnUpload_After.ClientID%>' : '<%=btnUpload.ClientID%>');
+            var button = update && !update.disabled ? update : add;
+            if (!button || button.disabled) return;
+            evidenceAutoUpload = true;
+            try { button.click(); } finally { evidenceAutoUpload = false; }
         }
-        return askConfirm('You are about to Update Evidence for this BM Request, do you want to continue?');
-    }
+
+        function chooseEvidenceCamera(after) {
+            var file = document.getElementById(after ? '<%=oFile_After.ClientID%>' : '<%=oFile.ClientID%>');
+            if (!file || file.disabled) return;
+            evidenceCameraPick = true;
+            file.setAttribute('capture', 'environment');
+            try { file.click(); } finally { evidenceCameraPick = false; }
+        }
 
     function cSetup() {
         if (document.getElementById('<%=ddlSetup.ClientID%>').selectedIndex == 4) {
@@ -2811,18 +2799,55 @@ function validateEMakingUpdate() {
                             </tr>
                             <tr>
                                 <td>
-                                    <table>
+                                    <div style="text-align: left">
+                                        <asp:Panel ID="Panel5" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center">
+                                            <div style="text-align: left">
+                                                <asp:GridView ID="GridView2" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-bordered evidence-table" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview2_RowDeleting" OnRowCommand="GridView2_RowCommand" PageSize="30">
+                                                    <Columns>
+                                                        <asp:TemplateField HeaderText="ACTION">
+                                                            <ItemTemplate>
+                                                                <asp:LinkButton ID="AddEvidence" runat="server" Text="ADD" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) %>' />
+                                                                <asp:LinkButton ID="LinkButton2" runat="server" Text="EDIT" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
+                                                                <asp:LinkButton ID="LinkButton1" runat="server" Text="DELETE" CssClass="evidence-delete" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');" />
+                                                            </ItemTemplate>
+                                                        </asp:TemplateField>
+                                                        <asp:BoundField DataField="Item" HeaderText="ITEM" />
+                                                        <asp:BoundField DataField="Remarks" HeaderText="REMARKS" />
+                                                        <asp:BoundField DataField="CN" HeaderText="CN" />
+                                                        <asp:BoundField DataField="Uploaded" HeaderText="DATE/TIME" />
+                                                        <asp:BoundField DataField="Uploader" HeaderText="UPLOADED BY" />
+                                                        <asp:TemplateField HeaderText="IMAGE">
+                                                            <ItemTemplate>
+                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" Width="64px" AlternateText="View evidence image" CommandArgument='<%# Eval("Image") %>' ImageUrl='<%# Eval("Image") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
+                                                                <asp:Label runat="server" Text="N/A / no image" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
+                                                            </ItemTemplate>
+                                                        </asp:TemplateField>
+                                                    </Columns>
+                                                    <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
+                                                    <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
+                                                    <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
+                                                    <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="Small" />
+                                                </asp:GridView>
+                                            </div>
+                                        </asp:Panel>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <table class="evidence-entry">
                                         <tr>
-                                            <td colspan="2">
+                                            <td colspan="2"><strong>Evidence entry</strong> – choose ADD or EDIT in the table.
+
                                                 <asp:Panel ID="frmConfirmation" Visible="False" runat="server">
                                                     <asp:Label ID="lblUploadResult" runat="server" />
                                                 </asp:Panel>
                                                 <asp:TextBox ID="BMEvidence_RCount" runat="server" CssClass="css-nocolor"></asp:TextBox></td>
                                         </tr>
                                         <tr>
-                                            <td>Category: </td>
+                                            <td>Selected item:</td>
                                             <td>
-                                                <asp:DropDownList ID="tbxBMEvidence_Category" runat="server" CssClass="css-input90" OnSelectedIndexChanged="tbxBMEvidence_Category_SelectedIndexChanged" AutoPostBack="True">
+                                                <asp:DropDownList ID="tbxBMEvidence_Category" runat="server" CssClass="css-input90" Style="display: none">
                                                     <asp:ListItem Value="0">SELECT</asp:ListItem>
                                                     <asp:ListItem Value="PHENOMENON">PHENOMENON</asp:ListItem>
                                                     <asp:ListItem Value="MACHINE COUNTER AND VISUAL BIN">MACHINE COUNTER AND VISUAL BIN</asp:ListItem>
@@ -2833,11 +2858,12 @@ function validateEMakingUpdate() {
                                                     <asp:ListItem Value="OTHER EVIDENCE">OTHER EVIDENCE</asp:ListItem>
                                                     <asp:ListItem Value="QUALITY CHECK">QUALITY CHECK</asp:ListItem>
                                                 </asp:DropDownList>
+                                                <strong><%= Server.HtmlEncode(If(tbxBMEvidence_Title.Text = "Danger Tag Evidence" AndAlso tbxBMEvidence_Category.SelectedValue = "OTHER EVIDENCE", "Danger Tag Evidence", tbxBMEvidence_Category.SelectedItem.Text)) %></strong>
 
                                             </td>
                                         </tr>
 
-                                        <tr id="tr_Con" runat="server">
+                                        <tr id="tr_Con" runat="server" class="evidence-hidden">
                                             <td runat="server">Condition:&nbsp;</td>
                                             <td runat="server">
                                                 <asp:DropDownList ID="ddlECondition" runat="server" CssClass="css-input90">
@@ -2870,23 +2896,25 @@ function validateEMakingUpdate() {
                                         <tr id="tr_Rem" runat="server">
                                             <td runat="server">Remarks: </td>
                                             <td runat="server">
-                                                <asp:TextBox ID="tbxBMEvidence_Desc" runat="server" CssClass="css-input90" />
+                                                <asp:TextBox ID="tbxBMEvidence_Desc" runat="server" CssClass="css-input90" MaxLength="100" />
                                                 <br />
-                                                <span>Quality Check item (select QUALITY CHECK category):</span>
+                                                <span>Item / specification (required for OTHER and Quality Check):</span>
                                                 <asp:TextBox ID="tbxBMEvidence_Title" runat="server" CssClass="css-input90" MaxLength="50" list="qcEvidenceItems"></asp:TextBox>
                                                 <datalist id="qcEvidenceItems"><option value="BOX change"></option><option value="TESTER change"></option><% If Me.txtReqProc.Text = "EDS" Then %><option value="Overdrive"></option><% End If %></datalist>
                                                 <br /><small>Use BOX change, TESTER change or EDS Overdrive for BEFORE pictures.</small>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td>Images: </td>
+                                            <td>Photo:</td>
                                             <td>
                                                 <table>
                                                     <tr>
                                                         <td>
-                                                            <asp:FileUpload ID="oFile" runat="server" /></td>
+                                                            <asp:FileUpload ID="oFile" runat="server" accept="image/jpeg,image/png" />
+                                                            <% If oFile.Enabled Then %><button type="button" onclick="chooseEvidenceCamera(false)">Camera</button>
+                                                            <small>Choosing a photo uploads it automatically once the required fields are filled.</small><% End If %></td>
                                                         <td>
-                                                            <asp:CheckBox ID="chbE_NA" runat="server" Text="N/A" onchange="changebtnText()" /></td>
+                                                            <asp:CheckBox ID="chbE_NA" runat="server" Text="N/A" /></td>
                                                     </tr>
                                                 </table>
                                                 <asp:HiddenField runat="server" ID="hfBMEvidence_ImgFile" />
@@ -2900,8 +2928,8 @@ function validateEMakingUpdate() {
                                         </tr>
                                         <tr>
                                             <td colspan="2">
-                                                <asp:Button runat="server" Text="Upload" ID="btnUpload" OnClientClick="return validateEMaking();" Style="height: 26px" />
-                                                <asp:Button runat="server" Text="Update" ID="btnUpdateEMaking" Enabled="False" OnClientClick="return validateEMakingUpdate();" />
+                                                <asp:Button runat="server" Text="Upload / Save N/A" ID="btnUpload" CausesValidation="False" OnClientClick="return validateEvidence(false, false);" Style="height: 26px" />
+                                                <asp:Button runat="server" Text="Update" ID="btnUpdateEMaking" Enabled="False" CausesValidation="False" OnClientClick="return validateEvidence(false, true);" />
                                                 <asp:Button ID="btnPreview" runat="server" Visible="False" Style="height: 26px" Text="Preview" />
                                                 <asp:Button ID="btnEMPrintPDF" runat="server" Text="Print to PDF" />
                                                 <asp:Button ID="btnEMPrintExcell" runat="server" OnClick="btnEMPrintExcell_Click" Text="Print to Excel" />
@@ -3119,64 +3147,7 @@ function validateEMakingUpdate() {
                                     <br />
                                 </td>
                             </tr>
-                            <tr>
-                                <td>EVIDENCE IMAGE (BEFORE)</td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div style="text-align: left">
-                                        <asp:Panel ID="Panel5" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center">
-                                            <div style="text-align: left">
-                                                <asp:GridView ID="GridView2" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview2_RowDeleting" OnRowCommand="GridView2_RowCommand" PageSize="30">
-                                                    <Columns>
-                                                        <asp:TemplateField ShowHeader="False">
-                                                            <ItemTemplate>
-                                                                <asp:LinkButton ID="LinkButton2" runat="server" CommandName="Select" DataTextField="BMEvidenceID" CommandArgument='<%# Eval("BMEvidenceID") %>'>EDIT </asp:LinkButton>
-                                                                <asp:Label runat="server" Text=" | "></asp:Label>
-                                                                <asp:LinkButton ID="LinkButton1" runat="server" CommandName="Delete" DataTextField="BMEvidenceID" CommandArgument='<%# Eval("BMEvidenceID") %>' OnClientClick="return confirm('Are you sure you want to Delete this entry?');">DELETE </asp:LinkButton>
-                                                            </ItemTemplate>
-                                                        </asp:TemplateField>
-                                                        <asp:BoundField DataField="BMEvidence_Title" HeaderText="ITEM">
-                                                            <HeaderStyle Wrap="True" />
-                                                            <ItemStyle Wrap="True" />
-                                                        </asp:BoundField>
-                                                        <asp:BoundField DataField="BMEvidence_Desc" HeaderText="REMARKS">
-                                                            <HeaderStyle HorizontalAlign="Center" Wrap="True" />
-                                                            <ItemStyle HorizontalAlign="Center" Wrap="True" />
-                                                        </asp:BoundField>
-                                                        <asp:BoundField DataField="BMEvidence_Category" HeaderText="CATEGORY">
-                                                            <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                                            <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                                                        </asp:BoundField>
-                                                        <asp:BoundField DataField="Condition" HeaderText="CONDITION" />
-                                                        <asp:BoundField DataField="CN" HeaderText="CN" Visible="False" />
-                                                        <asp:BoundField DataField="BMEvidence_DateTime" HeaderText="DATE/TIME">
-                                                            <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                                            <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                                                        </asp:BoundField>
-                                                        <asp:BoundField DataField="BMEvidence_UploadedBy" HeaderText="UPLOADED BY">
-                                                            <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                                            <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                                                        </asp:BoundField>
 
-                                                        <asp:TemplateField HeaderText="IMAGE">
-                                                            <ItemTemplate>
-                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" CommandArgument='<%# Eval("BMEvidence_ImgFile") %>' ImageUrl='<%# Eval("BMEvidence_ImgFile") %>' />
-
-                                                            </ItemTemplate>
-                                                        </asp:TemplateField>
-
-                                                    </Columns>
-                                                    <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
-                                                    <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
-                                                    <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
-                                                    <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="Small" />
-                                                </asp:GridView>
-                                            </div>
-                                        </asp:Panel>
-                                    </div>
-                                </td>
-                            </tr>
 
                             <tr>
                                 <td>&nbsp</td>
@@ -5405,18 +5376,55 @@ function validateEMakingUpdate() {
                             </tr>
                             <tr>
                                 <td>
-                                    <table>
+                                    <div style="text-align: left">
+                                        <asp:Panel ID="Panel2" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center">
+                                            <div style="text-align: left">
+                                                <asp:GridView ID="GridView6" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-bordered evidence-table" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview6_RowDeleting" OnRowCommand="GridView6_RowCommand" PageSize="30">
+                                                    <Columns>
+                                                        <asp:TemplateField HeaderText="ACTION">
+                                                            <ItemTemplate>
+                                                                <asp:LinkButton ID="AddEvidence" runat="server" Text="ADD" CommandName="AddEvidence" CommandArgument='<%# Eval("Slot") %>' CausesValidation="False" Visible='<%# CBool(Eval("IsHeading")) %>' />
+                                                                <asp:LinkButton ID="LinkButton2" runat="server" Text="EDIT" CommandName="EditEvidence" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' />
+                                                                <asp:LinkButton ID="LinkButton1" runat="server" Text="DELETE" CssClass="evidence-delete" CommandName="Delete" CommandArgument='<%# Eval("BMEvidenceID") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso CBool(Eval("CanEdit")) %>' OnClientClick="return confirm('Delete this evidence entry?');" />
+                                                            </ItemTemplate>
+                                                        </asp:TemplateField>
+                                                        <asp:BoundField DataField="Item" HeaderText="ITEM" />
+                                                        <asp:BoundField DataField="Remarks" HeaderText="REMARKS" />
+                                                        <asp:BoundField DataField="CN" HeaderText="CN" />
+                                                        <asp:BoundField DataField="Uploaded" HeaderText="DATE/TIME" />
+                                                        <asp:BoundField DataField="Uploader" HeaderText="UPLOADED BY" />
+                                                        <asp:TemplateField HeaderText="IMAGE">
+                                                            <ItemTemplate>
+                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" Width="64px" AlternateText="View evidence image" CommandArgument='<%# Eval("Image") %>' ImageUrl='<%# Eval("Image") %>' CausesValidation="False" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
+                                                                <asp:Label runat="server" Text="N/A / no image" Visible='<%# Not CBool(Eval("IsHeading")) AndAlso String.IsNullOrWhiteSpace(Convert.ToString(Eval("Image"))) %>' />
+                                                            </ItemTemplate>
+                                                        </asp:TemplateField>
+                                                    </Columns>
+                                                    <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
+                                                    <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
+                                                    <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
+                                                    <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="Small" />
+                                                </asp:GridView>
+                                            </div>
+                                        </asp:Panel>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <table class="evidence-entry">
                                         <tr>
-                                            <td colspan="2">
+                                            <td colspan="2"><strong>Evidence entry</strong> – choose ADD or EDIT in the table.
+
                                                 <asp:Panel ID="frmConfirmation_After" Visible="False" runat="server">
                                                     <asp:Label ID="lblUploadResult_After" runat="server" />
                                                 </asp:Panel>
                                                 <asp:TextBox ID="BMEvidence_RCount_After" runat="server" CssClass="css-nocolor"></asp:TextBox></td>
                                         </tr>
                                         <tr>
-                                            <td>Category: </td>
+                                            <td>Selected item:</td>
                                             <td>
-                                                <asp:DropDownList ID="tbxBMEvidence_Category_After" runat="server" CssClass="css-input90" OnSelectedIndexChanged="tbxBMEvidence_Category_After_SelectedIndexChanged" AutoPostBack="True">
+                                                <asp:DropDownList ID="tbxBMEvidence_Category_After" runat="server" CssClass="css-input90" Style="display: none">
                                                     <asp:ListItem Value="0">SELECT</asp:ListItem>
                                                     <asp:ListItem Value="PHENOMENON">PHENOMENON</asp:ListItem>
                                                     <asp:ListItem Value="MACHINE COUNTER AND VISUAL BIN">MACHINE COUNTER AND VISUAL BIN</asp:ListItem>
@@ -5427,11 +5435,12 @@ function validateEMakingUpdate() {
                                                     <asp:ListItem Value="OTHER EVIDENCE">OTHER EVIDENCE</asp:ListItem>
                                                     <asp:ListItem Value="QUALITY CHECK">QUALITY CHECK</asp:ListItem>
                                                 </asp:DropDownList>
+                                                <strong><%= Server.HtmlEncode(If(tbxBMEvidence_Title_After.Text = "Danger Tag Evidence" AndAlso tbxBMEvidence_Category_After.SelectedValue = "OTHER EVIDENCE", "Danger Tag Evidence", tbxBMEvidence_Category_After.SelectedItem.Text)) %></strong>
 
                                             </td>
                                         </tr>
 
-                                        <tr id="tr1" runat="server">
+                                        <tr id="tr1" runat="server" class="evidence-hidden">
                                             <td runat="server">Condition:&nbsp;</td>
                                             <td runat="server">
                                                 <asp:DropDownList ID="ddlECondition_After" runat="server" CssClass="css-input90">
@@ -5473,23 +5482,25 @@ function validateEMakingUpdate() {
                                         <tr id="tr3" runat="server">
                                             <td runat="server">Remarks: </td>
                                             <td runat="server">
-                                                <asp:TextBox ID="tbxBMEvidence_Desc_After" runat="server" CssClass="css-input90" />
+                                                <asp:TextBox ID="tbxBMEvidence_Desc_After" runat="server" CssClass="css-input90" MaxLength="100" />
                                                 <br />
-                                                <span>Quality Check item (select QUALITY CHECK category):</span>
+                                                <span>Item / specification (required for OTHER and Quality Check):</span>
                                                 <asp:TextBox ID="tbxBMEvidence_Title_After" runat="server" CssClass="css-input90" MaxLength="50" list="qcEvidenceItems_After"></asp:TextBox>
                                                 <datalist id="qcEvidenceItems_After"><option value="Device name"></option><option value="Program / test flow"></option><option value="A-Disk / system version"></option><option value="CPU / tester serial"></option><option value="External equipment settings"></option><option value="Last test number"></option><option value="No IC check"></option><option value="BOX change"></option><option value="TESTER change"></option><option value="BOX change - N/A"></option><option value="TESTER change - N/A"></option><% If Me.txtReqProc.Text = "EDS" Then %><option value="Overdrive"></option><% End If %></datalist>
                                                 <br /><small>Select the matching confirmation item. For unchanged BOX/TESTER, choose its - N/A item, check N/A and enter the reason.</small>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td>Images: </td>
+                                            <td>Photo:</td>
                                             <td>
                                                 <table>
                                                     <tr>
                                                         <td>
-                                                            <asp:FileUpload ID="oFile_After" runat="server" /></td>
+                                                            <asp:FileUpload ID="oFile_After" runat="server" accept="image/jpeg,image/png" />
+                                                            <% If oFile_After.Enabled Then %><button type="button" onclick="chooseEvidenceCamera(true)">Camera</button>
+                                                            <small>Choosing a photo uploads it automatically once the required fields are filled.</small><% End If %></td>
                                                         <td>
-                                                            <asp:CheckBox ID="chbE_NA_After" runat="server" Text="N/A" onchange="changebtnText_After()" /></td>
+                                                            <asp:CheckBox ID="chbE_NA_After" runat="server" Text="N/A" /></td>
                                                     </tr>
                                                 </table>
                                                 <asp:HiddenField runat="server" ID="hfBMEvidence_ImgFile_After" />
@@ -5503,8 +5514,8 @@ function validateEMakingUpdate() {
                                         </tr>
                                         <tr>
                                             <td colspan="2">
-                                                <asp:Button runat="server" Text="Upload" ID="btnUpload_After" OnClientClick="return validateEMaking_After();" Style="height: 26px" />
-                                                <asp:Button runat="server" Text="Update" ID="btnUpdateEMaking_After" Enabled="False" OnClientClick="return validateEMakingUpdate_After();" />
+                                                <asp:Button runat="server" Text="Upload / Save N/A" ID="btnUpload_After" CausesValidation="False" OnClientClick="return validateEvidence(true, false);" Style="height: 26px" />
+                                                <asp:Button runat="server" Text="Update" ID="btnUpdateEMaking_After" Enabled="False" CausesValidation="False" OnClientClick="return validateEvidence(true, true);" />
                                                 <asp:Button ID="btnPreview_After" runat="server" Visible="False" Style="height: 26px" Text="Preview" />
                                                 <asp:Button ID="btnEMPrintPDF_After" runat="server" Text="Print to PDF" />
                                                 <asp:Button ID="btnEMPrintExcell_After" runat="server" OnClick="btnEMPrintExcell_Click" Text="Print to Excel" />
@@ -5516,64 +5527,7 @@ function validateEMakingUpdate() {
                                 </td>
                             </tr>
 
-                            <tr>
-                                <td>EVIDENCE IMAGE (AFTER)</td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div style="text-align: left">
-                                        <asp:Panel ID="Panel2" runat="server" ScrollBars="Horizontal" Width="100%" HorizontalAlign="Center">
-                                            <div style="text-align: left">
-                                                <asp:GridView ID="GridView6" runat="server" AllowPaging="True" AutoGenerateColumns="False" CssClass="table table-striped table-bordered table-hover" DataKeyNames="BMEvidenceID" Style="margin-right: 0px" OnRowDeleting="PendingRecordsGridview6_RowDeleting" OnRowCommand="GridView6_RowCommand" PageSize="30">
-                                                    <Columns>
-                                                        <asp:TemplateField ShowHeader="False">
-                                                            <ItemTemplate>
-                                                                <asp:LinkButton ID="LinkButton2" runat="server" CommandName="Select" DataTextField="BMEvidenceID" CommandArgument='<%# Eval("BMEvidenceID") %>'>EDIT </asp:LinkButton>
-                                                                <asp:Label runat="server" Text=" | "></asp:Label>
-                                                                <asp:LinkButton ID="LinkButton1" runat="server" CommandName="Delete" DataTextField="BMEvidenceID" CommandArgument='<%# Eval("BMEvidenceID") %>' OnClientClick="return confirm('Are you sure you want to Delete this entry?');">DELETE </asp:LinkButton>
-                                                            </ItemTemplate>
-                                                        </asp:TemplateField>
-                                                        <asp:BoundField DataField="BMEvidence_Title" HeaderText="ITEM">
-                                                            <HeaderStyle Wrap="True" />
-                                                            <ItemStyle Wrap="True" />
-                                                        </asp:BoundField>
-                                                        <asp:BoundField DataField="BMEvidence_Desc" HeaderText="REMARKS">
-                                                            <HeaderStyle HorizontalAlign="Center" Wrap="True" />
-                                                            <ItemStyle HorizontalAlign="Center" Wrap="True" />
-                                                        </asp:BoundField>
-                                                        <asp:BoundField DataField="BMEvidence_Category" HeaderText="CATEGORY">
-                                                            <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                                            <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                                                        </asp:BoundField>
-                                                        <asp:BoundField DataField="Condition" HeaderText="CONDITION" />
-                                                        <asp:BoundField DataField="CN" HeaderText="CN" Visible="False" />
-                                                        <asp:BoundField DataField="BMEvidence_DateTime" HeaderText="DATE/TIME">
-                                                            <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                                            <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                                                        </asp:BoundField>
-                                                        <asp:BoundField DataField="BMEvidence_UploadedBy" HeaderText="UPLOADED BY">
-                                                            <HeaderStyle HorizontalAlign="Center" Wrap="False" />
-                                                            <ItemStyle HorizontalAlign="Center" Wrap="False" />
-                                                        </asp:BoundField>
 
-                                                        <asp:TemplateField HeaderText="IMAGE">
-                                                            <ItemTemplate>
-                                                                <asp:ImageButton ID="Image1" runat="server" CommandName="ZoomImage" Height="64px" BorderWidth="1px" BorderStyle="Solid" BorderColor="LightGray" Width="64px" CommandArgument='<%# Eval("BMEvidence_ImgFile") %>' ImageUrl='<%# Eval("BMEvidence_ImgFile") %>' />
-
-                                                            </ItemTemplate>
-                                                        </asp:TemplateField>
-
-                                                    </Columns>
-                                                    <EditRowStyle HorizontalAlign="Center" VerticalAlign="Middle" />
-                                                    <HeaderStyle Font-Names="Segoe UI" Font-Size="X-Small" HorizontalAlign="Center" VerticalAlign="Middle" Wrap="False" CssClass="headerClass" />
-                                                    <PagerStyle Font-Names="Segoe UI Black" Font-Size="Large" VerticalAlign="Middle" />
-                                                    <RowStyle HorizontalAlign="Center" VerticalAlign="Middle" Font-Names="Segoe UI" Font-Size="Small" />
-                                                </asp:GridView>
-                                            </div>
-                                        </asp:Panel>
-                                    </div>
-                                </td>
-                            </tr>
 
                             <tr>
                                 <td></td>
