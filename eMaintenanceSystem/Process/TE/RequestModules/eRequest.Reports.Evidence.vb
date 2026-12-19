@@ -11,6 +11,8 @@ Partial Public Class eRequest_TE
     Private Const EvidenceReportItemCount As Integer = 19
     Private Const EvidenceReportTemplateMessage As String = "CWC template number/order does not match the evidence mapping. Check the deployed CWC.xlsx."
     Private Const EvidenceReportLimitMessage As String = "The combined CWC report exceeds the current GemBox 150-row limit. No partial report was generated."
+    Private Const EvidenceReportBeforeNotApplicable As String = "Not Applicable to Before"
+    Private Const EvidenceReportAfterNotApplicable As String = "Not Applicable to After"
 
     Private Class NumberedEvidenceRow
         Public Title As String = ""
@@ -235,7 +237,7 @@ Partial Public Class eRequest_TE
             after.TryGetValue(item, right)
             Dim leftLabel As String = Convert.ToString(sheet.Cells(row, 0).Value)
             Dim rightLabel As String = Convert.ToString(sheet.Cells(row, 4).Value)
-            If Not ValidEvidenceLabel(leftLabel, left, item) OrElse Not ValidEvidenceLabel(rightLabel, right, item) Then
+            If Not ValidEvidenceLabel(leftLabel, left, item, "BEFORE") OrElse Not ValidEvidenceLabel(rightLabel, right, item, "AFTER") Then
                 Throw New InvalidOperationException(EvidenceReportTemplateMessage)
             End If
             Dim leftCount As Integer = GroupCount(left)
@@ -265,14 +267,27 @@ Partial Public Class eRequest_TE
         Return If(group Is Nothing, 0, group.Details.Count)
     End Function
 
-    Private Function ValidEvidenceLabel(label As String, group As EvidenceReportGroup, item As Integer) As Boolean
-        If group Is Nothing Then Return String.IsNullOrWhiteSpace(label)
+    Private Function ValidEvidenceLabel(label As String, group As EvidenceReportGroup, item As Integer, condition As String) As Boolean
+        If group Is Nothing Then
+            If String.IsNullOrWhiteSpace(label) Then Return True
+            If condition = "BEFORE" AndAlso item >= 13 AndAlso item <= 17 Then
+                Return String.Equals(label, EvidenceReportBeforeNotApplicable, StringComparison.OrdinalIgnoreCase)
+            End If
+            If condition = "AFTER" AndAlso item = 2 Then
+                Return String.Equals(label, EvidenceReportAfterNotApplicable, StringComparison.OrdinalIgnoreCase)
+            End If
+            Return False
+        End If
         Return label.StartsWith(item.ToString() & ". ", StringComparison.Ordinal)
     End Function
 
     Private Function WriteEvidenceSide(sheet As ExcelWorksheet, row As Integer, col As Integer, group As EvidenceReportGroup, label As String, entry As NumberedEvidenceRow, first As Boolean) As Integer
+        If group Is Nothing Then
+            If String.IsNullOrWhiteSpace(label) Then sheet.Cells(row, col).Value = ""
+            Return 0
+        End If
         ' The opposite-only side and unused cells in expanded rows remain completely blank.
-        If group Is Nothing OrElse (Not first AndAlso entry Is Nothing) OrElse (label = "" AndAlso entry Is Nothing) Then
+        If (Not first AndAlso entry Is Nothing) OrElse (label = "" AndAlso entry Is Nothing) Then
             sheet.Cells(row, col).Value = ""
             Return 0
         End If
@@ -331,7 +346,7 @@ Partial Public Class eRequest_TE
 
     Private Sub AddFittedEvidencePicture(sheet As ExcelWorksheet, cell As ExcelCell, filePath As String)
         ' Fit the original aspect ratio inside the final cell, leaving the borders visible.
-        Const padding As Double = 4 ' Points on each edge.
+        Const padding As Double = 1 ' Keep a thin inset so the cell borders remain visible.
         Dim cellWidth As Double = cell.Column.GetWidth(LengthUnit.Point)
         Dim cellHeight As Double = cell.Row.GetHeight(LengthUnit.Point)
         If cellWidth <= padding * 2 OrElse cellHeight <= padding * 2 Then Throw New InvalidOperationException(EvidenceReportTemplateMessage)
