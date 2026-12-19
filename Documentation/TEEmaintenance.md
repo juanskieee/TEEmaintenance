@@ -149,16 +149,21 @@ Use disposable, authorized development BM fixtures and development evidence stor
 
 - Item 19 opens a separate upload modal using the original form styles. Each file appears under its BEFORE or AFTER heading with original filename, optional remarks (100 characters), date/time and uploader. Download uses its own action; Delete uses the existing status-3 permission gate. Both sides retain their original numbers. File attachments are not photos and cannot satisfy any required photo/QC category.
 - Allow one file per upload, 10 MiB maximum (10,485,760 bytes), .pdf, .xlsx, .xls, .docx, .doc, .pptx, .ppt, .txt and .csv. Server checks extension, size, and basic PDF/Office signatures; this is not malware scanning. Files are delivered as downloads only, never executed or exposed as public URLs.
-- Storage decision: keep filename, metadata and binary contents together in a separate database table with a generated ID. No public storage path, generated physical filenames or IIS folder permissions are required; the tradeoff is additional database and backup size. Existing evidence records are unchanged. The application checks whether the table exists and shows DATABASE SETUP PENDING on item 19 if absent.
+- Storage (revised before merging PR #101): actual files live under the same shared system root used by photo evidence, in `Upload/TEAttachments/`. Filename on disk is a unique GUID plus the permitted original extension; downloads restore the original filename. The metadata-only `dbo.TEBMAttachment` table records BMID, side, original/stored filename, file size, remarks, uploader and date. No binary file contents are stored in SQL.
+- The application creates the attachment subfolder on the existing evidence share when first used; grant the IIS application identity create/write/read/delete access on that subfolder. Do not configure a public virtual directory pointing directly to it. The application Web.config hides the `TEAttachments` URL segment; validate direct URL requests are denied on the deployed IIS site, while authenticated in-app downloads work. Include this folder alongside existing Upload assets in backups and preserve it during publish.
+- Files are saved before metadata insert; a confirmed rejected insert attempts to remove its new file. An uncertain SQL/network failure can leave a recoverable unused file; reopen the BM before retrying. Delete removes the authorized metadata record then attempts physical deletion; if storage deletion fails the user receives a cleanup warning. An administrator can reconcile the folder against StoredFileName records, never delete unmatched files automatically.
+- Existing evidence records are unchanged. Item 19 stays DATABASE SETUP PENDING until the metadata table has the required StoredFileName and FileBytes columns.
 - Reuse authenticated dashboard-session BM selection and the existing visible/editable evidence panels. Download/delete are scoped to BMID, side and attachment ID. Upload/delete recheck the BM status and TE assignment in SQL. Read-only roles with access to the evidence tab may download; they cannot upload/delete.
 
-**Development database setup — run manually after confirming the database name and schema.** Do not run on production until development acceptance and database-owner approval. The historical schema dump remains the baseline; this is the additive Phase 2 DDL.
+**Development database setup — run manually after confirming the database name and schema.** Do not run on production until development acceptance and database-owner approval. The historical schema dump remains the baseline; this metadata-only DDL supersedes the earlier unmerged binary-storage proposal. If the earlier draft table was already created, stop and inspect its rows/columns before any schema change; do not drop it or run a destructive conversion automatically.
 
 ```sql
 -- Read-only preflight: confirm the BM master and whether the attachment table already exists.
 SELECT DB_NAME() AS DatabaseName,
        OBJECT_ID(N'dbo.TEBMMaintenance', N'U') AS BMTableID,
-       OBJECT_ID(N'dbo.TEBMAttachment', N'U') AS AttachmentTableID;
+       OBJECT_ID(N'dbo.TEBMAttachment', N'U') AS AttachmentTableID,
+       COL_LENGTH(N'dbo.TEBMAttachment', N'StoredFileName') AS StoredFileNameBytes,
+       COL_LENGTH(N'dbo.TEBMAttachment', N'FileBytes') AS FileBytesColumnLength;
 
 -- Development only: create the separate attachment table if missing.
 IF OBJECT_ID(N'dbo.TEBMAttachment', N'U') IS NULL
@@ -171,23 +176,26 @@ BEGIN
         Remarks nvarchar(100) NOT NULL DEFAULT N'',
         UploadedAt datetime NOT NULL DEFAULT GETDATE(),
         UploadedBy varchar(20) NOT NULL,
-        FileData varbinary(max) NOT NULL,
+        StoredFileName varchar(50) NOT NULL UNIQUE,
+        FileBytes int NOT NULL,
         CONSTRAINT FK_TEBMAttachment_BM FOREIGN KEY (bmID) REFERENCES dbo.TEBMMaintenance(bmID),
         CONSTRAINT CK_TEBMAttachment_Condition CHECK (Condition IN ('BEFORE','AFTER')),
-        CONSTRAINT CK_TEBMAttachment_Size CHECK (DATALENGTH(FileData) BETWEEN 1 AND 10485760)
+        CONSTRAINT CK_TEBMAttachment_Size CHECK (FileBytes BETWEEN 1 AND 10485760)
     );
     CREATE INDEX IX_TEBMAttachment_BM_Side ON dbo.TEBMAttachment (bmID, Condition, AttachmentID);
 END;
 -- Confirm application DB identity has SELECT, INSERT and DELETE on this table.
+-- If the table already exists without StoredFileName/FileBytes, stop and inspect it;
+-- this script intentionally does not drop or alter an existing table.
 ```
 
-**Retest:** use a disposable assigned status-3 EDS request (TESTEDSOP → TESTEDSGL → TESTEDSTE); repeat with a genuine authorized FT/LSI request. Upload distinct permitted files with remarks to both sides, reload, download and compare filename/bytes; verify cross-side separation, invalid type/oversized rejection, delete confirmation and only status-3 authorized delete. Test read-only access to this same fixture with an authorized read-only account (not a historical BM), and confirm absence of new required photo categories or report changes. Test items 11/14/15 with their canonical QC titles and both photo modals. No Python tests or generated test files.
+**Retest:** use a disposable assigned status-3 EDS request (TESTEDSOP → TESTEDSGL → TESTEDSTE); repeat with a genuine authorized FT/LSI request. Upload distinct permitted files with remarks to both sides; check physical files in Upload/TEAttachments and original/stored filenames and sizes in the metadata query; reload, download and compare filename/bytes. Verify cross-side separation, invalid type/oversized rejection, unique names on duplicate original filenames, direct URL denial, proper message if storage is unavailable, delete confirmation and only status-3 authorized delete (both row and physical file removed). Test read-only access to this same fixture with an authorized read-only account (not a historical BM), and confirm absence of new required photo categories or report changes. Test items 11/14/15 with their canonical QC titles and both photo modals. No Python tests or generated test files.
 
 ```sql
 -- Read-only: replace with the actual disposable development BMID.
 DECLARE @BMID int = 0;
-SELECT AttachmentID, bmID, Condition, FileName, Remarks, UploadedAt, UploadedBy,
-       DATALENGTH(FileData) AS FileBytes
+SELECT AttachmentID, bmID, Condition, FileName, StoredFileName, FileBytes,
+       Remarks, UploadedAt, UploadedBy
 FROM dbo.TEBMAttachment
 WHERE bmID = @BMID
 ORDER BY Condition, AttachmentID;
